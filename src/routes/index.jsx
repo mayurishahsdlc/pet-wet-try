@@ -32,77 +32,77 @@ const userProtectedRoutes = [
   {
     path: '/dashboard',
     component: <Dashboard />,
-    title: 'Dashboard | House Of Companies',
+    title: 'Dashboard | Pet Vet',
   },
   {
     path: '/',
     component: <Home />,
-    title: 'Home | House Of Companies'
+    title: 'Home | Pet Vet'
   },
   {
     path: '/data-room',
     component: <DataRoom />,
-    title: 'Data Room | House Of Companies',
+    title: 'Data Room | Pet Vet',
   },
   {
     path: '/data-room/:folder',
     component: <Folder />,
-    title: 'Folder | House Of Companies',
+    title: 'Folder | Pet Vet',
   },
   {
     path: '/services',
     component: <Services />,
-    title: 'Services | House Of Companies',
+    title: 'Services | Pet Vet',
   },
   {
     path: '/kyc-personal/step-one',
     component: <KYCPersonal />,
-    title: 'KYC Personal-Step 1 | House Of Companies',
+    title: 'KYC Personal-Step 1 | Pet Vet',
   },
   {
     path: '/kyc-personal/step-two',
     component: <KYCPersonal/>,
-    title: 'KYC Personal-Step 2 | House Of Companies',
+    title: 'KYC Personal-Step 2 | Pet Vet',
   },
   {
     path: '/kyc-personal/step-three',
     component: <KYCPersonal/>,
-    title: 'KYC Personal-Step 3 | House Of Companies',
+    title: 'KYC Personal-Step 3 | Pet Vet',
   },
   {
     path: '/kyc-business/step-one',
     component: <KYCBusiness />,
-    title: 'KYC Business-Step 1 | House Of Companies',
+    title: 'KYC Business-Step 1 | Pet Vet',
   },
   {
     path: 'profile',
     component: <Profile />,
-    title: 'Profile | House Of Companies',
+    title: 'Profile | Pet Vet',
   },
   {
     path: 'your-company',
     component: <ComingSoon />,
-    title: 'Your Company | House Of Companies',
+    title: 'Your Company | Pet Vet',
   },
   {
     path: 'accounting',
     component: <ComingSoon />,
-    title: 'Accounting | House Of Companies',
+    title: 'Accounting | Pet Vet',
   },
   {
     path: 'compliance-calendar',
     component: <ComingSoon />,
-    title: 'Compliance Calendar | House Of Companies',
+    title: 'Compliance Calendar | Pet Vet',
   },
   {
     path: 'local-tools',
     component: <ComingSoon />,
-    title: 'Local Tools | House Of Companies',
+    title: 'Local Tools | Pet Vet',
   },
   {
     path: 'settings',
     component: <ComingSoon />,
-    title: 'Settings | House Of Companies',
+    title: 'Settings | Pet Vet',
   },
 
 
@@ -112,13 +112,13 @@ const AdminProtectedRoutes = [
   {
     path: '',
     component: <Dashboard />,  // add here admin Dashboard component
-    title: 'Admin Dashboard | House Of Companies',
+    title: 'Admin Dashboard | Pet Vet',
   },
-  { path: 'home', component: <Home />, title: 'Admin Home | House Of Companies' },
+  { path: 'home', component: <Home />, title: 'Admin Home | Pet Vet' },
   {
     path: 'calendar',
     component: <Calendar />,
-    title: 'Admin Calendar | House Of Companies',
+    title: 'Admin Calendar | Pet Vet',
   },
 
 
@@ -126,24 +126,24 @@ const AdminProtectedRoutes = [
   // {
   //   path: 'kyc-application',
   //   component: <PageKYCApplication />,
-  //   title: 'KYC | House Of Companies',
+  //   title: 'KYC | Pet Vet',
   // },
   {
     path: 'profile',
     component: <Profile />,
-    title: 'Profile | House Of Companies',
+    title: 'Profile | Pet Vet',
   },
 
   {
     path: 'forms/form-layout',
     component: <FormLayout />,
-    title: 'Form Layout | House Of Companies',
+    title: 'Form Layout | Pet Vet',
   },
 
   {
     path: 'settings',
     component: <Settings />,
-    title: 'Settings | House Of Companies',
+    title: 'Settings | Pet Vet',
   },
 
 ];
@@ -152,27 +152,27 @@ const publicRoutes = [
   {
     path: '/login',
     component: <PageLogin />,
-    title: 'Sign in | House Of Companies',
+    title: 'Sign in | Pet Vet',
   },
   {
     path: '/signup',
     component: <PageSignUp />,
-    title: 'Signup | House Of Companies',
+    title: 'Signup | Pet Vet',
   },
   {
     path: "/forget-password",
     component: <PageForgetPasswordEmail/>,
-    title: ' Forget Password Email |  House Of Companies'
+    title: ' Forget Password Email |  Pet Vet'
   },
   {
     path: `/verify-code/:token`,
     component: <PageForgetPasswordOTP/>,
-    title: ' Forget Password Code  |  House Of Companies'
+    title: ' Forget Password Code  |  Pet Vet'
   },
   {
     path: "/reset-password/:token",
     component: <PageResetPassword/>,
-    title: ' Reset Password |  House Of Companies'
+    title: ' Reset Password |  Pet Vet'
   },
 ];
 

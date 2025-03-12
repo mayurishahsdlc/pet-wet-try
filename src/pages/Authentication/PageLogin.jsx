@@ -8,10 +8,11 @@ import { toast } from 'react-toastify';
 // import googleLogo from '../../images/logo/google-logo.svg';
 // import linkedinLogo from '../../images/logo/linkedin-logo.svg';
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
+import adminIcon from '../../images/authentication/adminIcon.svg'
 
 const PageLogin = () => {
     const navigate = useNavigate();
-    const dispatch = useDispatch();
+    const dispatch = useDispatch(); 
     const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [showPassword, setShowPassword] = useState(true);
@@ -69,10 +70,14 @@ const PageLogin = () => {
 
     return (
         <AuthBaseLayout>
-            <h2 className="text-3xl text-center font-semibold text-textcolor mb-2">Welcome Back!</h2>
+            <h2 className="text-3xl text-center font-semibold text-textcolor mb-2">Welcome to FitPez</h2>
             <p className="text-textgray text-md mb-8 text-center">
                 We are happy to see you again, Enter your Email and Password
             </p>
+            <div className='flex justify-center items-center gap-4 mb-4'>
+                <img src={adminIcon} alt="" />
+                <span className='font-bold'>ADMINSTRATOR</span>
+            </div>
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label className="sr-only">Email</label>
@@ -82,9 +87,8 @@ const PageLogin = () => {
                         placeholder="Email"
                         value={userDetails.email}
                         onChange={handleChange}
-                        className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-                            errorState.email ? 'border border-red-700' : ''
-                        }`}
+                        className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''
+                            }`}
                     />
                 </div>
                 <div className="relative">
@@ -127,28 +131,26 @@ const PageLogin = () => {
                     {loading ? 'Signing in...' : 'Sign In'}
                 </button>
                 {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
-                <div className="flex items-center my-4">
+                {/* <div className="flex items-center my-4">
                     <hr className="flex-grow border-graylight" />
                     <span className="mx-8 text-sm text-textcolor font-medium">OR</span>
                     <hr className="flex-grow border-graylight" />
-                </div>
-                <button
+                </div> */}
+                {/* <button
                     type="button"
                     className="w-full py-2 rounded-lg bg-secondary text-white text-sm border border-white hover:bg-gray-100 flex items-center justify-center space-x-2"
                 >
-                    {/* <img src={googleLogo} alt="img" /> */}
                     <span>Continue with Google</span>
                 </button>
                 <button
                     type="button"
                     className="w-full py-2 rounded-lg bg-secondary text-white text-sm border border-white hover:bg-gray-800 flex items-center justify-center space-x-2 mt-2"
                 >
-                    {/* <img src={linkedinLogo} alt="img" /> */}
                     <span>Continue with LinkedIn</span>
-                </button>
+                </button> */}
             </form>
-            <p className="text-center text-textgray mt-8 text-sm font-medium">
-                Don’t have an account? <span onClick={() => navigate('/signup')} className="text-secondary cursor-pointer">Sign Up</span>
+            <p className="text-center text-textgray mt-8 font-medium">
+                Login as an <span onClick={() => navigate('/signup')} className="text-secondary cursor-pointer">Employee</span>
             </p>
         </AuthBaseLayout>
     );

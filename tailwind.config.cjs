@@ -34,7 +34,7 @@ module.exports = {
         // layerWhite: 'rgba(255, 255, 255, 0.23)', dark
         
         primary: '#F2F2F6',
-        secondary: '#6A33D6',
+        secondary: '#30D5C8',
         textcolor: '#1E1E1E',
         textsecondary: "#FFFFFF",
         layerWhite: '#ffffff',

@@ -10,7 +10,7 @@ export default function Home() {
     return (
         <div className='h-screen w-screen flex justify-center items-center'>
             <div className='text-center'>
-                House Of Companies Landing Page
+                Pet Vet Landing Page
                 <br />
                 <button className='px-4 py-2 m-2 text-primary bg-secondary rounded-full ' onClick={() => navigate("/dashboard")}>Go to dashboard</button>
             </div>
