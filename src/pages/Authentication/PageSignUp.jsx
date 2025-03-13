@@ -182,7 +182,7 @@ const PageSignUp = () => {
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Create an account
           </h1>
-          <p className="text-[16px] font-medium text-textgray tracking-[0.32px]">Create your account in House Of Companies, it takes less than a
+          <p className="text-[16px] font-medium tracking-[0.32px] text-graylight">Create your account in House Of Companies, it takes less than a
             minute.</p>
         </div>
         <form onSubmit={handleSubmit}>
@@ -192,7 +192,7 @@ const PageSignUp = () => {
             placeholder="Clinic Name"
             value={userDetails.clinicName}
             onChange={(e) => handleChange(e)}
-            className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+            className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
               errorState.clinicName ? 'border border-red-700' : ''
             }`}
           />
@@ -204,7 +204,7 @@ const PageSignUp = () => {
               placeholder="Email"
               value={userDetails.email}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
                 errorState.email ? 'border border-red-700' : ''
               }`}
             />
@@ -216,7 +216,7 @@ const PageSignUp = () => {
               placeholder="Password"
               value={userDetails.password}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px]  rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+              className={`w-full px-[16px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
                 errorState.password ? 'border border-red-700' : ''
               }`}
             />
@@ -240,7 +240,7 @@ const PageSignUp = () => {
               placeholder="Re-Type Password"
               value={userDetails.confirmPassword}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
                 errorState.confirmPassword ? 'border border-red-700' : ''
               }`}
             />
@@ -258,14 +258,13 @@ const PageSignUp = () => {
             </button>
           </div>
           <div className="mt-[20px]">
-            <span className="text-textgray text-sm text-center">
+            <span className="text-textgray block px-[20px] text-center text-[12px] tracking-[0.24px] font-medium">
               By creating an account, you agree to our{' '}
-              <span className="text-secondary cursor-pointer">
-                {' '}
+              <span className="text-secondary cursor-pointer font-normal">
                 Privacy Policy{' '}
               </span>{' '}
               and{' '}
-              <span className="text-secondary cursor-pointer">
+              <span className="text-secondary cursor-pointer font-normal">
                 {' '}
                 Terms of Service{' '}
               </span>
@@ -273,7 +272,7 @@ const PageSignUp = () => {
           </div>
           <button
             type="submit"
-            className="w-full py-2  mt-[31px] rounded-md bg-secondary text-white font-medium"
+            className="w-full py-[10px]  mt-[31px] rounded-[20px] bg-secondary text-white font-medium"
             disabled={loading}
           >
             {loading ? 'Creating account...' : 'Create account'}

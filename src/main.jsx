@@ -17,7 +17,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <Provider store={store}>
         <App />
         <ToastContainer />
-        <ChatBotManager2 />
       </Provider>
     </Router>
   </React.StrictMode>,

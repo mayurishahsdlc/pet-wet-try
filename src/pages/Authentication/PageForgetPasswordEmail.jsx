@@ -5,6 +5,8 @@ import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
 // import arrowPreviousPage from '../../images/icon/arrow-previous-page.svg'
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
+import BackToLogin from '../../common/BackToLogin.jsx';
+import envelopIcon from '../../images/icon/envelop.svg';
 
 const PageForgetPasswordEmail = () => {
   const navigate = useNavigate();
@@ -78,7 +80,10 @@ const PageForgetPasswordEmail = () => {
   return (
     <AuthBaseLayout>
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
-        <div className="text-start sm:text-center mb-[37px]">
+        <div className="text-start sm:text-center mb-[65px]">
+          <div className="flex justify-center mb-8">
+            <img src={envelopIcon} alt="" />
+          </div>
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Forgot Password
           </h1>
@@ -93,22 +98,19 @@ const PageForgetPasswordEmail = () => {
               placeholder="Enter Your Email"
               value={userDetails.email}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''}`}
+              className={`w-full px-[16px] py-[10px] ] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''}`}
             />
           </div>
           <button
             type="submit"
-            className="w-full py-[10px] rounded-[20px] mt-[30px] bg-secondary text-white font-medium"
+            className="w-full py-[10px] rounded-[20px] mt-[20px] text-4 bg-secondary text-white font-semibold"
             disabled={loading}
           >
             {loading ? "Resetting password..." : "Reset password"}
           </button>
           {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
         </form>
-        <div className="fixed bottom-[62px]" >
-          <span className="text-textgray">Back to <span  onClick={() => navigate('/login')}
-                                                         className="text-secondary cursor-pointer">Sign In</span></span>
-        </div>
+        <BackToLogin text="Back to" />
       </div>
 
     </AuthBaseLayout>

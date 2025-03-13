@@ -119,7 +119,7 @@ const PageLogin = ({mode}) => {
                           placeholder="Email"
                           value={userDetails.email}
                           onChange={handleChange}
-                          className={`w-full px-[16px] py-[10px] mb-[18px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''
+                          className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[18px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''
                           }`}
                         />
                     </div>
@@ -130,7 +130,7 @@ const PageLogin = ({mode}) => {
                           placeholder="Password"
                           value={userDetails.password}
                           onChange={handleChange}
-                          className="w-full px-[16px] py-[10px]  mb-[18px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
+                          className="w-full px-[16px] py-[10px] text-[14px] font-medium mb-[18px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
                         />
                         <button
                           type="button"
@@ -147,7 +147,7 @@ const PageLogin = ({mode}) => {
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => setIsChecked(!isChecked)}
-                              className="text-secondary"
+                              className="text-secondary ring-secondary"
                             />
                             <span className="text-xs text-textgray font-medium">Remember for 30 days</span>
                         </label>
@@ -164,8 +164,8 @@ const PageLogin = ({mode}) => {
                     </button>
                     {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
                 </form>
-                <div className="fixed bottom-[62px]">
-                    <span className="text-[14px] font-medium text-textSecondary">
+                <div className="mt-[31px]">
+                    <span className="text-[14px] font-medium text-textgray">
                         Don't have an account ? <a href="#" className="text-secondary" onClick={(e) => {e.preventDefault();navigate("/signup")}}>Create an account</a>
                     </span>
                 </div>

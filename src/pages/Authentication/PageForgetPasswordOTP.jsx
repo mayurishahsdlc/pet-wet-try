@@ -5,6 +5,7 @@ import AuthBaseLayout from '../../layout/AuthBaseLayout';
 // import arrowPreviousPage from '../../images/icon/arrow-previous-page.svg'
 import { toast } from 'react-toastify';
 import BackToLogin from '../../common/BackToLogin.jsx';
+import lockIcon from '../../images/icon/lock.svg';
 
 const PageForgetPasswordOTP = () => {
   const location = useLocation();
@@ -112,7 +113,11 @@ const PageForgetPasswordOTP = () => {
   return (
     <AuthBaseLayout>
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
-        <div className="text-start sm:text-center mb-[37px]">
+        <div className="text-center mb-[37px]">
+          <div className="flex justify-center mb-8">
+            <img src={lockIcon} alt="" />
+          </div>
+
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Password reset
           </h1>
@@ -129,7 +134,7 @@ const PageForgetPasswordOTP = () => {
               onChange={(e) => handleOtpChange(e.target, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               onPaste={index === 0 ? handlePaste : null}
-              className="w-10 h-12 px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
+              className="w-10 h-12 px-[16px] py-[10px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
             />
           ))}
         </div>
