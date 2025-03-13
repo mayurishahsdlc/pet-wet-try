@@ -5,6 +5,7 @@ import { apiPOST } from '../../utils/apiHelper';
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
 // import arrowPreviousPage from '../../images/icon/arrow-previous-page.svg'
 import { toast } from 'react-toastify';
+import BackToLogin from '../../common/BackToLogin.jsx';
 
 const PageResetPassword = () => {
   const navigate = useNavigate();
@@ -82,9 +83,14 @@ const PageResetPassword = () => {
 
   return (
     <AuthBaseLayout>
-      <h2 className="text-3xl text-center font-semibold text-textcolor mb-2">Set New Password</h2>
-      <p className="text-textgray text-center text-md mb-8">Must be at least 8 Character</p>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
+        <div className="text-start sm:text-center mb-[37px]">
+          <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
+            Set New Password
+          </h1>
+          <p className="text-[16px] font-medium text-textgray tracking-[0.32px]">Must be at least 8 Character</p>
+        </div>
+      <form onSubmit={handleSubmit} className="w-full">
         <div className="relative">
           <input
             type={showPassword ? "password" : "text"}
@@ -92,7 +98,7 @@ const PageResetPassword = () => {
             placeholder="Password"
             value={passwords.newPassword}
             onChange={handleChange}
-            className={`w-full px-4 py-2 rounded-md bg-primary outline-none focus:ring-2 text-textcolor placeholder:text-textgray focus:ring-secondary ${errorState.newPassword ? 'border border-red-700' : ''}`}
+            className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.newPassword ? 'border border-red-700' : ''}`}
           />
           <button
             type="button"
@@ -110,7 +116,7 @@ const PageResetPassword = () => {
             placeholder="Confirm Password"
             value={passwords.confirmPassword}
             onChange={handleChange}
-            className={`w-full px-4 py-2 rounded-md bg-primary outline-none text-textcolor placeholder:text-textgray focus:ring-2 focus:ring-secondary ${errorState.confirmPassword ? 'border border-red-700' : ''}`}
+            className={`w-full px-[16px] py-[10px] rounded-md bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.confirmPassword ? 'border border-red-700' : ''}`}
           />
           <button
             type="button"
@@ -123,16 +129,14 @@ const PageResetPassword = () => {
         </div>
         <button
           type="submit"
-          className="w-full py-2 rounded-md bg-secondary text-white font-medium"
+          className="w-full py-[10px] rounded-[20px] bg-secondary text-white font-medium"
           disabled={loading}
         >
           {loading ? "Resetting..." : "Reset Password"}
         </button>
         {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
       </form>
-      <div className="flex justify-center gap-2 mt-4 text-sm cursor-pointer" onClick={() => navigate("/login")}>
-        <img src={arrowPreviousPage} alt="img" />
-        <span className="text-textgray">Back to Sign In</span>
+        <BackToLogin/>
       </div>
     </AuthBaseLayout>
   );

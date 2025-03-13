@@ -4,16 +4,10 @@ import authBanner from '../images/authentication/authBanner.png'
 const AuthBaseLayout = ({ children }) => {
     return (
         <div className="flex min-h-screen bg-gray-900 overflow-hidden">
-            <div
-                className="hidden md:block md:w-1/2 bg-cover"
-                style={{ backgroundImage: `url(${authBanner})` }}
-            ></div>
-
+            <div className="hidden md:block md:w-1/2 bg-cover" style={{ backgroundImage: `url(${authBanner})` }}></div>
             <div className="flex w-full md:w-1/2 bg-white">
                 <div className="w-full max-w-full max-h-screen overflow-auto">
-                    <div className="mx-4 my-20 md:my-16 md:mx-10 lg:my-28 lg:mx-28">
-                        {children}
-                    </div>
+                  {children}
                 </div>
             </div>
         </div>
