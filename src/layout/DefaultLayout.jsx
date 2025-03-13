@@ -13,6 +13,7 @@ const DefaultLayout = ({ children }) => {
       <div className="flex h-screen overflow-hidden">
         {/* <!-- ===== Sidebar Start ===== --> */}
         {(location.pathname !== "/login" &&
+            location.pathname !== "/login/admin" &&
           location.pathname !== "/signup" &&
           location.pathname !== "/" &&
           location.pathname !== "/admin-login" &&

@@ -10,7 +10,8 @@ import { toast } from 'react-toastify';
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
 import adminIcon from '../../images/authentication/adminIcon.svg'
 
-const PageLogin = () => {
+const PageLogin = ({mode}) => {
+    const [role, setRole] = useState(mode);
     const navigate = useNavigate();
     const dispatch = useDispatch(); 
     const [loading, setLoading] = useState(false);
@@ -72,15 +73,42 @@ const PageLogin = () => {
         <AuthBaseLayout>
             <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
                 <div className="text-start sm:text-center">
-                    <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
+                    <h1 className="text-[32px] font-semibold font-poppins text-textcolor tracking-[0.64px]">
                         Welcome to Fitpiz
                     </h1>
                     <p className="text-[16px] font-medium mb-[29px] text-textgray tracking-[0.32px]">We are happy to see you again, Enter
                         your Email and Password</p>
-                    <div className="flex items-center justify-center w-full mb-[45px]">
-                        <img src={adminIcon} alt="icon" className="mr-3"/>
-                        <span className="uppercase text-[18px] font-semibold text-textcolor">Administrator</span>
-                    </div>
+                    {mode!=="admin"?(
+                      <>
+                          <div className="relative flex items-center justify-center w-full pb-[45px] pt-[35px]">
+                              <button
+                                className={`absolute left-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
+                                  role === "vet"
+                                    ? "bg-secondary text-white z-10"
+                                    : "text-textTertiary z-0 bg-primary"
+                                }`}
+                                onClick={() => setRole("vet")}
+                              >
+                                  Veterinarian
+                              </button>
+                              <button
+                                className={`absolute right-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
+                                  role === "nurse"
+                                    ? "bg-secondary text-white z-10"
+                                    : "text-textTertiary z-0 bg-primary"
+                                }`}
+                                onClick={() => setRole("nurse")}
+                              >
+                                  Nurse
+                              </button>
+                          </div>
+                      </>
+                    ):(
+                      <div className="flex items-center justify-center w-full mb-[45px]">
+                          <img src={adminIcon} alt="icon" className="mr-3"/>
+                          <span className="uppercase text-[18px] font-semibold text-textcolor">Administrator</span>
+                      </div>
+                    )}
                 </div>
                 <form onSubmit={handleSubmit} className="w-full">
                     <div>
