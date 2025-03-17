@@ -8,11 +8,12 @@ const DefaultLayout = ({ children }) => {
   const location = useLocation();
 
   return (
-    <div className="bg-primary">
+    <div className="bg-primary font-poppins">
       {/* <!-- ===== Page Wrapper Start ===== --> */}
       <div className="flex h-screen overflow-hidden">
         {/* <!-- ===== Sidebar Start ===== --> */}
         {(location.pathname !== "/login" &&
+            location.pathname !== "/login/admin" &&
           location.pathname !== "/signup" &&
           location.pathname !== "/" &&
           location.pathname !== "/admin-login" &&

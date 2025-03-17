@@ -120,14 +120,6 @@ const AdminProtectedRoutes = [
     component: <Calendar />,
     title: 'Admin Calendar | Pet Vet',
   },
-
-
-
-  // {
-  //   path: 'kyc-application',
-  //   component: <PageKYCApplication />,
-  //   title: 'KYC | Pet Vet',
-  // },
   {
     path: 'profile',
     component: <Profile />,
@@ -151,7 +143,12 @@ const AdminProtectedRoutes = [
 const publicRoutes = [
   {
     path: '/login',
-    component: <PageLogin />,
+    component: <PageLogin mode="vet"/>,
+    title: 'Sign in | Pet Vet',
+  },
+  {
+    path: '/login/admin',
+    component: <PageLogin mode="admin" />,
     title: 'Sign in | Pet Vet',
   },
   {

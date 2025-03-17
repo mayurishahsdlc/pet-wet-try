@@ -5,9 +5,6 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
-    fontFamily: {
-      inter: ['Poppins', 'sans-serif'],
-    },
     screens: {
       '2xsm': '375px',
       xsm: '425px',
@@ -16,6 +13,9 @@ module.exports = {
       ...defaultTheme.screens,
     },
     extend: {
+      fontFamily: {
+        poppins: ['poppins', 'sans-serif']
+      },
       colors: {
         current: 'currentColor',
         transparent: 'transparent',

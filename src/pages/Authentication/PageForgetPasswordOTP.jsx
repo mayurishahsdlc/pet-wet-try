@@ -4,6 +4,8 @@ import { apiPOST } from '../../utils/apiHelper';
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
 // import arrowPreviousPage from '../../images/icon/arrow-previous-page.svg'
 import { toast } from 'react-toastify';
+import BackToLogin from '../../common/BackToLogin.jsx';
+import lockIcon from '../../images/icon/lock.svg';
 
 const PageForgetPasswordOTP = () => {
   const location = useLocation();
@@ -110,9 +112,18 @@ const PageForgetPasswordOTP = () => {
 
   return (
     <AuthBaseLayout>
-      <h2 className="text-3xl text-center font-semibold text-textcolor mb-2">Password reset</h2>
-      <p className="text-textgray text-center text-md mb-8">We sent a code  to <span className='text-textcolor font-semibold'>{email}</span></p>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
+        <div className="text-center mb-[37px]">
+          <div className="flex justify-center mb-8">
+            <img src={lockIcon} alt="" />
+          </div>
+
+          <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
+            Password reset
+          </h1>
+          <p className="text-[16px] font-medium text-textgray tracking-[0.32px]">We sent a code  to <span className='text-textcolor font-semibold'>{email}</span></p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex justify-center gap-2">
           {otp.map((data, index) => (
             <input
@@ -123,7 +134,7 @@ const PageForgetPasswordOTP = () => {
               onChange={(e) => handleOtpChange(e.target, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               onPaste={index === 0 ? handlePaste : null}
-              className="w-10 h-12 text-center bg-primary rounded-lg text-textcolor text-lg focus:outline-none focus:border-secondary"
+              className="w-10 h-12 px-[16px] py-[10px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
             />
           ))}
         </div>
@@ -144,17 +155,15 @@ const PageForgetPasswordOTP = () => {
         </p>
         <button
           type="submit"
-          className="w-full py-2 rounded-md bg-secondary text-white font-medium"
+          className="w-full py-[10px] rounded-[20px] bg-secondary text-white font-medium"
           disabled={loading}
         >
           {loading ? 'Verifying...' : 'Continue'}
         </button>
         {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
       </form>
-      <div className="flex justify-center gap-2 mt-4 text-sm cursor-pointer" onClick={() => navigate("/login")}>
-        <img src={arrowPreviousPage} alt="img" />
-        <span className="text-textgray">Back to Sign In</span>
-      </div>
+      <BackToLogin/>
+    </div>
     </AuthBaseLayout>
   );
 };

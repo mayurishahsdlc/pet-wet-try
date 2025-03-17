@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
@@ -7,6 +6,8 @@ import { toast } from 'react-toastify';
 // import googleLogo from '../../images/logo/google-logo.svg'
 // import linkedinLogo from '../../images/logo/linkedin-logo.svg'
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
+import adminIcon from '../../images/authentication/adminIcon.svg';
+import BackToLogin from '../../common/BackToLogin.jsx';
 
 const PageSignUp = () => {
   const navigate = useNavigate();
@@ -17,17 +18,16 @@ const PageSignUp = () => {
   const nameRegex = /^[a-zA-Z\s]+$/;
   const nameRegexWithEmtyString = /^[a-zA-Z\s]*$/;
   const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
-  const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+  const passwordRegex =
+    /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
   const [userDetails, setUserDetails] = useState({
-    firstName: '',
-    lastName: '',
+    clinicName: '',
     email: '',
     password: '',
     confirmPassword: '',
-  })
+  });
   const [errorState, setErrorState] = useState({
-    firstName: false,
-    lastName: false,
+    clinicName: false,
     email: false,
     password: false,
     confirmPassword: false,
@@ -35,21 +35,21 @@ const PageSignUp = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-  
-    if (name === 'firstName' || name === 'lastName') {
+
+    if (name === 'clinicName') {
       if (!nameRegexWithEmtyString.test(value)) {
         return;
       }
-    }  
+    }
     setUserDetails((prevDetails) => ({
       ...prevDetails,
       [name]: value,
     }));
   };
-  
 
   const checkValidation = (userDetails) => {
-    const { email, password, firstName, lastName, confirmPassword } = userDetails;
+    const { email, password, clinicName, lastName, confirmPassword } =
+      userDetails;
 
     if (!email || !password) {
       setErrorMessage('Please provide your credentials!');
@@ -57,15 +57,19 @@ const PageSignUp = () => {
       setLoading(false);
       return false;
     }
-    if (!nameRegex.test(firstName)) {
+    if (!nameRegex.test(clinicName)) {
       setErrorMessage('Enter first name');
-      setErrorState({ firstName: true, lastName: false, email: false, password: false });
+      setErrorState({
+        clinicName: true,
+        email: false,
+        password: false,
+      });
       setLoading(false);
       return false;
     }
     if (!nameRegex.test(lastName)) {
       setErrorMessage('Enter last name');
-      setErrorState({ firstName: false, lastName: true });
+      setErrorState({ clinicName: false, lastName: true });
       setLoading(false);
       return false;
     }
@@ -78,25 +82,52 @@ const PageSignUp = () => {
     }
 
     if (!passwordRegex.test(password)) {
-      setErrorMessage('Password must include uppercase, lowercase, a symbol, and a number.');
-      setErrorState({ email: false, password: true, firstName: false, lastName: false, confirmPassword: false });
+      setErrorMessage(
+        'Password must include uppercase, lowercase, a symbol, and a number.',
+      );
+      setErrorState({
+        email: false,
+        password: true,
+        clinicName: false,
+        confirmPassword: false,
+      });
       setLoading(false);
       return false;
     }
     if (!passwordRegex.test(confirmPassword)) {
-      setErrorMessage('Confirm Password must include uppercase, lowercase, a symbol, and a number.');
-      setErrorState({ email: false, confirmPassword: true, firstName: false, lastName: false, password: false });
+      setErrorMessage(
+        'Confirm Password must include uppercase, lowercase, a symbol, and a number.',
+      );
+      setErrorState({
+        email: false,
+        confirmPassword: true,
+        clinicName: false,
+        lastName: false,
+        password: false,
+      });
       setLoading(false);
       return false;
     }
 
     if (!(password === confirmPassword)) {
-      setErrorMessage("Passwords do not match!")
-      setErrorState({ email: false, confirmPassword: true, firstName: false, lastName: false, password: true });
+      setErrorMessage('Passwords do not match!');
+      setErrorState({
+        email: false,
+        confirmPassword: true,
+        clinicName: false,
+        lastName: false,
+        password: true,
+      });
       return false;
     }
     // If all validations pass
-    setErrorState({ email: false, password: false, confirmPassword: false, firstName: false, lastName: false });
+    setErrorState({
+      email: false,
+      password: false,
+      confirmPassword: false,
+      clinicName: false,
+      lastName: false,
+    });
     return true;
   };
 
@@ -108,7 +139,7 @@ const PageSignUp = () => {
 
       if (validated) {
         const response = await apiPOST(`/v1/auth/signup`, {
-          firstName: userDetails.firstName,
+          clinicName: userDetails.clinicName,
           lastName: userDetails.lastName,
           email: userDetails.email,
           password: userDetails.password,
@@ -116,22 +147,22 @@ const PageSignUp = () => {
         });
 
         const result = response?.data;
-        console.log("result", result);
+        console.log('result', result);
 
         if (result?.status) {
           // localStorage.setItem('accesstoken', result.data.tokens.access.token);
           // localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
-          navigate("/login");
-          toast.success("Signup Successful");
+          navigate('/login');
+          toast.success('Signup Successful');
         } else {
-          toast.error(result?.message || "Failed to Signup")
+          toast.error(result?.message || 'Failed to Signup');
           setErrorMessage(result?.message);
           setErrorState(true);
         }
       }
     } catch (error) {
-      console.error("error", error);
-      setErrorMessage("An error occurred. Please try again.");
+      console.error('error', error);
+      setErrorMessage('An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -146,110 +177,113 @@ const PageSignUp = () => {
 
   return (
     <AuthBaseLayout>
-      <h2 className="text-textcolor text-3xl text-center font-semibold mb-2">Create an account</h2>
-      <p className="text-textgray text-center text-md mb-8">Create your account in House Of Companies, it takes less than a minute. </p>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className='flex gap-4'>
+      <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
+        <div className="text-start sm:text-center mb-[37px]">
+          <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
+            Create an account
+          </h1>
+          <p className="text-[16px] font-medium tracking-[0.32px] text-graylight">Create your account in House Of Companies, it takes less than a
+            minute.</p>
+        </div>
+        <form onSubmit={handleSubmit}>
           <input
             type="text"
-            name="firstName"
-            placeholder="First Name"
-            value={userDetails.firstName}
+            name="clinicName"
+            placeholder="Clinic Name"
+            value={userDetails.clinicName}
             onChange={(e) => handleChange(e)}
-            className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor placeholder:text-textgray outline-none focus:ring-2 focus:ring-secondary ${errorState.firstName ? 'border border-red-700' : ''}`}
+            className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+              errorState.clinicName ? 'border border-red-700' : ''
+            }`}
           />
-          <input
-            type="text"
-            name="lastName"
-            placeholder="Last Name"
-            value={userDetails.lastName}
-            onChange={(e) => handleChange(e)}
-            className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor placeholder:text-textgray outline-none focus:ring-2 focus:ring-secondary ${errorState.lastName ? 'border border-red-700' : ''}`}
-          />
-        </div>
-        <div>
-          <label className="sr-only">Email</label>
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={userDetails.email}
-            onChange={(e) => handleChange(e)}
-            className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor placeholder:text-textgray outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''}`}
-          />
-        </div>
-        <div className="relative">
-          <input
-            type={showPassword ? "password" : "text"}
-            name="password"
-            placeholder="Password"
-            value={userDetails.password}
-            onChange={(e) => handleChange(e)}
-            className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor placeholder:text-textgray outline-none focus:ring-2 focus:ring-secondary ${errorState.password ? 'border border-red-700' : ''}`}
-          />
+          <div className="mt-[20px]">
+            <label className="sr-only">Email</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              value={userDetails.email}
+              onChange={(e) => handleChange(e)}
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.email ? 'border border-red-700' : ''
+              }`}
+            />
+          </div>
+          <div className="relative mt-[20px] ">
+            <input
+              type={showPassword ? 'password' : 'text'}
+              name="password"
+              placeholder="Password"
+              value={userDetails.password}
+              onChange={(e) => handleChange(e)}
+              className={`w-full px-[16px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.password ? 'border border-red-700' : ''
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-3 text-gray-400"
+              aria-label="Toggle password visibility"
+            >
+              {showPassword ? (
+                <AiOutlineEyeInvisible size={20} />
+              ) : (
+                <AiOutlineEye size={20} />
+              )}
+            </button>
+          </div>
+          <div className="relative mt-[20px] ">
+            <input
+              type={showConfirmPassword ? 'password' : 'text'}
+              name="confirmPassword"
+              placeholder="Re-Type Password"
+              value={userDetails.confirmPassword}
+              onChange={(e) => handleChange(e)}
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.confirmPassword ? 'border border-red-700' : ''
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setConfirmShowPassword((prev) => !prev)}
+              className="absolute right-3 top-3 text-gray-400"
+              aria-label="Toggle password visibility"
+            >
+              {showConfirmPassword ? (
+                <AiOutlineEyeInvisible size={20} />
+              ) : (
+                <AiOutlineEye size={20} />
+              )}
+            </button>
+          </div>
+          <div className="mt-[20px]">
+            <span className="text-textgray block px-[20px] text-center text-[12px] tracking-[0.24px] font-medium">
+              By creating an account, you agree to our{' '}
+              <span className="text-secondary cursor-pointer font-normal">
+                Privacy Policy{' '}
+              </span>{' '}
+              and{' '}
+              <span className="text-secondary cursor-pointer font-normal">
+                {' '}
+                Terms of Service{' '}
+              </span>
+            </span>
+          </div>
           <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-3 text-gray-400"
-            aria-label="Toggle password visibility"
+            type="submit"
+            className="w-full py-[10px]  mt-[31px] rounded-[20px] bg-secondary text-white font-medium"
+            disabled={loading}
           >
-            {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
+            {loading ? 'Creating account...' : 'Create account'}
           </button>
-        </div>
-        <div className="relative">
-          <input
-            type={showConfirmPassword ? "password" : "text"}
-            name="confirmPassword"
-            placeholder="Re-Type Password"
-            value={userDetails.confirmPassword}
-            onChange={(e) => handleChange(e)}
-            className={`w-full px-4 py-2 rounded-md bg-primary text-textcolor placeholder:text-textgray outline-none focus:ring-2 focus:ring-secondary ${errorState.confirmPassword ? 'border border-red-700' : ''}`}
-          />
-          <button
-            type="button"
-            onClick={() => setConfirmShowPassword((prev) => !prev)}
-            className="absolute right-3 top-3 text-gray-400"
-            aria-label="Toggle password visibility"
-          >
-            {showConfirmPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
-          </button>
-        </div>
-        <div>
-          <span className='text-textgray text-sm text-center'>
-            By creating an account, you agree to our <span className='text-secondary cursor-pointer'> Privacy Policy </span> and <span className='text-secondary cursor-pointer'> Terms of Service </span>
-          </span>
-        </div>
-        <button
-          type="submit"
-          className="w-full py-2 rounded-md bg-secondary text-white font-medium"
-          disabled={loading}
-        >
-          {loading ? "Creating account..." : "Create account"}
-        </button>
-        {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
-        <div className="flex items-center my-4">
-          <hr className="flex-grow border-graylight" />
-          <span className="mx-8 text-sm text-textcolor font-medium">OR</span>
-          <hr className="flex-grow border-graylight" />
-        </div>
-        <button
-          type="button"
-          className="w-full py-2 rounded-lg bg-secondary text-white text-sm  border border-white hover:bg-gray-100 flex items-center justify-center space-x-2"
-        >
-          {/* <img src={googleLogo} alt="img" /> */}
-          <span className=''>Continue with Google</span>
-        </button>
-        <button
-          type="button"
-          className="w-full py-2 rounded-lg bg-secondary text-white text-sm border border-white hover:bg-gray-800 flex items-center justify-center space-x-2 mt-2"
-        >
-          {/* <img src={linkedinLogo} alt="img" /> */}
-          <span>Continue with LinkedIn</span>
-        </button>
-      </form>
-      <p className="text-center text-textgray mt-8 text-sm font-medium">
-        Already have an account? <span onClick={() => navigate("/login")} className="text-secondary cursor-pointer">Sign In</span>
-      </p>
+          {errorMessage && (
+            <p className="text-red-500 text-center mt-4">{errorMessage}</p>
+          )}
+
+        </form>
+        <BackToLogin/>
+      </div>
     </AuthBaseLayout>
   );
 };
