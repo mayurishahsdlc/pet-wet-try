@@ -33,9 +33,9 @@ const ManageProfile = () => {
                     <div className='flex justify-center items-center'
                     onClick={()=> navigate("/profile")}
                     >
-                        <img src={personIcon} alt="img" />
+                        {/*<img src={personIcon} alt="img" />*/}
                         <button className=" font-medium  w-full text-xs text-center"> Profile </button>
-                        <img src={arrowIcon} alt="img" />
+                        {/*<img src={arrowIcon} alt="img" />*/}
                     </div>
                     <div >
                         <div className='flex justify-center items-center cursor-pointer'
@@ -44,32 +44,32 @@ const ManageProfile = () => {
                                 dispatch(logoutAction());
                             }}
                         >
-                            <img src={logoutIcon} alt="img" />
+                            {/*<img src={logoutIcon} alt="img" />*/}
                             <button className=" font-medium  w-full text-xs text-center">
                                 Logout
                             </button>
-                            <img src={arrowIcon} alt="img" />
+                            {/*<img src={arrowIcon} alt="img" />*/}
                         </div>
                     </div>
                 </div>
             }
             <div className="flex mt-2 mx-2 mb-2 justify-between text-textcolor" onClick={() => toggleOptions()}>
                 <div className='flex gap-2 bg-primary rounded-lg p-1 mr-1'>
-                    <img src={hocUserOne} alt="img" />
+                    {/*<img src={hocUserOne} alt="img" />*/}
                     <div className='flex justify-center items-center pr-1'>
                         <button className="truncate font-medium   w-full  text-xs text-center">{user?.firstName ?  user?.firstName :"" + " "} {user?.lastName ? user?.lastName :""}</button>
                         &nbsp;
-                        <img src={arrowIcon} className='mr-3 transition-all' alt="img" style={{ rotate: isOptionsOpen && "-90deg" }} />
+                        {/*<img src={arrowIcon} className='mr-3 transition-all' alt="img" style={{ rotate: isOptionsOpen && "-90deg" }} />*/}
                         &nbsp;
                     </div>
                 </div>
                 <div>
                     <div className='flex justify-center gap-1 mt-2'>
                         <div className='flex bg-primary rounded-lg p-1 px-2'>
-                            <img src={question} className='' alt="img" />
+                            {/*<img src={question} className='' alt="img" />*/}
                         </div>
                         <div className='flex bg-primary rounded-lg p-1'>
-                            <img src={bell} alt="img" />
+                            {/*<img src={bell} alt="img" />*/}
                         </div>
                     </div>
                 </div>

@@ -21,7 +21,7 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="m-3 lg:ml-0">
+    <>
       <div className="flex flex-col gap-4 text-textcolor bg-primary rounded-lg ">
         <div className="flex flex-col lg:flex-row md:flex-col gap-5">
           <div className="flex flex-col sm:flex-row w-full lg:gap-5">
@@ -102,11 +102,11 @@ const Dashboard = () => {
               <div>
                 <div className='flex items-center gap-2'>
                   <span> Tech Innovators Inc </span>
-                  <img width={16} src={starIcon} alt="img" />
+                  {/*<img width={16} src={starIcon} alt="img" />*/}
                 </div>
               </div>
               <div>
-                <img width={20} src={ellipsis} alt="img" />
+                {/*<img width={20} src={ellipsis} alt="img" />*/}
               </div>
             </div>
             <div>
@@ -165,11 +165,11 @@ const Dashboard = () => {
               <div>
                 <div className='flex items-center gap-2'>
                   <span> Tech Innovators Inc </span>
-                  <img width={16} src={starIcon} alt="img" />
+                  {/*<img width={16} src={starIcon} alt="img" />*/}
                 </div>
               </div>
               <div>
-                <img width={20} src={ellipsis} alt="img" />
+                {/*<img width={20} src={ellipsis} alt="img" />*/}
               </div>
             </div>
             <div>
@@ -227,11 +227,11 @@ const Dashboard = () => {
               <div>
                 <div className='flex items-center gap-2'>
                   <span> Tech Innovators Inc </span>
-                  <img width={16} src={starIcon} alt="img" />
+                  {/*<img width={16} src={starIcon} alt="img" />*/}
                 </div>
               </div>
               <div>
-                <img width={20} src={ellipsis} alt="img" />
+                {/*<img width={20} src={ellipsis} alt="img" />*/}
               </div>
             </div>
             <div>
@@ -301,7 +301,7 @@ const Dashboard = () => {
       {showAddEBranchModal &&
         <AddEBranchModal isOpen={showAddEBranchModal} closeModal={setShowAddEBranchModal} />
       }
-    </div>
+    </>
   );
 };
 
