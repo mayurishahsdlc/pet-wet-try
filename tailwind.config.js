@@ -35,6 +35,7 @@ module.exports = {
         
         primary: '#F2F2F6',
         secondary: '#30D5C8',
+        secondary2: '#0BD7EC',
         textcolor: '#1E1E1E',
         textsecondary: "#FFFFFF",
         layerWhite: '#ffffff',
