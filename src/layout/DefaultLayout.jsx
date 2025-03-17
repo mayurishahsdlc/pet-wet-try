@@ -42,7 +42,7 @@ const DefaultLayout = ({ children }) => {
             <>
               <header className="flex items-center justify-between py-3 px-[30px] bg-white border-[#E9EBED]">
                 <div>
-                  <input type="text" placeholder="Search.." />
+                  <input type="text" className="w-[230px] py-3" placeholder="Search.." />
                 </div>
                 <div>
                   <span>Ashwani</span>
