@@ -6,7 +6,7 @@ const ToggleButtons = ({ setTimeframe, timeframe }) => {
       {["Week", "Month", "Year"].map((item) => (
         <button
           key={item}
-          className={`px-3 py-1 mx-1 rounded-[8px] text-[10px] font-medium ${timeframe === item.toLowerCase() ? "bg-bgTertiary text-white" : "bg-gray-200"}`}
+          className={`px-3 py-1 mx-1 rounded-[8px] text-[10px] font-medium ${timeframe === item.toLowerCase() ? "bg-bgTertiary text-white" : ""}`}
           onClick={() => setTimeframe(item.toLowerCase())}
         >
           {item}
