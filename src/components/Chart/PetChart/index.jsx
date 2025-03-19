@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import CustomTooltip from "./Tooltip";
-import LegendComponent from "./Legend";
-import ToggleButtons from "./ToggleButtons";
+import CustomTooltip from "./Tooltip.jsx";
+import LegendComponent from "./Legend.jsx";
+import ToggleButtons from "./ToggleButtons.jsx";
 
 // Data for different timeframes
 const dataSets = {

@@ -1,48 +1,68 @@
-import { IoSearchOutline } from 'react-icons/io5';
+import { IoArrowBack, IoSearchOutline } from 'react-icons/io5';
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import userPic from "../../images/duser.png";
-import { useLocation } from 'react-router-dom';
-import bellIcon from '../../images/icon/bell_icon.svg';
-import arrowDown from '../../images/icon/arrow_down.svg';
+import backArrowicon from "../../images/icon/backarrow.svg";
+
+const DASHBOARD_PATH = "/dashboard";
+const CLINIC_PROFILE_PATH = "/clinic-profile";
+
+// Define titles for each route
+const pageTitles = {
+  "/appointments": "Appointments",
+  "/appointments/add": "Appointments / Add Appointment",
+  "/patients": "Patients",
+  "/settings": "Settings",
+  "/reports": "Reports",
+};
+
 const Header = () => {
-
   const location = useLocation();
-  const { pathname } = location;
+  const navigate = useNavigate();
+  const isClinicProfile = location.pathname === CLINIC_PROFILE_PATH;
+  const isDashboard = location.pathname === DASHBOARD_PATH;
 
-  console.log(pathname);
+  // Get the title dynamically based on path, default to empty if not listed
+  const title = pageTitles[location.pathname] || "";
+  const isSubpage = location.pathname.split("/").length > 2;
+
 
   return (
-    <>
-      <header className={`flex items-center justify-between py-3 px-[30px] border-[#E9EBED] ${pathname === "/dashboard" ? "bg-white mb-8" : ""}`}>
-        {
-          pathname === "/appointments" ?
-            <div>
-              <span className='text-xl font-extrabold text-textsecondary2'>
-                Appointments
-              </span>
-            </div>
-            :
-            <div className="relative">
-              <span className="absolute text-textsecondary text-[17px] font-bold top-[15px] left-[15px]"><IoSearchOutline /></span>
-              <input type="text" className="w-[230px] py-3 pl-10.5 pr-[20px] rounded-lg bg-primary text-textsecondary outline-none focus:ring-2 focus:ring-secondary2" placeholder="Search Anything" />
-            </div>
-        }
-        <div>
-        </div>
-        <div className='flex gap-2'>
-
-          <div className="bg-primary2 rounded-lg py-[5px] flex items-center justify-center gap-[14px]">
-            <img src={bellIcon} alt="arrow down" className='px-3' />
-          </div>
-          <div className="bg-primary2 rounded-lg py-[5px] flex items-center justify-center pl-[5px] pr-[14px] gap-[14px]">
-            <img src={userPic} alt="user profile picture" className="h-[32px] w-[32px]" />
-            <span className='text-textsecondary text-sm'>Roman Clinic</span>
-            <img src={arrowDown} alt="arrow down" />
-          </div>
-          </div>
-      </header>
-    </>
-  )
-}
+    <header className={`flex items-center justify-between py-3 px-[30px] ${isClinicProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'}`}>
+      <div className="relative">
+        {isDashboard ? (
+          <>
+            <span className="absolute text-textsecondary text-[17px] font-bold top-[15px] left-[15px]">
+              <IoSearchOutline />
+            </span>
+            <input
+              type="text"
+              className="w-[230px] py-3 pl-10.5 pr-[20px] rounded-lg bg-primary text-textsecondary outline-none focus:ring-2 focus:ring-secondary2"
+              placeholder="Search Anything"
+            />
+          </>
+        ):(
+          <>
+            <h2 className="text-textsecondary2 text-[26px] font-bold leading-[25px] flex items-center gap-x-4">
+              {isSubpage && (
+                <button
+                  onClick={() => navigate(-1)}
+                  className=""
+                >
+                  <img src={backArrowicon} alt="back" />
+                </button>
+              )}
+              {title}
+            </h2>
+          </>
+        )}
+      </div>
+      <div className="bg-[#F0F0F0] rounded-lg py-[5px] flex items-center justify-center pl-[5px] pr-[14px] gap-[14px]">
+        <img src={userPic} alt="user profile picture" className="h-[32px] w-[32px]"/>
+        <span>Roman Clinic</span>
+      </div>
+    </header>
+  );
+};
 
 export default Header;

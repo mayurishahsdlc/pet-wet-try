@@ -20,14 +20,11 @@ import Unauthorized from '../common/unAuthorized';
 import PageForgetPasswordEmail from '../pages/Authentication/PageForgetPasswordEmail';
 import PageForgetPasswordOTP from '../pages/Authentication/PageForgetPasswordOTP';
 import PageResetPassword from '../pages/Authentication/PageResetPassword';
-import DataRoom from '../pages/DataRoom';
-import Services from '../pages/Services';
-import Folder from '../pages/Folder';
-import KYCPersonal from '../pages/KYCPersonal';
-import KYCBusiness from '../pages/KYCBusiness';
-import StepTwo from '../components/stepper/StepTwo';
-import StepThree from '../components/stepper/StepThree';
 import ComingSoon from '../pages/ComingSoon';
+import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
+import AddAppointment from '../pages/AddAppointment/index.jsx';
+import AddPatient from '../pages/AddPatient/index.jsx';
+import AddVets from '../pages/AddVets/index.jsx';
 
 const userProtectedRoutes = [
   {
@@ -36,82 +33,40 @@ const userProtectedRoutes = [
     title: 'Dashboard | Pet Vet',
   },
   {
+    path: 'clinic-profile',
+    component: <ClinicalProfile />,
+    title: 'Profile',
+  },
+  {
     path: '/appointments',
     component: <Appointments />,
-    title: 'Appointments | Pet Vet'
+    title: 'Appointments'
   },
   {
-    path: '/',
-    component: <Home />,
-    title: 'Home | Pet Vet'
+    path: 'appointments/add',
+    component: <AddAppointment />,
+    title: 'Add Appointment',
   },
   {
-    path: '/data-room',
-    component: <DataRoom />,
-    title: 'Data Room | Pet Vet',
+    path: '/pet-patients/add',
+    component: <AddPatient />,
+    title: 'Add Patience'
   },
   {
-    path: '/data-room/:folder',
-    component: <Folder />,
-    title: 'Folder | Pet Vet',
-  },
-  {
-    path: '/services',
-    component: <Services />,
-    title: 'Services | Pet Vet',
-  },
-  {
-    path: '/kyc-personal/step-one',
-    component: <KYCPersonal />,
-    title: 'KYC Personal-Step 1 | Pet Vet',
-  },
-  {
-    path: '/kyc-personal/step-two',
-    component: <KYCPersonal/>,
-    title: 'KYC Personal-Step 2 | Pet Vet',
-  },
-  {
-    path: '/kyc-personal/step-three',
-    component: <KYCPersonal/>,
-    title: 'KYC Personal-Step 3 | Pet Vet',
-  },
-  {
-    path: '/kyc-business/step-one',
-    component: <KYCBusiness />,
-    title: 'KYC Business-Step 1 | Pet Vet',
-  },
-  {
-    path: 'profile',
-    component: <Profile />,
-    title: 'Profile | Pet Vet',
-  },
-  {
-    path: 'your-company',
-    component: <ComingSoon />,
-    title: 'Your Company | Pet Vet',
-  },
-  {
-    path: 'accounting',
-    component: <ComingSoon />,
-    title: 'Accounting | Pet Vet',
-  },
-  {
-    path: 'compliance-calendar',
-    component: <ComingSoon />,
-    title: 'Compliance Calendar | Pet Vet',
+    path: '/vets/add',
+    component: <AddVets />,
+    title: 'Add Vets'
   },
   {
     path: 'local-tools',
     component: <ComingSoon />,
-    title: 'Local Tools | Pet Vet',
+    title: 'Local Tools',
   },
   {
     path: 'settings',
     component: <ComingSoon />,
     title: 'Settings | Pet Vet',
-  },
-
-
+  }
 ];
 
 const AdminProtectedRoutes = [
@@ -120,24 +75,6 @@ const AdminProtectedRoutes = [
     component: <Dashboard />,  // add here admin Dashboard component
     title: 'Admin Dashboard | Pet Vet',
   },
-  { path: 'home', component: <Home />, title: 'Admin Home | Pet Vet' },
-  {
-    path: 'calendar',
-    component: <Calendar />,
-    title: 'Admin Calendar | Pet Vet',
-  },
-  {
-    path: 'profile',
-    component: <Profile />,
-    title: 'Profile | Pet Vet',
-  },
-
-  {
-    path: 'forms/form-layout',
-    component: <FormLayout />,
-    title: 'Form Layout | Pet Vet',
-  },
-
   {
     path: 'settings',
     component: <Settings />,

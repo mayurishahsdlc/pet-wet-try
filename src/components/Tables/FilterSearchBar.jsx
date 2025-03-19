@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import searchIcon from "../../images/icon/search_icon.svg"
 import calendar_icon from "../../images/icon/calendar_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
+import {useNavigate} from "react-router-dom";
 
 const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
     const [activeFilter, setActiveFilter] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]); // Default to today
+    const navigate = useNavigate();
 
     const filters = [
         { label: "All", count: 128 },
@@ -72,7 +74,7 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
                 {/* Add Appointment Button */}
                 <button
                     className="bg-buttonPrimary hover:bg-buttonPrimary text-white px-4 py-2 rounded-xl text-sm transition"
-                    onClick={onAdd}
+                    onClick={() => navigate("/appointments/add")}
                 >
                     Add Appointment
                 </button>
