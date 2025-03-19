@@ -21,7 +21,7 @@ const DefaultLayout = ({ children }) => {
         {!isExcluded && <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />}
         <div className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden h-screen">
           {!isExcluded && <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />}
-          <main className={isExcluded ? "" : "p-[30px]"}>{children}</main>
+          <main>{children}</main>
         </div>
       </div>
     </div>
