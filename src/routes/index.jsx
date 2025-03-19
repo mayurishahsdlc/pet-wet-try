@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Dashboard from '../pages/Dashboard/Dashboard';
+import Appointments from '../pages/Appointments';
 import Home from '../pages/Home';
 import Calendar from '../pages/Calendar';
 import Profile from '../pages/Profile';
@@ -35,6 +36,11 @@ const userProtectedRoutes = [
     path: 'clinic-profile',
     component: <ClinicalProfile />,
     title: 'Profile | Pet Vet',
+  },
+  {
+    path: '/appointments',
+    component: <Appointments />,
+    title: 'Appointments | Pet Vet'
   },
   {
     path: 'appointments/add',

@@ -1,7 +1,7 @@
 import React from "react";
 
 const CustomTooltip = ({ active, payload }) => {
-  console.log(active, payload);
+  // console.log(active, payload); Note: remove console logs before commiting the code
   if (active && payload && payload.length) {
     return (
       <div className="p-2 rounded-[9px]">

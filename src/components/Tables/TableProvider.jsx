@@ -1,172 +1,96 @@
-import React, { useState } from 'react'
-// import moreHorizontal from '../../images/dataroom/table/more-horizontal.svg';
-// import profileCircle from '../../images/dataroom/table/profile-circle.svg';
-// import pdfIcon from '../../images/dataroom/table/pdf-icon.svg';
-// import docIcon from '../../images/dataroom/table/doc-icon.svg';
-// import pptIcon from '../../images/dataroom/table/ppt-icon.svg';
-// import txtIcon from '../../images/dataroom/table/txt-icon.svg';
-// import svgIcon from '../../images/dataroom/table/svg-icon.svg';
-// import pngIcon from '../../images/dataroom/table/png-icon.svg';
-// import imgIcon from '../../images/dataroom/table/img-icon.svg';
-// import checkedIcon from '../../images/dataroom/table/checked-icon.svg';
-import { name } from 'file-loader';
-import FileActions from '../Dropdowns/FileActions';
-import EditFileNameModal from '../Modals/EditFileNameModal';
-import DeleteFileModal from '../Modals/DeleteFileModal';
+import React, { useState } from "react";
+import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
+import arrowDownSuccess from '../../images/icon/arrow_down_success.svg';
+import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
 
-const TableProvider = ({ columnNames, tableData, viewItemDetailsFn, refreshFiles, setFileToView }) => {
-    const [selectedFileIndex, setSelectedFileIndex] = useState(null)
-    const [showEditFileModal, setShowEditFileModal] = useState(false);
-    const [showDeleteFileModal, setShowDeleteFileModal] = useState(false);
-    const [fileToEdit, setFileToEdit] = useState(null);
-    const [fileToDelete, setFileToDelete] = useState(null);
+const TableProvider = ({ columnNames = [], tableData = [] }) => {
 
-    const fileIconFn = (fileType)=>{
-        switch (fileType) {
-            case 'pdf': return pdfIcon;
-            case 'docx': return docIcon;
-            case 'svg': return svgIcon;
-            case 'png': return pngIcon;
-            case 'ppt': return pptIcon;
-            case 'img': return imgIcon;
-            case 'txt': return txtIcon;
-            default: return pdfIcon;
-        }
-    }
+    const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 
-    const handleDownload = (url, name) => {
-        const baseUrl = url.split('?')[0];
-    
-        const anchor = document.createElement('a');
-        anchor.href = baseUrl;
-        anchor.target = '_blank';
-        anchor.download = name;
-    
-        // Append the anchor to the document, trigger a click, and remove it
-        document.body.appendChild(anchor);
-        anchor.click();
-        document.body.removeChild(anchor);
+    const [statuses, setStatuses] = useState(
+        tableData.map(row => capitalize(row.status))
+    );
+
+    const [dropdownOpen, setDropdownOpen] = useState(null);
+
+    const statusOptions = ["Pending", "Confirmed", "Cancelled"];
+
+    const handleStatusChange = (rowIndex, newStatus) => {
+        const updatedStatuses = [...statuses];
+        updatedStatuses[rowIndex] = newStatus;
+        setStatuses(updatedStatuses);
+        setDropdownOpen(null);
     };
 
-
-    function calculateFileSize(bytes) {
-        let fileSize;
-        let unit;
-    
-        if (bytes >= 1024 * 1024 * 1024) {
-            fileSize = (bytes / (1024 * 1024 * 1024)).toFixed(2);
-            unit = 'GB';
-        } else if (bytes >= 1024 * 1024) {
-            fileSize = (bytes / (1024 * 1024)).toFixed(2);
-            unit = 'MB';
-        } else {
-            fileSize = (bytes / 1024).toFixed(2);
-            unit = 'KB';
-        }
-    
-        return `${fileSize} ${unit}`;
-    }
     return (
-        <div>
-            <div>
-                <div className="overflow-x-auto mt-4">
-                    <table className="min-w-full bg-white">
-                        <thead>
-                            <tr className='border-t border-primary'>
-                                {
-                                    columnNames && columnNames.map((column, index) => {
-                                        return <th key={index} className={`px-6 py-4 text-${column.indexCol ? "left" : "center"} text-sm font-medium text-textcolor `}>
-                                            {column.name}
-                                        </th>
-                                    })
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {tableData && tableData.map((file, index) => (
-                                <tr className="border-t border-primary" key={index}>
-                                    <td className="px-6 py-4 text-sm text-gray-700">
-                                        <div className="flex items-center gap-3">
-                                            {/* <img src={checkedIcon} alt="img" /> */}
-                                            <div className='bg-[#FFF1F1] rounded-full cursor-pointer'
-                                                onClick={() => handleDownload(file.url, file.name)}
+        <div className="overflow-x-auto rounded-lg max-h-[67vh] bg-white border border-[#E6E6E6]">
+            <table className="min-w-full">
+                <thead className="sticky top-0 bg-white z-20 rounded shadow">
+                    <tr>
+                        {columnNames.map((column, index) => (
+                            <th
+                                key={index}
+                                className={`px-6 py-4 text-sm font-medium text-gray-700 ${column.indexCol ? "text-left" : "text-center"
+                                    }`}
+                            >
+                                {column.name}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {tableData.map((tableRow, rowIndex) => (
+                        <tr className="border-t border-gray-300" key={rowIndex}>
+                            {columnNames.map((column, colIndex) => (
+                                <td key={colIndex} className="px-6 py-4 text-sm text-gray-700 text-center relative">
+                                    {column.key === "status" ? (
+                                        <div className="relative inline-block">
+                                            <button
+                                                onClick={() => setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex)}
+                                                className={`px-4 py-2 rounded-lg flex items-center gap-2
+                                                    ${statuses[rowIndex] === "Pending" ?
+                                                        "bg-yellow-100 text-yellow-500 border border-yellow-500"
+                                                        : statuses[rowIndex] === "Confirmed" ?
+                                                            "bg-green-100 text-green-500 border border-green-500"
+                                                            : "bg-red-100 text-red-500 border border-red-500"
+                                                    }`}
                                             >
-                                                <img src={fileIconFn(file.type)} className='w-5 h-5 m-2' alt="img" />
+                                                {statuses[rowIndex]}
+                                                <span className="ml-2">
+                                                    <img src={statuses[rowIndex] === "Pending" ?
+                                                        arrowDownPending
+                                                        : statuses[rowIndex] === "Confirmed" ?
+                                                            arrowDownSuccess
+                                                            : arrowDownFailure
+                                                    } alt="arrowDownSuccess" className="max-w-8" />
+                                                </span>
+                                            </button>
 
-                                            </div>
-                                            <div>
-                                                <div className="relative group">
-                                                    <p className="font-medium">{file.name.length >= 26 ? file.name.substring(0, 26) + "..." : file.name}</p>
-                                                    {
-                                                        file.name.length >= 26 &&
-                                                        <div className="absolute bg-white mb-1 whitespace-nowrap bottom-full hidden group-hover:block text-sm  border border-bordergray shadow px-4 py-2 rounded-lg">
-                                                            {file.name}
+                                            {dropdownOpen === rowIndex && (
+                                                <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
+                                                    {statusOptions.map((status) => (
+                                                        <div
+                                                            key={status}
+                                                            onClick={() => handleStatusChange(rowIndex, status)}
+                                                            className="px-4 py-2 cursor-pointer hover:bg-gray-100 hover:rounded-lg"
+                                                        >
+                                                            {status}
                                                         </div>
-                                                    }
+                                                    ))}
                                                 </div>
-                                                <p className="text-xs text-gray-500">{file.type}</p>
-                                            </div>
+                                            )}
                                         </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-700 font-medium ">
-                                        <div className='flex justify-center'>
-                                            {
-                                                file?.size 
-                                                ? calculateFileSize(file.size)
-                                                :""
-                                            }
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-700 ">
-                                        <div className='flex justify-center'>
-                                            <img src={profileCircle} alt="img" />
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-sm text-gray-700 ">
-                                        <div className='flex justify-center'>
-                                            {/* <img onClick={() => toggleFileDetailsPanel()} className='cursor-pointer' src={moreHorizontal} alt="img" /> */}
-                                            <img
-                                                // onClick={() => viewItemDetailsFn()}
-                                                onClick={() => {
-                                                    setSelectedFileIndex(selectedFileIndex === index ? null : index)
-                                                }}
-                                                className='cursor-pointer' src={moreHorizontal} alt="img" />
-
-                                        </div>
-                                        {selectedFileIndex === index &&
-                                            <div className="absolute">
-                                                <div className="relative mx-2 right-24 bottom-13 ">
-                                                    <FileActions
-                                                        file={file}
-                                                        setFileToEdit={setFileToEdit}
-                                                        setFileToDelete={setFileToDelete}
-                                                        setFileToView={setFileToView}
-                                                        setShowEditFileModal={setShowEditFileModal}
-                                                        setShowDeleteFileModal={setShowDeleteFileModal}
-                                                        viewItemDetailsFn={viewItemDetailsFn}
-                                                        selectedFileIndex={selectedFileIndex}
-                                                        setSelectedFileIndex={setSelectedFileIndex}
-                                                    />
-                                                </div>
-                                            </div>
-                                        }
-                                    </td>
-                                </tr>
+                                    ) : (
+                                        tableRow[column.key] || "-"
+                                    )}
+                                </td>
                             ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            {
-                showEditFileModal &&
-                <EditFileNameModal file={fileToEdit} isOpen={showEditFileModal} closeModal={setShowEditFileModal} refreshFiles={refreshFiles} />
-            }
-            {
-                showDeleteFileModal &&
-                <DeleteFileModal file={fileToDelete} isOpen={showDeleteFileModal} closeModal={setShowDeleteFileModal} refreshFiles={refreshFiles} />
-            }
-        </div >
-    )
-}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
 
-export default TableProvider
+export default TableProvider;
