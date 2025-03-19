@@ -35,32 +35,32 @@ const userProtectedRoutes = [
   {
     path: 'clinic-profile',
     component: <ClinicalProfile />,
-    title: 'Profile | Pet Vet',
+    title: 'Profile',
   },
   {
     path: '/appointments',
     component: <Appointments />,
-    title: 'Appointments | Pet Vet'
+    title: 'Appointments'
   },
   {
     path: 'appointments/add',
     component: <AddAppointment />,
-    title: 'Add Appointment | Pet Vet',
+    title: 'Add Appointment',
   },
   {
     path: '/pet-patients/add',
     component: <AddPatient />,
-    title: 'Add Patience | Pet Vet'
+    title: 'Add Patience'
   },
   {
     path: '/vets/add',
     component: <AddVets />,
-    title: 'Add Vets | Pet Vet'
+    title: 'Add Vets'
   },
   {
     path: 'local-tools',
     component: <ComingSoon />,
-    title: 'Local Tools | Pet Vet',
+    title: 'Local Tools',
   },
   {
     path: 'settings',
