@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import  {RxDashboard} from "react-icons/rx";
+import { RxDashboard } from "react-icons/rx";
 import { IoPawOutline, IoSettingsOutline } from 'react-icons/io5';
 import { motion } from "motion/react";
-import {ToggleMenuIcon } from '../../images/icon/Icon.jsx';
+import { ToggleMenuIcon } from '../../images/icon/Icon.jsx';
 import logoInside from '../../images/icon/logo_internal.svg';
 import { FaHandHoldingMedical } from 'react-icons/fa';
 import { FaUserDoctor } from 'react-icons/fa6';
@@ -33,7 +33,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebar}
     >
       <div className={`flex flex-col h-full py-14 gap-13.5 ${sidebarOpen ? "pl-[30px] pr-[78px]" : "px-[15px]"}`}>
-      {/* Sidebar Header */}
+        {/* Sidebar Header */}
         <div className={`flex items-center ${sidebarOpen ? "gap-7.5 justify-end" : "justify-center"}`}>
           {sidebarOpen ? (
             <NavLink to="/dashboard" className="text-xl font-bold">
@@ -48,32 +48,38 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
         {/* Sidebar Links */}
         <nav className="mt-4 flex flex-col gap-2">
-          <NavLink to="/dashboard" className={styleLink}>
-            <RxDashboard className="text-[32px]"/>
+          <NavLink
+            to="/dashboard"
+            className={`${styleLink} ${pathname === '/dashboard' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <RxDashboard className="text-[32px]" />
             {sidebarOpen && <span>Home</span>}
           </NavLink>
-          <NavLink to="/appointments" className={styleLink}>
-            <IoPawOutline  className="text-[32px]" />
+          <NavLink
+            to="/appointments"
+            className={`${styleLink} ${pathname === '/appointments' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <IoPawOutline className="text-[32px]" />
             {sidebarOpen && <span>Appointments</span>}
           </NavLink>
           <NavLink to="/pet-patients" className={styleLink}>
-            <FaHandHoldingMedical  className="text-[32px]" />
+            <FaHandHoldingMedical className="text-[32px]" />
             {sidebarOpen && <span>Pet Patients</span>}
           </NavLink>
           <NavLink to="/pet-patients" className={styleLink}>
-            <FaUserDoctor  className="text-[32px]" />
+            <FaUserDoctor className="text-[32px]" />
             {sidebarOpen && <span>Vets</span>}
           </NavLink>
           <NavLink to="/pet-patients" className={styleLink}>
-            <CiCalendar  className="text-[32px]" />
+            <CiCalendar className="text-[32px]" />
             {sidebarOpen && <span>Scheduled</span>}
           </NavLink>
           <NavLink to="/pet-patients" className={styleLink}>
-            <BiClinic  className="text-[32px]" />
+            <BiClinic className="text-[32px]" />
             {sidebarOpen && <span>Clinic Profile</span>}
           </NavLink>
           <NavLink to="/settings" className={styleLink}>
-            <IoSettingsOutline  className="text-[32px]" />
+            <IoSettingsOutline className="text-[32px]" />
             {sidebarOpen && <span>Settings</span>}
           </NavLink>
         </nav>
