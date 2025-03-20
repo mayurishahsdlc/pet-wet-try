@@ -20,10 +20,14 @@ const sidebarLinks = [
 ];
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
+  const location = useLocation();
+  const { pathname } = location;
   const sidebarRef = useRef(null);
   const [sidebarExpanded, setSidebarExpanded] = useState(
     Boolean(localStorage.getItem("sidebar-expanded"))
   );
+
+  const styleLink = "sidebar-link flex justify-items-start rounded-xl items-center gap-4 text-[20px] px-7 py-[13px] hover:bg-secondary2 hover:text-white";
 
   return (
     <motion.div
@@ -46,20 +50,46 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
         {/* Sidebar Links */}
         <nav className="mt-4 flex flex-col gap-2">
-          {sidebarLinks.map(({ to, icon, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex items-center gap-4 text-[20px] px-7 py-[13px] rounded-xl hover:bg-secondary2 hover:text-white transition-all ${
-                  isActive ? "bg-secondary2 text-white" : "text-black"
-                }`
-              }
-            >
-              {icon}
-              {sidebarOpen && <span>{label}</span>}
-            </NavLink>
-          ))}
+          <NavLink
+            to="/dashboard"
+            className={`${styleLink} ${pathname === '/dashboard' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <RxDashboard className="text-[32px]" />
+            {sidebarOpen && <span>Home</span>}
+          </NavLink>
+          <NavLink
+            to="/appointments"
+            className={`${styleLink} ${pathname === '/appointments' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <IoPawOutline className="text-[32px]" />
+            {sidebarOpen && <span>Appointments</span>}
+          </NavLink>
+          <NavLink
+            to="/pet-patients"
+            className={`${styleLink} ${pathname === '/pet-patients' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <FaHandHoldingMedical className="text-[32px]" />
+            {sidebarOpen && <span>Pet Patients</span>}
+          </NavLink>
+          <NavLink
+            to="/vets"
+            className={`${styleLink} ${pathname === '/vets' ? 'bg-secondary2 text-white' : ''}`}
+          >
+            <FaUserDoctor className="text-[32px]" />
+            {sidebarOpen && <span>Vets</span>}
+          </NavLink>
+          <NavLink to="/scheduled" className={styleLink}>
+            <CiCalendar className="text-[32px]" />
+            {sidebarOpen && <span>Scheduled</span>}
+          </NavLink>
+          <NavLink to="/clinic-profile" className={styleLink}>
+            <BiClinic className="text-[32px]" />
+            {sidebarOpen && <span>Clinic Profile</span>}
+          </NavLink>
+          <NavLink to="/settings" className={styleLink}>
+            <IoSettingsOutline className="text-[32px]" />
+            {sidebarOpen && <span>Settings</span>}
+          </NavLink>
         </nav>
       </div>
     </motion.div>

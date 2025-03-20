@@ -21,12 +21,19 @@ import PageForgetPasswordEmail from '../pages/Authentication/PageForgetPasswordE
 import PageForgetPasswordOTP from '../pages/Authentication/PageForgetPasswordOTP';
 import PageResetPassword from '../pages/Authentication/PageResetPassword';
 import ComingSoon from '../pages/ComingSoon';
+import PetList from '../pages/PetList';
 import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
 import AddAppointment from '../pages/AddAppointment/index.jsx';
 import AddPatient from '../pages/AddPatient/index.jsx';
 import AddVets from '../pages/AddVets/index.jsx';
+import VetsList from '../pages/VetsList.jsx';
 
 const userProtectedRoutes = [
+  {
+    path: '',
+    component: <Home />,
+    title: 'Landing Page | Pet Vet',
+  },
   {
     path: '/dashboard',
     component: <Dashboard />,
@@ -43,6 +50,11 @@ const userProtectedRoutes = [
     title: 'Appointments'
   },
   {
+    path: '/pet-patients',
+    component: <PetList />,
+    title: 'Pet List | Pet Vet'
+  },
+  {
     path: 'appointments/add',
     component: <AddAppointment />,
     title: 'Add Appointment',
@@ -51,6 +63,11 @@ const userProtectedRoutes = [
     path: '/pet-patients/add',
     component: <AddPatient />,
     title: 'Add Patience'
+  },
+  {
+    path: '/vets',
+    component: <VetsList />,
+    title: 'Employee'
   },
   {
     path: '/vets/add',

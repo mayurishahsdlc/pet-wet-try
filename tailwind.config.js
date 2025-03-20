@@ -28,6 +28,7 @@ module.exports = {
         primary2: '#F2F2F6',
         borderColor: '#DFE3E8',
         secondary3: '#80e7f3',
+        secondarybg: '#cef7fb',
         bgSecondary: '#F3F3F5',
         bgTertiary: '#243956',
         bg1: "#D9D9D9",
