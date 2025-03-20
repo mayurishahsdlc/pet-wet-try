@@ -1,7 +1,7 @@
 import React from 'react';
 import TableProvider from '../components/Tables/TableProvider';
 import PaginationProvider from '../components/Tables/PaginationProvider';
-import FilterSearchBar from "../components/Tables/FilterSearchBar";
+import AppointmentsFilterSearchAdd from "../components/Tables/AppointmentsFilterSearchAdd";
 
 const Appointments = () => {
   const columnNames = [
@@ -131,9 +131,9 @@ const Appointments = () => {
   };
 
   return (
-    <div className="p-[30px]">
+    <div className="px-[30px]">
       <div>
-        <FilterSearchBar
+        <AppointmentsFilterSearchAdd
           onFilterChange={handleFilterChange}
           onSearch={handleSearch}
           onAdd={handleAdd}
@@ -141,6 +141,7 @@ const Appointments = () => {
       </div>
       <div>
         <TableProvider
+        tableName = "appointments"
           columnNames={columnNames}
           tableData={tableData}
         />

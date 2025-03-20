@@ -16,6 +16,8 @@ const pageTitles = {
   "/patients": "Patients",
   "/settings": "Settings",
   "/reports": "Reports",
+  "/pet-patients": "Pet List",
+  "/vets": "Employee",
 };
 
 const Header = () => {

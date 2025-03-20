@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import searchIcon from "../../images/icon/search_icon.svg"
 import calendar_icon from "../../images/icon/calendar_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
-import {useNavigate} from "react-router-dom";
+import plusIcon from "../../images/icon/plus_icon.svg"
+import { useNavigate } from "react-router-dom";
 
 const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
     const [activeFilter, setActiveFilter] = useState("All");
@@ -73,10 +74,11 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
 
                 {/* Add Appointment Button */}
                 <button
-                    className="bg-buttonPrimary hover:bg-buttonPrimary text-white px-4 py-2 rounded-xl text-sm transition"
+                    className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex px-4 py-2 rounded-xl text-sm transition"
                     onClick={() => navigate("/appointments/add")}
                 >
-                    Add Appointment
+                    <img src={plusIcon} alt="plusIcon" className="mr-2" />
+                    <span>Add Appointment</span>
                 </button>
             </div>
         </div>
