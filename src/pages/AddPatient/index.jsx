@@ -90,7 +90,7 @@ const AddPatient = () => {
   };
 
   const styles =
-    'w-full py-3 px-[18px] rounded-[10px] bg-primary text-textsecondary outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
+    'w-full py-3 px-[18px] rounded-[10px] bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
   const labelStyle = "text-[18px] text-black font-medium";
 
   return (

@@ -25,6 +25,7 @@ import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
 import AddAppointment from '../pages/AddAppointment/index.jsx';
 import AddPatient from '../pages/AddPatient/index.jsx';
 import AddVets from '../pages/AddVets/index.jsx';
+import VetProfile from '../pages/VetProfile/index.jsx';
 
 const userProtectedRoutes = [
   {
@@ -36,6 +37,11 @@ const userProtectedRoutes = [
     path: 'clinic-profile',
     component: <ClinicalProfile />,
     title: 'Profile',
+  },
+  {
+    path: '/vets/vet-profile',
+    component: <VetProfile />,
+    title: 'Vet Profile'
   },
   {
     path: '/appointments',

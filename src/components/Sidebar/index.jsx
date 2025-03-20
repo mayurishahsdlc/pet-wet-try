@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { RxDashboard } from "react-icons/rx";
 import { IoPawOutline, IoSettingsOutline } from "react-icons/io5";
 import { motion } from "framer-motion";
@@ -27,8 +27,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
   return (
     <motion.div
-      animate={{ width: sidebarOpen ? "358px" : "120px" }}
-      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static"
+      animate={{ width: sidebarOpen ? "22.375rem" : "7.5rem" }}
+      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static 2xl:w-[358px] xl:w-[300px] lg:w-[250px] md:w-[200px] sm:w-[180px] w-[120px]"
       ref={sidebarRef}
     >
       <div className={`flex flex-col h-full py-14 gap-13.5 ${sidebarOpen ? "pl-[30px] pr-[78px]" : "px-[15px]"}`}>

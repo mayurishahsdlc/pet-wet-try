@@ -5,12 +5,14 @@ import userPic from "../../images/duser.png";
 import backArrowicon from "../../images/icon/backarrow.svg";
 
 const DASHBOARD_PATH = "/dashboard";
-const CLINIC_PROFILE_PATH = "/clinic-profile";
+const CLINIC_PROFILE_PATH = ["/clinic-profile", "/vets/vet-profile"];
 
 // Define titles for each route
 const pageTitles = {
   "/appointments": "Appointments",
   "/appointments/add": "Appointments / Add Appointment",
+  "/pet-patients/add": "Pet List / Add Patient",
+  "/vets/add": "Vets / Add Vet",
   "/patients": "Patients",
   "/settings": "Settings",
   "/reports": "Reports",
@@ -19,16 +21,21 @@ const pageTitles = {
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isClinicProfile = location.pathname === CLINIC_PROFILE_PATH;
+  const isProfile = CLINIC_PROFILE_PATH.includes(location.pathname);
+  console.log(isProfile);
   const isDashboard = location.pathname === DASHBOARD_PATH;
 
   // Get the title dynamically based on path, default to empty if not listed
   const title = pageTitles[location.pathname] || "";
-  const isSubpage = location.pathname.split("/").length > 2;
+  let isSubpage = location.pathname.split("/").length > 2;
+  if(isProfile){
+   isSubpage = false;
+  }
+
 
 
   return (
-    <header className={`flex items-center justify-between py-3 px-[30px] ${isClinicProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'}`}>
+    <header className={`flex items-center justify-between py-3 px-[30px] ${isProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'}`}>
       <div className="relative">
         {isDashboard ? (
           <>

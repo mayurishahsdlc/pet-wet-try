@@ -7,7 +7,7 @@ import VetAddress from '../../components/VetAddress/index.jsx';
 const ClinicalProfile = () => {
   return (
     <div className="bg-white p-[30px] pb-[90px]">
-      <ProfileBanner/>
+      <ProfileBanner name="Roman Clinic"/>
       <div className="px-[28px]">
         <UpdateProfile/>
         <AboutClinic />
