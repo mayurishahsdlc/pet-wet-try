@@ -2,7 +2,7 @@ import React from "react";
 import arrowLeft from "../../images/icon/arrow_left.svg"
 import arrowRight from "../../images/icon/arrow_right.svg"
 
-const PaginationProvider = ({ currentPage, totalPages, onPageChange }) => {
+const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName = "" }) => {
   const getPageNumbers = () => {
     const pages = [];
     if (totalPages <= 5) {
@@ -21,11 +21,11 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange }) => {
   };
 
   return (
-    <div>
-      <div className="bottom-4 fixed">
+    <div className="flex justify-between items-center mt-4">
+      <div>
         <span className="text-textsecondary">Showing 10 entries</span>
       </div>
-      <div className="flex justify-end items-center space-x-2 bottom-4 right-6 fixed">
+      <div className={`flex justify-end items-center space-x-2 ${tableName === "connectionRequests" ? "right-100" : "right-6"}`}>
         {/* Previous button */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
@@ -40,7 +40,7 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange }) => {
           num === "..." ? (
             <span key={index} className="px-3 py-1 rounded bg-white border border-borderColor">
               ...
-            </span>
+            </span> 
           ) : (
             <button
               key={num}

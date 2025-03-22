@@ -15,7 +15,9 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
 
     const [dropdownOpen, setDropdownOpen] = useState(null);
 
-    const statusOptions = ["Pending", "Confirmed", "Cancelled"];
+    const appointmentStatusOptions = ["Pending", "Confirmed", "Cancelled"];
+
+    const connectionRequestStatusOptions = ["Pending", "Approved", "Rejected"];
 
     const handleStatusChange = (rowIndex, newStatus) => {
         const updatedStatuses = [...statuses];
@@ -31,7 +33,9 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
                     <tr>
                         {columnNames.map((column, index) => (
                             <th key={index} className={`px-6 py-4 text-sm font-medium text-gray-700 ${column.indexCol ? "text-left" : "text-center"}`}>
-                                {column.name}
+                                {column.key === "username" && tableName === "connectionRequests" ?
+                                    <div className="flex justify-left ">{column.name}</div>
+                                    : column.name}
                             </th>
                         ))}
                     </tr>
@@ -58,7 +62,7 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
                                             </button>
                                             {dropdownOpen === rowIndex && (
                                                 <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
-                                                    {statusOptions.map((status) => (
+                                                    {appointmentStatusOptions.map((status) => (
                                                         <div key={status} onClick={() => handleStatusChange(rowIndex, status)} className="px-4 py-2 cursor-pointer hover:bg-gray-100 hover:rounded-lg">
                                                             {status}
                                                         </div>
@@ -89,9 +93,40 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
                                                         <img src={deleteIcon} alt="deleteIcon" className="cursor-pointer" />
                                                     </div>
                                                     :
-                                                    (
-                                                        tableRow[column.key] || "-"
-                                                    )
+                                                    column.key === "username" && tableName === "connectionRequests" ?
+                                                        <div className="flex justify-left gap-3">
+                                                            {tableRow[column.key] || "-"}
+                                                        </div>
+                                                        :
+                                                        column.key === "status" && tableName === "connectionRequests" ?
+                                                            <div className="relative inline-block">
+                                                                <button
+                                                                    onClick={() => setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex)}
+                                                                    className={`rounded-xl flex items-center gap-2
+                                                                ${statuses[rowIndex] === "Pending" ? "px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500"
+                                                                            : statuses[rowIndex] === "Approved" ? "px-4 py-2 bg-green-100 text-green-500 border border-green-500"
+                                                                                : "px-4 py-2 bg-red-100 text-red-500 border border-red-500"
+                                                                        }`}
+                                                                >
+                                                                    {statuses[rowIndex]}
+                                                                    <span className="ml-2">
+                                                                        <img src={statuses[rowIndex] === "Pending" ? arrowDownPending : statuses[rowIndex] === "Approved" ? arrowDownSuccess : arrowDownFailure} alt="arrowDownSuccess" className="max-w-8" />
+                                                                    </span>
+                                                                </button>
+                                                                {dropdownOpen === rowIndex && (
+                                                                    <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
+                                                                        {connectionRequestStatusOptions.map((status) => (
+                                                                            <div key={status} onClick={() => handleStatusChange(rowIndex, status)} className="px-4 py-2 cursor-pointer hover:bg-gray-100 hover:rounded-lg">
+                                                                                {status}
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                            :
+                                                            (
+                                                                tableRow[column.key] || "-"
+                                                            )
                                     }
                                 </td>
                             ))}
