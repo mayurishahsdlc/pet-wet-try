@@ -7,6 +7,7 @@ import kindle from '../../images/vets/kindle.svg';
 import sem from '../../images/vets/sem.svg';
 import ching from '../../images/vets/ching.svg';
 import robert from '../../images/vets/robert.svg';
+import BookingCalender from '../../components/BookingCalender/index.jsx';
 
 const vets = [
   { src: anyvet, name: 'Any Vet' },
@@ -16,22 +17,6 @@ const vets = [
   { src: ching, name: 'Dr. Ching Chong' },
   { src: robert, name: 'Dr. Robert' }
 ];
-
-const AddAppointment = () => {
-  return (
-    <div className="p-6 bg-primary rounded-lg pt-0">
-      <div className="bg-white p-6">
-        <SectionTitle title="Select Patient" />
-        <div className="grid grid-cols-12 gap-4 mt-6">
-          <SearchBar />
-          <PatientNotFound />
-        </div>
-        <VetSelection />
-        <ServiceSelection />
-      </div>
-    </div>
-  );
-};
 
 const SectionTitle = ({ title }) => (
   <h2 className="text-2xl font-semibold text-gray-900">{title}</h2>
@@ -81,5 +66,23 @@ const ServiceSelection = () => (
     </div>
   </div>
 );
+
+
+const AddAppointment = () => {
+  return (
+    <div className="p-6 bg-primary rounded-lg pt-0">
+      <div className="bg-white p-6">
+        <SectionTitle title="Select Patient" />
+        <div className="grid grid-cols-12 gap-4 mt-6">
+          <SearchBar />
+          <PatientNotFound />
+        </div>
+        <VetSelection />
+        <ServiceSelection />
+        <BookingCalender />
+      </div>
+    </div>
+  );
+};
 
 export default AddAppointment;

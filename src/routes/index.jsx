@@ -108,6 +108,11 @@ const AdminProtectedRoutes = [
 
 const publicRoutes = [
   {
+    path: '/',
+    component: <PageLogin mode="vet"/>,
+    title: 'Sign in | Pet Vet',
+  },
+  {
     path: '/login',
     component: <PageLogin mode="vet"/>,
     title: 'Sign in | Pet Vet',

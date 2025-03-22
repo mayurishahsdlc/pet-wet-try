@@ -58,9 +58,9 @@ const VetProfile = () => {
             <h2 className="text-texttertiary text-[32px] leading-[53px]">
               Certification and Documents
             </h2>
-            <div className="flex space-x-4 mt-7">
-              <img src={cert1} alt="Certification" />
-              <img src={cert2} alt="Certification" />
+            <div className="grid grid-cols-2 gap-4 mt-7">
+              <img src={cert1} alt="Certification 1" className="w-full"/>
+              <img src={cert2} alt="Certification 2"  className="w-full"/>
             </div>
           </div>
         </div>
