@@ -22,6 +22,7 @@ module.exports = {
         white: '#FFFFFF',
         black: '#1C2434',
         primary: '#F5F7F9',
+        primary2: 'F0F0F0',
         secondary: '#30D5C8',
         secondary2: '#0BD7EC',
         bgPrimary: '#C4C4C4',

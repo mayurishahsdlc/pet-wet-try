@@ -3,7 +3,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import userPic from "../../images/duser.png";
 import backArrowicon from "../../images/icon/backarrow.svg";
-
+import ManageProfile from '../Sidebar/ManageProfile';
 const DASHBOARD_PATH = "/dashboard";
 const CLINIC_PROFILE_PATH = "/clinic-profile";
 
@@ -59,10 +59,7 @@ const Header = () => {
           </>
         )}
       </div>
-      <div className="bg-[#F0F0F0] rounded-lg py-[5px] flex items-center justify-center pl-[5px] pr-[14px] gap-[14px]">
-        <img src={userPic} alt="user profile picture" className="h-[32px] w-[32px]"/>
-        <span>Roman Clinic</span>
-      </div>
+      <ManageProfile/>
     </header>
   );
 };

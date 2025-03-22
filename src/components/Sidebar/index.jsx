@@ -8,7 +8,6 @@ import logoInside from "../../images/icon/logo_internal.svg";
 import { FaHandHoldingMedical, FaUserDoctor } from "react-icons/fa6";
 import { CiCalendar } from "react-icons/ci";
 import { BiClinic } from "react-icons/bi";
-
 const sidebarLinks = [
   { to: "/dashboard", icon: <RxDashboard className="text-[32px]" />, label: "Home" },
   { to: "/appointments", icon: <IoPawOutline className="text-[32px]" />, label: "Appointments" },

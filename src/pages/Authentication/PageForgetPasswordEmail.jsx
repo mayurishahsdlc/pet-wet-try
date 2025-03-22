@@ -48,19 +48,21 @@ const PageForgetPasswordEmail = () => {
       const validated = checkValidation(userDetails);
 
       if (validated) {
-        // const response = await apiPOST(`/v1/auth/forgot-password`, userDetails);
-        // const result = response?.data;
+        const response = await apiPOST(`/admin/forget-password-email`, userDetails);
+        const result = response?.data;
+        console.log(result);
 
-        // if (result?.code === 200) {
-         // console.log("result ::->", result.data.token);
+        console.log("result ::->", result?.data?.token);
 
-          navigate(`/verify-code/TOKEN`, { state: { email: userDetails.email } });
+        if (result?.code === 200) {
+          
+          navigate(`/verify-code/${result?.data?.token} `, { state: { email: userDetails.email } });
           toast.success("Code sent to your email");
-        // } else {
-        //   toast.error(result?.message || "Failed to send Code")
-        //   setErrorMessage(result?.message);
-        //   setErrorState(true);
-        // }
+        } else {
+          toast.error(result?.message || "Failed to send Code")
+          setErrorMessage(result?.message);
+          setErrorState(true);
+        }
       }
     } catch (error) {
       console.error("error", error);
@@ -98,8 +100,8 @@ const PageForgetPasswordEmail = () => {
               placeholder="Enter Your Email"
               value={userDetails.email}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] ] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''}`}
-            />
+              className={`w-full px-4 py-2 font-medium rounded-lg bg-primary text-textcolor outline-none ${errorState.email ? 'border border-red-700' : ''}`}
+              />
           </div>
           <button
             type="submit"

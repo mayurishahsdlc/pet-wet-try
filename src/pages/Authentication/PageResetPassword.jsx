@@ -65,9 +65,9 @@ const PageResetPassword = () => {
     const isValid = validatePasswords();
     if (isValid) {
       try {
-        const response = await apiPOST(`/v1/auth//update-password?token=${token}`, { password: passwords.newPassword });
+        const response = await apiPOST("/admin/reset-password", { token, newPassword: passwords.newPassword });
         if (response?.status === 200) {
-          navigate('/login');
+          navigate('/login/admin');
           toast.success("Password updated successfully")
         } else {
           toast.error(response?.message || "Reset password failed")

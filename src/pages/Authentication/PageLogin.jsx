@@ -21,6 +21,7 @@ const PageLogin = ({mode}) => {
     const [userDetails, setUserDetails] = useState({
         email: '',
         password: '',
+        role: "admin"
     });
     const [errorState, setErrorState] = useState({
         email: false,
@@ -74,7 +75,7 @@ const PageLogin = ({mode}) => {
             <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
                 <div className="text-start sm:text-center">
                     <h1 className="text-[32px] font-semibold font-poppins text-textcolor tracking-[0.64px]">
-                        Welcome to Fitpiz
+                        Welcome to Fitpez
                     </h1>
                     <p className="text-[16px] font-medium mb-[29px] text-textgray tracking-[0.32px]">We are happy to see you again, Enter
                         your Email and Password</p>
