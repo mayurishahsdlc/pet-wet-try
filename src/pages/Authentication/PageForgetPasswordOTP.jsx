@@ -94,7 +94,9 @@ const PageForgetPasswordOTP = () => {
 
     setLoading(true);
     try {
-      const response = await apiPOST(`/v1/auth/signup/verify-email?token=${token}`, { otp: otp.join('') });
+      const response = await apiPOST("admin/forget-password-otp", { token, otp: otp.join('') });
+      console.log(response);
+      
       if (response?.status === 200) {
         navigate(`/reset-password/${token}`);
         toast.success("Code Verified Successfully")

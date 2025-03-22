@@ -48,7 +48,7 @@ const PageSignUp = () => {
   };
 
   const checkValidation = (userDetails) => {
-    const { email, password, clinicName, lastName, confirmPassword } =
+    const { email, password, clinicName, confirmPassword } =
       userDetails;
 
     if (!email || !password) {
@@ -64,12 +64,6 @@ const PageSignUp = () => {
         email: false,
         password: false,
       });
-      setLoading(false);
-      return false;
-    }
-    if (!nameRegex.test(lastName)) {
-      setErrorMessage('Enter last name');
-      setErrorState({ clinicName: false, lastName: true });
       setLoading(false);
       return false;
     }
@@ -102,7 +96,6 @@ const PageSignUp = () => {
         email: false,
         confirmPassword: true,
         clinicName: false,
-        lastName: false,
         password: false,
       });
       setLoading(false);
@@ -115,7 +108,6 @@ const PageSignUp = () => {
         email: false,
         confirmPassword: true,
         clinicName: false,
-        lastName: false,
         password: true,
       });
       return false;
@@ -126,7 +118,6 @@ const PageSignUp = () => {
       password: false,
       confirmPassword: false,
       clinicName: false,
-      lastName: false,
     });
     return true;
   };
@@ -138,12 +129,11 @@ const PageSignUp = () => {
       const validated = checkValidation(userDetails);
 
       if (validated) {
-        const response = await apiPOST(`/v1/auth/signup`, {
+        const response = await apiPOST(`/admin/register-admin`, {
           clinicName: userDetails.clinicName,
-          lastName: userDetails.lastName,
           email: userDetails.email,
           password: userDetails.password,
-          cPassword: userDetails.confirmPassword,
+          role: "admin"
         });
 
         const result = response?.data;
@@ -182,7 +172,7 @@ const PageSignUp = () => {
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Create an account
           </h1>
-          <p className="text-[16px] font-medium tracking-[0.32px] text-graylight">Create your account in House Of Companies, it takes less than a
+          <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">Create your account in FitPez, it takes less than a
             minute.</p>
         </div>
         <form onSubmit={handleSubmit}>
