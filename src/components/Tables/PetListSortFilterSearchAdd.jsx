@@ -4,8 +4,10 @@ import filterIcon from "../../images/icon/filter_icon.svg"
 import searchIcon from "../../images/icon/search_icon.svg";
 import plusIcon from "../../images/icon/plus_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
+import { useNavigate } from 'react-router-dom';
 
 const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
+    const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState("");
     const [dateRange, setDateRange] = useState({ start: null, end: null });
     const [selectedTreatment, setSelectedTreatment] = useState("All Treatments");

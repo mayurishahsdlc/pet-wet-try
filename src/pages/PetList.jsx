@@ -2,7 +2,10 @@ import React from 'react'
 import TableProvider from "../components/Tables/TableProvider";
 import PaginationProvider from "../components/Tables/PaginationProvider";
 import PetListSortFilterSearchAdd from "../components/Tables/PetListSortFilterSearchAdd";
+import { useNavigate } from 'react-router-dom';
+
 const PetList = () => {
+    const navigate = useNavigate();
 
     const columnNames = [
         { key: "name", name: "Name", },
@@ -111,7 +114,7 @@ const PetList = () => {
         <div className='px-[30px]'>
             <div>
                 <PetListSortFilterSearchAdd
-                    
+                    onAdd={() => navigate("/pet-patients/add")}
                 />
             </div>
             <div>
