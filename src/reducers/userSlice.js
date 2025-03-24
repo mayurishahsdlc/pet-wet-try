@@ -6,8 +6,15 @@ import { toast } from 'react-toastify';
 export const loginUser = createAsyncThunk(
   'user/loginUser',
   async (userDetails, { rejectWithValue }) => {
+    
+    const role = userDetails?.role;
+    const validRoles = ["admin", "vet", "nurse"];
+
+    if (!validRoles.includes(role)) {
+      return rejectWithValue("Invalid role provided.");
+    }
     try {
-      const response = await apiPOST(`/admin/login`, userDetails);
+      const response = await apiPOST(`/${role}/login`, userDetails);
       const result = response?.data;
       if (result?.code === 200) {
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
@@ -28,16 +35,16 @@ export const addUserAction = createAsyncThunk(
   'user/addUser',
   async (token, { rejectWithValue }) => {
     console.log("GETcUURENT USER");
-    
+
     try {
-      const response = await axiosApi.get(`/auth/get-current-user`, {token:token})
-      if(response?.data.data) {
+      const response = await axiosApi.get(`/auth/get-current-user`, { token: token })
+      if (response?.data.data) {
         let userData = response.data.data.userData
         console.log("userData", userData);
         return userData
       }
     } catch (error) {
-      
+
     }
   }
 );
@@ -56,9 +63,9 @@ export const userSlice = createSlice({
       localStorage.removeItem('refreshToken');
       window.location.reload();
     },
-    addUserAction : (state) => {
-      console.log("action",action);
-      
+    addUserAction: (state) => {
+      console.log("action", action);
+
       state.user = action.payload;
     }
 

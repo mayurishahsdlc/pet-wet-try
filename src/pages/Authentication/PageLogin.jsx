@@ -21,7 +21,7 @@ const PageLogin = ({mode}) => {
     const [userDetails, setUserDetails] = useState({
         email: '',
         password: '',
-        role: "admin"
+        role: mode || "admin"
     });
     const [errorState, setErrorState] = useState({
         email: false,
@@ -165,11 +165,11 @@ const PageLogin = ({mode}) => {
                     </button>
                     {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
                 </form>
-                <div className="mt-[31px]">
+                {/* <div className="mt-[31px]">
                     <span className="text-[14px] font-medium text-textgray">
                         Don't have an account ? <a href="#" className="text-secondary" onClick={(e) => {e.preventDefault();navigate("/signup")}}>Create an account</a>
                     </span>
-                </div>
+                </div> */}
             </div>
         </AuthBaseLayout>
     );

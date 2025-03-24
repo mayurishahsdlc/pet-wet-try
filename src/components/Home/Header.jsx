@@ -118,7 +118,7 @@ const Header = () => {
 
         {userData?.role ? (
           <button
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/login/admin')}
             className="bg-[#E5BF00] px-5 sm:px-8 md:px-10 text-black p-1  text-[0.9rem] py-2 rounded-3xl text-xs sm:text-sm font-bold"
           >
             Login

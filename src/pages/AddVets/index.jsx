@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import uploadIcon from "../../images/icon/upload.svg";
 import FileUpload from '../../components/FileUpload/index.jsx';
+import { apiPOST } from '../../utils/apiHelper.js';
+import { toast } from 'react-toastify';
 
 const AddVets = () => {
   const [formData, setFormData] = useState({
-    profilePic:null,
-    name: '',
+    profilePic: null,
+    fullname: '',
     email: '',
-    mobile: '',
+    contactNumber: '',
     address: '',
     specialization: '',
-    workingHours:'',
+    workingHours: '',
     calenderResource: "",
     contractBase: "",
-    individualVetService:"",
-    healthInsurance:"",
+    individualVetService: "",
+    healthInsurance: "",
     birthDate: '',
     license: '',
     division: '',
@@ -26,30 +28,120 @@ const AddVets = () => {
 
   const [errors, setErrors] = useState({});
 
-  const validate = () => {
+  const validateInput = (name, value) => {
+    const rules = {
+      fullname: {
+        regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
+        error: "Name should contain only letters and spaces",
+        required: true
+      },
+      email: {
+        regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // Standard email format
+        error: "Enter a valid email address",
+        required: true
+      },
+      contactNumber: {
+        regex: /^[+]?[\d]{10,15}$/, // 10 to 15 digits, optional leading "+"
+        error: "Contact number must be between 10-15 digits (only numbers and + allowed)",
+        required: true
+      },
+      address: {
+        minLength: 5,
+        error: "Address must be at least 5 characters long",
+        required: true
+      },
+      specialization: {
+        required: true,
+        error: "Specialization is required"
+      },
+      workingHours: {
+        required: true,
+        error: "Working hours are required"
+      },
+      calenderResource: {
+        required: true,
+        error: "Calendar resource is required"
+      },
+      contractBase: {
+        required: true,
+        error: "Contract base is required"
+      },
+      // documents: {
+      //   required: true,
+      //   error: "Upload at least one document"
+      // },
+      license: {
+        regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
+        error: "License should contain only letters, numbers, spaces, or hyphens",
+        required: true
+      },
+      language: {
+        regex: /^[A-Za-z\s,]+$/, // Comma-separated list of languages
+        error: "Enter valid languages separated by commas",
+        required: false
+      }
+    };
 
-    // let newErrors = {};
-    // if (!formData.name) newErrors.name = 'Name is required';
-    // if (!formData.email.includes('@')) newErrors.email = 'Invalid email';
-    // if (!/^\d{10}$/.test(formData.mobile))
-    //   newErrors.mobile = 'Mobile number must be 10 digits';
-    // if (!formData.address) newErrors.address = 'Address is required';
-    // if (!/^\d{5}$/.test(formData.specialization)) newErrors.specialization = 'Specialization is required';
-    // if (!formData.workingHours) newErrors.workingHours = 'Pet name is required';
-    // if (!formData.calenderResource) newErrors.calenderResource = 'Pet type is required';
-    // if (!formData.contractBase) newErrors.contractBase = 'Pet breed is required';
-    // if (!formData.documents)
-    //   newErrors.documents = 'Upload at least one document';
-    // setErrors(newErrors);
-    // return Object.keys(newErrors).length === 0;
+    const rule = rules[name];
+
+    if (rule) {
+      if (rule.required && !value?.trim()) return "This field is required";
+      if (rule.regex && !rule.regex.test(value)) return rule.error;
+      if (rule.minLength && value.length < rule.minLength) return rule.error;
+    }
+
+    return "";
   };
 
-  const handleSubmit = (e) => {
+  const validateForm = () => {
+    let newErrors = {};
+
+    Object.keys(formData).forEach((key) => {
+      const error = validateInput(key, formData[key]);
+      if (error) newErrors[key] = error;
+    });
+
+    setErrors(newErrors);
+    console.log(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+
+    // Validate on change
+    const errorMsg = validateInput(name, value);
+    setErrors((prev) => ({ ...prev, [name]: errorMsg }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validate()) {
-      console.log(formData);
+    console.log("hi");
+
+    try {
+      const isValid = validateForm(); // If validateForm is async
+      console.log(isValid);
+
+      if (!isValid) return;
+
+      const response = await apiPOST('/vet/add-vetDetails', formData);
+      console.log(response);
+
+      if (response.status === 201) {
+        toast.success("Vet added successfully");
+        // refreshFolders();
+        // closeModal();
+      } else {
+        toast.error("Failed to add vet");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      toast.error("Error while saving the vet details!");
     }
   };
+
 
   const styles =
     'w-full py-3 px-[18px] rounded-[10px] bg-white text-textsecondary  border-[1.5px] border-[#F2F2F6]  outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
@@ -60,211 +152,112 @@ const AddVets = () => {
       <div className="p-6 bg-primary pt-0 pb-[22px]">
         <form onSubmit={handleSubmit}>
           <div className="bg-white p-[22px] rounded-[12px]">
-            <div>
-              <div className="grid grid-cols-12 gap-x-8 gap-y-7">
-                <div className="col-span-4">
-                  <FileUpload title="Profile Picture" onFileSelect={(file) => setFormData({ ...formData, profilePic: file })} error={errors['profilePic']} />
-                </div>
-                <div className="col-span-8">
-                  <div className="grid grid-cols-2 gap-x-[20px] gap-y-7">
-                    <div>
-                      <label htmlFor="name" className={labelStyle}>Full Name:</label>
-                      <input
-                        type="text"
-                        name="name"
-                        id="name"
-                        className={styles}
-                        placeholder="Full Name"
-                      />
-                      {errors['name'] && (
-                        <p className="text-red-500">{errors['name']}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="mobile" className={labelStyle}>Contact Number:</label>
-                      <input
-                        type="text"
-                        name="mobile"
-                        id="mobile"
-                        className={styles}
-                        placeholder="Contact Number"
-                      />
-                      {errors['mobile'] && (
-                        <p className="text-red-500">{errors['mobile']}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="email" className={labelStyle}>Email Address:</label>
-                      <input
-                        type="email"
-                        name="email"
-                        id="email"
-                        className={styles}
-                        placeholder="Email Address"
-                      />
-                      {errors['email'] && (
-                        <p className="text-red-500">{errors['email']}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="specialization" className={labelStyle}>Specialization</label>
-                      <input
-                        type="date"
-                        name="specialization"
-                        id="specialization"
-                        className={styles}
-                        placeholder="Specialization"
-                      />
-                      {errors['specialization'] && (
-                        <p className="text-red-500">{errors['specialization']}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="workingHours" className={labelStyle}>General working days/hours</label>
-                      <input
-                        type="text"
-                        name="workingHours"
-                        id="workingHours"
-                        className={styles}
-                        placeholder="General working days/hours"
-                      />
-                      {errors['workingHours'] && (
-                        <p className="text-red-500">{errors['workingHours']}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="calenderResource" className={labelStyle}>Calendar resource(y/n)</label>
-                      <input
-                        type="text"
-                        name="calenderResource"
-                        id="calenderResource"
-                        className={styles}
-                        placeholder="Calendar resource(y/n)"
-                      />
-                      {errors['calenderResource'] && (
-                        <p className="text-red-500">{errors['calenderResource']}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+            <div className="grid grid-cols-12 gap-x-8 gap-y-7">
+              <div className="col-span-4">
+                <FileUpload title="Profile Picture" onFileSelect={(file) => setFormData({ ...formData, profilePic: file })} error={errors.profilePic} />
               </div>
-              <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-[22px]">
-                <div>
-                  <label htmlFor="contractBase" className={labelStyle}>
-                    Contract base
-                  </label>
-                  <input
-                    type="text"
-                    name="contractBase"
-                    id="contractBase"
-                    className={styles}
-                    placeholder="Contract base"
-                  />
-                  {errors['contractBase'] && (
-                    <p className="text-red-500">{errors['contractBase']}</p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="individualVetService" className={labelStyle}>Individual Vet Services</label>
-                  <input
-                    type="text"
-                    name="individualVetService"
-                    id="individualVetService"
-                    className={styles}
-                    placeholder="Individual Vet Services"
-                  />
-                  {errors['individualVetService'] && (
-                    <p className="text-red-500">{errors['individualVetService']}</p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="healthInsurance" className={labelStyle}>Health insurance</label>
-                  <input
-                    type="text"
-                    name="healthInsurance"
-                    id="healthInsurance"
-                    className={styles}
-                    placeholder="Health insurance"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="birthDate" className={labelStyle}>Birthday</label>
-                  <input
-                    type="date"
-                    name="birthDate"
-                    id="birthDate"
-                    className={styles}
-                    placeholder="Birthday"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="license" className={labelStyle}>Licensure (State/Country & License Number)</label>
-                  <input
-                    type="text"
-                    name="license"
-                    id="license"
-                    className={styles}
-                    placeholder="Licensure (State/Country & License Number)"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="division" className={labelStyle}>Divisions</label>
-                  <input
-                    type="text"
-                    name="division"
-                    id="division"
-                    className={styles}
-                    placeholder="Divisions"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-12 gap-x-8 gap-y-7">
-                <div className="col-span-8">
-                  <div>
-                    <label htmlFor="address" className={labelStyle}>Address</label>
+              <div className="col-span-8 grid grid-cols-2 gap-x-[20px] gap-y-7">
+                {[
+                  { name: "fullname", label: "Full Name", type: "text" },
+                  { name: "contactNumber", label: "Contact Number", type: "text" },
+                  { name: "email", label: "Email Address", type: "email" },
+                  { name: "specialization", label: "Specialization", type: "text" },
+                  { name: "workingHours", label: "General working days/hours", type: "text" },
+                  { name: "calenderResource", label: "Calendar resource (y/n)", type: "text" }
+                ].map(({ name, label, type }) => (
+                  <div key={name}>
+                    <label htmlFor={name} className={labelStyle}>{label}:</label>
                     <input
-                      type="text"
-                      name="address"
-                      id="address"
+                      type={type}
+                      name={name}
+                      id={name}
                       className={styles}
-                      placeholder="Address"
+                      placeholder={label}
+                      value={formData[name]}
+                      onChange={handleChange}
                     />
+                    {errors[name] && <p className="text-red-500 text-sm mt-1">{errors[name]}</p>}
                   </div>
-                </div>
-                <div className="col-span-4">
-                  <div>
-                    <label htmlFor="language" className={labelStyle}>Language</label>
-                    <input
-                      type="text"
-                      name="language"
-                      id="language"
-                      className={styles}
-                      placeholder="Language"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
-                <div className="col-span-3">
-                  <FileUpload title="Upload Certification" onFileSelect={(file) => setFormData({ ...formData, certificationDocument: file })} error={errors['certificationDocument']} />
-                </div>
-                <div className="col-span-3">
-                  <FileUpload title="Upload Documents" onFileSelect={(file) => setFormData({ ...formData, documents: file })} error={errors['documents']} />
-                </div>
-              </div>
-              <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
-                <div className="col-span-8">
-                  <label htmlFor="language" className={labelStyle}>Notes</label>
-                  <textarea
-                    name="note"
-                    id="note"
-                    className={`${styles} h-30`}
-                    placeholder="Enter Notes"
-                  />
-                </div>
+                ))}
               </div>
             </div>
-            <div className="pr-16 flex items-center justify-end mt-[40px]">
+
+            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-[22px]">
+              {[
+                { name: "contractBase", label: "Contract Base" },
+                { name: "individualVetService", label: "Individual Vet Services" },
+                { name: "healthInsurance", label: "Health Insurance" },
+                { name: "birthDate", label: "Birthday", type: "date" },
+                { name: "license", label: "Licensure (State/Country & License Number)" },
+                { name: "division", label: "Divisions" }
+              ].map(({ name, label, type }) => (
+                <div key={name}>
+                  <label htmlFor={name} className={labelStyle}>{label}:</label>
+                  <input
+                    type={type || "text"}
+                    name={name}
+                    id={name}
+                    className={styles}
+                    placeholder={label}
+                    value={formData[name]}
+                    onChange={handleChange}
+                  />
+                  {errors[name] && <p className="text-red-500 text-sm mt-1">{errors[name]}</p>}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
+              <div className="col-span-8">
+                <label htmlFor="address" className={labelStyle}>Address:</label>
+                <input
+                  type="text"
+                  name="address"
+                  id="address"
+                  className={styles}
+                  placeholder="Address"
+                  value={formData.address}
+                  onChange={handleChange}
+                />
+                {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
+              </div>
+              <div className="col-span-4">
+                <label htmlFor="language" className={labelStyle}>Language:</label>
+                <input
+                  type="text"
+                  name="language"
+                  id="language"
+                  className={styles}
+                  placeholder="Language"
+                  value={formData.language}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-4">
+              <div className="col-span-4">
+                <FileUpload title="Upload Certification" onFileSelect={(file) => setFormData({ ...formData, certificationDocument: file })} error={errors.certificationDocument} />
+              </div>
+              <div className="col-span-4">
+                <FileUpload title="Upload Documents" onFileSelect={(file) => setFormData({ ...formData, documents: file })} error={errors.documents} />
+              </div>
+            </div>
+            <div className="grid grid-cols-12 mt-4">
+              <div className="col-span-8">
+                <label htmlFor="notes" className={labelStyle}>Notes:</label>
+                <textarea
+                  type="textarea"
+                  name="notes"
+                  id="notes"
+                  className={styles}
+                  placeholder="Notes"
+                  value={formData.notes}
+                  onChange={handleChange}
+                />
+                {errors.notes && <p className="text-red-500 text-sm mt-1">{errors.notes}</p>}
+              </div>
+            </div>
+            <div className="pr-16 flex items-center justify-end mt-[20px]">
               <button type="submit" className="py-[12px] px-[90px] bg-secondary text-white text-[18px] font-medium rounded-[12px]">Add</button>
             </div>
           </div>

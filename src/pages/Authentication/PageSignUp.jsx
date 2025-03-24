@@ -142,7 +142,7 @@ const PageSignUp = () => {
         if (result?.status) {
           // localStorage.setItem('accesstoken', result.data.tokens.access.token);
           // localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
-          navigate('/login');
+          navigate('/login/admin');
           toast.success('Signup Successful');
         } else {
           toast.error(result?.message || 'Failed to Signup');

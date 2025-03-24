@@ -8,7 +8,7 @@ const BackToLogin = ({ text = "Already have an account?" }) => {
     <div className="mt-8 text-center text-sm font-medium text-textgray">
       {text}
       <span
-        onClick={() => navigate("/login")}
+        onClick={() => navigate("/login/admin")}
         className="text-secondary cursor-pointer ml-1"
       >
         Sign In
