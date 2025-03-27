@@ -27,7 +27,7 @@ pipeline {
                 sh '''
                     #!/bin/bash
                     npm run build
-                    pm2 restart static-page-server-6004 && pm2 save
+                
                 '''
             }
         }
