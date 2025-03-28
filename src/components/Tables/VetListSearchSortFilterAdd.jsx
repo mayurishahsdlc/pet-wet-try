@@ -11,6 +11,7 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [showRoleDropdown, setShowRoleDropdown] = useState(false);
     const [showCalendar, setShowCalendar] = useState(false);
+    const [showAddOptions, setShowAddOptions] = useState(false);
 
     const roles = ["Vet", "Nurse"];
 
@@ -110,11 +111,21 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                 {/* Add Employee Button */}
                 <button
                     className="ml-auto flex items-center gap-2 text-sm px-4 py-2 bg-buttonPrimary  text-white rounded-xl"
-                    onClick={handleAdd}
+                    // onClick={handleAdd} 
+                    onClick={setShowAddOptions(true)}
                 >
                     <img src={plusIcon} alt="Plus Icon" />
                     Add Employee
                 </button>
+                {
+                    showAddOptions &&
+                    <div className="bg-white shadow-lg">
+                        <button className="border border-bottom rounded-lg">Add Vet
+                        </button>
+                        <button>Add Nurse
+                        </button>
+                    </div>
+                }
             </div>
         </div>
     );

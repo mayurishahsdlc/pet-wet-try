@@ -4,8 +4,8 @@ import { toast } from 'react-toastify';
 
 // const baseURL = import.meta.env.VITE_API_URL;
 
-const baseURL = "http://89.116.121.48:3008/v1" //pet vet staging server
-// const baseURL = "http://localhost:3001/v1" //pet vet staging server
+// const baseURL = "http://89.116.121.48:3008/v1" //pet vet staging server
+const baseURL = "http://localhost:3001/v1" //pet vet local server
 
 const axiosApi = axios.create({
   baseURL,
@@ -47,7 +47,7 @@ privateAxios.interceptors.response.use(
           // alert("Your login session has expired. Please log in again.")
           toast.error("Your login session has expired. Please log in again.")
           setTimeout(() => {
-            window.location.href = '/login';
+            window.location.href = '/';
           }, 3000);
       }
     }

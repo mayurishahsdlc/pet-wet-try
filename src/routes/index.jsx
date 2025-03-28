@@ -112,17 +112,17 @@ const userProtectedRoutes = [
 const publicRoutes = [
   {
     path: '/login/admin',
-    component: <PageLogin mode="admin" />,
+    component: <PageLogin/>,
     title: 'Sign in | Pet Vet',
   },
   {
-    path: '/login',
-    component: <PageLogin mode="vet" />,
+    path: '/login/vet',
+    component: <PageLogin/>,
     title: 'Sign in | Pet Vet',
   },
   {
-    path: '/',
-    component: <PageLogin mode="nurse" />,
+    path: '/login/nurse',
+    component: <PageLogin/>,
     title: 'Sign in | Pet Vet',
   },
   {

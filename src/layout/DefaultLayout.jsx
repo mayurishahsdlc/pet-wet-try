@@ -4,7 +4,7 @@ import Sidebar from '../components/Sidebar/index';
 import Header from '../components/Header/index.jsx';
 
 const EXCLUDED_PATHS = [
-  "/", "/login", "/login/admin", "/signup", "/admin-login", "/forget-password",
+  "/", "/login", "/login/admin", "/login/vet", "/login/nurse", "/signup", "/admin-login", "/forget-password",
   "/forget-password-email", "/forget-password-otp", "/reset-password"
 ];
 

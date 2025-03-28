@@ -1,17 +1,31 @@
-// PageLogin.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import { loginUser } from '../../reducers/userSlice';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
-// import googleLogo from '../../images/logo/google-logo.svg';
-// import linkedinLogo from '../../images/logo/linkedin-logo.svg';
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
 import adminIcon from '../../images/authentication/adminIcon.svg'
 
-const PageLogin = ({ mode }) => {
-    const [role, setRole] = useState(mode);
+const PageLogin = () => {
+    const { pathname } = useLocation();
+    const validRoles = ["admin", "vet", "nurse"];
+
+    const extractedRole = pathname.split("/login/")[1] || "";
+    const [role, setRole] = useState(validRoles.includes(extractedRole) ? extractedRole : "");
+
+    useEffect(() => {
+        const updatedRole = pathname.split("/login/")[1] || "";
+        if (validRoles.includes(updatedRole)) {
+            setRole(updatedRole);
+            setUserDetails((prevDetails) => ({
+                ...prevDetails,
+                role: updatedRole
+            }));
+            
+        }
+    }, [pathname]);
+
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
@@ -21,8 +35,9 @@ const PageLogin = ({ mode }) => {
     const [userDetails, setUserDetails] = useState({
         email: '',
         password: '',
-        role: mode || "admin"
+        role: role
     });
+
     const [errorState, setErrorState] = useState({
         email: false,
         password: false,
@@ -51,17 +66,28 @@ const PageLogin = ({ mode }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         const validated = checkValidation(userDetails);
+
         if (validated) {
             try {
-                await dispatch(loginUser(userDetails)).unwrap();
-                navigate('/dashboard');
-                toast.success('Sign In Successful');
+                const response = await dispatch(loginUser({ userDetails })).unwrap();
+
+                if (response.status === "success") {
+                    navigate('/dashboard');
+                    toast.success('Sign In Successful');
+                } else if (response.status === "otp_required") {
+                    navigate(`/verify-email-registration/${response.token}`, {
+                        state: { email: response.email },
+                    });
+                }
             } catch (errorMessage) {
                 console.error(errorMessage);
                 toast.error(errorMessage || 'Failed to Sign In');
             }
+        } else {
+            toast.error('Invalid Role');
         }
     };
+
 
     useEffect(() => {
         const accessToken = localStorage.getItem('accesstoken');
@@ -79,7 +105,7 @@ const PageLogin = ({ mode }) => {
                     </h1>
                     <p className="text-[16px] font-medium mb-[29px] text-textgray tracking-[0.32px]">We are happy to see you again, Enter
                         your Email and Password</p>
-                    {mode !== "admin" ? (
+                    {role !== "admin" ? (
                         <>
                             <div className="relative flex items-center justify-center w-full pb-[45px] pt-[35px]">
                                 <button
@@ -87,7 +113,10 @@ const PageLogin = ({ mode }) => {
                                         ? "bg-secondary text-white z-10"
                                         : "text-textTertiary z-0 bg-primary"
                                         }`}
-                                    onClick={() => setRole("vet")}
+                                    onClick={() => {
+                                        setRole("vet")
+                                        navigate("/login/vet")
+                                    }}
                                 >
                                     Veterinarian
                                 </button>
@@ -96,7 +125,10 @@ const PageLogin = ({ mode }) => {
                                         ? "bg-secondary text-white z-10"
                                         : "text-textTertiary z-0 bg-primary"
                                         }`}
-                                    onClick={() => setRole("nurse")}
+                                    onClick={() => {
+                                        setRole("nurse")
+                                        navigate("/login/nurse")
+                                    }}
                                 >
                                     Nurse
                                 </button>
@@ -163,12 +195,30 @@ const PageLogin = ({ mode }) => {
                     </button>
                     {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
                 </form>
-                <div className="mt-[31px]">
+                <div className="mt-[31px] flex flex-col items-center">
                     {
-                        userDetails?.role === "admin" &&
-                        <span className="text-[14px] font-medium text-textgray">
+                        role === "admin" &&
+                        <div className="text-lg font-medium text-textgray">
+                            Login as an <a href="#" className="text-secondary" onClick={(e) => { e.preventDefault(); navigate("/login/vet") }}>Employee</a>
+                        </div>
+                    }
+                    {
+                        role === "vet" &&
+                        <div className="text-lg font-medium text-textgray">
+                            Login as an <a href="#" className="text-secondary" onClick={(e) => { e.preventDefault(); navigate("/login/admin") }}>Admin</a>
+                        </div>
+                    }
+                    {
+                        role === "nurse" &&
+                        <div className="text-lg font-medium text-textgray">
+                            Login as an <a href="#" className="text-secondary" onClick={(e) => { e.preventDefault(); navigate("/login/admin") }}>Admin</a>
+                        </div>
+                    }
+                    {
+                        role === "admin" &&
+                        <div className="mt-4 font-medium text-textgray">
                             Don't have an account ? <a href="#" className="text-secondary" onClick={(e) => { e.preventDefault(); navigate("/signup") }}>Create an account</a>
-                        </span>
+                        </div>
                     }
                 </div>
             </div>

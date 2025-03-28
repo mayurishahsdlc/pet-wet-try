@@ -19,7 +19,8 @@ const VerifyEmailRegistration = () => {
     const { token } = useParams();
     const { email } = location.state || {};
     const dispatch = useDispatch();
-
+    console.log("dfoisdfudsoifudsoi");
+    
     useEffect(() => {
         if (timer > 0) {
             const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
