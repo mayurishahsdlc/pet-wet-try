@@ -18,8 +18,8 @@ const FileUpload = ({ title, onFileSelect, error }) => {
 
   return (
     <div>
-      <h2 className="text-[18px] text-black font-medium">{title}</h2>
-      <label className="mt-[5px] p-[12px] relative flex flex-col items-center justify-center w-full h-64 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
+      <h2 className="text-sm text-black font-medium">{title}</h2>
+      <label className="mt-[5px] p-[12px] relative flex flex-col items-center justify-center w-full h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
         <input
           type="file"
           accept="image/*"

@@ -111,7 +111,7 @@ const PetList = () => {
     ]
 
     return (
-        <div className='px-[30px]'>
+        <div className='px-[20px]'>
             <div>
                 <PetListSortFilterSearchAdd
                     onAdd={() => navigate("/pet-patients/add")}

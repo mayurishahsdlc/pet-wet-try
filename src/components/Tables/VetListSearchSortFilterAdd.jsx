@@ -13,7 +13,7 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
     const [showCalendar, setShowCalendar] = useState(false);
     const [showAddOptions, setShowAddOptions] = useState(false);
 
-    const roles = ["Vet", "Nurse"];
+    const roles = ["All", "Vet", "Nurse"];
 
     const handleSearch = (e) => {
         setSearchQuery(e.target.value);
@@ -49,7 +49,7 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                 {/* Birthday Search */}
                 <div className="relative">
                     <button
-                        className="flex items-center text-sm  gap-2 px-4 py-2 rounded-xl text-textsecondary bg-white "
+                        className="flex items-center text-xs  gap-2 px-4 py-2 rounded-xl text-textsecondary bg-white "
                         onClick={() => setShowCalendar(!showCalendar)}
                     >
                         <img src={calendarIcon} alt="Calendar Icon" />
@@ -58,7 +58,7 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                     {showCalendar && (
                         <input
                             type="date"
-                            className="absolute z-30 mt-2 p-2 border rounded-md shadow bg-white"
+                            className="absolute z-30 mt-2 p-2 text-xs border rounded-md shadow bg-white"
                             onChange={(e) => {
                                 setBirthday(e.target.value);
                                 setShowCalendar(false);
@@ -71,19 +71,19 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                 {/* Role Filter */}
                 <div className="relative">
                     <button
-                        className="flex items-center gap-2 text-sm  px-4 py-2 border rounded-xl text-textsecondary bg-white "
+                        className="flex items-center gap-2 text-xs  px-4 py-2 border rounded-xl text-textsecondary bg-white "
                         onClick={() => setShowRoleDropdown(!showRoleDropdown)}
                     >
-                        <img src={filterIcon} alt="Filter Icon" />
+                        <img src={filterIcon} alt="Filter Icon" className="w-3"/>
                         {role || "Role"}
-                        <img src={arrowDown} alt="arrowDown" />
+                        <img src={arrowDown} alt="arrowDown" className="w-3" />
                     </button>
                     {showRoleDropdown && (
                         <ul className="absolute mt-2 w-32 z-30 bg-white border rounded-lg shadow-md">
                             {roles.map((r) => (
                                 <li
                                     key={r}
-                                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                    className="px-4 py-2 text-xs hover:bg-gray-100 cursor-pointer"
                                     onClick={() => handleFilter(r)}
                                 >
                                     {r}
@@ -98,11 +98,11 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
 
                 {/* Search Input */}
                 <div className="relative flex items-center bg-white rounded-xl w-60">
-                    <img src={searchIcon} alt="Search Icon" className="pl-3" />
+                    <img src={searchIcon} alt="Search Icon" className="pl-3 w-7" />
                     <input
                         type="text"
                         placeholder="Search Anything"
-                        className="pl-3 pr-3 py-2 w-full text-sm rounded-xl outline-none"
+                        className="pl-3 pr-3 py-2 w-full text-xs rounded-xl outline-none"
                         value={searchQuery}
                         onChange={handleSearch}
                     />
@@ -110,20 +110,19 @@ const VetListSearchSortFilterAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
 
                 {/* Add Employee Button */}
                 <button
-                    className="ml-auto flex items-center gap-2 text-sm px-4 py-2 bg-buttonPrimary  text-white rounded-xl"
+                    className="ml-auto flex items-center gap-2 text-xs px-4 py-2 bg-buttonPrimary  text-white rounded-xl"
                     // onClick={handleAdd} 
-                    onClick={setShowAddOptions(true)}
+                    onClick={() => setShowAddOptions(!showAddOptions)}
                 >
-                    <img src={plusIcon} alt="Plus Icon" />
+                    <img src={plusIcon} alt="Plus Icon" className="w-3" />
                     Add Employee
                 </button>
                 {
                     showAddOptions &&
-                    <div className="bg-white shadow-lg">
-                        <button className="border border-bottom rounded-lg">Add Vet
-                        </button>
-                        <button>Add Nurse
-                        </button>
+                    <div className="absolute right-5 top-29 z-30 flex flex-col text-xs items-left bg-white shadow-lg rounded-lg">
+                        <button className=" px-10 py-2 text-left rounded-lg" onClick={handleAdd} >Add Vet</button>
+                        <hr />
+                        <button className=" px-10 py-2  text-left rounded-lg">Add Nurse</button>
                     </div>
                 }
             </div>

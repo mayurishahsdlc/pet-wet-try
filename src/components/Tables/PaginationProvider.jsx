@@ -23,7 +23,7 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName =
   return (
     <div className="flex justify-between items-center mt-4">
       <div>
-        <span className="text-textsecondary">Showing 10 entries</span>
+        <span className="text-textsecondary text-sm">Showing 10 entries</span>
       </div>
       <div className={`flex justify-end items-center space-x-2 ${tableName === "connectionRequests" ? "right-100" : "right-6"}`}>
         {/* Previous button */}
@@ -45,7 +45,7 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName =
             <button
               key={num}
               onClick={() => onPageChange(num)}
-              className={`px-3 py-1 rounded font-medium ${currentPage === num ? "bg-secondary2 text-white" : "bg-white border border-borderColor"
+              className={`px-3 py-1 rounded text-sm font-medium ${currentPage === num ? "bg-secondary2 text-white" : "bg-white border border-borderColor"
                 }`}
             >
               {num}

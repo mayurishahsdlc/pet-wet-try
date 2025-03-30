@@ -20,12 +20,12 @@ export let services = [
 }));
 
 export const ServiceCard = ({ title, duration, description, icon }) => (
-  <div className="flex items-center gap-4 pt-[9px] pl-[13px] pb-[13px] pr-9 bg-bg2 rounded-[10px] shadow-sm">
-    <img src={icon} alt={title} />
+  <div className="flex items-center gap-4 py-2 px-3 bg-bg2 rounded-[10px] shadow-sm">
+    <img src={icon} alt={title} className='w-9' />
     <div>
-      <h3 className="text-[16px] leading-[20px] font-medium">{title}</h3>
-      <p className="text-[10px] leading-[20px] font-medium">{duration}</p>
-      <p className="text-[11px] leading-[15px] font-medium mt-[8px]">{description}</p>
+      <h3 className="text-sm font-medium">{title}</h3>
+      <p className="text-[0.6rem] mt-1 font-medium">{duration}</p>
+      <p className="text-xs mt-2">{description}</p>
     </div>
   </div>
 );
@@ -68,27 +68,27 @@ const ClinicService = () => {
 
 
   return (
-    <div className="mt-7">
+    <div className="mt-6">
       <div className="flex justify-between mb-4">
         <div>
-          <h2 className="text-[20px] font-medium mb-[7px]">Services</h2>
-          <p className="text-textColor2 text-[16px] font-normal">Select your Services</p>
+          <h2 className="font-medium mb-[7px]">Services</h2>
+          <p className="text-textColor2 text-sm">Select your Services</p>
         </div>
         <div>
-          <button onClick={handleAddService} className="px-6 py-3 bg-secondary text-white text-[16px] font-medium rounded-[12px]">
+          <button onClick={handleAddService} className="px-8 py-2 bg-secondary text-white text-sm font-medium rounded-xl">
             Add Services
           </button>
         </div>
 
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
         {data.map((service, index) => (
           <ServiceCard key={index} {...service} />
         ))}
       </div>
       {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-9999">
           <div className="bg-white p-6 rounded-lg w-96">
             <h2 className="text-lg font-bold mb-4">Add New Service</h2>
             <form onSubmit={handleSubmit}>

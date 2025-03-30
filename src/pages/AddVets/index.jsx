@@ -45,6 +45,8 @@ const AddVets = () => {
 
   const [loading, setLoading] = useState(false);
 
+  const [buttonDisabled, setButtonDisabled] = useState(false);
+
   const [errors, setErrors] = useState({});
 
   const validateInput = (name, value) => {
@@ -141,14 +143,16 @@ const AddVets = () => {
     e.preventDefault();
     try {
       setLoading(true)
+      setButtonDisabled(true)
       const isValid = validateForm();
 
-      if (!isValid) return;
+      if (!isValid) return toast.error("Please fill mandatory fields !");;
 
       const response = await apiPOST('/vet/add-vetDetails', formData);
 
       if (response.status === 201) {
         toast.success("Vet added successfully");
+        setFormData(initialFormData);
       } else {
         toast.error( response?.data?.data||"Failed to add vet");
       }
@@ -156,9 +160,10 @@ const AddVets = () => {
       console.error("Error:", error);
       toast.error("Error while saving the vet details!");
     } finally {
-      setFormData(initialFormData);
+      
       setErrors({});
       setLoading(false);
+      setButtonDisabled(false)
     }
   };
 
@@ -200,8 +205,8 @@ const AddVets = () => {
 
 
   const styles =
-    'w-full py-3 px-[18px] rounded-[10px] bg-white text-textsecondary  border-[1.5px] border-[#F2F2F6]  outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
-  const labelStyle = "text-[18px] text-black font-medium";
+    'w-full py-2 px-2 rounded-[10px] bg-white text-textsecondary text-sm border-[1.5px] border-[#F2F2F6]  outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
+  const labelStyle = "text-sm text-black font-medium";
 
   return (
     <>
@@ -212,15 +217,15 @@ const AddVets = () => {
               <div className="col-span-4">
                 <FileUpload title="Profile Picture" onFileSelect={(file) => setFormData({ ...formData, profilePic: file })} error={errors.profilePic} />
               </div>
-              <div className="col-span-8 grid grid-cols-2 gap-x-[20px] gap-y-7">
+              <div className="col-span-8 grid grid-cols-2 gap-x-6">
                 {[
-                  { name: "fullname", label: "Full Name", type: "text" },
-                  { name: "contactNumber", label: "Contact Number", type: "text" },
-                  { name: "email", label: "Email Address", type: "email" },
-                  { name: "specialization", label: "Specialization", type: "text" },
-                  { name: "language", label: "Language", type: "text" },
+                  { name: "fullname", label: "Full Name", type: "text", required: true},
+                  { name: "contactNumber", label: "Contact Number", type: "text" , required: true},
+                  { name: "email", label: "Email Address", type: "email", required: true },
+                  { name: "specialization", label: "Specialization", type: "text" , required: true},
+                  { name: "language", label: "Language", type: "text" , required: true},
                   { name: "calenderResource", label: "Calendar Resource (y/n)", type: "checkbox" }, // Added checkbox
-                ].map(({ name, label, type }) => (
+                ].map(({ name, label, type, required }) => (
                   <div key={name}>
                     <label htmlFor={name} className={labelStyle}>{label}:</label>
                     {type === "checkbox" ? (
@@ -228,7 +233,7 @@ const AddVets = () => {
                         type="checkbox"
                         name={name}
                         id={name}
-                        className="mt-12 ml-4"
+                        className="mt-9 ml-4"
                         checked={formData[name] || false}
                         onChange={(e) => setFormData({ ...formData, [name]: e.target.checked })}
                       />
@@ -237,39 +242,41 @@ const AddVets = () => {
                         type={type}
                         name={name}
                         id={name}
+                        required={required || false}
                         className={styles}
                         placeholder={label}
                         value={formData[name]}
                         onChange={handleChange}
                       />
                     )}
-                    {errors[name] && <p className="text-red-500 text-sm mt-1">{errors[name]}</p>}
+                    {errors[name] && <p className="text-red-500 text-xs mt-1">{errors[name]}</p>}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-[22px]">
+            <div className="grid grid-cols-3 gap-x-6 gap-y-4 mt-[22px]">
               {[
-                { name: "contractBase", label: "Contract Base" },
+                { name: "contractBase", label: "Contract Base" , required: true},
                 { name: "individualVetService", label: "Individual Vet Services" },
                 { name: "healthInsurance", label: "Health Insurance" },
-                { name: "birthDate", label: "Birthday", type: "date" },
-                { name: "licensureDetails", label: "Licensure (State/Country & License Number)" },
+                { name: "birthDate", label: "Birthday", type: "date", required: true },
+                { name: "licensureDetails", label: "Licensure (State/Country & License Number)", required: true },
                 { name: "divisions", label: "Divisions" }
-              ].map(({ name, label, type }) => (
+              ].map(({ name, label, type, required }) => (
                 <div key={name}>
                   <label htmlFor={name} className={labelStyle}>{label}:</label>
                   <input
                     type={type || "text"}
                     name={name}
                     id={name}
+                    required={required || false}
                     className={styles}
                     placeholder={label}
                     value={formData[name]}
                     onChange={handleChange}
                   />
-                  {errors[name] && <p className="text-red-500 text-sm mt-1">{errors[name]}</p>}
+                  {errors[name] && <p className="text-red-500 text-xs mt-1">{errors[name]}</p>}
                 </div>
               ))}
             </div>
@@ -279,21 +286,23 @@ const AddVets = () => {
                 <FileUpload title="Upload Documents" onFileSelect={(file) => setFormData({ ...formData, documents: file })} error={errors.documents} />
               </div>
               <div className="col-span-4">
-                <label htmlFor="workingDays" className="block font-medium mb-1">General Working Days:</label>
+                <label htmlFor="workingDays" className="block font-medium text-sm mb-2">General Working Days:</label>
                 <Select
                   id="workingDays"
                   options={weekDays}
                   isMulti
-                  className="w-full z-10"
+                  required={true}
+                  className="w-full z-10 text-sm"
                   classNamePrefix="react-select"
                   value={weekDays.filter(day => formData.workingDaysHours.days.includes(day.value))}
                   onChange={handleWeekdayChange}
                 />
-                <label className="block font-medium mt-4">Working Hours:</label>
-                <div className="flex gap-2 mt-2">
+                <label className="block font-medium text-sm mt-4">Working Hours:</label>
+                <div className="flex gap-2 mt-4">
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <TimePicker
                       label="Start Time"
+                      className='text-sm'
                       value={formData.workingDaysHours.hours.start ? dayjs(formData.workingDaysHours.hours.start) : null}
                       onChange={(newValue) => handleTimeChange("start", newValue)}
                       ampm={new Intl.DateTimeFormat().resolvedOptions().hourCycle === "h12"}
@@ -301,6 +310,7 @@ const AddVets = () => {
                     />
                     <TimePicker
                       label="End Time"
+                      className='text-sm'
                       value={formData.workingDaysHours.hours.end ? dayjs(formData.workingDaysHours.hours.end) : null}
                       onChange={(newValue) => handleTimeChange("end", newValue)}
                       ampm={new Intl.DateTimeFormat().resolvedOptions().hourCycle === "h12"}
@@ -314,13 +324,14 @@ const AddVets = () => {
                 <input
                   type="text"
                   name="address"
+                  required={true}
                   id="address"
                   className={styles}
                   placeholder="Address"
                   value={formData.address}
                   onChange={handleChange}
                 />
-                {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
+                {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
               </div>
             </div>
             <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-4">
@@ -335,13 +346,14 @@ const AddVets = () => {
                   value={formData.notes}
                   onChange={handleChange}
                 />
-                {errors.notes && <p className="text-red-500 text-sm mt-1">{errors.notes}</p>}
+                {errors.notes && <p className="text-red-500 text-xs mt-1">{errors.notes}</p>}
               </div>
             </div>
             <div className="pr-16 flex items-center justify-end mt-[20px]">
               <button
                 type="submit"
-                className={`py-[12px] px-16 flex items-center gap-3 bg-secondary text-white text-[18px] font-medium opacity-80 hover:opacity-100 rounded-[12px] ${loading ? "opacity-80" : ""}`}>
+                disabled={buttonDisabled}
+                className={`py-3 px-12 flex text-sm items-center gap-3 bg-secondary text-white text-[18px] font-medium opacity-80 hover:opacity-100 rounded-[12px] ${loading ? "opacity-80" : ""}`}>
                 <span>
                   Add
                 </span>

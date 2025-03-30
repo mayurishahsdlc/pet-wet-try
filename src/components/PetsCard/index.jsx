@@ -1,22 +1,30 @@
 import marginIcon from "../../images/icon/margin.svg";
 import pawAppointment from "../../images/icon/pawappoint.svg";
+import optionsVertical from "../../images/icon/options_vertical.svg";
 
 const PetsCard = () => {
   return (
     <>
-      <div className="bg-white p-4 rounded-[12px] shadow-md border">
-        <h3 className="text-[14px] font-semibold leading-[15px] flex items-center gap-1 text-[#4C4D51] mb-[17px] font-poppins">
-          <span><img src={pawAppointment} alt="pet appointment icon"/></span> Total Pets
-        </h3>
-        <div className="flex items-center justify-between ">
-          <div>
-            <p className="text-3xl font-bold mt-2 mb-2">965</p>
-            <p className="text-gray-500 text-sm">56 More than Yesterday</p>
+      <div className="bg-white p-3 rounded-[12px] border">
+        <h3 className="text-sm font-semibold leading-[15px] text-[#4C4D51] mb-[17px] font-poppins">
+          <div className="flex justify-between items-center">
+            <div className="flex gap-2">
+              <img src={pawAppointment} alt="pet appointment icon" />
+              <span>
+                Total Pets
+              </span>
+            </div>
+            <img src={optionsVertical} alt="" className="cursor-pointer" />
           </div>
-
-          <span className="bg-secondary text-black text-xs px-[8px] py-[6px] rounded-[5px] flex gap-2 font-semibold">
-             <img src={marginIcon} alt="margin icon" className="text-opacity-65"/> +2.14%
-          </span>
+        </h3>
+        <div className="flex flex-col">
+          <div className="flex justify-between items-center">
+            <p className="text-2xl font-medium mt-2 mb-2">965</p>
+            <div className="bg-[#30D5C899] text-black text-xs pl-[8px] pr-3 py-1 rounded-md flex gap-2 font-semibold">
+              <img src={marginIcon} alt="margin icon" className="w-4 text-opacity-65" /> +2.14%
+            </div>
+          </div>
+          <p className="text-[#969799] text-xs">56 More than Yesterday</p>
         </div>
       </div>
     </>

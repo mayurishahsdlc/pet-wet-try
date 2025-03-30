@@ -1,10 +1,25 @@
 import React, { useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { RxDashboard } from 'react-icons/rx';
-import { IoPawOutline, IoSettingsOutline } from 'react-icons/io5';
 import { motion } from 'framer-motion';
 import { ToggleMenuIcon } from '../../images/icon/Icon.jsx';
 import logoInside from '../../images/icon/logo_internal.svg';
+import dashboardWhite from '../../images/sidebarIcons/dashboard_white.svg';
+import dashboardDark from '../../images/sidebarIcons/dashboard_dark.svg';
+import appointmentsWhite from '../../images/sidebarIcons/appointments_white.svg';
+import appointmentsDark from '../../images/sidebarIcons/appointments_dark.svg';
+import petPatientsWhite from '../../images/sidebarIcons/petPatients_white.svg';
+import petPateintsDark from '../../images/sidebarIcons/petPatients_dark.svg';
+import vetsWhite from '../../images/sidebarIcons/vets_white.svg';
+import vetsDark from '../../images/sidebarIcons/vets_dark.svg';
+import scheduleWhite from '../../images/sidebarIcons/schedule_white.svg';
+import scheduleDark from '../../images/sidebarIcons/schedule_dark.svg';
+import clinicProfileWhite from '../../images/sidebarIcons/clinicProfile_white.svg';
+import clinicProfileDark from '../../images/sidebarIcons/clinicProfile_dark.svg';
+import settingsWhite from '../../images/sidebarIcons/settings_white.svg';
+import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
+// import White from '../../images/sidebarIcons/_white.svg';
+// import Dark from '../../images/sidebarIcons/_dark.svg';
+import { IoPawOutline, IoSettingsOutline } from 'react-icons/io5';
 import { FaHandHoldingMedical, FaUserDoctor } from 'react-icons/fa6';
 import { CiCalendar } from 'react-icons/ci';
 import { BiClinic } from 'react-icons/bi';
@@ -12,37 +27,44 @@ import { BiClinic } from 'react-icons/bi';
 const sidebarLinks = [
   {
     to: '/dashboard',
-    icon: <RxDashboard className="text-[32px]" />,
+    iconWhite: dashboardWhite,
+    iconDark: dashboardDark,
     label: 'Home',
   },
   {
     to: '/appointments',
-    icon: <IoPawOutline className="text-[32px]" />,
+    iconWhite: appointmentsWhite,
+    iconDark: appointmentsDark,
     label: 'Appointments',
   },
   {
     to: '/pet-patients',
-    icon: <FaHandHoldingMedical className="text-[32px]" />,
+    iconWhite: petPatientsWhite,
+    iconDark: petPateintsDark,
     label: 'Pet Patients',
   },
   {
     to: '/vets',
-    icon: <FaUserDoctor className="text-[32px]" />,
+    iconWhite: vetsWhite,
+    iconDark: vetsDark,
     label: 'Vets',
   },
   {
-    to: '/scheduled',
-    icon: <CiCalendar className="text-[32px]" />,
-    label: 'Scheduled',
+    to: '/schedule',
+    iconWhite: scheduleWhite,
+    iconDark: scheduleDark,
+    label: 'Schedule',
   },
   {
     to: '/clinic-profile',
-    icon: <BiClinic className="text-[32px]" />,
+    iconWhite: clinicProfileWhite,
+    iconDark: clinicProfileDark,
     label: 'Clinic Profile',
   },
   {
     to: '/settings',
-    icon: <IoSettingsOutline className="text-[32px]" />,
+    iconWhite:settingsWhite,
+    iconDark: settingsDark,
     label: 'Settings',
   },
 ];
@@ -51,23 +73,22 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const { pathname } = location;
   const sidebarRef = useRef(null);
+  const [hovered, setHovered] = useState(null);
 
   return (
     <motion.div
-      animate={{ width: sidebarOpen ? '22.375rem' : '7.5rem' }}
-      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static 2xl:w-[358px] xl:w-[300px] lg:w-[250px] md:w-[200px] sm:w-[180px] w-[120px]"
+      animate={{ width: sidebarOpen ? '' : '7.5rem' }}
+      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static 2xl:w-[358px] xl:w-[300px] lg:w-[250px] w-[300px]"
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-14 gap-13.5 ${
-          sidebarOpen ? 'pl-[30px] pr-[78px]' : 'px-[15px]'
-        }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
+          }`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${
-            sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
-          }`}
+          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
+            }`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -80,19 +101,32 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         {/* Sidebar Links */}
-        <nav className="mt-4 flex flex-col gap-2">
-          {sidebarLinks.map(({ to, icon, label }) => (
+        <nav className="flex flex-col gap-1">
+          {sidebarLinks.map(({ to, iconWhite, iconDark, label }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-4 text-lg px-7 py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${
-                  isActive ? 'bg-secondary2 text-white' : 'text-black'
+                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
                 }`
               }
+              onMouseEnter={() => setHovered(to)}
+              onMouseLeave={() => setHovered(null)}
             >
-              {icon}
-              {sidebarOpen && <span>{label}</span>}
+              {({ isActive }) => (
+                <>
+                  {typeof iconWhite === 'string' ? (
+                    <img
+                      src={isActive || hovered === to ? iconWhite : iconDark}
+                      className={`${label === "Home" ? "w-6" : "w-7"}`}
+                      alt="icon"
+                    />
+                  ) : (
+                    React.cloneElement(isActive || hovered === to ? iconWhite : iconDark)
+                  )}
+                  {sidebarOpen && <span>{label}</span>}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

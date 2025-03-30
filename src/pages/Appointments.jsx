@@ -131,7 +131,7 @@ const Appointments = () => {
   };
 
   return (
-    <div className="px-[30px]">
+    <div className="px-[20px]">
       <div>
         <AppointmentsFilterSearchAdd
           onFilterChange={handleFilterChange}

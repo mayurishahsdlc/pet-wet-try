@@ -18,18 +18,18 @@ const ManageProfile = () => {
     }
 
     return (
-        <div className="">
-            <div className='flex gap-3'>
-                <div className='bg-primary2 flex justify-center px-3 cursor-pointer rounded-lg'>
-                    <img src={bellIcon} alt="bellIcon" />
+        <div>
+            <div className='flex gap-2'>
+                <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
+                    <img src={bellIcon} alt="bellIcon" className='w-4' />
                 </div>
-                <div className='w-[200px]'>
+                <div className='min-w-[200px]'>
                     <div
                         onClick={toggleOptions}
-                        className="bg-primary2 cursor-pointer rounded-lg py-[5px] flex items-center justify-center pl-[5px] pr-[14px] gap-5 w-full"
+                        className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
                     >
-                        <img src={userPic} alt="userPic" className="h-[32px] w-[32px]" />
-                        <span className='text-textsecondary text-sm'>{user?.clinicname || user?.fullname}</span>
+                        <img src={userPic} alt="userPic" className="w-6" />
+                        <span className='text-textsecondary whitespace-nowrap text-xs   '>{user?.clinicname || user?.fullname}</span>
                         <img src={arrowDown} alt="arrowDown" />
                     </div>
                 </div>
@@ -37,7 +37,7 @@ const ManageProfile = () => {
             {
                 isOptionsOpen &&
                 <div
-                    className="absolute mt-2 mx-28 w-[140px] rounded-lg bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
+                    className="absolute mt-2 mx-24 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
                 >
                     {/* <button
                         className="font-medium w-full text-left  py-2 text-sm hover:bg-secondary   hover:text-white  cursor-pointer  rounded-lg"

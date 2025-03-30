@@ -24,7 +24,7 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                 <div className="flex items-center gap-4 rounded-2xl">
                     {/* Date Range Picker */}
 
-                    <div className="flex gap-2 py-2 px-4 text-sm  bg-white text-textsecondary rounded-xl">
+                    <div className="flex gap-2 py-2 px-4 text-xs  bg-white text-textsecondary rounded-xl">
                         <img src={calendarIcon} alt="calendarIcon" />
                         <span>1 July - 20 July 2025</span>
                     </div>
@@ -32,9 +32,9 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                     <div className="relative">
                         <button
                             onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
-                            className="w-42 bg-white text-sm  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
+                            className="w-42 bg-white text-xs text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
                         >
-                            <img src={filterIcon} alt="filterIcon" />
+                            <img src={filterIcon} alt="filterIcon" className="w-3"/>
                             {selectedTreatment || "All Treatments"}
                             <img src={arrowDown} alt="arrowDown" />
                         </button>
@@ -44,7 +44,7 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                                     {treatmentOptions.map((treatment) => (
                                         <li
                                             key={treatment}
-                                            className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                                            className="px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer"
                                             onClick={() => {
                                                 setSelectedTreatment(treatment);
                                                 setTreatmentDropdownOpen(false);
@@ -62,9 +62,9 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                     <div className="relative">
                         <button
                             onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-                            className="w-36 bg-white text-sm  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
+                            className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
                         >
-                            <img src={filterIcon} alt="filterIcon" />
+                            <img src={filterIcon} alt="filterIcon" className="w-3"/>
                             {selectedStatus || "All Treatments"}
                             <img src={arrowDown} alt="arrowDown" />
                         </button>
@@ -74,7 +74,7 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                                     {statusOptions.map((status) => (
                                         <li
                                             key={status}
-                                            className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                                            className="px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer"
                                             onClick={() => {
                                                 setSelectedStatus(status);
                                                 setStatusDropdownOpen(false);
@@ -93,8 +93,8 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
 
                     {/* Search Input */}
                     <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-gray-400">
-                            <img src={searchIcon} alt="searchIcon" />
+                        <span className="absolute left-3 top-2 text-gray-400">
+                            <img src={searchIcon} alt="searchIcon" className="w-4"/>
                         </span>
                         <input
                             type="text"
@@ -104,7 +104,7 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                                 setSearchQuery(e.target.value);
                                 onSearch && onSearch(e.target.value);
                             }}
-                            className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-sm"
+                            className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-xs"
                         />
                     </div>
 
@@ -112,10 +112,10 @@ const PetListSortFilterSearchAdd = ({ onSearch, onFilter, onSort, onAdd }) => {
                     <div>
 
                         <button
-                            className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex px-4 py-2 rounded-xl text-sm transition"
+                            className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center px-4 py-2 rounded-xl text-xs transition"
                             onClick={onAdd}
                         >
-                            <img src={plusIcon} alt="plusIcon" className="mr-2" />
+                            <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
                             <span>Add Patient</span>
                         </button>
                     </div>

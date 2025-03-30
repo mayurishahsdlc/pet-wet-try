@@ -14,6 +14,7 @@ const dataSets = {
     { name: "Thu", dog: 1300, cat: 750 },
     { name: "Fri", dog: 1200, cat: 650 },
     { name: "Sat", dog: 1400, cat: 500 },
+    { name: "Sun", dog: 800, cat: 500 },
   ],
   month: Array.from({ length: 30 }, (_, i) => ({
     name: `Day ${i + 1}`,
@@ -31,12 +32,12 @@ const PetChart = () => {
   const [timeframe, setTimeframe] = useState("week");
 
   return (
-    <div className="p-5 shadow-md rounded-lg bg-white w-full">
-      <div className="flex items-center justify-between mb-17">
+    <div className="p-5 border rounded-lg bg-white w-full">
+      <div className="flex items-center justify-between mb-6">
         <LegendComponent />
         <ToggleButtons setTimeframe={setTimeframe} timeframe={timeframe} />
       </div>
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={250}>
         <LineChart data={dataSets[timeframe]}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="name" />

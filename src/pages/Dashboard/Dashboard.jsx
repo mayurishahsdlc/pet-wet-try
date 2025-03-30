@@ -27,7 +27,7 @@ const Dashboard = () => {
     {
       username: "Bruce Banner",
       date: "17/3/2025",
-      status: "approved"
+      status: "pending"
     },
     {
       username: "Peter Parker",
@@ -37,7 +37,7 @@ const Dashboard = () => {
     {
       username: "Natasha Romanoff",
       date: "17/3/2025",
-      status: "rejected"
+      status: "pending"
     },
     {
       username: "Peter Parker",
@@ -47,7 +47,7 @@ const Dashboard = () => {
     {
       username: "Bruce Banner",
       date: "17/3/2025",
-      status: "approved"
+      status: "pending"
     },
     {
       username: "Peter Parker",
@@ -57,7 +57,7 @@ const Dashboard = () => {
     {
       username: "Natasha Romanoff",
       date: "17/3/2025",
-      status: "rejected"
+      status: "pending"
     },
     {
       username: "Peter Parker",
@@ -67,22 +67,22 @@ const Dashboard = () => {
     {
       username: "Natasha Romanoff",
       date: "17/3/2025",
-      status: "rejected"
+      status: "pending"
     },
   ]
 
   return (
     <>
-      <div className="p-[30px] bg-primary rounded-lg ">
+      <div className="px-[20px] py-[20px] bg-primary rounded-lg ">
         <div className="grid grid-cols-[70%_30%] gap-[10px]">
           <div className="">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-[14px]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
               <EmpBirth />
               <PetsCard />
               <AppointmentCard />
             </div>
             <PetChart />
-            <div className='font-semibold mt-6 mb-4 text-lg text-textsecondary'>Connection Requests</div>
+            <div className='font-semibold mt-4 mb-2 text-textsecondary'>Connection Requests</div>
             <TableProvider
               tableName="connectionRequests"
               columnNames={columnNames}

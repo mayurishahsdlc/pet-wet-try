@@ -60,9 +60,9 @@ const MonthYearDropdown = () => {
     const offset = getDay(start) === 0 ? 6 : getDay(start) - 1;
 
     return (
-      <div className="grid grid-cols-7 gap-2 mt-4 text-center w-[28rem]">
+      <div className="grid grid-cols-7 gap-3 mt-4 text-center w-90">
         {weekDays.map((day) => (
-          <div key={day} className="text-[16px] leading-[22px] text-textColor5 uppercase font-semibold">{day}</div>
+          <div key={day} className="text-sm text-textColor5 uppercase font-semibold">{day}</div>
         ))}
         {Array(offset).fill(null).map((_, index) => (
           <div key={`empty-${index}`}></div>
@@ -70,7 +70,7 @@ const MonthYearDropdown = () => {
         {days.map((day) => (
           <div
             key={day}
-            className={`text-[24px] leading-[22px] flex items-center justify-center cursor-pointer h-[54px] w-[54px] rounded-full 
+            className={` flex items-center justify-center cursor-pointer h-10 w-10 rounded-full 
               ${isBefore(day, today) && !isSameDay(day, today) ? 'text-textColor7 cursor-not-allowed' :
               selectedDate && format(day, "yyyy-MM-dd") === format(selectedDate, "yyyy-MM-dd") ? 'bg-bg3 text-secondary2 hover:bg-secondary2 hover:text-white' :
                 'hover:bg-secondary2 hover:text-white'}`}
@@ -84,11 +84,11 @@ const MonthYearDropdown = () => {
   };
 
   return (
-    <div className="p-4 max-w-full">
-      <div className="grid grid-cols-12 gap-10">
-        <div className="col-span-6">
+    <div className="mt-2 max-w-full">
+      <div className="grid grid-cols-12 gap-15">
+        <div className="col-span-5">
           <select
-            className="p-2 border border-none w-[180px] text-[17px] font-medium text-textColor6"
+            className="border mt-2 text-sm border-none w-[180px] text-[17px] font-medium text-textColor6"
             value={selectedMonth}
             onChange={handleChange}
           >
@@ -99,10 +99,10 @@ const MonthYearDropdown = () => {
           {renderCalendar()}
         </div>
         {selectedDate && (
-          <div className="col-span-6 pt-13.5">
+          <div className="col-span-7 pt-10">
             {Object.entries(timeSlots).map(([period, slots]) => (
-              <div key={period} className="mb-2 flex items-center justify-start cursor-pointer gap-[30px]">
-                <div className={`p-[14px] text-[16px] flex items-center justify-between w-[214px] border rounded-[12px] 
+              <div key={period} className="mb-2 flex items-center justify-start cursor-pointer gap-4">
+                <div className={`p-2 pl-3 text-sm flex items-center justify-between min-w-30 border rounded-[12px] 
                   ${selectedTimeSlot?.period === period ? 'bg-secondary2 text-white' : ''}`}
                      onClick={() => setSelectedTimeSlot({ period, time: null })}
                 >
@@ -112,7 +112,7 @@ const MonthYearDropdown = () => {
                   {slots.map((slot) => (
                     <div
                       key={slot}
-                      className={`p-[14px] text-[16px] flex items-center justify-center w-[104px] border rounded-[12px] cursor-pointer 
+                      className={`p-3 flex items-center justify-center w-22 border rounded-[12px] cursor-pointer 
                         ${selectedTimeSlot?.time === slot ? 'bg-secondary2 text-white' : ''}`}
                       onClick={() => setSelectedTimeSlot({ period, time: slot })}
                     >
@@ -132,7 +132,7 @@ const MonthYearDropdown = () => {
 const BookingCalender = () => {
   return (
     <div className="mt-9">
-      <h2 className="text-[24px] font-semibold text-textColor4">Select Timeslot</h2>
+      <h2 className="text- font-semibold text-textColor4">Select Timeslot</h2>
       <MonthYearDropdown />
     </div>
   );

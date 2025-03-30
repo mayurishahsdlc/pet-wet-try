@@ -60,7 +60,7 @@ const VetsList = () => {
   }, []);
 
   return (
-    <div className='px-[30px]'>
+    <div className='px-[20px]'>
       <div>
         <VetListSearchSortFilterAdd
           onAdd={() => navigate("/vets/add")}

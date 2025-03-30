@@ -19,13 +19,13 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
     ];
 
     return (
-        <div className="flex justify-between items-center py-4 rounded-lg">
+        <div className="flex justify-between items-center py-3 rounded-lg">
             {/* Filter Tabs */}
-            <div className="flex space-x-3 bg-white p-[0.15rem] rounded-xl">
+            <div className="flex space-x-2 bg-white p-[0.15rem] rounded-xl">
                 {filters.map((filter) => (
                     <button
                         key={filter.label}
-                        className={`px-4 py-2 rounded-xl text-sm transition ${activeFilter === filter.label
+                        className={`px-3 py-2 rounded-xl text-xs transition ${activeFilter === filter.label
                             ? "bg-buttonPrimary text-white"
                             : ""
                             }`}
@@ -54,12 +54,12 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
                             setSearchTerm(e.target.value);
                             onSearch && onSearch(e.target.value);
                         }}
-                        className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-sm"
+                        className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-xs"
                     />
                 </div>
 
                 {/* Date Picker */}
-                <div className="flex gap-2 px-3 py-2 rounded-xl text-sm bg-white">
+                <div className="flex gap-2 px-3 py-2 rounded-xl text-xs bg-white">
                     <img src={calendar_icon} alt="calendar_icon" />
                     <span>Today</span>
                     <img src={arrowDown} alt="arrowDown" />
@@ -74,10 +74,10 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
 
                 {/* Add Appointment Button */}
                 <button
-                    className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex px-4 py-2 rounded-xl text-sm transition"
+                    className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center px-4 py-2 rounded-xl text-xs transition"
                     onClick={() => navigate("/appointments/add")}
                 >
-                    <img src={plusIcon} alt="plusIcon" className="mr-2" />
+                    <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
                     <span>Add Appointment</span>
                 </button>
             </div>

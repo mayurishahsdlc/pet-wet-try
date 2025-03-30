@@ -32,24 +32,24 @@ const EmployeeBarChart = () => {
   const [timeframe, setTimeframe] = useState("week");
 
   return (
-    <div className="p-5 shadow-md rounded-lg bg-white w-full">
+    <div className="bg-white w-full py-3 px-4">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">Employee Appointments</h2>
+        <h2 className="text-lg text-[#4C4D51] font-semibold">Employee Appointments</h2>
       </div>
 
-      <div className="flex items-center justify-between mb-[6px]">
+      <div className="flex items-center justify-between mb-1">
         <ToggleButtons setTimeframe={setTimeframe} timeframe={timeframe} />
-         <span className="cursor-pointer">
-          <CiCalendar className="text-[24px]"/>
+        <span className="cursor-pointer">
+          <CiCalendar className="text-[24px]" />
         </span>
       </div>
+      <hr />
 
-
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={250}>
         <BarChart data={dataSets[timeframe]}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis stroke="#E4E4E4" dataKey="name" tick={{ fill: "black" }}/>
-          <YAxis stroke="#E4E4E4" tick={false}/>
+          <XAxis stroke="#E4E4E4" dataKey="name" tick={{ fill: "black" }} />
+          <YAxis stroke="#E4E4E4" tick={false} />
           <Bar dataKey="appointments" fill="#E4E4E4" barSize={32} radius={[12, 12, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>

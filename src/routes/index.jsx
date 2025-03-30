@@ -87,6 +87,11 @@ const AdminProtectedRoutes = [
     title: 'Local Tools',
   },
   {
+    path: 'schedule',
+    component: <ComingSoon />,
+    title: 'Schedule | Pet Vet',
+  },
+  {
     path: 'settings',
     component: <ComingSoon />,
     title: 'Settings | Pet Vet',

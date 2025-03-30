@@ -4,11 +4,11 @@ import Separator from '../Seperator/index.jsx';
 const ProfileSection = ({ title, subtitle, children }) => {
   return (
     <>
-      <div className="mb-6 flex justify-between items-center">
+      <div className="mb-3 flex justify-between items-center">
         <div>
-          <h2 className="text-[24px] font-medium">{title}</h2>
+          <h2 className="text-lg font-medium">{title}</h2>
           {subtitle && (
-            <p className="text-textColor2 text-[18px] font-normal">
+            <p className="text-[#838383] text-sm mt-1 font-normal">
               {subtitle}
             </p>
           )}
@@ -26,10 +26,10 @@ const UpdateProfile = () => {
       title="Clinic Profile"
       subtitle="Update your clinic photo and profile"
     >
-      <button className="mr-8 px-6 py-3 bg-white  rounded-[12px] border-bordergray text-texttertiary text-[16px] font-medium border">
+      <button className="mr-4 px-5 py-2 bg-white  rounded-xl border-bordergray text-texttertiary text-xs font-medium border">
         Cancel
       </button>
-      <button className="px-6 py-3 bg-secondary  rounded-[12px] border-bordergray text-white text-[16px] font-medium border">
+      <button className="px-5 py-2 bg-secondary  rounded-xl text-white text-xs font-medium">
         Save Changes
       </button>
     </ProfileSection>
