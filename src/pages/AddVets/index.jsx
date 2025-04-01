@@ -13,7 +13,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 
 const initialFormData = {
-  profilePic: 'empty-string',
+  profilePic: null,
   fullname: '',
   email: '',
   contactNumber: '',
@@ -34,10 +34,63 @@ const initialFormData = {
   licensureDetails: '',
   divisions: '',
   language: '',
-  certificationDocument: 'empty-string',
-  documents: 'empty-string',
+  certificationDocument: null,
+  documents: null,
   notes: ''
 }
+
+const validationRules = {
+  fullname: {
+    regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
+    error: "Name should contain only letters and spaces",
+    required: true
+  },
+  email: {
+    regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // Standard email format
+    error: "Enter a valid email address",
+    required: true
+  },
+  contactNumber: {
+    regex: /^[+]?[\d]{10,15}$/, // 10 to 15 digits, optional leading "+"
+    error: "Contact number must be between 10-15 digits (only numbers and + allowed)",
+    required: true
+  },
+  address: {
+    minLength: 5,
+    error: "Address must be at least 5 characters long",
+    required: true
+  },
+  specialization: {
+    required: true,
+    error: "Specialization is required"
+  },
+  workingHours: {
+    required: true,
+    error: "Working hours are required"
+  },
+  // calenderResource: {
+  //   required: true,
+  //   error: "Calendar resource is required"
+  // },
+  contractBase: {
+    required: true,
+    error: "Contract base is required"
+  },
+  // documents: {
+  //   required: true,
+  //   error: "Upload at least one document"
+  // },
+  licensureDetails: {
+    regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
+    error: "License should contain only letters, numbers, spaces, or hyphens",
+    required: true
+  },
+  language: {
+    regex: /^[A-Za-z\s,]+$/, // Comma-separated list of languages
+    error: "Enter valid languages separated by commas",
+    required: false
+  }
+};
 
 const AddVets = () => {
 
@@ -53,60 +106,8 @@ const AddVets = () => {
     if (typeof value !== "string") {
       value = value ? String(value) : "";
     }
-    const rules = {
-      fullname: {
-        regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
-        error: "Name should contain only letters and spaces",
-        required: true
-      },
-      email: {
-        regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // Standard email format
-        error: "Enter a valid email address",
-        required: true
-      },
-      contactNumber: {
-        regex: /^[+]?[\d]{10,15}$/, // 10 to 15 digits, optional leading "+"
-        error: "Contact number must be between 10-15 digits (only numbers and + allowed)",
-        required: true
-      },
-      address: {
-        minLength: 5,
-        error: "Address must be at least 5 characters long",
-        required: true
-      },
-      specialization: {
-        required: true,
-        error: "Specialization is required"
-      },
-      workingHours: {
-        required: true,
-        error: "Working hours are required"
-      },
-      // calenderResource: {
-      //   required: true,
-      //   error: "Calendar resource is required"
-      // },
-      contractBase: {
-        required: true,
-        error: "Contract base is required"
-      },
-      // documents: {
-      //   required: true,
-      //   error: "Upload at least one document"
-      // },
-      licensureDetails: {
-        regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
-        error: "License should contain only letters, numbers, spaces, or hyphens",
-        required: true
-      },
-      language: {
-        regex: /^[A-Za-z\s,]+$/, // Comma-separated list of languages
-        error: "Enter valid languages separated by commas",
-        required: false
-      }
-    };
 
-    const rule = rules[name];
+    const rule = validationRules[name];
 
     if (rule) {
       if (rule.required && !value?.trim()) return "This field is required";
@@ -146,22 +147,21 @@ const AddVets = () => {
       setButtonDisabled(true)
       const isValid = validateForm();
 
-      if (!isValid) return toast.error("Please fill mandatory fields !");;
+      if (!isValid) return toast.error("Please fill mandatory fields!");;
 
       const response = await apiPOST('/vet/add-vetDetails', formData);
 
       if (response.status === 201) {
         toast.success("Vet added successfully");
         setFormData(initialFormData);
+        setErrors({});
       } else {
-        toast.error( response?.data?.data||"Failed to add vet");
+        toast.error(response?.data?.data || "Failed to add vet");
       }
     } catch (error) {
       console.error("Error:", error);
       toast.error("Error while saving the vet details!");
     } finally {
-      
-      setErrors({});
       setLoading(false);
       setButtonDisabled(false)
     }
@@ -219,11 +219,11 @@ const AddVets = () => {
               </div>
               <div className="col-span-8 grid grid-cols-2 gap-x-6">
                 {[
-                  { name: "fullname", label: "Full Name", type: "text", required: true},
-                  { name: "contactNumber", label: "Contact Number", type: "text" , required: true},
+                  { name: "fullname", label: "Full Name", type: "text", required: true },
+                  { name: "contactNumber", label: "Contact Number", type: "text", required: true },
                   { name: "email", label: "Email Address", type: "email", required: true },
-                  { name: "specialization", label: "Specialization", type: "text" , required: true},
-                  { name: "language", label: "Language", type: "text" , required: true},
+                  { name: "specialization", label: "Specialization", type: "text", required: true },
+                  { name: "language", label: "Language", type: "text", required: true },
                   { name: "calenderResource", label: "Calendar Resource (y/n)", type: "checkbox" }, // Added checkbox
                 ].map(({ name, label, type, required }) => (
                   <div key={name}>
@@ -257,7 +257,7 @@ const AddVets = () => {
 
             <div className="grid grid-cols-3 gap-x-6 gap-y-4 mt-[22px]">
               {[
-                { name: "contractBase", label: "Contract Base" , required: true},
+                { name: "contractBase", label: "Contract Base", required: true },
                 { name: "individualVetService", label: "Individual Vet Services" },
                 { name: "healthInsurance", label: "Health Insurance" },
                 { name: "birthDate", label: "Birthday", type: "date", required: true },
@@ -349,11 +349,11 @@ const AddVets = () => {
                 {errors.notes && <p className="text-red-500 text-xs mt-1">{errors.notes}</p>}
               </div>
             </div>
-            <div className="pr-16 flex items-center justify-end mt-[20px]">
+            <div className="pr-4 flex items-center justify-end mt-[20px]">
               <button
                 type="submit"
                 disabled={buttonDisabled}
-                className={`py-3 px-12 flex text-sm items-center gap-3 bg-secondary text-white text-[18px] font-medium opacity-80 hover:opacity-100 rounded-[12px] ${loading ? "opacity-80" : ""}`}>
+                className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? "opacity-80" : ""}`}>
                 <span>
                   Add
                 </span>

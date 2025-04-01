@@ -34,12 +34,12 @@ function App() {
   }
 
   useEffect(() => {
-    if (user?.role === "admin") {
-      getCurrentAdmin()
-    } else if (user?.role === "vet") {
-      getCurrentVet()
+    if (user !== undefined && Object.values(user).length === 0) {
+      getCurrentAdmin();
+      getCurrentVet();
     }
-  }, [])
+  }, []);
+
 
   return loading ? (
     <Loader />

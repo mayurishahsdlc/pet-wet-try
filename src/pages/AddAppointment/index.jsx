@@ -8,6 +8,7 @@ import sem from '../../images/vets/sem.svg';
 import ching from '../../images/vets/ching.svg';
 import robert from '../../images/vets/robert.svg';
 import BookingCalender from '../../components/BookingCalender/index.jsx';
+import { useNavigate } from 'react-router-dom';
 
 const vets = [
   { src: anyvet, name: 'Any Vet' },
@@ -35,12 +36,16 @@ const SearchBar = () => (
   </div>
 );
 
-const PatientNotFound = () => (
-  <div className="col-span-6 flex items-center">
-    <span className="text-gray-500 text-xs">Patient Not Found. </span>
-    <a href="#" className="text-secondary text-sm ml-1">Create New Pet Patient</a>
-  </div>
-);
+const PatientNotFound = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="col-span-6 flex items-center">
+      <span className="text-gray-500 text-xs">Patient Not Found. </span>
+      <button onClick={() => navigate("/pet-patients/add")} className="text-secondary text-sm ml-1">Create New Pet Patient</button>
+    </div>
+  )
+}
 
 const VetSelection = () => (
   <div className="mt-8">

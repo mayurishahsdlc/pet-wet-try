@@ -6,11 +6,9 @@ import { toast } from 'react-toastify';
 export const loginUser = createAsyncThunk(
   'user/loginUser',
   async ({ userDetails }, { rejectWithValue }) => {
-    console.log(userDetails);
 
     const role = userDetails?.role;
     const validRoles = ["admin", "vet", "nurse"];
-console.log(role);
 
     if (!validRoles.includes(role)) {
       return rejectWithValue("Invalid role provided.");
@@ -18,7 +16,6 @@ console.log(role);
     try {
       const response = await apiPOST(`/${role}/login`, userDetails);
       const result = response?.data;
-console.log(result);
 
       if (result?.code === 200) {
 

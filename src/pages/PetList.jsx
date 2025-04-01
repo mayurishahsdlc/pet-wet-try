@@ -1,8 +1,12 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import TableProvider from "../components/Tables/TableProvider";
 import PaginationProvider from "../components/Tables/PaginationProvider";
 import PetListSortFilterSearchAdd from "../components/Tables/PetListSortFilterSearchAdd";
 import { useNavigate } from 'react-router-dom';
+import { apiGET } from '../utils/apiHelper';
+import dayjs from 'dayjs';
+import relativeTime from "dayjs/plugin/relativeTime";
+import duration from "dayjs/plugin/duration";
 
 const PetList = () => {
     const navigate = useNavigate();
@@ -17,98 +21,58 @@ const PetList = () => {
         { key: "status", name: "Status" },
     ]
 
-    const tableData = [
-        {
-            name : "Optimus Prime",
-            id : "301",
-            age : "1 Year",
-            checkIn : "20 July 2025",
-            treatment : "Routine Check up",
-            doctorAssigned : "Dr. Jenny Paul",
-            status : "active"
-        },
-        {
-            name : "Asteroid Destroyer",
-            id : "311",
-            age : "2 Year",
-            checkIn : "25 July 2025",
-            treatment : "Stomach Operation",
-            doctorAssigned : "Dr. Aryan Paul",
-            status : "new"
-        },
-        {
-            name : "Optimus Prime",
-            id : "301",
-            age : "1 Year",
-            checkIn : "20 July 2025",
-            treatment : "Routine Check up",
-            doctorAssigned : "Dr. Jenny Paul",
-            status : "active"
-        },
-        {
-            name : "Asteroid Destroyer",
-            id : "311",
-            age : "2 Year",
-            checkIn : "25 July 2025",
-            treatment : "Stomach Operation",
-            doctorAssigned : "Dr. Aryan Paul",
-            status : "new"
-        },
-        {
-            name : "Optimus Prime",
-            id : "301",
-            age : "1 Year",
-            checkIn : "20 July 2025",
-            treatment : "Routine Check up",
-            doctorAssigned : "Dr. Jenny Paul",
-            status : "active"
-        },
-        {
-            name : "Asteroid Destroyer",
-            id : "311",
-            age : "2 Year",
-            checkIn : "25 July 2025",
-            treatment : "Stomach Operation",
-            doctorAssigned : "Dr. Aryan Paul",
-            status : "new"
-        },
-        {
-            name : "Optimus Prime",
-            id : "301",
-            age : "1 Year",
-            checkIn : "20 July 2025",
-            treatment : "Routine Check up",
-            doctorAssigned : "Dr. Jenny Paul",
-            status : "active"
-        },
-        {
-            name : "Asteroid Destroyer",
-            id : "311",
-            age : "2 Year",
-            checkIn : "25 July 2025",
-            treatment : "Stomach Operation",
-            doctorAssigned : "Dr. Aryan Paul",
-            status : "new"
-        },
-        {
-            name : "Optimus Prime",
-            id : "301",
-            age : "1 Year",
-            checkIn : "20 July 2025",
-            treatment : "Routine Check up",
-            doctorAssigned : "Dr. Jenny Paul",
-            status : "active"
-        },
-        {
-            name : "Asteroid Destroyer",
-            id : "311",
-            age : "2 Year",
-            checkIn : "25 July 2025",
-            treatment : "Stomach Operation",
-            doctorAssigned : "Dr. Aryan Paul",
-            status : "new"
-        },
-    ]
+    const [petPatientsList, setPetPatientsList] = useState(null);
+
+
+  const tableData = petPatientsList?.map((petPatient) => {
+    console.log(petPatient);
+    
+    dayjs.extend(relativeTime);
+    dayjs.extend(duration);
+    
+    const getAge = (birthDate) => {
+      const birth = dayjs(birthDate);
+      const today = dayjs();
+    
+      let years = today.diff(birth, "year");
+      let months = today.diff(birth.add(years, "year"), "month");
+    
+      if (years < 1) {
+        return `${months} months`;
+      } else if (months === 0) {
+        return `${years} yr`;
+      } else {
+        return `${years} yr ${months} mo`;
+      }
+    };
+
+    return {
+      name: petPatient?.username,
+      id: "123",
+      age: getAge(petPatient?.birthDate),
+      checkIn: petPatient.checkIn,
+      treatment: petPatient.treatment,
+      doctorAssigned: petPatient.doctorAssigned,
+      status: petPatient?.isActive === true ? "active" : false,
+    }
+  })
+
+   const getPetPatientList = async () => {
+      try {
+        const response = await apiGET(`/admin-actions/get-all-patient`);
+        console.log(response);
+        
+        if (response.status == 200) {
+            setPetPatientsList(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching file details:", error.message);
+      }
+    };
+  
+    useEffect(() => {
+      getPetPatientList();
+    }, []);
 
     return (
         <div className='px-[20px]'>
