@@ -5,7 +5,7 @@ import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
 import editIcon from "../../images/icon/edit_icon.svg";
 import deleteIcon from "../../images/icon/delete_icon.svg";
 
-const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => {
+const TableProvider = ({ tableName = "", columnNames = [], tableData = [], acceptRequest, rejectRequest }) => {
 
   const capitalize = str => str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
 
@@ -102,16 +102,20 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
                                   <button>
                                     {tableRow[column.key] === "pending" ?
                                       <div className="flex gap-2">
-                                        <button className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl">Approve</button>
-                                        <button className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl">Reject</button>
+                                        <button onClick={() => acceptRequest(tableRow.id)} className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl">Approve</button>
+                                        <button onClick={() => rejectRequest(tableRow.id)} className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl">Reject</button>
                                       </div>
-                                      : ""
+                                      : tableRow[column.key] === "approved" ?
+                                        <span className="text-green-500 min-w-22 px-4 py-2 rounded-xl">Approved</span>
+                                        : <span className="text-red-500 min-w-22 px-4 py-2 rounded-xl">Rejected</span>
                                     }
                                   </button>
                                 </div>
                                 :
                                 (
-                                  tableRow[column.key] || "-"
+                                  column.key !== "id" ?
+                                    tableRow[column.key] || "-"
+                                    : null
                                 )
                     }
                   </td>
