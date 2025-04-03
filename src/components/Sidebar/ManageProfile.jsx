@@ -53,6 +53,7 @@ const ManageProfile = () => {
                         onClick={() => {
                             toast.success("Logout successfully!");
                             dispatch(logoutAction());
+                            navigate(`/login/${user?.role || "admin"}`)
                         }}
                     >
                         Logout

@@ -4,11 +4,15 @@ import AboutClinic from '../../components/AboutClinic/index.jsx';
 import ClinicService from '../../components/ClinicService/index.jsx';
 import VetAddress from '../../components/VetAddress/index.jsx';
 import Separator from '../../components/Seperator/index.jsx';
+import { useSelector } from 'react-redux';
 
 const ClinicalProfile = () => {
+  const { user } = useSelector((state) => state.auth);
+  console.log(user);
+  
   return (
     <div className="bg-white p-[30px] pb-[90px]">
-      <ProfileBanner name="Roman Clinic"/>
+      <ProfileBanner name={user?.hospitalDetails?.hospitalName || "Your Hospital"}/>
       <div className="px-4">
         <UpdateProfile/>
         <AboutClinic />

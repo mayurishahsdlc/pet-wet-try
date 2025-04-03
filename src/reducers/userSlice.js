@@ -18,8 +18,6 @@ export const loginUser = createAsyncThunk(
       const result = response?.data;
 
       if (result?.code === 200) {
-
-        console.log(result.data.tokens.access.token);
         
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
@@ -123,7 +121,6 @@ export const userSlice = createSlice({
       state.user = {};
       localStorage.removeItem('accesstoken');
       localStorage.removeItem('refreshToken');
-      window.location.reload();
     },
     addAdminAction: (state) => {
       console.log("action", action);

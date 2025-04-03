@@ -43,7 +43,7 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
             tableData.map((tableRow, rowIndex) => (
               <tr className="border-t border-gray-300" key={rowIndex}>
                 {columnNames.map((column, colIndex) => (
-                  <td key={colIndex} className={`${tableName === "appointments" ? "py-3" : "py-5"} px-6 text-xs text-gray-700 text-center relative`}>
+                  <td key={colIndex} className={`${tableName === "appointments" || tableName === "connectionRequests" ? "py-3" : "py-5"} px-6 text-xs text-gray-700 text-center relative`}>
                     {column.key === "status" && tableName === "appointments" ?
                       <div className="relative inline-block">
                         <button
@@ -101,9 +101,11 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [] }) => 
                                 <div className="relative inline-block">
                                   <button>
                                     {tableRow[column.key] === "pending" ?
-                                      <button >
-                                        <span className="text-secondary2 bg-secondarybg border border-secondary2 px-4 py-2 rounded-xl">Approve</span>
-                                      </button> : ""
+                                      <div className="flex gap-2">
+                                        <button className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl">Approve</button>
+                                        <button className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl">Reject</button>
+                                      </div>
+                                      : ""
                                     }
                                   </button>
                                 </div>
