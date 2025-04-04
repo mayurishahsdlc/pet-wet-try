@@ -16,6 +16,7 @@ const initialFormData = {
   profilePic: null,
   fullname: '',
   email: '',
+  role: "vet",
   contactNumber: '',
   address: '',
   specialization: '',
