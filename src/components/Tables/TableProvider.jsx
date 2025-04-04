@@ -41,7 +41,7 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [], accep
         <tbody>
           {tableData && tableData.length > 0 ? (
             tableData.map((tableRow, rowIndex) => (
-              <tr className="border-t border-gray-300" key={rowIndex}>
+              <tr className="border-b border-gray-300" key={rowIndex}>
                 {columnNames.map((column, colIndex) => (
                   <td key={colIndex} className={`${tableName === "appointments" || tableName === "connectionRequests" ? "py-3" : "py-5"} px-6 text-xs text-gray-700 text-center relative`}>
                     {column.key === "status" && tableName === "appointments" ?
