@@ -32,6 +32,7 @@ import VetProfile from '../pages/VetProfile';
 import VetsList from '../pages/VetsList';
 import LandingPage from '../pages/LandingPage';
 import PageNotFound from '../pages/PageNotFound';
+import AddNurse from '../pages/addNurse';
 
 function MainRouter() {
   const location = useLocation();
@@ -41,51 +42,243 @@ function MainRouter() {
     <DefaultLayout>
       <Routes>
         {/* Public Routes */}
-        <Route path="/" element={<><PageTitle title="Landing Page | Pet Vet" /><LandingPage /></>} />
-        <Route path="/login/admin" element={<><PageTitle title="Sign in | Pet Vet" /><PageLogin /></>} />
-        <Route path="/login/vet" element={<><PageTitle title="Sign in | Pet Vet" /><PageLogin /></>} />
-        <Route path="/login/nurse" element={<><PageTitle title="Sign in | Pet Vet" /><PageLogin /></>} />
-        <Route path="/signup" element={<><PageTitle title="Signup | Pet Vet" /><PageSignUp /></>} />
-        <Route path="/forget-password" element={<><PageTitle title="Forget Password Email | Pet Vet" /><PageForgetPasswordEmail /></>} />
-        <Route path="/verify-email-registration/:token" element={<><PageTitle title="Verify Email | Pet Vet" /><VerifyEmailRegistration /></>} />
-        <Route path="/verify-code/:token" element={<><PageTitle title="Forget Password Code | Pet Vet" /><PageForgetPasswordOTP /></>} />
-        <Route path="/reset-password/:token" element={<><PageTitle title="Reset Password | Pet Vet" /><PageResetPassword /></>} />
+        <Route
+          path="/"
+          element={
+            <>
+              <PageTitle title="Landing Page | Pet Vet" />
+              <LandingPage />
+            </>
+          }
+        />
+        <Route
+          path="/login/admin"
+          element={
+            <>
+              <PageTitle title="Sign in | Pet Vet" />
+              <PageLogin />
+            </>
+          }
+        />
+        <Route
+          path="/login/vet"
+          element={
+            <>
+              <PageTitle title="Sign in | Pet Vet" />
+              <PageLogin />
+            </>
+          }
+        />
+        <Route
+          path="/login/nurse"
+          element={
+            <>
+              <PageTitle title="Sign in | Pet Vet" />
+              <PageLogin />
+            </>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <>
+              <PageTitle title="Signup | Pet Vet" />
+              <PageSignUp />
+            </>
+          }
+        />
+        <Route
+          path="/forget-password"
+          element={
+            <>
+              <PageTitle title="Forget Password Email | Pet Vet" />
+              <PageForgetPasswordEmail />
+            </>
+          }
+        />
+        <Route
+          path="/verify-email-registration/:token"
+          element={
+            <>
+              <PageTitle title="Verify Email | Pet Vet" />
+              <VerifyEmailRegistration />
+            </>
+          }
+        />
+        <Route
+          path="/verify-code/:token"
+          element={
+            <>
+              <PageTitle title="Forget Password Code | Pet Vet" />
+              <PageForgetPasswordOTP />
+            </>
+          }
+        />
+        <Route
+          path="/reset-password/:token"
+          element={
+            <>
+              <PageTitle title="Reset Password | Pet Vet" />
+              <PageResetPassword />
+            </>
+          }
+        />
 
         {/* Protected Routes for Admin */}
         {user?.role === 'admin' && (
           <>
-            <Route path="/dashboard" element={<AuthRequired><PageTitle title="Dashboard | Pet Vet" /><Dashboard /></AuthRequired>} />
-            <Route path="/clinic-profile" element={<AuthRequired><PageTitle title="Clinic Profile" /><ClinicalProfile /></AuthRequired>} />
-            <Route path="/vets/vet-profile" element={<AuthRequired><PageTitle title="Vet Profile" /><VetProfile /></AuthRequired>} />
-            <Route path="/appointments" element={<AuthRequired><PageTitle title="Appointments" /><Appointments /></AuthRequired>} />
-            <Route path="/pet-patients" element={<AuthRequired><PageTitle title="Pet List | Pet Vet" /><PetList /></AuthRequired>} />
-            <Route path="/appointments/add" element={<AuthRequired><PageTitle title="Add Appointment" /><AddAppointment /></AuthRequired>} />
-            <Route path="/pet-patients/add" element={<AuthRequired><PageTitle title="Add Patient" /><AddPatient /></AuthRequired>} />
-            <Route path="/vets" element={<AuthRequired><PageTitle title="Employee" /><VetsList /></AuthRequired>} />
-            <Route path="/vets/add" element={<AuthRequired><PageTitle title="Add Vets" /><AddVets /></AuthRequired>} />
-            <Route path="/local-tools" element={<AuthRequired><PageTitle title="Local Tools" /><ComingSoon /></AuthRequired>} />
-            <Route path="/schedule" element={<AuthRequired><PageTitle title="Schedule | Pet Vet" /><ComingSoon /></AuthRequired>} />
-            <Route path="/settings" element={<AuthRequired><PageTitle title="Settings | Pet Vet" /><ComingSoon /></AuthRequired>} />
+            <Route
+              path="/dashboard"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Dashboard | Pet Vet" />
+                  <Dashboard />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/clinic-profile"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Clinic Profile" />
+                  <ClinicalProfile />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vets/vet-profile"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Vet Profile" />
+                  <VetProfile />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Appointments" />
+                  <Appointments />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/pet-patients"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Pet List | Pet Vet" />
+                  <PetList />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/appointments/add"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Add Appointment" />
+                  <AddAppointment />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/pet-patients/add"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Add Patient" />
+                  <AddPatient />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/employees"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Employees" />
+                  <VetsList />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vets/add"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Add Vets" />
+                  <AddVets />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/nurse/add"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Add Nurse" />
+                  <AddNurse />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/local-tools"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Local Tools" />
+                  <ComingSoon />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/schedule"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Schedule | Pet Vet" />
+                  <ComingSoon />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Settings | Pet Vet" />
+                  <ComingSoon />
+                </AuthRequired>
+              }
+            />
           </>
         )}
 
         {/* Protected Routes for Vets */}
         {user?.role === 'vet' && (
           <>
-            <Route path="/dashboard" element={<AuthRequired><PageTitle title="Dashboard | Pet Vet" /><Dashboard /></AuthRequired>} />
-            <Route path="/appointments" element={<AuthRequired><PageTitle title="Appointments" /><Appointments /></AuthRequired>} />
+            <Route
+              path="/dashboard"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Dashboard | Pet Vet" />
+                  <Dashboard />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Appointments" />
+                  <Appointments />
+                </AuthRequired>
+              }
+            />
           </>
         )}
 
         {/* Unauthorized & 404 */}
-        <Route path="*" element={user ? <Unauthorized /> : <PageNotFound/>} />
+        <Route path="*" element={user ? <Unauthorized /> : <PageNotFound />} />
       </Routes>
     </DefaultLayout>
   );
 }
 
 export default MainRouter;
-
 
 // import React, { useEffect, useState } from 'react';
 // import Dashboard from '../pages/Dashboard/Dashboard';
@@ -193,8 +386,6 @@ export default MainRouter;
 
 // ];
 
-
-
 // const publicRoutes = [
 //   {
 //     path: '',
@@ -252,7 +443,6 @@ export default MainRouter;
 //       setUserData(user);
 //     }
 //   }, [user])
-
 
 //   const isRoutePresent = (routes, path, userRole) => routes.some((route) => {
 

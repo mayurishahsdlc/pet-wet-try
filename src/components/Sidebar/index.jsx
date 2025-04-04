@@ -44,10 +44,10 @@ const sidebarLinks = [
     label: 'Pet Patients',
   },
   {
-    to: '/vets',
+    to: '/employees',
     iconWhite: vetsWhite,
     iconDark: vetsDark,
-    label: 'Vets',
+    label: 'Employees',
   },
   {
     to: '/schedule',
@@ -63,7 +63,7 @@ const sidebarLinks = [
   },
   {
     to: '/settings',
-    iconWhite:settingsWhite,
+    iconWhite: settingsWhite,
     iconDark: settingsDark,
     label: 'Settings',
   },
@@ -82,13 +82,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
-          }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${
+          sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
+        }`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
-            }`}
+          className={`flex items-center ${
+            sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
+          }`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -107,7 +109,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
+                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${
+                  isActive ? 'bg-secondary2 text-white' : 'text-black'
                 }`
               }
               onMouseEnter={() => setHovered(to)}
@@ -118,11 +121,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                   {typeof iconWhite === 'string' ? (
                     <img
                       src={isActive || hovered === to ? iconWhite : iconDark}
-                      className={`${label === "Home" ? "w-6" : "w-7"}`}
+                      className={`${label === 'Home' ? 'w-6' : 'w-7'}`}
                       alt="icon"
                     />
                   ) : (
-                    React.cloneElement(isActive || hovered === to ? iconWhite : iconDark)
+                    React.cloneElement(
+                      isActive || hovered === to ? iconWhite : iconDark,
+                    )
                   )}
                   {sidebarOpen && <span>{label}</span>}
                 </>
