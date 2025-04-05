@@ -2,7 +2,8 @@ import { useState } from 'react';
 import FileUpload from '../../components/FileUpload';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
-import { Box, CircularProgress, Select, TextField } from '@mui/material';
+import { Box, CircularProgress, TextField } from '@mui/material';
+import Select from 'react-select';
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import { LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
@@ -149,15 +150,15 @@ const AddNurse = () => {
       const response = await apiPOST('/vet/add-vetDetails', formData);
 
       if (response.status === 201) {
-        toast.success('Vet added successfully');
+        toast.success('Nurse added successfully');
         setFormData(initialFormData);
         setErrors({});
       } else {
-        toast.error(response?.data?.data || 'Failed to add vet');
+        toast.error(response?.data?.data || 'Failed to add Nurse');
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error while saving the vet details!');
+      toast.error('Error while saving the Nurse details!');
     } finally {
       setLoading(false);
       setButtonDisabled(false);

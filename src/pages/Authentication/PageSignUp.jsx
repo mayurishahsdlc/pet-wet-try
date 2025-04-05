@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
-// import googleLogo from '../../images/logo/google-logo.svg'
-// import linkedinLogo from '../../images/logo/linkedin-logo.svg'
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
 import adminIcon from '../../images/authentication/adminIcon.svg';
 import BackToLogin from '../../common/BackToLogin.jsx';
@@ -17,7 +15,7 @@ const PageSignUp = () => {
   const [showConfirmPassword, setConfirmShowPassword] = useState(true);
   const nameRegex = /^[a-zA-Z\s]+$/;
   const nameRegexWithEmtyString = /^[a-zA-Z\s]*$/;
-  const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+  const emailRegex = /^[\w-.]+@([\w-]+\.)+[a-zA-Z]{2,4}$/;
   const passwordRegex =
     /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -26,7 +24,7 @@ const PageSignUp = () => {
     email: '',
     password: '',
     confirmPassword: '',
-  }
+  };
 
   const [userDetails, setUserDetails] = useState(initialState);
 
@@ -52,8 +50,7 @@ const PageSignUp = () => {
   };
 
   const checkValidation = (userDetails) => {
-    const { email, password, clinicname, confirmPassword } =
-      userDetails;
+    const { email, password, clinicname, confirmPassword } = userDetails;
 
     if (!email || !password) {
       setErrorMessage('Please provide your credentials!');
@@ -62,7 +59,7 @@ const PageSignUp = () => {
       return false;
     }
     if (!nameRegex.test(clinicname)) {
-      setErrorMessage('Enter first name');
+      setErrorMessage('Enter Clinic Name');
       setErrorState({
         clinicname: true,
         email: false,
@@ -137,13 +134,13 @@ const PageSignUp = () => {
           clinicname: userDetails.clinicname,
           email: userDetails.email,
           password: userDetails.password,
-          role: "admin"
+          role: 'admin',
         });
         const result = response?.data;
-        
+
         if (result?.status) {
           const token = result?.data?.otpResult?.data?.token;
-          const email = userDetails.email
+          const email = userDetails.email;
           navigate(`/verify-email-registration/${token}`, {
             state: { email },
           });
@@ -158,7 +155,7 @@ const PageSignUp = () => {
       console.error('error', error);
       setErrorMessage('An error occurred. Please try again.');
     } finally {
-      setUserDetails(initialState);
+      // setUserDetails(initialState);
       setLoading(false);
     }
   };
@@ -177,18 +174,22 @@ const PageSignUp = () => {
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Create an account
           </h1>
-          <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">Create your account in FitPez, it takes less than a
-            minute.</p>
+          <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">
+            Create your account in FitPiz, it takes less than a minute.
+          </p>
         </div>
         <form onSubmit={handleSubmit}>
           <input
             type="text"
             name="clinicname"
+            maxLength={30}
+            minLength={3}
             placeholder="Clinic Name"
             value={userDetails.clinicname}
             onChange={(e) => handleChange(e)}
-            className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.clinicname ? 'border border-red-700' : ''
-              }`}
+            className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+              errorState.clinicname ? 'border border-red-700' : ''
+            }`}
           />
           <div className="mt-[20px]">
             <label className="sr-only">Email</label>
@@ -197,9 +198,12 @@ const PageSignUp = () => {
               name="email"
               placeholder="Email"
               value={userDetails.email}
+              minLength={5}
+              maxLength={50}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''
-                }`}
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.email ? 'border border-red-700' : ''
+              }`}
             />
           </div>
           <div className="relative mt-[20px] ">
@@ -207,10 +211,13 @@ const PageSignUp = () => {
               type={showPassword ? 'password' : 'text'}
               name="password"
               placeholder="Password"
+              minLength={8}
+              maxLength={30}
               value={userDetails.password}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.password ? 'border border-red-700' : ''
-                }`}
+              className={`w-full px-[16px] pr-[40px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.password ? 'border border-red-700' : ''
+              }`}
             />
             <button
               type="button"
@@ -231,9 +238,12 @@ const PageSignUp = () => {
               name="confirmPassword"
               placeholder="Re-Type Password"
               value={userDetails.confirmPassword}
+              minLength={8}
+              maxLength={30}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.confirmPassword ? 'border border-red-700' : ''
-                }`}
+              className={`w-full px-[16px] pr-[40px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.confirmPassword ? 'border border-red-700' : ''
+              }`}
             />
             <button
               type="button"
@@ -251,11 +261,11 @@ const PageSignUp = () => {
           <div className="mt-[20px]">
             <span className="text-textgray block px-[20px] text-center text-[12px] tracking-[0.24px] font-medium">
               By creating an account, you agree to our{' '}
-              <span className="text-secondary cursor-pointer font-normal">
+              <span className="text-secondary underline cursor-pointer font-normal">
                 Privacy Policy{' '}
               </span>{' '}
               and{' '}
-              <span className="text-secondary cursor-pointer font-normal">
+              <span className="text-secondary underline cursor-pointer font-normal">
                 {' '}
                 Terms of Service{' '}
               </span>
@@ -271,7 +281,6 @@ const PageSignUp = () => {
           {errorMessage && (
             <p className="text-red-500 text-center mt-4">{errorMessage}</p>
           )}
-
         </form>
         <BackToLogin />
       </div>
