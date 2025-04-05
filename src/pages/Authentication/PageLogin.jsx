@@ -40,28 +40,45 @@ const PageLogin = () => {
   });
 
   const [errorState, setErrorState] = useState({
-    email: false,
-    password: false,
+    email: { hasError: false, message: '' },
+    password: { hasError: false, message: '' },
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setUserDetails((prevDetails) => ({
       ...prevDetails,
       [name]: value,
+    }));
+
+    setErrorMessage('');
+    setErrorState((prevState) => ({
+      ...prevState,
+      [name]: { hasError: false, message: '' },
     }));
   };
 
   const checkValidation = (userDetails) => {
     const { email, password } = userDetails;
-    if (!email || !password) {
-      setErrorMessage('Please provide your sign in credentials!');
-      setErrorState({ email: !email, password: !password });
-      setLoading(false);
-      return false;
+    let isValid = true;
+    const errors = {
+      email: { hasError: false, message: '' },
+      password: { hasError: false, message: '' },
+    };
+
+    if (!email) {
+      errors.email = { hasError: true, message: 'Email is required' };
+      isValid = false;
     }
-    setErrorState({ email: false, password: false });
-    return true;
+
+    if (!password) {
+      errors.password = { hasError: true, message: 'Password is required' };
+      isValid = false;
+    }
+
+    setErrorState(errors);
+    return isValid;
   };
 
   const handleSubmit = async (e) => {
@@ -84,9 +101,10 @@ const PageLogin = () => {
         console.error(errorMessage);
         toast.error(errorMessage || 'Failed to Sign In');
       }
-    } else {
-      toast.error('Invalid Role');
     }
+    // } else {
+    //   toast.error('Invalid Role');
+    // }
   };
 
   useEffect(() => {
@@ -157,10 +175,15 @@ const PageLogin = () => {
               minLength={5}
               value={userDetails.email}
               onChange={handleChange}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[18px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-                errorState.email ? 'border border-red-700' : ''
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.email.hasError ? 'border border-red-700' : ''
               }`}
             />
+            {errorState.email.hasError && (
+              <p className="text-red-600 text-sm mb-[16px]">
+                {errorState.email.message}
+              </p>
+            )}
           </div>
           <div className="relative">
             <input
@@ -171,7 +194,9 @@ const PageLogin = () => {
               maxLength={30}
               minLength={5}
               onChange={handleChange}
-              className="w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[18px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
+              className={`w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
+                errorState.password.hasError ? 'border border-red-700' : ''
+              }`}
             />
             <button
               type="button"
@@ -185,6 +210,11 @@ const PageLogin = () => {
                 <AiOutlineEye size={20} />
               )}
             </button>
+            {errorState.password.hasError && (
+              <p className="text-red-600 text-sm mb-[16px]">
+                {errorState.password.message}
+              </p>
+            )}
           </div>
           <div className="flex items-center justify-between text-gray-400 mb-[32px]">
             <label className="flex items-center space-x-2">

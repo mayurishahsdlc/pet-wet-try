@@ -262,7 +262,8 @@ const AddNurse = () => {
                 ].map(({ name, label, type, required }) => (
                   <div key={name}>
                     <label htmlFor={name} className={labelStyle}>
-                      {label}:
+                      {label}
+                      {required && <span className="text-red-500 ml-1">*</span>}
                     </label>
                     {type === 'checkbox' ? (
                       <input
@@ -324,7 +325,8 @@ const AddNurse = () => {
               ].map(({ name, label, type, required }) => (
                 <div key={name}>
                   <label htmlFor={name} className={labelStyle}>
-                    {label}:
+                    {label}
+                    {required && <span className="text-red-500 ml-1">*</span>}
                   </label>
                   <input
                     type={type || 'text'}
@@ -364,7 +366,8 @@ const AddNurse = () => {
                   htmlFor="workingDays"
                   className="block font-medium text-sm mb-2"
                 >
-                  General Working Days:
+                  General Working Days
+                  <span className="text-red-500 ml-1">*</span>:
                 </label>
                 <Select
                   id="workingDays"
@@ -420,7 +423,7 @@ const AddNurse = () => {
               </div>
               <div className="col-span-8">
                 <label htmlFor="address" className={labelStyle}>
-                  Address:
+                  Address<span className="text-red-500 ml-1">*</span>:
                 </label>
                 <input
                   type="text"
