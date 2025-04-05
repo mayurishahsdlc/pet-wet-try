@@ -49,7 +49,10 @@ const PageForgetPasswordOTP = () => {
   };
 
   const handlePaste = (e) => {
-    const pasteData = e.clipboardData.getData('Text').slice(0, 6).replace(/[^0-9]/g, '');
+    const pasteData = e.clipboardData
+      .getData('Text')
+      .slice(0, 6)
+      .replace(/[^0-9]/g, '');
     if (pasteData.length === 6) {
       const newOtp = pasteData.split('');
       setOtp(newOtp);
@@ -59,20 +62,20 @@ const PageForgetPasswordOTP = () => {
   const handleResendOtp = async () => {
     setTimer(60 * 5);
     const userDetails = {
-      email
-    }
+      email,
+    };
     try {
       const response = await apiPOST(`/v1/auth/forgot-password`, userDetails);
       const result = response?.data;
       if (result?.code === 200) {
-        toast.success("Code sent to your email");
+        toast.success('Code sent to your email');
       } else {
-        toast.error("Failed to resend code")
+        toast.error('Failed to resend code');
       }
     } catch (error) {
-      console.error("error", error);
+      console.error('error', error);
     } finally {
-      console.error("error");
+      console.error('error');
     }
   };
 
@@ -92,14 +95,17 @@ const PageForgetPasswordOTP = () => {
 
     setLoading(true);
     try {
-      const response = await apiPOST("/admin/forget-password-otp", { token, otp: otp.join('') });
-      
+      const response = await apiPOST('/admin/forget-password-otp', {
+        token,
+        otp: otp.join(''),
+      });
+
       if (response?.status === 200) {
         navigate(`/reset-password/${token}`);
-        toast.success("Code Verified Successfully")
+        toast.success('Code Verified Successfully');
       } else {
         setErrorMessage(response?.message || 'Code verification failed.');
-        toast.error("Failed to verify Code")
+        toast.error('Failed to verify Code');
       }
     } catch (error) {
       console.error('Code verification error', error);
@@ -120,49 +126,60 @@ const PageForgetPasswordOTP = () => {
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Password reset
           </h1>
-          <p className="text-[16px] font-medium text-textgray tracking-[0.32px]">We sent a code  to <span className='text-textcolor font-semibold'>{email}</span></p>
+          <p className="text-[16px] font-medium text-textgray tracking-[0.32px]">
+            We sent a code to{' '}
+            <span className="text-textcolor font-semibold">{email}</span>
+          </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex justify-center gap-2">
-          {otp.map((data, index) => (
-            <input
-              key={index}
-              type="text"
-              maxLength="1"
-              value={data}
-              onChange={(e) => handleOtpChange(e.target, index)}
-              onKeyDown={(e) => handleKeyDown(e, index)}
-              onPaste={index === 0 ? handlePaste : null}
-              className="w-12 h-12 px-[18px] py-[10px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
-            />
-          ))}
-        </div>
-        <p className="text-center mt-2">
-          {timer > 0 ? (
-            <span className="text-textcolor">
-              {timer < 60
-                ? `Resend in 00:${timer < 10 ? `0${timer}` : timer}`
-                : `Resend in ${Math.floor(timer / 60)
-                  .toString()
-                  .padStart(2, '0')}:${(timer % 60).toString().padStart(2, '0')}`}
-            </span>
-          ) : (
-            <button type="button" onClick={handleResendOtp} className="text-secondary font-medium">
-              Resend Code
-            </button>
+          <div className="flex justify-center gap-2">
+            {otp.map((data, index) => (
+              <input
+                key={index}
+                type="text"
+                maxLength="1"
+                value={data}
+                onChange={(e) => handleOtpChange(e.target, index)}
+                onKeyDown={(e) => handleKeyDown(e, index)}
+                onPaste={index === 0 ? handlePaste : null}
+                className="w-12 h-12 px-[18px] py-[10px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary"
+              />
+            ))}
+          </div>
+          <p className="text-center mt-2">
+            {timer > 0 ? (
+              <span className="text-textcolor">
+                {timer < 60
+                  ? `Resend in 00:${timer < 10 ? `0${timer}` : timer}`
+                  : `Resend in ${Math.floor(timer / 60)
+                      .toString()
+                      .padStart(2, '0')}:${(timer % 60)
+                      .toString()
+                      .padStart(2, '0')}`}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                className="text-secondary font-medium"
+              >
+                Resend Code
+              </button>
+            )}
+          </p>
+          <button
+            type="submit"
+            className="w-full py-[10px] rounded-[20px] bg-secondary text-white font-medium"
+            disabled={loading}
+          >
+            {loading ? 'Verifying...' : 'Continue'}
+          </button>
+          {errorMessage && (
+            <p className="text-red-500 text-center mt-4">{errorMessage}</p>
           )}
-        </p>
-        <button
-          type="submit"
-          className="w-full py-[10px] rounded-[20px] bg-secondary text-white font-medium"
-          disabled={loading}
-        >
-          {loading ? 'Verifying...' : 'Continue'}
-        </button>
-        {errorMessage && <p className="text-red-500 text-center mt-4">{errorMessage}</p>}
-      </form>
-      <BackToLogin/>
-    </div>
+        </form>
+        <BackToLogin />
+      </div>
     </AuthBaseLayout>
   );
 };
