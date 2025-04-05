@@ -15,7 +15,7 @@ const PageSignUp = () => {
   const [showConfirmPassword, setConfirmShowPassword] = useState(true);
   const nameRegex = /^[a-zA-Z\s]+$/;
   const nameRegexWithEmtyString = /^[a-zA-Z\s]*$/;
-  const emailRegex = /^[\w-.]+@([\w-]+\.)+[a-zA-Z]{2,4}$/;
+  const emailRegex = /^[\w.-]+@([\w-]+\.)+[a-zA-Z]{2,}$/;
   const passwordRegex =
     /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
@@ -125,6 +125,10 @@ const PageSignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const validated = checkValidation(userDetails);
+    if (!validated) {
+      return;
+    }
     setLoading(true);
     try {
       const validated = checkValidation(userDetails);
@@ -199,7 +203,7 @@ const PageSignUp = () => {
               placeholder="Email"
               value={userDetails.email}
               minLength={5}
-              maxLength={50}
+              maxLength={30}
               onChange={(e) => handleChange(e)}
               className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
                 errorState.email ? 'border border-red-700' : ''
