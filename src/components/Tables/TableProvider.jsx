@@ -4,8 +4,12 @@ import arrowDownSuccess from '../../images/icon/arrow_down_success.svg';
 import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
 import editIcon from "../../images/icon/edit_icon.svg";
 import deleteIcon from "../../images/icon/delete_icon.svg";
+import eyeIcon from "../../images/icon/eye_icon.svg";
+import { useNavigate } from "react-router-dom";
 
 const TableProvider = ({ tableName = "", columnNames = [], tableData = [], acceptRequest, rejectRequest }) => {
+
+  const navigate = useNavigate();
 
   const capitalize = str => str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
 
@@ -88,8 +92,9 @@ const TableProvider = ({ tableName = "", columnNames = [], tableData = [], accep
                           :
                           column.key === "action" && tableName === "vetlist" ?
                             <div className="flex justify-center gap-3">
-                              <img src={editIcon} alt="editIcon" className="cursor-pointer" />
+                              <img onClick={() => navigate(`/vets/update/${tableRow.id}`)} src={editIcon} alt="editIcon" className="cursor-pointer" />
                               <img src={deleteIcon} alt="deleteIcon" className="cursor-pointer" />
+                              <img onClick={() => navigate(`/vets/vet-profile/${tableRow.id}`)} src={eyeIcon} alt="eyeIcon" className="cursor-pointer" />
                             </div>
                             :
                             column.key === "username" && tableName === "connectionRequests" ?

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import uploadIcon from "../../images/icon/upload.svg";
 import FileUpload from '../../components/FileUpload/index.jsx';
-import { apiPOST } from '../../utils/apiHelper.js';
+import { apiGET, apiPOST } from '../../utils/apiHelper.js';
 import { toast } from 'react-toastify';
 import Select from "react-select";
 import dayjs from "dayjs";
@@ -11,6 +11,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { TextField } from "@mui/material";
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
+import { useParams } from 'react-router-dom';
 
 const initialFormData = {
   profilePic: null,
@@ -95,6 +96,8 @@ const validationRules = {
 
 const AddVets = () => {
 
+  const { id } = useParams();
+
   const [formData, setFormData] = useState(initialFormData);
 
   const [loading, setLoading] = useState(false);
@@ -102,6 +105,46 @@ const AddVets = () => {
   const [buttonDisabled, setButtonDisabled] = useState(false);
 
   const [errors, setErrors] = useState({});
+
+  const getVetById = async (id) => {
+
+    try {
+      const response = await apiGET(`/vet/get-vet-by-id/${id}`);
+
+      if (response.status == 200) {
+        const data = response.data.data;
+        setFormData({
+          profilePic: data.profilePic || null,
+          fullname: data.fullname || '',
+          email: data.email || '',
+          role: data.role || 'vet',
+          contactNumber: data.contactNumber || '',
+          address: data.address || '',
+          specialization: data.specialization || '',
+          workingDaysHours: {
+            days: data.workingDaysHours?.days || [],
+            hours: {
+              start: dayjs(data.workingDaysHours?.hours?.start || new Date()),
+              end: dayjs(data.workingDaysHours?.hours?.end || new Date()),
+            },
+          },
+          calenderResource: data.calenderResource || false,
+          contractBase: data.contractBase || '',
+          individualVetService: data.individualVetService || '',
+          healthInsurance: data.healthInsurance || '',
+          birthDate: data.birthDate || '',
+          licensureDetails: data.licensureDetails || '',
+          divisions: data.divisions || '',
+          language: data.language || '',
+          certificationDocument: data.certificationDocument || null,
+          documents: data.documents || null,
+          notes: data.notes || '',
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching file details:', error.message);
+    }
+  };
 
   const validateInput = (name, value) => {
     if (typeof value !== "string") {
@@ -150,14 +193,29 @@ const AddVets = () => {
 
       if (!isValid) return toast.error("Please fill mandatory fields!");;
 
-      const response = await apiPOST('/vet/add-vetDetails', formData);
+      if (id) {
+        const response = await apiPOST(`/vet/update-vetDetails/${id}`, formData);
+        console.log(response);
+        console.log(response.status);
 
-      if (response.status === 201) {
-        toast.success("Vet added successfully");
-        setFormData(initialFormData);
-        setErrors({});
-      } else {
-        toast.error(response?.data?.data || "Failed to add vet");
+        if (response.status === 200) {
+          toast.success("Vet updated successfully");
+          getVetById(id);
+          setErrors({});
+        } else {
+          toast.error(response?.data?.data || "Failed to update vet");
+        }
+      }
+      else {
+        const response = await apiPOST('/vet/add-vetDetails', formData);
+
+        if (response.status === 201) {
+          toast.success("Vet added successfully");
+          setFormData(initialFormData);
+          setErrors({});
+        } else {
+          toast.error(response?.data?.data || "Failed to add vet");
+        }
       }
     } catch (error) {
       console.error("Error:", error);
@@ -203,6 +261,12 @@ const AddVets = () => {
       }));
     }
   };
+
+  useEffect(() => {
+    if (id) {
+      getVetById(id);
+    }
+  }, [])
 
 
   const styles =
@@ -356,7 +420,7 @@ const AddVets = () => {
                 disabled={buttonDisabled}
                 className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? "opacity-80" : ""}`}>
                 <span>
-                  Add
+                  {id ? "Update" : "Add"}
                 </span>
                 {
                   loading &&

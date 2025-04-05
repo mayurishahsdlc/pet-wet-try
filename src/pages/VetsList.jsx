@@ -20,6 +20,7 @@ const VetsList = () => {
     { key: 'workingHours', name: 'Working Hours' },
     { key: 'status', name: 'Availability' },
     { key: 'action', name: 'Action' },
+    { key: 'id', },
   ];
 
   const [employeeList, setEmployeeList] = useState(null);
@@ -34,6 +35,7 @@ const VetsList = () => {
 
     return {
       name: employee?.fullname,
+      id: employee?._id,
       department: 'OPD',
       specialist: employee?.specialization,
       status: employee?.isActive === true ? 'active' : false,

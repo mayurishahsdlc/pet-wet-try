@@ -146,7 +146,7 @@ function MainRouter() {
               }
             />
             <Route
-              path="/vets/vet-profile"
+              path="/vets/vet-profile/:id"
               element={
                 <AuthRequired>
                   <PageTitle title="Vet Profile" />
@@ -204,6 +204,15 @@ function MainRouter() {
               element={
                 <AuthRequired>
                   <PageTitle title="Add Vets" />
+                  <AddVets />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vets/update/:id"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Update Vet" />
                   <AddVets />
                 </AuthRequired>
               }
