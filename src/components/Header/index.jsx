@@ -1,44 +1,55 @@
 import { IoArrowBack, IoSearchOutline } from 'react-icons/io5';
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import userPic from "../../images/duser.png";
-import backArrowicon from "../../images/icon/backarrow.svg";
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import userPic from '../../images/duser.png';
+import backArrowicon from '../../images/icon/backarrow.svg';
 import ManageProfile from '../Sidebar/ManageProfile';
-const DASHBOARD_PATH = "/dashboard";
-const CLINIC_PROFILE_PATH = ["/clinic-profile", "/vets/vet-profile"];
+const DASHBOARD_PATH = '/dashboard';
+const CLINIC_PROFILE_PATH = ['/clinic-profile', '/vets/vet-profile/:id'];
 
 // Define titles for each route
 const pageTitles = {
-  "/appointments": "Appointments",
-  "/appointments/add": "Appointments / Add Appointment",
-  "/pet-patients/add": "Pet List / Add Patient",
-  "/vets/add": "Vets / Add Vet",
-  "/patients": "Patients",
-  "/settings": "Settings",
-  "/schedule": "Schedule",
-  "/reports": "Reports",
-  "/pet-patients": "Pet List",
-  "/vets": "Employee",
+  '/appointments': 'Appointments',
+  '/appointments/add': 'Appointments / Add Appointment',
+  '/pet-patients/add': 'Pet List / Add Patient',
+  '/vets/add': 'Vets / Add Vet',
+  '/vets/update/:id': 'Vets / Update Vet',
+  '/nurse/add': 'Nurse / Add Nurse',
+  '/patients': 'Patients',
+  '/settings': 'Settings',
+  '/schedule': 'Schedule',
+  '/reports': 'Reports',
+  '/pet-patients': 'Pet List',
+  '/employees': 'Employees',
 };
 
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isProfile = CLINIC_PROFILE_PATH.includes(location.pathname);
-  console.log(isProfile);
+  const isProfile = matchPath('/clinic-profile', location.pathname) || matchPath('/vets/vet-profile/:id', location.pathname);
   const isDashboard = location.pathname === DASHBOARD_PATH;
 
-  // Get the title dynamically based on path, default to empty if not listed
-  const title = pageTitles[location.pathname] || "";
-  let isSubpage = location.pathname.split("/").length > 2;
+  const matchRoute = (pathname) => {
+    for (const key in pageTitles) {
+      const regex = new RegExp('^' + key.replace(/:\w+/g, '[^/]+') + '$');
+      if (regex.test(pathname)) {
+        return pageTitles[key];
+      }
+    }
+    return '';
+  };
+
+  const title = matchRoute(location.pathname);
+  let isSubpage = location.pathname.split('/').length > 2;
   if (isProfile) {
     isSubpage = false;
   }
 
-
-
   return (
-    <header className={`flex items-center justify-between py-3 px-5 ${isProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'}`}>
+    <header
+      className={`flex items-center justify-between py-3 px-5 ${isProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'
+        }`}
+    >
       <div className="relative">
         {isDashboard ? (
           <>
@@ -55,11 +66,8 @@ const Header = () => {
           <>
             <h2 className="text-textsecondary2 font-bold text-lg flex items-center gap-x-4">
               {isSubpage && (
-                <button
-                  onClick={() => navigate(-1)}
-                  className=""
-                >
-                  <img src={backArrowicon} alt="back" className='w-5' />
+                <button onClick={() => navigate(-1)} className="">
+                  <img src={backArrowicon} alt="back" className="w-5" />
                 </button>
               )}
               {title}
