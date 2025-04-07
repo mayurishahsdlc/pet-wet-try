@@ -107,7 +107,7 @@ const Dashboard = () => {
               acceptRequest={acceptRequest}
               rejectRequest={rejectRequest}
             />
-            {tableData > length && (
+            {connectionRequestsList?.length < 5 && (
               <PaginationProvider
                 tableName="connectionRequests"
                 currentPage={5}
