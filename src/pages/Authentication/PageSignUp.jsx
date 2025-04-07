@@ -137,7 +137,7 @@ const PageSignUp = () => {
           });
           toast.success('Signup Successful');
         } else {
-          toast.error(result?.message || 'Failed to Signup');
+          toast.error(result?.data || 'Failed to Signup');
           setErrorMessages(result?.message);
           setErrorState(true);
         }
