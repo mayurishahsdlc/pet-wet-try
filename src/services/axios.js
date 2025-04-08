@@ -2,10 +2,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 // import { alertError } from '../utils/alerts';
 
-// const baseURL = import.meta.env.VITE_API_URL;
-
-// const baseURL = "http://89.116.121.48:3008/v1" //pet vet staging server
-const baseURL = 'http://localhost:3001/v1'; //pet vet local server
+const baseURL = import.meta.env.VITE_API_URL;
 
 const axiosApi = axios.create({
   baseURL,
