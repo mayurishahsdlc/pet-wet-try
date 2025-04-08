@@ -7,43 +7,45 @@ export const loginUser = createAsyncThunk(
   'user/loginUser',
   async ({ userDetails }, { rejectWithValue }) => {
 
-    const role = userDetails?.role;
-    const validRoles = ["admin", "vet", "nurse"];
+    const role = userDetails?.role === "admin" ? "admin" : "vet";
 
-    if (!validRoles.includes(role)) {
-      return rejectWithValue("Invalid role provided.");
-    }
     try {
       const response = await apiPOST(`/${role}/login`, userDetails);
       const result = response?.data;
 
       if (result?.code === 200) {
-        
+
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
+        console.log(result.data.user);
 
-        return { ...result.data.admin, status: "success" };
+        return { ...result.data.user, status: "success" };
       }
       else if (result?.code === 201) {
         const token = result?.data?.otpResult?.data?.token;
-        return { status: "otp_required", token, email: userDetails.email };
-      }
-      else {
-        toast.error(result?.message || "Sign in failed. Please verify your credentials and try again.");
+        return { status: 'otp_required', token, email: userDetails.email };
+      } else {
+        toast.error(
+          result?.data ||
+            'Sign in failed. Please verify your credentials and try again.',
+        );
         return rejectWithValue(result?.message);
       }
     } catch (error) {
-      console.error("error", error);
-      return rejectWithValue("An error occurred. Please try again.");
+      console.error('error', error);
+      return rejectWithValue('An error occurred. Please try again.');
     }
-  }
+  },
 );
 
 export const loginThroughVerification = createAsyncThunk(
   'user/loginThroughVerification',
   async (userDetails, { rejectWithValue }) => {
     try {
-      const response = await apiPOST("/admin/verfy-otp-registration", userDetails);
+      const response = await apiPOST(
+        '/admin/verfy-otp-registration',
+        userDetails,
+      );
       const result = response?.data;
 
       if (result?.code === 200) {
@@ -51,62 +53,60 @@ export const loginThroughVerification = createAsyncThunk(
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
         return result.data.admin;
       } else {
-        toast.error(result?.message || "Sign in failed. Please verify your credentials and try again.")
+        console.log(result);
+        
+        toast.error(result?.data || "Something went wrong")
         return rejectWithValue(result?.message);
       }
     } catch (error) {
-      console.error("error", error);
-      return rejectWithValue("An error occurred. Please try again.");
+      console.error('error', error);
+      return rejectWithValue('An error occurred. Please try again.');
     }
-  }
+  },
 );
 
 export const addAdminAction = createAsyncThunk(
   'user/addUser',
   async (token, { rejectWithValue }) => {
-
     try {
-      const response = await axiosApi.get("/auth/get-current-admin", {
+      const response = await axiosApi.get('/auth/get-current-admin', {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       });
 
       if (response?.data.data) {
-        let userData = response.data.data
-        console.log("userData", userData);
-        return userData
+        let userData = response.data.data;
+        console.log('userData', userData);
+        return userData;
       }
     } catch (error) {
       console.log(error);
-
     }
-  }
+  },
 );
 
 export const addVetAction = createAsyncThunk(
   'user/addUser',
   async (token, { rejectWithValue }) => {
-
     try {
-      const response = await axiosApi.get("/auth/get-current-vet", {
+      const response = await axiosApi.get('/auth/get-current-vet', {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       });
 
       if (response?.data.data) {
-        let userData = response.data.data
-        console.log("userData", userData);
-        return userData
+        let userData = response.data.data;
+        console.log('userData', userData);
+        return userData;
       }
     } catch (error) {
       console.log(error);
-
     }
-  }
+  },
 );
 
 export const userSlice = createSlice({
@@ -123,11 +123,10 @@ export const userSlice = createSlice({
       localStorage.removeItem('refreshToken');
     },
     addAdminAction: (state) => {
-      console.log("action", action);
+      console.log('action', action);
 
       state.user = action.payload;
-    }
-
+    },
   },
   extraReducers: (builder) => {
     builder

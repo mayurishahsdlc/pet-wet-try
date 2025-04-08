@@ -2,11 +2,14 @@ import { useState } from 'react';
 import FileUpload from '../../components/FileUpload';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
-import { Box, CircularProgress, Select, TextField } from '@mui/material';
+import Select from "react-select";
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import { LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { TextField } from "@mui/material";
+import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
 
 const initialFormData = {
   profilePic: null,
@@ -149,15 +152,15 @@ const AddNurse = () => {
       const response = await apiPOST('/vet/add-vetDetails', formData);
 
       if (response.status === 201) {
-        toast.success('Vet added successfully');
+        toast.success('Nurse added successfully');
         setFormData(initialFormData);
         setErrors({});
       } else {
-        toast.error(response?.data?.data || 'Failed to add vet');
+        toast.error(response?.data?.data || 'Failed to add Nurse');
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error while saving the vet details!');
+      toast.error('Error while saving the Nurse details!');
     } finally {
       setLoading(false);
       setButtonDisabled(false);
@@ -261,7 +264,8 @@ const AddNurse = () => {
                 ].map(({ name, label, type, required }) => (
                   <div key={name}>
                     <label htmlFor={name} className={labelStyle}>
-                      {label}:
+                      {label}
+                      {required && <span className="text-red-500 ml-1">*</span>}
                     </label>
                     {type === 'checkbox' ? (
                       <input
@@ -323,7 +327,8 @@ const AddNurse = () => {
               ].map(({ name, label, type, required }) => (
                 <div key={name}>
                   <label htmlFor={name} className={labelStyle}>
-                    {label}:
+                    {label}
+                    {required && <span className="text-red-500 ml-1">*</span>}
                   </label>
                   <input
                     type={type || 'text'}
@@ -363,7 +368,8 @@ const AddNurse = () => {
                   htmlFor="workingDays"
                   className="block font-medium text-sm mb-2"
                 >
-                  General Working Days:
+                  General Working Days
+                  <span className="text-red-500 ml-1">*</span>:
                 </label>
                 <Select
                   id="workingDays"
@@ -419,7 +425,7 @@ const AddNurse = () => {
               </div>
               <div className="col-span-8">
                 <label htmlFor="address" className={labelStyle}>
-                  Address:
+                  Address<span className="text-red-500 ml-1">*</span>:
                 </label>
                 <input
                   type="text"

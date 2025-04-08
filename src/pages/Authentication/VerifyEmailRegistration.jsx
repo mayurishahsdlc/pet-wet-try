@@ -101,6 +101,8 @@ const VerifyEmailRegistration = () => {
         } catch (errorMessage) {
             console.error(errorMessage);
             toast.error(errorMessage || 'Failed to Sign In');
+        } finally {
+            setLoading(false);
         }
     };
 

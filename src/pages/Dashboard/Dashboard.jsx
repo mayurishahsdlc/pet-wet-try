@@ -16,33 +16,35 @@ const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);
 
   const columnNames = [
-    { key: "username", name: "User name" },
-    { key: "date", name: "Date" },
-    { key: "status", name: "Status" },
-    { key: "id" },
-  ]
+    { key: 'username', name: 'User name' },
+    { key: 'date', name: 'Date' },
+    { key: 'status', name: 'Status' },
+    { key: 'id' },
+  ];
 
   const [connectionRequestsList, setConnectionRequestsList] = useState(null);
 
   const tableData = connectionRequestsList?.map((connectionRequest) => {
     return {
       username: connectionRequest?.username,
-      date: moment(connectionRequest?.createdAt).format("MM/DD/YYYY"),
+      date: moment(connectionRequest?.createdAt).format('MM/DD/YYYY'),
       status: connectionRequest?.status,
-      id: connectionRequest?._id
-    }
-  })
+      id: connectionRequest?._id,
+    };
+  });
 
   const getPetConnectionRequests = async () => {
     try {
-      const response = await apiGET(`/hospital-request/get-hospital-requests/?page=${1}&limit=${3}&sort[createdAt]=${1}`);
+      const response = await apiGET(
+        `/hospital-request/get-hospital-requests/?page=${1}&limit=${3}&sort[createdAt]=${1}`,
+      );
       console.log(response);
 
       if (response.status == 200) {
         setConnectionRequestsList(response.data.data.data);
       }
     } catch (error) {
-      console.error("Error fetching file details:", error.message);
+      console.error('Error fetching file details:', error.message);
     }
   };
 
@@ -52,30 +54,34 @@ const Dashboard = () => {
 
   const acceptRequest = async (id) => {
     try {
-      const response = await apiPOST(`/hospital-request/accept-hospital-request/${id}`);
+      const response = await apiPOST(
+        `/hospital-request/accept-hospital-request/${id}`,
+      );
       if (response?.status === 200) {
-        toast.success("Request Approved Successfully")
+        toast.success('Request Approved Successfully');
         getPetConnectionRequests();
       } else {
-        toast.error(response?.message || "Something went wrong")
+        toast.error(response?.message || 'Something went wrong');
       }
     } catch (error) {
-      console.error("Reset password error", error);
+      console.error('Reset password error', error);
     } finally {
     }
   };
 
   const rejectRequest = async (id) => {
     try {
-      const response = await apiPOST(`/hospital-request/reject-hospital-request/${id}`);
+      const response = await apiPOST(
+        `/hospital-request/reject-hospital-request/${id}`,
+      );
       if (response?.status === 200) {
-        toast.success("Request Rejected Successfully");
+        toast.success('Request Rejected Successfully');
         getPetConnectionRequests();
       } else {
-        toast.error(response?.message || "Something went wrong")
+        toast.error(response?.message || 'Something went wrong');
       }
     } catch (error) {
-      console.error("Reset password error", error);
+      console.error('Reset password error', error);
     } finally {
     }
   };
@@ -91,7 +97,9 @@ const Dashboard = () => {
               <AppointmentCard />
             </div>
             <PetChart />
-            <div className='font-semibold mt-4 mb-2 text-textsecondary'>Connection Requests</div>
+            <div className="font-semibold mt-4 mb-2 text-textsecondary">
+              Connection Requests
+            </div>
             <TableProvider
               tableName="connectionRequests"
               columnNames={columnNames}
@@ -99,19 +107,20 @@ const Dashboard = () => {
               acceptRequest={acceptRequest}
               rejectRequest={rejectRequest}
             />
-            <PaginationProvider
-              tableName="connectionRequests"
-              currentPage={5}
-              totalPages={20}
-            // onPageChange = {}
-            />
+            {connectionRequestsList?.length < 5 && (
+              <PaginationProvider
+                tableName="connectionRequests"
+                currentPage={5}
+                totalPages={20}
+                // onPageChange = {}
+              />
+            )}
           </div>
           <div>
             <EmployeeBarChart />
             <EmployeeAbsence />
           </div>
         </div>
-
       </div>
     </>
   );

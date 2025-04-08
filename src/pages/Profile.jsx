@@ -1,23 +1,23 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 // import hocUserTwo from "../images/user/hoc-user-two.png";
-import { useSelector } from "react-redux";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-import { toast } from "react-toastify";
-import { apiPOST, apiPUT } from "../utils/apiHelper";
+import { useSelector } from 'react-redux';
+import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
+import { toast } from 'react-toastify';
+import { apiPOST, apiPUT } from '../utils/apiHelper';
 
 const Profile = () => {
   const { user } = useSelector((state) => state.auth);
 
   const [userDetails, setUserDetails] = useState({
-    firstName: user?.firstName || "",
-    lastName: user?.lastName || "",
-    profilePic: "https://ibb.co/3Sr3D8k",
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    profilePic: 'https://ibb.co/3Sr3D8k',
   });
 
   const [passwords, setPasswords] = useState({
-    oldPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   });
 
   const [errors, setErrors] = useState({});
@@ -39,16 +39,16 @@ const Profile = () => {
     const { name, value } = e.target;
     setPasswords({ ...passwords, [name]: value });
 
-    if (name === "confirmPassword" && value !== passwords.newPassword) {
-      setErrors({ ...errors, confirmPassword: "Passwords do not match." });
-    } else if (name === "newPassword" && !passwordRegex.test(value)) {
+    if (name === 'confirmPassword' && value !== passwords.newPassword) {
+      setErrors({ ...errors, confirmPassword: 'Passwords do not match.' });
+    } else if (name === 'newPassword' && !passwordRegex.test(value)) {
       setErrors({
         ...errors,
         newPassword:
-          "Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character.",
+          'Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character.',
       });
     } else {
-      setErrors({ ...errors, [name]: "" });
+      setErrors({ ...errors, [name]: '' });
     }
   };
 
@@ -58,15 +58,18 @@ const Profile = () => {
 
   const handleUserUpdate = async () => {
     try {
-      const response = await apiPUT(`/v1/users/update-profile/${user?.id}`, userDetails);
+      const response = await apiPUT(
+        `/v1/users/update-profile/${user?.id}`,
+        userDetails,
+      );
       if (response.status === 200) {
-        toast.success("User details updated successfully");
+        toast.success('User details updated successfully');
       } else {
-        toast.error(response.data.message || "Failed to update user details");
+        toast.error(response.data.message || 'Failed to update user details');
       }
     } catch (error) {
-      console.error("Error updating user details:", error);
-      toast.error("An error occurred while updating user details");
+      console.error('Error updating user details:', error);
+      toast.error('An error occurred while updating user details');
     }
   };
 
@@ -74,7 +77,7 @@ const Profile = () => {
     e.preventDefault();
 
     if (passwords.newPassword !== passwords.confirmPassword) {
-      setErrors({ ...errors, confirmPassword: "Passwords do not match." });
+      setErrors({ ...errors, confirmPassword: 'Passwords do not match.' });
       return;
     }
 
@@ -82,7 +85,7 @@ const Profile = () => {
       setErrors({
         ...errors,
         newPassword:
-          "Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character.",
+          'Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character.',
       });
       return;
     }
@@ -93,14 +96,14 @@ const Profile = () => {
         newPassword: passwords.newPassword,
       });
       if (response.status === 200) {
-        toast.success("Password updated successfully");
-        setPasswords({ oldPassword: "", newPassword: "", confirmPassword: "" });
+        toast.success('Password updated successfully');
+        setPasswords({ oldPassword: '', newPassword: '', confirmPassword: '' });
       } else {
-        toast.error(response.data.message || "Failed to update password");
+        toast.error(response.data.message || 'Failed to update password');
       }
     } catch (error) {
-      console.error("Error updating password:", error);
-      toast.error("An error occurred while updating password");
+      console.error('Error updating password:', error);
+      toast.error('An error occurred while updating password');
     }
   };
 
@@ -120,33 +123,30 @@ const Profile = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {["firstName", "lastName"].map((field) => (
+            {['firstName', 'lastName'].map((field) => (
               <div key={field}>
-                <label
-                  htmlFor={field}
-                  className="block text-sm font-medium"
-                >
-                  {field === "firstName" ? "First Name" : "Last Name"}
+                <label htmlFor={field} className="block text-sm font-medium">
+                  {field === 'firstName' ? 'First Name' : 'Last Name'}
                 </label>
                 <input
                   type="text"
                   id={field}
                   name={field}
-                  placeholder={field === "firstName" ? "First Name" : "Last Name"}
+                  placeholder={
+                    field === 'firstName' ? 'First Name' : 'Last Name'
+                  }
                   value={userDetails[field]}
                   onChange={handleInputChange}
                   className="mt-1 block w-full p-2 border-2 border-bordergray focus:outline-none rounded-lg bg-gray-100 focus:border-secondary"
                 />
               </div>
             ))}
-            <div >
-              <label className="block text-sm font-medium"                >
-                Email
-              </label>
+            <div>
+              <label className="block text-sm font-medium">Email</label>
               <input
                 type="email"
                 placeholder="Email"
-                viewOnly              
+                viewOnly
                 value={user?.email}
                 className="mt-1 block w-full p-2 border-2 bg-primary border-bordergray focus:outline-none rounded-lg bg-gray-100 focus:border-secondary"
               />
@@ -167,43 +167,53 @@ const Profile = () => {
           <h2 className="text-lg font-medium">Change Password</h2>
           <form onSubmit={handlePasswordUpdate}>
             <div className="mt-4 grid grid-cols-3 gap-4">
-              {["oldPassword", "newPassword", "confirmPassword"].map((field) => (
-                <div key={field}>
-                  <label htmlFor={field} className="block text-sm font-medium">
-                    {field === "oldPassword"
-                      ? "Old Password"
-                      : field === "newPassword"
-                        ? "New Password"
-                        : "Confirm Password"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword[field] ? "text" : "password"}
-                      id={field}
-                      name={field}
-                      placeholder={`Enter ${field.replace(/([A-Z])/g, " $1").toLowerCase()}`}
-                      value={passwords[field]}
-                      onChange={handlePasswordChange}
-                      className={`mt-1 block w-full p-2 border-2 ${errors[field] ? "border-red-500" : "border-bordergray"
-                        } rounded-lg focus:outline-none focus:ring-secondary focus:border-secondary`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => toggleShowPassword(field)}
-                      className="absolute inset-y-0 right-2 flex items-center text-gray-500"
+              {['oldPassword', 'newPassword', 'confirmPassword'].map(
+                (field) => (
+                  <div key={field}>
+                    <label
+                      htmlFor={field}
+                      className="block text-sm font-medium"
                     >
-                      {showPassword[field] ? (
-                        <AiOutlineEye size={20} />
-                      ) : (
-                        <AiOutlineEyeInvisible size={20} />
-                      )}
-                    </button>
+                      {field === 'oldPassword'
+                        ? 'Old Password'
+                        : field === 'newPassword'
+                        ? 'New Password'
+                        : 'Confirm Password'}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword[field] ? 'text' : 'password'}
+                        id={field}
+                        name={field}
+                        placeholder={`Enter ${field
+                          .replace(/([A-Z])/g, ' $1')
+                          .toLowerCase()}`}
+                        value={passwords[field]}
+                        onChange={handlePasswordChange}
+                        className={`mt-1 block w-full p-2 border-2 ${
+                          errors[field] ? 'border-red-500' : 'border-bordergray'
+                        } rounded-lg focus:outline-none focus:ring-secondary focus:border-secondary`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleShowPassword(field)}
+                        className="absolute inset-y-0 right-2 flex items-center text-gray-500"
+                      >
+                        {showPassword[field] ? (
+                          <AiOutlineEye size={20} />
+                        ) : (
+                          <AiOutlineEyeInvisible size={20} />
+                        )}
+                      </button>
+                    </div>
+                    {errors[field] && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors[field]}
+                      </p>
+                    )}
                   </div>
-                  {errors[field] && (
-                    <p className="text-red-500 text-sm mt-1">{errors[field]}</p>
-                  )}
-                </div>
-              ))}
+                ),
+              )}
             </div>
             <div className="flex justify-center">
               <button

@@ -3,38 +3,39 @@ import { useNavigate } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
-// import googleLogo from '../../images/logo/google-logo.svg'
-// import linkedinLogo from '../../images/logo/linkedin-logo.svg'
 import AuthBaseLayout from '../../layout/AuthBaseLayout';
-import adminIcon from '../../images/authentication/adminIcon.svg';
 import BackToLogin from '../../common/BackToLogin.jsx';
 
 const PageSignUp = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
   const [showPassword, setShowPassword] = useState(true);
   const [showConfirmPassword, setConfirmShowPassword] = useState(true);
   const nameRegex = /^[a-zA-Z\s]+$/;
   const nameRegexWithEmtyString = /^[a-zA-Z\s]*$/;
-  const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+  const emailRegex = /^[\w.-]+@([\w-]+\.)+[a-zA-Z]{2,}$/;
   const passwordRegex =
     /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-
   const initialState = {
     clinicname: '',
     email: '',
     password: '',
     confirmPassword: '',
-  }
+  };
 
   const [userDetails, setUserDetails] = useState(initialState);
 
   const [errorState, setErrorState] = useState({
-    clinicname: false,
-    email: false,
-    password: false,
-    confirmPassword: false,
+    clinicname: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [errorMessages, setErrorMessages] = useState({
+    clinicname: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
   });
 
   const handleChange = (e) => {
@@ -49,85 +50,72 @@ const PageSignUp = () => {
       ...prevDetails,
       [name]: value,
     }));
+    setErrorState((prev) => ({ ...prev, [name]: false }));
+    setErrorMessages((prev) => ({ ...prev, [name]: '' }));
   };
 
   const checkValidation = (userDetails) => {
-    const { email, password, clinicname, confirmPassword } =
-      userDetails;
+    const { email, password, clinicname, confirmPassword } = userDetails;
 
-    if (!email || !password) {
-      setErrorMessage('Please provide your credentials!');
-      setErrorState({ email: !email, password: !password });
-      setLoading(false);
-      return false;
-    }
-    if (!nameRegex.test(clinicname)) {
-      setErrorMessage('Enter first name');
-      setErrorState({
-        clinicname: true,
-        email: false,
-        password: false,
-      });
-      setLoading(false);
-      return false;
+    const errors = {
+      clinicname: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+    };
+
+    let isValid = true;
+
+    if (!clinicname || !nameRegex.test(clinicname)) {
+      errors.clinicname = 'Enter a valid Clinic Name';
+      isValid = false;
     }
 
-    if (!emailRegex.test(email)) {
-      setErrorMessage('Invalid email format!');
-      setErrorState({ email: true, password: false });
-      setLoading(false);
-      return false;
+    if (!email) {
+      errors.email = 'Email is required';
+      isValid = false;
+    } else if (!emailRegex.test(email)) {
+      errors.email = 'Invalid email format';
+      isValid = false;
     }
 
-    if (!passwordRegex.test(password)) {
-      setErrorMessage(
-        'Password must include uppercase, lowercase, a symbol, and a number.',
-      );
-      setErrorState({
-        email: false,
-        password: true,
-        clinicname: false,
-        confirmPassword: false,
-      });
-      setLoading(false);
-      return false;
-    }
-    if (!passwordRegex.test(confirmPassword)) {
-      setErrorMessage(
-        'Confirm Password must include uppercase, lowercase, a symbol, and a number.',
-      );
-      setErrorState({
-        email: false,
-        confirmPassword: true,
-        clinicname: false,
-        password: false,
-      });
-      setLoading(false);
-      return false;
+    if (!password) {
+      errors.password = 'Password is required';
+      isValid = false;
+    } else if (!passwordRegex.test(password)) {
+      errors.password =
+        'Password must include uppercase, lowercase, a symbol, and a number.';
+      isValid = false;
     }
 
-    if (!(password === confirmPassword)) {
-      setErrorMessage('Passwords do not match!');
-      setErrorState({
-        email: false,
-        confirmPassword: true,
-        clinicname: false,
-        password: true,
-      });
-      return false;
+    if (!confirmPassword) {
+      errors.confirmPassword = 'Confirm Password is required';
+      isValid = false;
+    } else if (!passwordRegex.test(confirmPassword)) {
+      errors.confirmPassword =
+        'Confirm Password must include uppercase, lowercase, a symbol, and a number.';
+      isValid = false;
+    } else if (password !== confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match';
+      isValid = false;
     }
-    // If all validations pass
+
     setErrorState({
-      email: false,
-      password: false,
-      confirmPassword: false,
-      clinicname: false,
+      clinicname: !!errors.clinicname,
+      email: !!errors.email,
+      password: !!errors.password,
+      confirmPassword: !!errors.confirmPassword,
     });
-    return true;
+    setErrorMessages(errors);
+    return isValid;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const validated = checkValidation(userDetails);
+    if (!validated) {
+      return;
+    }
     setLoading(true);
     try {
       const validated = checkValidation(userDetails);
@@ -137,28 +125,27 @@ const PageSignUp = () => {
           clinicname: userDetails.clinicname,
           email: userDetails.email,
           password: userDetails.password,
-          role: "admin"
+          role: 'admin',
         });
         const result = response?.data;
-        
+
         if (result?.status) {
           const token = result?.data?.otpResult?.data?.token;
-          const email = userDetails.email
+          const email = userDetails.email;
           navigate(`/verify-email-registration/${token}`, {
             state: { email },
           });
           toast.success('Signup Successful');
         } else {
-          toast.error(result?.message || 'Failed to Signup');
-          setErrorMessage(result?.message);
+          toast.error(result?.data || 'Failed to Signup');
+          setErrorMessages(result?.message);
           setErrorState(true);
         }
       }
     } catch (error) {
       console.error('error', error);
-      setErrorMessage('An error occurred. Please try again.');
+      setErrorMessages('An error occurred. Please try again.');
     } finally {
-      setUserDetails(initialState);
       setLoading(false);
     }
   };
@@ -177,19 +164,28 @@ const PageSignUp = () => {
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Create an account
           </h1>
-          <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">Create your account in FitPez, it takes less than a
-            minute.</p>
+          <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">
+            Create your account in FitPiz, it takes less than a minute.
+          </p>
         </div>
         <form onSubmit={handleSubmit}>
           <input
             type="text"
             name="clinicname"
+            maxLength={30}
+            minLength={3}
             placeholder="Clinic Name"
             value={userDetails.clinicname}
             onChange={(e) => handleChange(e)}
-            className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.clinicname ? 'border border-red-700' : ''
-              }`}
+            className={
+              'w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary '
+            }
           />
+          {errorState.clinicname && (
+            <p className="text-red-500 text-sm mt-1">
+              {errorMessages.clinicname}
+            </p>
+          )}
           <div className="mt-[20px]">
             <label className="sr-only">Email</label>
             <input
@@ -197,21 +193,35 @@ const PageSignUp = () => {
               name="email"
               placeholder="Email"
               value={userDetails.email}
+              minLength={5}
+              maxLength={30}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email ? 'border border-red-700' : ''
-                }`}
+              className={
+                'w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary'
+              }
             />
+            {errorState.email && (
+              <p className="text-red-500 text-sm mt-1">{errorMessages.email}</p>
+            )}
           </div>
           <div className="relative mt-[20px] ">
             <input
               type={showPassword ? 'password' : 'text'}
               name="password"
               placeholder="Password"
+              minLength={8}
+              maxLength={30}
               value={userDetails.password}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.password ? 'border border-red-700' : ''
-                }`}
+              className={
+                'w-full px-[16px] pr-[40px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary'
+              }
             />
+            {errorState.password && (
+              <p className="text-red-500 text-sm mt-1">
+                {errorMessages.password}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
@@ -231,10 +241,18 @@ const PageSignUp = () => {
               name="confirmPassword"
               placeholder="Re-Type Password"
               value={userDetails.confirmPassword}
+              minLength={8}
+              maxLength={30}
               onChange={(e) => handleChange(e)}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.confirmPassword ? 'border border-red-700' : ''
-                }`}
+              className={
+                'w-full px-[16px] pr-[40px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary'
+              }
             />
+            {errorState.confirmPassword && (
+              <p className="text-red-500 text-sm mt-1">
+                {errorMessages.confirmPassword}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setConfirmShowPassword((prev) => !prev)}
@@ -251,11 +269,11 @@ const PageSignUp = () => {
           <div className="mt-[20px]">
             <span className="text-textgray block px-[20px] text-center text-[12px] tracking-[0.24px] font-medium">
               By creating an account, you agree to our{' '}
-              <span className="text-secondary cursor-pointer font-normal">
+              <span className="text-secondary underline cursor-pointer font-normal">
                 Privacy Policy{' '}
               </span>{' '}
               and{' '}
-              <span className="text-secondary cursor-pointer font-normal">
+              <span className="text-secondary underline cursor-pointer font-normal">
                 {' '}
                 Terms of Service{' '}
               </span>
@@ -268,10 +286,9 @@ const PageSignUp = () => {
           >
             {loading ? 'Creating account...' : 'Create account'}
           </button>
-          {errorMessage && (
-            <p className="text-red-500 text-center mt-4">{errorMessage}</p>
-          )}
-
+          {/* {errorMessages && (
+            <p className="text-red-500 text-center mt-4">{errorMessages}</p>
+          )} */}
         </form>
         <BackToLogin />
       </div>

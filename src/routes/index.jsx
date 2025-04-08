@@ -37,6 +37,7 @@ import AddNurse from '../pages/addNurse';
 function MainRouter() {
   const location = useLocation();
   const user = useSelector((state) => state.auth?.user);
+console.log(user);
 
   return (
     <DefaultLayout>
@@ -258,6 +259,30 @@ function MainRouter() {
 
         {/* Protected Routes for Vets */}
         {user?.role === 'vet' && (
+          <>
+            <Route
+              path="/dashboard"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Dashboard | Pet Vet" />
+                  <Dashboard />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/appointments"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Appointments" />
+                  <Appointments />
+                </AuthRequired>
+              }
+            />
+          </>
+        )}
+        
+        {/* Protected Routes for Nurse */}
+        {user?.role === 'nurse' && (
           <>
             <Route
               path="/dashboard"
