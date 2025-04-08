@@ -6,22 +6,22 @@ import { toast } from 'react-toastify';
 export const loginUser = createAsyncThunk(
   'user/loginUser',
   async ({ userDetails }, { rejectWithValue }) => {
-    const role = userDetails?.role;
-    const validRoles = ['admin', 'vet', 'nurse'];
 
-    if (!validRoles.includes(role)) {
-      return rejectWithValue('Invalid role provided.');
-    }
+    const role = userDetails?.role === "admin" ? "admin" : "vet";
+
     try {
       const response = await apiPOST(`/${role}/login`, userDetails);
       const result = response?.data;
 
       if (result?.code === 200) {
+
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
+        console.log(result.data.user);
 
-        return { ...result.data.admin, status: 'success' };
-      } else if (result?.code === 201) {
+        return { ...result.data.user, status: "success" };
+      }
+      else if (result?.code === 201) {
         const token = result?.data?.otpResult?.data?.token;
         return { status: 'otp_required', token, email: userDetails.email };
       } else {
@@ -53,8 +53,10 @@ export const loginThroughVerification = createAsyncThunk(
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
         return result.data.admin;
       } else {
-        toast.error('Invalid OTP. Please try again.');
-        return rejectWithValue(result?.data);
+        console.log(result);
+        
+        toast.error(result?.data || "Something went wrong")
+        return rejectWithValue(result?.message);
       }
     } catch (error) {
       console.error('error', error);
