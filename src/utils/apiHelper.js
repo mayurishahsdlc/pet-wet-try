@@ -1,8 +1,5 @@
 import {axiosApi, privateAxios} from '../services/axios';
-// const baseUrl = import.meta.env.VITE_API_URL;
-// const baseUrl = "http://houseofcompanies-api.onsdlc.cloud"
-// const baseUrl = "http://89.116.121.48:3008/v1" //pet vet staging server
-const baseUrl = "http://localhost:3001/v1" //pet vet staging server
+const baseUrl = import.meta.env.VITE_API_URL;
 
 export async function apiGET(url, config = {}) {
   return await privateAxios
