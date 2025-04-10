@@ -33,11 +33,13 @@ import VetsList from '../pages/VetsList';
 import LandingPage from '../pages/LandingPage';
 import PageNotFound from '../pages/PageNotFound';
 import AddNurse from '../pages/addNurse';
+import QrScannedProfile from '../pages/QrSannedProfile';
+import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
 
 function MainRouter() {
   const location = useLocation();
   const user = useSelector((state) => state.auth?.user);
-console.log(user);
+  console.log(user);
 
   return (
     <DefaultLayout>
@@ -121,6 +123,15 @@ console.log(user);
             <>
               <PageTitle title="Reset Password | Pet Vet" />
               <PageResetPassword />
+            </>
+          }
+        />
+        <Route
+          path="/users_profile_page/username"
+          element={
+            <>
+              <PageTitle title="QR Scanner Profile" />
+              <QrScannedProfile />
             </>
           }
         />
@@ -241,7 +252,7 @@ console.log(user);
               element={
                 <AuthRequired>
                   <PageTitle title="Schedule | Pet Vet" />
-                  <ComingSoon />
+                  <ClinicSchedule />
                 </AuthRequired>
               }
             />
@@ -280,7 +291,7 @@ console.log(user);
             />
           </>
         )}
-        
+
         {/* Protected Routes for Nurse */}
         {user?.role === 'nurse' && (
           <>
