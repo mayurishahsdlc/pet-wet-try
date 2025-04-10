@@ -21,12 +21,15 @@ const pageTitles = {
   '/reports': 'Reports',
   '/pet-patients': 'Pet List',
   '/employees': 'Employees',
+  '/treatment-info': 'Treatment Information',
 };
 
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isProfile = matchPath('/clinic-profile', location.pathname) || matchPath('/vets/vet-profile/:id', location.pathname);
+  const isProfile =
+    matchPath('/clinic-profile', location.pathname) ||
+    matchPath('/vets/vet-profile/:id', location.pathname);
   const isDashboard = location.pathname === DASHBOARD_PATH;
 
   const matchRoute = (pathname) => {
@@ -47,8 +50,9 @@ const Header = () => {
 
   return (
     <header
-      className={`flex items-center justify-between py-3 px-5 ${isProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'
-        }`}
+      className={`flex items-center justify-between py-3 px-5 ${
+        isProfile ? 'bg-[#C4C4C4]' : isDashboard ? 'bg-white' : 'bg-[#F5F7F9]'
+      }`}
     >
       <div className="relative">
         {isDashboard ? (

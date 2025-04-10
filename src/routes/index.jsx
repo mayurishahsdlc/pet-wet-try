@@ -35,6 +35,7 @@ import PageNotFound from '../pages/PageNotFound';
 import AddNurse from '../pages/addNurse';
 import QrScannedProfile from '../pages/QrSannedProfile';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
+import TreatmentInfo from '../components/TreatmentInfo';
 
 function MainRouter() {
   const location = useLocation();
@@ -172,6 +173,15 @@ function MainRouter() {
                 <AuthRequired>
                   <PageTitle title="Appointments" />
                   <Appointments />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/treatment-info"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Treatment Info" />
+                  <TreatmentInfo />
                 </AuthRequired>
               }
             />
