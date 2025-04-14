@@ -5,7 +5,7 @@ const TreatmentInfo = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-8 space-y-6">
       {/* Pet Profile and Basic Info */}
-      <div className="flex gap-6 bg-white rounded-xl shadow-lg p-8">
+      <div className="flex gap-6 bg-white rounded-xl shadow-md p-8">
         <img
           src={dog}
           alt="Dog Profile"

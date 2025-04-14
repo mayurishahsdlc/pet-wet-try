@@ -22,6 +22,7 @@ const pageTitles = {
   '/pet-patients': 'Pet List',
   '/employees': 'Employees',
   '/treatment-info': 'Treatment Information',
+  '/vet-Schedule': 'Patient Schedule',
 };
 
 const Header = () => {

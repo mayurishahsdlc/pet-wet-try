@@ -7,13 +7,15 @@ import deleteIcon from '../../images/icon/delete_icon.svg';
 import eyeIcon from '../../images/icon/eye_icon.svg';
 import viewIcon from '../../images/icon/viewIcon.svg';
 import { useNavigate } from 'react-router-dom';
-
+import prescription from '../../images/prescription.svg';
+import PropTypes from 'prop-types';
 const TableProvider = ({
   tableName = '',
   columnNames = [],
   tableData = [],
   acceptRequest,
   rejectRequest,
+  onDelete,
 }) => {
   const navigate = useNavigate();
 
@@ -148,6 +150,20 @@ const TableProvider = ({
                           </span>
                         )}
                       </>
+                    ) : column.key === 'status' &&
+                      tableName === 'vetSchedule' ? (
+                      <span className="text-[#E1EC0B] bg-yellow-100 border border-[#E1EC0B] px-4 py-2 rounded-xl">
+                        Active
+                      </span>
+                    ) : column.key === 'prescription' &&
+                      tableName === 'vetSchedule' ? (
+                      <div className="flex justify-center">
+                        <img
+                          src={prescription}
+                          alt="Prescription"
+                          className="h-auto w-50 cursor-pointer"
+                        />
+                      </div>
                     ) : column.key === 'action' && tableName === 'vetlist' ? (
                       <div className="flex justify-center gap-3">
                         <img
@@ -162,6 +178,7 @@ const TableProvider = ({
                           src={deleteIcon}
                           alt="deleteIcon"
                           className="cursor-pointer"
+                          onClick={() => onDelete(tableRow.id)}
                         />
                         <img
                           onClick={() =>
@@ -238,6 +255,20 @@ const TableProvider = ({
       </table>
     </div>
   );
+};
+TableProvider.propTypes = {
+  tableName: PropTypes.string,
+  columnNames: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      name: PropTypes.string.isRequired,
+      indexCol: PropTypes.bool,
+    }),
+  ).isRequired,
+  tableData: PropTypes.array.isRequired,
+  acceptRequest: PropTypes.func,
+  rejectRequest: PropTypes.func,
+  onDelete: PropTypes.func,
 };
 
 export default TableProvider;

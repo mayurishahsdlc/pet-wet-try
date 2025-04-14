@@ -36,6 +36,7 @@ import AddNurse from '../pages/addNurse';
 import QrScannedProfile from '../pages/QrSannedProfile';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
 import TreatmentInfo from '../components/TreatmentInfo';
+import VetSchedule from '../pages/VetSchedule';
 
 function MainRouter() {
   const location = useLocation();
@@ -272,6 +273,15 @@ function MainRouter() {
                 <AuthRequired>
                   <PageTitle title="Settings | Pet Vet" />
                   <ComingSoon />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vet-Schedule"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Patient Schedule" />
+                  <VetSchedule />
                 </AuthRequired>
               }
             />
