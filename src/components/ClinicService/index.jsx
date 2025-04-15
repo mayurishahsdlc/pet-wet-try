@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import examinationIcon from '../../images/services/examination.svg';
 import surgicalIcon from '../../images/services/surgical.svg';
 import protectionIcon from '../../images/services/protection.svg';
@@ -6,66 +6,76 @@ import petVaccinationIcon from '../../images/services/pet-vaccine.svg';
 import servicePawIcon from '../../images/services/servicePaws.svg';
 import consultationIcon from '../../images/services/consultation.svg';
 
-export let services = [
-  { title: "Examination Treatment", icon: servicePawIcon },
-  { title: "Surgical Consultation", icon: surgicalIcon },
-  { title: "Others", icon: protectionIcon },
-  { title: "Annual Vaccination", icon: petVaccinationIcon },
-  { title: "Initial Vaccination/Consultation", icon: consultationIcon },
-  { title: "Geriatric Examination", icon: examinationIcon },
-].map(service => ({
-  ...service,
-  duration: "30 Minutes",
-  description: "Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis."
-}));
+import surgeryIcon from '../../images/serviceIcons/surgery.svg'
+import physiotherapistIcon from '../../images/serviceIcons/physiotherapist.svg'
+import othersIcon from '../../images/serviceIcons/others.svg'
+import cardiologistIcon from '../../images/serviceIcons/cardiologist.svg'
+import dentistIcon from '../../images/serviceIcons/dentist.svg'
+import neurologicIcon from '../../images/serviceIcons/neurologic.svg'
 
-export const ServiceCard = ({ title, duration, description, icon }) => (
-  <div className="flex items-center gap-4 py-2 px-3 bg-bg2 rounded-[10px] shadow-sm">
-    <img src={icon} alt={title} className='w-9' />
-    <div>
-      <h3 className="text-sm font-medium">{title}</h3>
-      <p className="text-[0.6rem] mt-1 font-medium">{duration}</p>
-      <p className="text-xs mt-2">{description}</p>
+export const ServiceCard = ({
+  _id,
+  title,
+  duration,
+  description,
+  icon,
+  isSelected,
+  selectService
+}) => {
+
+  return (
+    <div
+      onClick={() => selectService(_id)}
+      className={`relative flex items-start gap-4 p-4 rounded-xl cursor-pointer transition-all border-2 ${isSelected ? "border-[#0bd7ec] bg-[#e5fcff]" : "border-transparent bg-bg2 hover:border-gray-300"
+        }`}
+    >
+      <div className="absolute top-4 right-4">
+        <span className="relative block w-5 h-5">
+          <input
+            type="radio"
+            checked={isSelected}
+            readOnly
+            className="opacity-0 w-full h-full absolute inset-0 cursor-pointer"
+          />
+          <span
+            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${isSelected ? "border-[#0bd7ec]" : "border-gray-400"
+              }`}
+          >
+            {isSelected && (
+              <span className="w-2 h-2 bg-[#0bd7ec] rounded-full" />
+            )}
+          </span>
+        </span>
+      </div>
+
+      <img src={
+        title === "Examination Treatment" ? physiotherapistIcon
+          : title === "Surgical consultation" ? surgeryIcon
+          : title === "Others" ? othersIcon
+          : title === "Annual vaccination" ? cardiologistIcon
+          : title === "Initial Vaccination/ Consultation" ? dentistIcon
+          : title === "Geriatric examination" ? neurologicIcon
+            : ""
+
+      } alt=""  className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9" } object-contain`} />
+
+      <div>
+        <h3 className="text-sm font-medium text-gray-900">{title}</h3>
+        <p className="text-[0.7rem] mt-1 text-gray-500">{duration}</p>
+        <p className="text-xs mt-2 text-gray-700">{description}</p>
+      </div>
     </div>
-  </div>
-);
-
-const styles =
-  'w-full py-3 px-[18px] rounded-[10px] bg-primary text-textsecondary outline-none focus:ring-2 focus:ring-secondary2';
-
-const ClinicService = () => {
-  const [data, setServices] = useState(services);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newService, setNewService] = useState({ title: "", duration: "30 Minutes", description: "", icon: examinationIcon });
+  );
+};
 
 
-  const handleAddService = () => {
-    setIsModalOpen(true);
+const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds }) => {
+
+  const selectService = (id) => {
+    setSelectedServiceIds(prev =>
+      prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]
+    );
   };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setServices((prevServices) => [
-      ...prevServices,
-      {
-        title: "",
-        duration: "30 Minutes",
-        description: "",
-        icon: examinationIcon
-      }
-    ]);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (newService.title && newService.description) {
-      setServices([...services, newService]);
-      newService.title = "";
-      newService.description = "";
-      handleCloseModal();
-    }
-  }
-
 
   return (
     <div className="mt-6">
@@ -74,49 +84,19 @@ const ClinicService = () => {
           <h2 className="font-medium mb-[7px]">Services</h2>
           <p className="text-textColor2 text-sm">Select your Services</p>
         </div>
-        <div>
-          <button onClick={handleAddService} className="px-8 py-2 bg-secondary text-white text-sm font-medium rounded-xl">
-            Add Services
-          </button>
-        </div>
-
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-        {data.map((service, index) => (
-          <ServiceCard key={index} {...service} />
+        {services?.length > 0 && services.map((service, index) => (
+          <ServiceCard
+            key={index}
+            {...service}
+            isSelected={selectedServiceIds.includes(service._id)}
+            selectService={selectService}
+          />
         ))}
       </div>
-      {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-9999">
-          <div className="bg-white p-6 rounded-lg w-96">
-            <h2 className="text-lg font-bold mb-4">Add New Service</h2>
-            <form onSubmit={handleSubmit}>
-              <input
-                type="text"
-                placeholder="Service Title"
-                className={styles}
-                value={newService.title}
-                onChange={(e) => setNewService({ ...newService, title: e.target.value })}
-                required
-              />
-              <textarea
-                placeholder="Service Description"
-                className={`mt-4 ${styles}`}
-                value={newService.description}
-                onChange={(e) => setNewService({ ...newService, description: e.target.value })}
-                required
-              />
-              <button type="submit" className="w-full bg-secondary2 rounded-[12px] text-white p-2 mt-4">
-                Add Service
-              </button>
-              <button type="button" onClick={handleCloseModal} className="w-full bg-gray-400 text-white p-2 rounded mt-2">
-                Cancel
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 };

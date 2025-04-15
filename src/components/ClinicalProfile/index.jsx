@@ -20,7 +20,7 @@ const ProfileSection = ({ title, subtitle, children }) => {
   );
 };
 
-const UpdateProfile = () => {
+const UpdateProfile = ({updateHospitalDetails}) => {
   const [edit, setEdit] = useState(false);
 
   return (
@@ -45,6 +45,7 @@ const UpdateProfile = () => {
           </button>
           <button
             onClick={() => {
+              updateHospitalDetails()
               setEdit(false);
             }}
             className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium"

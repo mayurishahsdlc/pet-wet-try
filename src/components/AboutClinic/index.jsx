@@ -1,13 +1,25 @@
 import Separator from '../Seperator/index.jsx';
 
-const AboutClinic = () => {
+const AboutClinic = ({ aboutClinic, setAboutClinic }) => {
+  const handleChange = (e) => {
+    setAboutClinic(e.target.value);
+  };
+
   return (
     <div className="mt-4">
-      <h2 className="font-medium text-black mb-[13px]">About</h2>
-      <p className="text-[#838383] text-sm font-normal mb-6">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore t enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo conLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut laboreUt enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo conLorem ipsum dolor sit </p>
+      <h2 className="font-medium text-black mb-[13px]">About <span className='text-red-600'>*</span></h2>
+      <p className="text-[#838383] text-sm font-normal mb-6">
+        <textarea
+          className='w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2'
+          value={aboutClinic}
+          onChange={handleChange}
+          required={true}
+          placeholder="Enter about hospital"
+        />
+      </p>
       <Separator />
     </div>
-  )
-}
+  );
+};
 
 export default AboutClinic;
