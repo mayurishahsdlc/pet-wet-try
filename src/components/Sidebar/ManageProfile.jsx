@@ -37,7 +37,7 @@ const ManageProfile = () => {
             {
                 isOptionsOpen &&
                 <div
-                    className="absolute mt-2 mx-24 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
+                    className="absolute mt-2 mx-22 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
                 >
                     {/* <button
                         className="font-medium w-full text-left  py-2 text-sm hover:bg-secondary   hover:text-white  cursor-pointer  rounded-lg"
