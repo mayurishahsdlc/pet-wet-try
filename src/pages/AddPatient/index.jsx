@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import uploadIcon from "../../images/icon/upload.svg";
-import arrowDown from "../../images/icon/arrow_down.svg";
+import uploadIcon from '../../images/icon/upload.svg';
+import arrowDown from '../../images/icon/arrow_down.svg';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -26,37 +26,64 @@ const initialFormData = {
   electricChipNumber: '',
   diseasesIfAny: '',
   documents: null,
-}
+};
 
 const formFieldsUser = [
-  { name: "username", label: "Username", type: "text", required: true },
-  { name: "email", label: "Email", type: "email", required: true },
-  { name: "mobileNumber", label: "Mobile Number", type: "text", required: true },
-  { name: "address", label: "Address", type: "text", required: true },
-  { name: "zipCode", label: "Zip Code", type: "text", required: true },
-]
+  { name: 'username', label: 'Username', type: 'text', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  {
+    name: 'mobileNumber',
+    label: 'Mobile Number',
+    type: 'text',
+    required: true,
+  },
+  { name: 'address', label: 'Address', type: 'text', required: true },
+  { name: 'zipCode', label: 'Zip Code', type: 'text', required: true },
+];
 const formFieldsPet = [
-  { name: "petName", label: "Pet Name", type: "text", required: true },
-  { name: "petType", label: "Pet Type", type: "text", required: true },
-  { name: "petBreed", label: "Pet Breed", type: "text", required: true },
-  { name: "vaccinationStatus", label: "Vaccination Status", type: "text", required: true },
-  { name: "lastVaccinated", label: "Last Vaccinated", type: "date", required: true },
-  { name: "birthDate", label: "Birth Date", type: "date", required: true },
-  { name: "weight", label: "Weight", type: "text", required: true },
-  { name: "currentMedicine", label: "Current Medicines", type: "text", required: false },
-  { name: "diseasesIfAny", label: "Diseases (if any)", type: "text", required: false },
-  { name: "electricChipNumber", label: "Electro Chip Number", type: "text", required: false },
+  { name: 'petName', label: 'Pet Name', type: 'text', required: true },
+  { name: 'petType', label: 'Pet Type', type: 'text', required: true },
+  { name: 'petBreed', label: 'Pet Breed', type: 'text', required: true },
+  {
+    name: 'vaccinationStatus',
+    label: 'Vaccination Status',
+    type: 'text',
+    required: true,
+  },
+  {
+    name: 'lastVaccinated',
+    label: 'Last Vaccinated',
+    type: 'date',
+    required: true,
+  },
+  { name: 'birthDate', label: 'Birth Date', type: 'date', required: true },
+  { name: 'weight', label: 'Weight', type: 'text', required: true },
+  {
+    name: 'currentMedicine',
+    label: 'Current Medicines',
+    type: 'text',
+    required: true,
+  },
+  {
+    name: 'diseasesIfAny',
+    label: 'Diseases (if any)',
+    type: 'text',
+    required: true,
+  },
+  {
+    name: 'electricChipNumber',
+    label: 'Electro Chip Number',
+    type: 'text',
+    required: true,
+  },
 ];
 
 const options = [
-  { value: "mr", label: "Mr" },
-  { value: "mrs", label: "Mrs" }
+  { value: 'mr', label: 'Mr' },
+  { value: 'mrs', label: 'Mrs' },
 ];
 
-
-
 const AddPatient = () => {
-
   const [formData, setFormData] = useState(initialFormData);
 
   const [loading, setLoading] = useState(false);
@@ -69,7 +96,6 @@ const AddPatient = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(false);
   const [showInsurance, setShowInsurance] = useState(false);
-
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -85,73 +111,73 @@ const AddPatient = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    let updatedValue = type === "checkbox" ? checked : value;
+    let updatedValue = type === 'checkbox' ? checked : value;
 
-    if (name === "existingInsurance") {
-      setShowInsurance(value === "true");
-      updatedValue = value === "true";
+    if (name === 'existingInsurance') {
+      setShowInsurance(value === 'true');
+      updatedValue = value === 'true';
     }
-    setFormData((prev) => ({ ...prev, [name]: updatedValue, }));
+    setFormData((prev) => ({ ...prev, [name]: updatedValue }));
     const errorMsg = validateInput(name, updatedValue);
-    setErrors((prev) => ({ ...prev, [name]: errorMsg, }));
+    setErrors((prev) => ({ ...prev, [name]: errorMsg }));
   };
-
 
   const validationRules = {
     salutation: {
       required: true,
-      error: "Salutation is required",
+      error: 'Salutation is required',
     },
     username: {
       regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
-      error: "Name should contain only letters and spaces",
-      required: true
+      error: 'Name should contain only letters and spaces',
+      required: true,
     },
     email: {
       regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      error: "Invalid email format",
-      required: true
+      error: 'Invalid email format',
+      required: true,
     },
     mobileNumber: {
       regex: /^[+]?[\d]{10,15}$/, // 10 to 15 digits, optional leading "+"
-      error: "Mobile number must be between 10-15 digits (only numbers and + allowed)",
-      required: true
+      error:
+        'Mobile number must be between 10-15 digits (only numbers and + allowed)',
+      required: true,
     },
     address: {
       minLength: 5,
-      error: "Address must be at least 5 characters long",
-      required: true
+      error: 'Address must be at least 5 characters long',
+      required: true,
     },
     zipCode: {
       regex: /^\d{5}$/,
-      error: "ZIP must be 5 digits",
-      required: true
+      error: 'ZIP must be 5 digits',
+      required: true,
     },
     insuranceNumber: {
       required: formData.existingInsurance,
-      error: "Insurance number is required"
-    }
+      error: 'Insurance number is required',
+    },
   };
 
   const validateInput = (name, value) => {
-    if (typeof value !== "string") {
-      value = value ? String(value) : "";
+    if (typeof value !== 'string') {
+      value = value ? String(value) : '';
     }
 
     const rule = validationRules[name];
     if (rule) {
-      if (rule.required && !value.trim()) return "This field is required";
+      if (rule.required && !value.trim()) return 'This field is required';
       if (rule.regex && !rule.regex.test(value)) return rule.error;
       if (rule.minLength && value.length < rule.minLength) return rule.error;
     }
-    return "";
+    return '';
   };
 
   const validateForm = () => {
     let newErrors = {};
 
     // Validate required fields
-    [...formFieldsUser, ...formFieldsPet].forEach(field => {
+    [...formFieldsUser, ...formFieldsPet].forEach((field) => {
       if (field.required && !formData[field.name]) {
         newErrors[field.name] = `${field.label} is required`;
       }
@@ -159,7 +185,7 @@ const AddPatient = () => {
 
     // Validate Salutation
     if (!formData.salutation) {
-      newErrors["salutation"] = "Salutation is required";
+      newErrors['salutation'] = 'Salutation is required';
     }
 
     // Validate other fields based on regex/minLength
@@ -180,33 +206,29 @@ const AddPatient = () => {
     console.log(errors);
 
     try {
-      setLoading(true)
-      setButtonDisabled(true)
+      setLoading(true);
+      setButtonDisabled(true);
       const isValid = validateForm();
 
-      if (!isValid) return toast.error("Please fill mandatory fields !");;
+      if (!isValid) return toast.warn('Please fill mandatory fields !');
 
       const response = await apiPOST('/admin-actions/add-patient', formData);
 
       if (response.status === 201) {
-        toast.success("Vet added successfully");
-        console.log("sdsdsds");
+        toast.success('Vet added successfully');
         setFormData(initialFormData);
-        console.log("sdsdsds");
-        
+
         console.log(formData);
         setErrors({});
-        
       } else {
-        console.log("sdsdsds");
-        toast.error(response?.data?.data || "Failed to add vet");
+        toast.error(response?.data?.data || 'Failed to add vet');
       }
     } catch (error) {
-      console.error("Error:", error);
-      toast.error("Error while saving the vet details!");
+      console.error('Error:', error);
+      toast.error('Error while saving the vet details!');
     } finally {
       setLoading(false);
-      setButtonDisabled(false)
+      setButtonDisabled(false);
     }
   };
 
@@ -216,16 +238,21 @@ const AddPatient = () => {
         <div className="">
           <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           <div className="">
-            <div className='grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl'>
+            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               <div className="w-full relative">
-                <label htmlFor="salutation" className="text-sm text-black font-medium">
+                <label
+                  htmlFor="salutation"
+                  className="text-sm text-black font-medium"
+                >
                   Salutation <span className="text-red-500">*</span>
                 </label>
                 <div
-                  className={`relative w-full py-2 px-3 cursor-pointer text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none ${isOpen ? "!border-2 border-secondary2" : ""} mt-[6px]`}
+                  className={`relative w-full py-2 px-3 cursor-pointer text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none ${
+                    isOpen ? '!border-2 border-secondary2' : ''
+                  } mt-[6px]`}
                   onClick={() => setIsOpen(!isOpen)}
                 >
-                  <span>{selected?.label || "Select"}</span>
+                  <span>{selected?.label || 'Select'}</span>
                   <span className="absolute inset-y-0 right-0 flex items-center pr-2">
                     <img src={arrowDown} alt="arrowDown" />
                   </span>
@@ -239,7 +266,10 @@ const AddPatient = () => {
                         onClick={() => {
                           setSelected(option);
                           setIsOpen(false);
-                          setFormData({ ...formData, salutation: option.value });
+                          setFormData({
+                            ...formData,
+                            salutation: option.value,
+                          });
                         }}
                       >
                         {option.label}
@@ -247,12 +277,20 @@ const AddPatient = () => {
                     ))}
                   </ul>
                 )}
-                {errors["salutation"] && <p className="text-red-500 text-xs mt-1">{errors["salutation"]}</p>}
+                {errors['salutation'] && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors['salutation']}
+                  </p>
+                )}
               </div>
               {formFieldsUser.map((field) => (
                 <div key={field.name}>
-                  <label htmlFor={field.name} className="text-sm text-black font-medium">
-                    {field.label} {field.required && <span className="text-red-500">*</span>}
+                  <label
+                    htmlFor={field.name}
+                    className="text-sm text-black font-medium"
+                  >
+                    {field.label}{' '}
+                    {field.required && <span className="text-red-500">*</span>}
                   </label>
                   <input
                     type={field.type}
@@ -263,16 +301,24 @@ const AddPatient = () => {
                     value={formData[field.name]}
                     onChange={handleChange}
                   />
-                  {errors[field.name] && <p className="text-red-500 text-xs mt-1">{errors[field.name]}</p>}
+                  {errors[field.name] && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors[field.name]}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
             <h2 className="text-texttertiary my-4 font-medium">Pet Detail</h2>
-            <div className='grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl'>
+            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               {formFieldsPet.map((field) => (
                 <div key={field.name}>
-                  <label htmlFor={field.name} className="text-sm text-black font-medium">
-                    {field.label} {field.required && <span className="text-red-500">*</span>}
+                  <label
+                    htmlFor={field.name}
+                    className="text-sm text-black font-medium"
+                  >
+                    {field.label}{' '}
+                    {field.required && <span className="text-red-500">*</span>}
                   </label>
                   <input
                     type={field.type}
@@ -283,33 +329,61 @@ const AddPatient = () => {
                     value={formData[field.name]}
                     onChange={handleChange}
                   />
-                  {errors[field.name] && <p className="text-red-500 text-xs mt-1">{errors[field.name]}</p>}
+                  {errors[field.name] && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors[field.name]}
+                    </p>
+                  )}
                 </div>
               ))}
               <div>
-                <p className="text-sm text-black font-medium">Existing Insurance?</p>
+                <p className="text-sm text-black font-medium">
+                  Existing Insurance?
+                </p>
                 <div className="flex gap-4 text-sm mt-4">
                   <label className="flex items-center space-x-2 cursor-pointer">
-                    <input type="radio" name="existingInsurance" value="true" checked={showInsurance} onChange={handleChange} />
+                    <input
+                      type="radio"
+                      name="existingInsurance"
+                      value="true"
+                      checked={showInsurance}
+                      onChange={handleChange}
+                    />
                     <span>Yes</span>
                   </label>
                   <label className="flex items-center space-x-2 cursor-pointer">
-                    <input type="radio" name="existingInsurance" value="false" checked={!showInsurance} onChange={handleChange} />
+                    <input
+                      type="radio"
+                      name="existingInsurance"
+                      value="false"
+                      checked={!showInsurance}
+                      onChange={handleChange}
+                    />
                     <span>No</span>
                   </label>
                 </div>
                 {showInsurance && (
                   <div className="mt-5">
-                    <input type="text" name="insuranceNumber"
+                    <input
+                      type="text"
+                      name="insuranceNumber"
                       className="w-full py-2 px-3 text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]"
-                      placeholder="Insurance Number" onChange={handleChange} />
-                    {errors.insuranceNumber && <p className="text-red-500 text-xs mt-1">{errors.insuranceNumber}</p>}
+                      placeholder="Insurance Number"
+                      onChange={handleChange}
+                    />
+                    {errors.insuranceNumber && (
+                      <p className="text-red-500 text-xs mt-1">
+                        {errors.insuranceNumber}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
 
-              <div className=''>
-                <h2 className="text-sm text-black font-medium">Upload Documents</h2>
+              <div className="">
+                <h2 className="text-sm text-black font-medium">
+                  Upload Documents
+                </h2>
                 <label className="mt-2 p-[12px] relative flex flex-col items-center justify-center w-73 h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
                   {/* Hidden File Input */}
                   <input
@@ -320,7 +394,9 @@ const AddPatient = () => {
                     onChange={handleFileChange}
                   />
                   {errors['documents'] && (
-                    <p className="text-red-500 text-xs mt-1">{errors['documents']}</p>
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors['documents']}
+                    </p>
                   )}
 
                   {/* Thumbnail Preview */}
@@ -346,16 +422,16 @@ const AddPatient = () => {
                   <button
                     type="submit"
                     disabled={buttonDisabled}
-                    className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? "opacity-80" : ""}`}>
-                    <span>
-                      Add
-                    </span>
-                    {
-                      loading &&
+                    className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${
+                      loading ? 'opacity-80' : ''
+                    }`}
+                  >
+                    <span>Add</span>
+                    {loading && (
                       <Box sx={{ display: 'flex' }}>
-                        <CircularProgress color='white' size={22} />
+                        <CircularProgress color="white" size={22} />
                       </Box>
-                    }
+                    )}
                   </button>
                 </div>
               </div>

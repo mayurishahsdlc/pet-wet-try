@@ -67,6 +67,12 @@ const sidebarLinks = [
     iconDark: settingsDark,
     label: 'Settings',
   },
+  {
+    to: '/vet-Schedule',
+    iconWhite: scheduleWhite,
+    iconDark: scheduleDark,
+    label: 'Patient Schedule',
+  },
 ];
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {

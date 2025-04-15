@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
-import { services, ServiceCard } from '../../components/ClinicServiceAddAppointment/index.jsx';
+import { ServiceCard } from '../../components/ClinicServiceAddAppointment/index.jsx';
 import anyvet from '../../images/vets/any-vet.svg';
 import kile from '../../images/vets/kile.svg';
 import kindle from '../../images/vets/kindle.svg';
@@ -92,7 +92,7 @@ const SearchBar = () => {
         <div className="mt-2 rounded-xl bg-primary text-sm">
           {searchedUsers.map((user) => (
             <div key={user._id} className="py-2 px-4 flex items-center gap-3 rounded-md  shadow-sm">
-              <div className="font-semibold">{user?.username}</div>
+              <div className="font-semibold whitespace-nowrap">{user?.username}</div>
 
               {user?.petDetails?.length > 0 ? (
                 <select
@@ -124,7 +124,7 @@ const SearchBar = () => {
 
 const PatientNotFound = () => {
   const navigate = useNavigate();
-  
+
   return (
     <div className="col-span-6 flex items-center">
       <span className="text-gray-500 text-xs">Patient Not Found. </span>
@@ -137,6 +137,7 @@ const VetSelection = () => {
   const navigate = useNavigate();
 
   const [vetsProfile, setVetsProfile] = useState([{ profilePic: anyvet, fullname: 'Any Vet' }])
+
   const getAllVetsProfile = async () => {
     try {
       const response = await apiGET('/vet/get-all-vets-profile');
@@ -176,7 +177,29 @@ const VetSelection = () => {
   )
 };
 
-const ServiceSelection = () => (
+const ServiceSelection = () => {
+
+  const [services, setServices] = useState([]);
+
+  const getAllSelectedServices = async () => {
+    try {
+      const response = await apiGET('/services/get-all-selected-services');
+
+      if (response.status === 200) {
+        setServices(response.data.data);
+      } else {
+        console.log("Something went wrong");
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getAllSelectedServices();
+  }, []);
+
+  return (
   <div className="mt-8">
     <SectionTitle title="Select Service" />
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -185,7 +208,8 @@ const ServiceSelection = () => (
       ))}
     </div>
   </div>
-);
+  )
+};
 
 
 const AddAppointment = () => {

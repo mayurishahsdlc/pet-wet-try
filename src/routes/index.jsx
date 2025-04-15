@@ -35,6 +35,8 @@ import PageNotFound from '../pages/PageNotFound';
 import AddNurse from '../pages/addNurse';
 import QrScannedProfile from '../pages/QrSannedProfile';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
+import TreatmentInfo from '../components/TreatmentInfo';
+import VetSchedule from '../pages/VetSchedule';
 
 function MainRouter() {
   const location = useLocation();
@@ -49,7 +51,7 @@ function MainRouter() {
           path="/"
           element={
             <>
-              <PageTitle title="Landing Page | Pet Vet" />
+              <PageTitle title="Landing Page | Fit Pez" />
               <LandingPage />
             </>
           }
@@ -58,7 +60,7 @@ function MainRouter() {
           path="/login/admin"
           element={
             <>
-              <PageTitle title="Sign in | Pet Vet" />
+              <PageTitle title="Sign in | Fit Pez" />
               <PageLogin />
             </>
           }
@@ -67,7 +69,7 @@ function MainRouter() {
           path="/login/vet"
           element={
             <>
-              <PageTitle title="Sign in | Pet Vet" />
+              <PageTitle title="Sign in | Fit Pez" />
               <PageLogin />
             </>
           }
@@ -76,7 +78,7 @@ function MainRouter() {
           path="/login/nurse"
           element={
             <>
-              <PageTitle title="Sign in | Pet Vet" />
+              <PageTitle title="Sign in | Fit Pez" />
               <PageLogin />
             </>
           }
@@ -85,7 +87,7 @@ function MainRouter() {
           path="/signup"
           element={
             <>
-              <PageTitle title="Signup | Pet Vet" />
+              <PageTitle title="Signup | Fit Pez" />
               <PageSignUp />
             </>
           }
@@ -94,7 +96,7 @@ function MainRouter() {
           path="/forget-password"
           element={
             <>
-              <PageTitle title="Forget Password Email | Pet Vet" />
+              <PageTitle title="Forget Password Email | Fit Pez" />
               <PageForgetPasswordEmail />
             </>
           }
@@ -103,7 +105,7 @@ function MainRouter() {
           path="/verify-email-registration/:token"
           element={
             <>
-              <PageTitle title="Verify Email | Pet Vet" />
+              <PageTitle title="Verify Email | Fit Pez" />
               <VerifyEmailRegistration />
             </>
           }
@@ -112,7 +114,7 @@ function MainRouter() {
           path="/verify-code/:token"
           element={
             <>
-              <PageTitle title="Forget Password Code | Pet Vet" />
+              <PageTitle title="Forget Password Code | Fit Pez" />
               <PageForgetPasswordOTP />
             </>
           }
@@ -121,7 +123,7 @@ function MainRouter() {
           path="/reset-password/:token"
           element={
             <>
-              <PageTitle title="Reset Password | Pet Vet" />
+              <PageTitle title="Reset Password | Fit Pez" />
               <PageResetPassword />
             </>
           }
@@ -143,7 +145,7 @@ function MainRouter() {
               path="/dashboard"
               element={
                 <AuthRequired>
-                  <PageTitle title="Dashboard | Pet Vet" />
+                  <PageTitle title="Dashboard | Fit Pez" />
                   <Dashboard />
                 </AuthRequired>
               }
@@ -152,7 +154,7 @@ function MainRouter() {
               path="/clinic-profile"
               element={
                 <AuthRequired>
-                  <PageTitle title="Clinic Profile" />
+                  <PageTitle title="Clinic Profile | Fit Pez" />
                   <ClinicalProfile />
                 </AuthRequired>
               }
@@ -176,10 +178,19 @@ function MainRouter() {
               }
             />
             <Route
+              path="/treatment-info"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Treatment Info" />
+                  <TreatmentInfo />
+                </AuthRequired>
+              }
+            />
+            <Route
               path="/pet-patients"
               element={
                 <AuthRequired>
-                  <PageTitle title="Pet List | Pet Vet" />
+                  <PageTitle title="Pet List | Fit Pez" />
                   <PetList />
                 </AuthRequired>
               }
@@ -251,7 +262,7 @@ function MainRouter() {
               path="/schedule"
               element={
                 <AuthRequired>
-                  <PageTitle title="Schedule | Pet Vet" />
+                  <PageTitle title="Schedule | Fit Pez" />
                   <ClinicSchedule />
                 </AuthRequired>
               }
@@ -260,8 +271,17 @@ function MainRouter() {
               path="/settings"
               element={
                 <AuthRequired>
-                  <PageTitle title="Settings | Pet Vet" />
+                  <PageTitle title="Settings | Fit Pez" />
                   <ComingSoon />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vet-Schedule"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Patient Schedule" />
+                  <VetSchedule />
                 </AuthRequired>
               }
             />
@@ -275,7 +295,7 @@ function MainRouter() {
               path="/dashboard"
               element={
                 <AuthRequired>
-                  <PageTitle title="Dashboard | Pet Vet" />
+                  <PageTitle title="Dashboard | Fit Pez" />
                   <Dashboard />
                 </AuthRequired>
               }
@@ -299,7 +319,7 @@ function MainRouter() {
               path="/dashboard"
               element={
                 <AuthRequired>
-                  <PageTitle title="Dashboard | Pet Vet" />
+                  <PageTitle title="Dashboard | Fit Pez" />
                   <Dashboard />
                 </AuthRequired>
               }
@@ -362,7 +382,7 @@ export default MainRouter;
 //   {
 //     path: '/dashboard',
 //     component: <Dashboard />,
-//     title: 'Dashboard | Pet Vet',
+//     title: 'Dashboard | Fit Pez',
 //   },
 //   {
 //     path: '/clinic-profile',
@@ -382,7 +402,7 @@ export default MainRouter;
 //   {
 //     path: '/pet-patients',
 //     component: <PetList />,
-//     title: 'Pet List | Pet Vet'
+//     title: 'Pet List | Fit Pez'
 //   },
 //   {
 //     path: '/appointments/add',
@@ -412,12 +432,12 @@ export default MainRouter;
 //   {
 //     path: '/schedule',
 //     component: <ComingSoon />,
-//     title: 'Schedule | Pet Vet',
+//     title: 'Schedule | Fit Pez',
 //   },
 //   {
 //     path: '/settings',
 //     component: <ComingSoon />,
-//     title: 'Settings | Pet Vet',
+//     title: 'Settings | Fit Pez',
 //   }
 // ];
 
@@ -426,7 +446,7 @@ export default MainRouter;
 //   // {
 //   //   path: '/settings',
 //   //   component: <Settings />,
-//   //   title: 'Settings | Pet Vet',
+//   //   title: 'Settings | Fit Pez',
 //   // },
 
 // ];
@@ -435,47 +455,47 @@ export default MainRouter;
 //   {
 //     path: '',
 //     component: <LandingPage />,
-//     title: 'Landing Page | Pet Vet',
+//     title: 'Landing Page | Fit Pez',
 //   },
 //   {
 //     path: '/login/admin',
 //     component: <PageLogin />,
-//     title: 'Sign in | Pet Vet',
+//     title: 'Sign in | Fit Pez',
 //   },
 //   {
 //     path: '/login/vet',
 //     component: <PageLogin />,
-//     title: 'Sign in | Pet Vet',
+//     title: 'Sign in | Fit Pez',
 //   },
 //   {
 //     path: '/login/nurse',
 //     component: <PageLogin />,
-//     title: 'Sign in | Pet Vet',
+//     title: 'Sign in | Fit Pez',
 //   },
 //   {
 //     path: '/signup',
 //     component: <PageSignUp />,
-//     title: 'Signup | Pet Vet',
+//     title: 'Signup | Fit Pez',
 //   },
 //   {
 //     path: "/forget-password",
 //     component: <PageForgetPasswordEmail />,
-//     title: ' Forget Password Email |  Pet Vet'
+//     title: ' Forget Password Email |  Fit Pez'
 //   },
 //   {
 //     path: `/verify-email-registration/:token`,
 //     component: <VerifyEmailRegistration />,
-//     title: ' Verify Email |  Pet Vet'
+//     title: ' Verify Email |  Fit Pez'
 //   },
 //   {
 //     path: `/verify-code/:token`,
 //     component: <PageForgetPasswordOTP />,
-//     title: ' Forget Password Code  |  Pet Vet'
+//     title: ' Forget Password Code  |  Fit Pez'
 //   },
 //   {
 //     path: "/reset-password/:token",
 //     component: <PageResetPassword />,
-//     title: ' Reset Password |  Pet Vet'
+//     title: ' Reset Password |  Fit Pez'
 //   },
 // ];
 
