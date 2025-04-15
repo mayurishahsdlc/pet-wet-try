@@ -88,9 +88,11 @@ const PageLogin = () => {
     if (validated) {
       try {
         const response = await dispatch(loginUser({ userDetails })).unwrap();
+        console.log(response);
 
         if (response.status === 'success') {
-          navigate('/dashboard');
+          if (response?.role === "admin") navigate('/dashboard');
+          if (response?.role === "vet") navigate('/vet-Schedule');
           toast.success('Sign In Successful');
         } else if (response.status === 'otp_required') {
           navigate(`/verify-email-registration/${response.token}`, {
@@ -128,11 +130,10 @@ const PageLogin = () => {
             <>
               <div className="relative flex items-center justify-center w-full pb-[45px] pt-[35px]">
                 <button
-                  className={`absolute left-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
-                    role === 'vet'
+                  className={`absolute left-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${role === 'vet'
                       ? 'bg-secondary text-white z-10'
                       : 'text-textTertiary z-0 bg-primary'
-                  }`}
+                    }`}
                   onClick={() => {
                     setRole('vet');
                     navigate('/login/vet');
@@ -141,11 +142,10 @@ const PageLogin = () => {
                   Veterinarian
                 </button>
                 <button
-                  className={`absolute right-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
-                    role === 'nurse'
+                  className={`absolute right-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${role === 'nurse'
                       ? 'bg-secondary text-white z-10'
                       : 'text-textTertiary z-0 bg-primary'
-                  }`}
+                    }`}
                   onClick={() => {
                     setRole('nurse');
                     navigate('/login/nurse');
@@ -175,9 +175,8 @@ const PageLogin = () => {
               minLength={5}
               value={userDetails.email}
               onChange={handleChange}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-                errorState.email.hasError ? 'border border-red-700' : ''
-              }`}
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email.hasError ? 'border border-red-700' : ''
+                }`}
             />
             {errorState.email.hasError && (
               <p className="text-red-600 text-sm mb-[16px]">
@@ -194,9 +193,8 @@ const PageLogin = () => {
               maxLength={30}
               minLength={5}
               onChange={handleChange}
-              className={`w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-                errorState.password.hasError ? 'border border-red-700' : ''
-              }`}
+              className={`w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.password.hasError ? 'border border-red-700' : ''
+                }`}
             />
             <button
               type="button"

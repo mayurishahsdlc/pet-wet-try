@@ -25,6 +25,7 @@ import ComingSoon from '../pages/ComingSoon';
 
 import PetList from '../pages/PetList';
 import ClinicalProfile from '../pages/ClinicalProfile';
+import ClinicalProfileViewOnly from '../pages/ClinicalProfileViewOnly';
 import AddAppointment from '../pages/AddAppointment';
 import AddPatient from '../pages/AddPatient';
 import AddVets from '../pages/AddVets';
@@ -276,15 +277,7 @@ function MainRouter() {
                 </AuthRequired>
               }
             />
-            <Route
-              path="/vet-Schedule"
-              element={
-                <AuthRequired>
-                  <PageTitle title="Patient Schedule" />
-                  <VetSchedule />
-                </AuthRequired>
-              }
-            />
+
           </>
         )}
 
@@ -292,20 +285,29 @@ function MainRouter() {
         {user?.role === 'vet' && (
           <>
             <Route
-              path="/dashboard"
+              path="/vet-Schedule"
               element={
                 <AuthRequired>
-                  <PageTitle title="Dashboard | Fit Pez" />
-                  <Dashboard />
+                  <PageTitle title="Patient Schedule" />
+                  <ClinicSchedule />
                 </AuthRequired>
               }
             />
             <Route
-              path="/appointments"
+              path="/pet-list"
               element={
                 <AuthRequired>
-                  <PageTitle title="Appointments" />
-                  <Appointments />
+                  <PageTitle title="Pet List | Fit Pez" />
+                  <VetSchedule />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/clinic-profile"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Clinic Profile | Fit Pez" />
+                  <ClinicalProfileViewOnly />
                 </AuthRequired>
               }
             />
