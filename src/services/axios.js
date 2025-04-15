@@ -25,34 +25,34 @@ privateAxios.interceptors.request.use(
   },
 );
 
-privateAxios.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+// privateAxios.interceptors.response.use(
+//   (response) => response,
+//   async (error) => {
+//     const originalRequest = error.config;
+//     if (error.response?.status === 401 && !originalRequest._retry) {
+//       originalRequest._retry = true;
 
-      try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        const response = await axiosApi.post('/v1/auth/refresh-token', {
-          refreshToken,
-        });
-        const { accessToken } = response.data;
-        localStorage.setItem('accesstoken', accessToken);
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return privateAxios(originalRequest);
-      } catch (error) {
-        window.localStorage.clear();
-        // alert("Your login session has expired. Please log in again.")
-        toast.error('Your login session has expired. Please log in again.');
-        setTimeout(() => {
-          window.location.href = '/';
-        }, 3000);
-      }
-    }
+//       try {
+//         const refreshToken = localStorage.getItem('refreshToken');
+//         const response = await axiosApi.post('/v1/auth/refresh-token', {
+//           refreshToken,
+//         });
+//         const { accessToken } = response.data;
+//         localStorage.setItem('accesstoken', accessToken);
+//         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+//         return privateAxios(originalRequest);
+//       } catch (error) {
+//         window.localStorage.clear();
+//         // alert("Your login session has expired. Please log in again.")
+//         toast.error('Your login session has expired. Please log in again.');
+//         setTimeout(() => {
+//           window.location.href = '/';
+//         }, 3000);
+//       }
+//     }
 
-    return Promise.reject(error);
-  },
-);
+//     return Promise.reject(error);
+//   },
+// );
 
 export { privateAxios, axiosApi };

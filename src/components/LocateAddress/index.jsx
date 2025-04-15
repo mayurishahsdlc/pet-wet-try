@@ -1,74 +1,58 @@
-import React, { useState, useEffect, Component } from 'react';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
+import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import { useState, useEffect, Component } from "react";
 
-const API_KEY = 'FjGOi0Gxj0MdovgtvZ1T';
+const API_KEY = "FjGOi0Gxj0MdovgtvZ1T";
 const MAPTILER_URL = `https://api.maptiler.com/maps/basic-v2/256/{z}/{x}/{y}.png?key=${API_KEY}`;
-const defaultCenter = { lat: 52.520008, lng: 13.404954 }; // Berlin
+const defaultCenter = { lat: 19.889207, lng: 75.368433 };
 
 const UpdateMapCenter = ({ coordinates }) => {
   const map = useMap();
-
   useEffect(() => {
-    if (coordinates?.lat && coordinates?.lng) {
-      map.setView([coordinates.lat, coordinates.lng], 14);
-    }
+    map.setView([coordinates.lat, coordinates.lng], 14);
   }, [coordinates, map]);
-
   return null;
 };
 
-const LocateAddress = ({ address, coordinates: propCoords }) => {
-  const [coordinates, setCoordinates] = useState(null);
+const LocateAddress = ({ address }) => {
+  const [coordinates, setCoordinates] = useState(defaultCenter);
   const [error, setError] = useState(null);
 
-  // Use props coordinates if available
   useEffect(() => {
-    if (propCoords?.lat && propCoords?.lng) {
-      setCoordinates(propCoords);
-    }
-  }, [propCoords]);
-
-  // Fallback to geocoding address
-  useEffect(() => {
-    if (!address || coordinates) return;
+    if (!address) return;
 
     const geocodeAddress = async () => {
-      const url = `https://api.maptiler.com/geocoding/${encodeURIComponent(address)}.json?key=${API_KEY}`;
+      const url = `https://api.maptiler.com/geocoding/${encodeURIComponent(
+        address
+      )}.json?key=${API_KEY}`;
 
       try {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP Error! Status: ${response.status}`);
 
         const data = await response.json();
-        if (data?.features?.length > 0) {
+        if (data && data.features.length > 0) {
           const [lon, lat] = data.features[0].geometry.coordinates;
           setCoordinates({ lat, lng: lon });
         } else {
-          throw new Error('No results found for the given address.');
+          throw new Error("No results found for the given address.");
         }
       } catch (error) {
-        console.error('Geocode error:', error);
+        console.error("Geocode error:", error);
         setError(error.message);
       }
     };
 
     geocodeAddress();
-  }, [address, coordinates]);
+  }, [address]);
 
-  if (error) {
-    return <h3 style={{ color: 'red' }}>Error: {error}</h3>;
-  }
-
-  if (!coordinates?.lat || !coordinates?.lng) {
-    return <div>Loading map...</div>;
-  }
+  if (error) return <h3 style={{ color: "red" }}>Error: {error}</h3>;
 
   return (
     <MapContainer
       center={[coordinates.lat, coordinates.lng]}
       zoom={14}
-      style={{ width: '100%', height: '100%', borderRadius: '10px' }}
+      style={{ width: "100%", height: "100%", borderRadius: "10px" }}
     >
       <TileLayer url={MAPTILER_URL} />
       <Marker position={[coordinates.lat, coordinates.lng]} />
@@ -84,17 +68,17 @@ class ErrorBoundary extends Component {
   }
 
   static getDerivedStateFromError(error) {
-    console.error('ErrorBoundary caught an error:', error);
+    console.error("ErrorBoundary caught an error:", error);
     return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('Error details:', errorInfo);
+    console.error("Error details:", errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
-      return <h2 style={{ color: 'red' }}>Something went wrong. Please try again.</h2>;
+      return <h2 style={{ color: "red" }}>Something went wrong. Please try again.</h2>;
     }
     return this.props.children;
   }
@@ -107,6 +91,8 @@ const SafeLocateAddress = (props) => (
 );
 
 export default SafeLocateAddress;
+
+
 
 
 // import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
