@@ -20,9 +20,9 @@ const ManageProfile = () => {
     return (
         <div>
             <div className='flex gap-2'>
-                <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
+                {/* <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
                     <img src={bellIcon} alt="bellIcon" className='w-4' />
-                </div>
+                </div> */}
                 <div className='min-w-[200px]'>
                     <div
                         onClick={toggleOptions}
