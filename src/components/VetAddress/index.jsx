@@ -1,9 +1,8 @@
-
 import React, { useEffect } from 'react';
 import LocateAddress from '../LocateAddress/index.jsx';
 import Separator from '../Seperator/index.jsx';
 
-const VetAddress = ({ vetLocation, setVetLocation }) => {
+const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
   useEffect(() => {
     if (!navigator.geolocation) {
       console.error('Geolocation is not supported.');
@@ -25,7 +24,7 @@ const VetAddress = ({ vetLocation, setVetLocation }) => {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 0,
-      }
+      },
     );
   }, []);
 
@@ -43,7 +42,14 @@ const VetAddress = ({ vetLocation, setVetLocation }) => {
           <h2 className="font-medium">Location</h2>
           <p className="mb-2 mt-2 text-sm text-textColor2">
             <textarea
-              className="w-full h-36 border-2 rounded-xl p-2 outline-none hover:border-secondary2"
+              className={`w-full border-2 rounded-xl p-2 outline-none  
+                ${
+                  !editMode
+                    ? 'bg-gray-100 hover:bg-gray-200'
+                    : 'hover:border-secondary2'
+                }`}
+              disabled={!editMode}
+              rows={4}
               value={vetLocation.address}
               onChange={handleAddressChange}
               placeholder="Enter clinic address here"
@@ -52,7 +58,9 @@ const VetAddress = ({ vetLocation, setVetLocation }) => {
         </div>
 
         <div className="col-span-8 flex items-center justify-center h-[196px]">
-          <LocateAddress coordinates={{ lat: vetLocation.lat, lng: vetLocation.lng }} />
+          <LocateAddress
+            coordinates={{ lat: vetLocation.lat, lng: vetLocation.lng }}
+          />
         </div>
       </div>
       <Separator />
