@@ -51,12 +51,12 @@ const sidebarConfig = {
       iconDark: vetsDark,
       label: 'Employees',
     },
-    {
-      to: '/schedule',
-      iconWhite: scheduleWhite,
-      iconDark: scheduleDark,
-      label: 'Schedule',
-    },
+    // {
+    //   to: '/schedule',
+    //   iconWhite: scheduleWhite,
+    //   iconDark: scheduleDark,
+    //   label: 'Schedule',
+    // },
     {
       to: '/clinic-profile',
       iconWhite: clinicProfileWhite,
@@ -88,6 +88,12 @@ const sidebarConfig = {
       iconWhite: clinicProfileWhite,
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
+    },
+    {
+      to: (vetId) => `/vets/vet-profile/${vetId}`,
+      iconWhite: scheduleWhite,
+      iconDark: scheduleDark,
+      label: 'Vet Profile',
     },
   ],
   nurse: [
@@ -131,6 +137,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const [hovered, setHovered] = useState(null);
   const { role } = useSelector((state) => state.auth?.user || {});
   const sidebarLinks = sidebarConfig[role] || [];
+  const user = useSelector((state) => state.auth?.user || {});
+  const vetId = user?._id;
+  console.log('user', user);
+  console.log('vetId', vetId);
 
   return (
     <motion.div
@@ -139,13 +149,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
-          }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${
+          sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
+        }`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
-            }`}
+          className={`flex items-center ${
+            sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
+          }`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -161,13 +173,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         <nav className="flex flex-col gap-1">
           {sidebarLinks.map(({ to, iconWhite, iconDark, label }) => (
             <NavLink
-              key={to}
-              to={to}
+              key={label}
+              to={typeof to === 'function' ? to(vetId) : to}
               className={({ isActive }) =>
-                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
+                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${
+                  isActive ? 'bg-secondary2 text-white' : 'text-black'
                 }`
               }
-              onMouseEnter={() => setHovered(to)}
+              onMouseEnter={() => setHovered(label)}
               onMouseLeave={() => setHovered(null)}
             >
               {({ isActive }) => (
@@ -180,7 +193,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                     />
                   ) : (
                     React.cloneElement(
-                      isActive || hovered === to ? iconWhite : iconDark,
+                      isActive || hovered === label ? iconWhite : iconDark,
                     )
                   )}
                   {sidebarOpen && <span>{label}</span>}

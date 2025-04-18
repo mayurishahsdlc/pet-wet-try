@@ -16,6 +16,7 @@ const TableProvider = ({
   acceptRequest,
   rejectRequest,
   onDelete,
+  onViewClick,
 }) => {
   const navigate = useNavigate();
 
@@ -35,6 +36,10 @@ const TableProvider = ({
     updatedStatuses[rowIndex] = newStatus;
     setStatuses(updatedStatuses);
     setDropdownOpen(null);
+  };
+  const handleViewClick = (tableRow) => {
+    navigate('/treatment-info');
+    onViewClick(tableRow);
   };
 
   return (
@@ -235,7 +240,7 @@ const TableProvider = ({
                       src={viewIcon}
                       alt="View"
                       className="cursor-pointer inline-block"
-                      onClick={() => navigate('/treatment-info')}
+                      onClick={() => handleViewClick(tableRow)}
                     />
                   </td>
                 )}
@@ -269,6 +274,7 @@ TableProvider.propTypes = {
   acceptRequest: PropTypes.func,
   rejectRequest: PropTypes.func,
   onDelete: PropTypes.func,
+  onViewClick: PropTypes.func,
 };
 
 export default TableProvider;

@@ -277,7 +277,6 @@ function MainRouter() {
                 </AuthRequired>
               }
             />
-
           </>
         )}
 
@@ -308,6 +307,15 @@ function MainRouter() {
                 <AuthRequired>
                   <PageTitle title="Clinic Profile | Fit Pez" />
                   <ClinicalProfileViewOnly />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/vets/vet-profile/:id"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Vet Profile" />
+                  <VetProfile />
                 </AuthRequired>
               }
             />
