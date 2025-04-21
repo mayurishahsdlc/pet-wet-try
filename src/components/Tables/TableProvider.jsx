@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
 import arrowDownSuccess from '../../images/icon/arrow_down_success.svg';
 import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
@@ -9,6 +9,7 @@ import viewIcon from '../../images/icon/viewIcon.svg';
 import { useNavigate } from 'react-router-dom';
 import prescription from '../../images/prescription.svg';
 import PropTypes from 'prop-types';
+
 const TableProvider = ({
   tableName = '',
   columnNames = [],
@@ -17,8 +18,11 @@ const TableProvider = ({
   rejectRequest,
   onDelete,
   onViewClick,
+  onStatusChange,
 }) => {
   const navigate = useNavigate();
+  const dropdownRefs = useRef([]);
+  const [openDropdownIndex, setOpenDropdownIndex] = useState(null);
 
   const capitalize = (str) =>
     str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
@@ -27,46 +31,66 @@ const TableProvider = ({
     tableData.map((row) => capitalize(row?.status)),
   );
 
-  const [dropdownOpen, setDropdownOpen] = useState(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const appointmentStatusOptions = ['Pending', 'Confirmed', 'Cancelled'];
+  const appointmentStatusOptions = ['Pending', 'Completed', 'Not Attempted'];
 
-  const handleStatusChange = (rowIndex, newStatus) => {
-    const updatedStatuses = [...statuses];
-    updatedStatuses[rowIndex] = newStatus;
-    setStatuses(updatedStatuses);
-    setDropdownOpen(null);
+  const handleStatusChange = async (rowIndex, newStatus) => {
+    try {
+      const apiStatusMap = {
+        Pending: 'pending',
+        Completed: 'complete',
+        'Not Attempted': 'notAttempt',
+      };
+
+      const apiStatus = apiStatusMap[newStatus];
+      if (!apiStatus) {
+        console.error('Invalid status mapping');
+        return;
+      }
+
+      const appointmentId = tableData[rowIndex].fitpezId;
+      await onStatusChange(appointmentId, apiStatus);
+
+      setOpenDropdownIndex(null);
+    } catch (error) {
+      console.error('Error updating status:', error);
+    }
   };
+
+  const toggleDropdown = (rowIndex, e) => {
+    e.stopPropagation();
+    setOpenDropdownIndex(openDropdownIndex === rowIndex ? null : rowIndex);
+  };
+  // const handleDropdownClick = (e, rowIndex) => {
+  //   e.stopPropagation();
+  //   setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex);
+  // };
+
   const handleViewClick = (tableRow) => {
     navigate('/treatment-info');
     onViewClick(tableRow);
   };
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownOpen !== false &&
+        dropdownRefs.current[dropdownOpen] &&
+        !dropdownRefs.current[dropdownOpen].contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [dropdownOpen]);
+
   return (
     <div className="overflow-x-auto rounded-lg min-h-[70vh] max-h-[70vh] bg-white border border-[#E6E6E6]">
       <table className="min-w-full">
-        <thead className="sticky top-0 bg-white z-20 rounded shadow">
-          <tr>
-            {columnNames.map((column, index) => (
-              <th
-                key={index}
-                className={`px-6 py-4 text-xs font-medium text-gray-700 ${
-                  column.indexCol ? 'text-left' : 'text-center'
-                }`}
-              >
-                {column.key === 'username' &&
-                tableName === 'connectionRequests' ? (
-                  <div className="flex justify-left ">{column.name}</div>
-                ) : (
-                  column.name
-                )}
-              </th>
-            ))}
-            {tableName === 'appointments' && (
-              <th className="px-6 py-4 text-xs font-medium text-gray-700 text-center"></th>
-            )}
-          </tr>
-        </thead>
         <tbody>
           {tableData && tableData.length > 0 ? (
             tableData.map((tableRow, rowIndex) => (
@@ -82,23 +106,20 @@ const TableProvider = ({
                     } px-6 text-xs text-gray-700 text-center relative`}
                   >
                     {column.key === 'status' && tableName === 'appointments' ? (
-                      <div className="relative inline-block">
+                      <div
+                        className="relative inline-block"
+                        ref={(el) => (dropdownRefs.current[rowIndex] = el)}
+                      >
                         <button
-                          onClick={() =>
-                            setDropdownOpen(
-                              dropdownOpen === rowIndex ? null : rowIndex,
-                            )
-                          }
+                          onClick={(e) => toggleDropdown(rowIndex, e)}
                           className={`rounded-xl flex items-center gap-2
-                                                    ${
-                                                      statuses[rowIndex] ===
-                                                      'Pending'
-                                                        ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
-                                                        : statuses[rowIndex] ===
-                                                          'Confirmed'
-                                                        ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
-                                                        : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
-                                                    }`}
+                            ${
+                              statuses[rowIndex] === 'Pending'
+                                ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
+                                : statuses[rowIndex] === 'Completed'
+                                ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
+                                : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
+                            }`}
                         >
                           {statuses[rowIndex]}
                           <span className="ml-2">
@@ -106,17 +127,20 @@ const TableProvider = ({
                               src={
                                 statuses[rowIndex] === 'Pending'
                                   ? arrowDownPending
-                                  : statuses[rowIndex] === 'Confirmed'
+                                  : statuses[rowIndex] === 'Completed'
                                   ? arrowDownSuccess
                                   : arrowDownFailure
                               }
-                              alt="arrowDownSuccess"
+                              alt="status indicator"
                               className="max-w-8"
                             />
                           </span>
                         </button>
-                        {dropdownOpen === rowIndex && (
-                          <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
+                        {openDropdownIndex === rowIndex && (
+                          <div
+                            className="absolute z-50 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             {appointmentStatusOptions.map((status) => (
                               <div
                                 key={status}
@@ -235,13 +259,21 @@ const TableProvider = ({
                   </td>
                 ))}
                 {tableName === 'appointments' && (
-                  <td className="w-5 mx-5 p-3 h-auto">
+                  <td className="px-4 py-3 text-center ">
                     <img
                       src={viewIcon}
                       alt="View"
-                      className="cursor-pointer inline-block"
+                      className="cursor-pointer w-6 h-6"
                       onClick={() => handleViewClick(tableRow)}
                     />
+                    {/* <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                    </svg> */}
+                    {/* abc */}
                   </td>
                 )}
               </tr>
@@ -275,6 +307,7 @@ TableProvider.propTypes = {
   rejectRequest: PropTypes.func,
   onDelete: PropTypes.func,
   onViewClick: PropTypes.func,
+  onStatusChange: PropTypes.func,
 };
 
 export default TableProvider;

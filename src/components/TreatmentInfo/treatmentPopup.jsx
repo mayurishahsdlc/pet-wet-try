@@ -65,11 +65,6 @@ const TreatmentPopup = ({
     [data],
   );
 
-  // const handleSearch = (e) => {
-  //   setSearchQuery(e.target.value);
-  //   setCurrentPage(1);
-  // };
-
   useEffect(() => {
     const filtered = filterData(searchQuery);
     setHasMore(filtered.length > currentPage * pageSize);

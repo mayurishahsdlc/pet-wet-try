@@ -31,7 +31,6 @@ const TreatmentInfo = () => {
           setIsNewTreatment(false);
           const treatmentDetails = response.data?.data?.treatmentDetails;
 
-          console.log('treatment data', treatmentDetails);
 
           setTreatmentInfo((prev) => ({
             ...prev,

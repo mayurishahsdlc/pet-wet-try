@@ -123,7 +123,7 @@ const PageForgetPasswordEmail = () => {
             <p className="text-red-500 text-center mt-4">{errorMessage}</p>
           )}
         </form>
-        <div className="flex items-center gap-5 ">
+        <div className="flex items-center gap-2 ">
           <img src={backArrow} alt="Back Arrow" className="w-5 h-4 mt-8" />
           <BackToLogin text="Back to" />
         </div>

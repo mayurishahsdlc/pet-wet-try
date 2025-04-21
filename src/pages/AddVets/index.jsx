@@ -84,14 +84,32 @@ const validationRules = {
   //   error: "Upload at least one document"
   // },
   licensureDetails: {
-    regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
+    regex: /^[A-Za-z0-9\s-]+$/,
     error: 'License should contain only letters, numbers, spaces, or hyphens',
     required: true,
   },
   language: {
-    regex: /^[A-Za-z\s,]+$/, // Comma-separated list of languages
+    regex: /^[A-Za-z\s,]+$/,
     error: 'Enter valid languages separated by commas',
     required: false,
+  },
+  birthDate: {
+    validate: (value) => {
+      if (!value) return 'Birth date is required';
+      const birthDate = new Date(value);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < birthDate.getDate())
+      ) {
+        age--;
+      }
+      return age >= 18 || 'Must be at least 18 years old';
+    },
+    required: true,
+    error: 'Must be at least 18 years old',
   },
 };
 
@@ -156,6 +174,10 @@ const AddVets = () => {
       if (rule.required && !value?.trim()) return 'This field is required';
       if (rule.regex && !rule.regex.test(value)) return rule.error;
       if (rule.minLength && value.length < rule.minLength) return rule.error;
+      if (rule.validate) {
+        const validationResult = rule.validate(value);
+        if (validationResult !== true) return validationResult;
+      }
     }
 
     return '';

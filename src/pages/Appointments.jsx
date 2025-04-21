@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import TableProvider from '../components/Tables/TableProvider';
 import PaginationProvider from '../components/Tables/PaginationProvider';
 import AppointmentsFilterSearchAdd from '../components/Tables/AppointmentsFilterSearchAdd';
-import { apiGET } from '../utils/apiHelper';
+import { apiGET, apiPOST } from '../utils/apiHelper';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);
@@ -63,17 +64,17 @@ const Appointments = () => {
 
         return {
           fitpezId: item._id || 'N/A',
-          name: item.userDetails?.username || 'N/A',
+          name: item.userDetails?.username || '-',
           date: formattedDate || 'N/A',
           time: formattedTime || 'N/A',
-          doctor: item.vetDetails.fullname || 'N/A',
+          doctor: item.vetDetails.fullname || '-',
           petname: petDetails.petName,
           gender: petDetails.gender,
           age: petDetails.age,
           breed: petDetails.petBreed,
           petId: petDetails._id,
           clinicId: item.hospitalId || 'N/A',
-          status: item.status || 'N/A',
+          status: item.status || 'Pending',
         };
       });
 
@@ -124,6 +125,41 @@ const Appointments = () => {
     console.log('Add Appointment Clicked');
   };
 
+  const updateStatus = async (appointmentId, newStatus) => {
+    try {
+      const response = await apiPOST(
+        `/doctor-appointment/update-status/${appointmentId}`,
+        { appointmentStatus: newStatus },
+      );
+      console.log('Status updated successfully:', response.data.code);
+      if (response.data.code === 200) {
+        toast.success('Status updated successfully!');
+        fetchAppointments(currentPage);
+      } else {
+        toast.error(response?.data?.msg || 'Failed to update status');
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast.error('Failed to update appointment status');
+    }
+  };
+
+  const handleStatusChange = async (appointmentId, newStatus) => {
+    try {
+      setTableData((prevData) =>
+        prevData.map((item) =>
+          item.fitpezId === appointmentId
+            ? { ...item, status: newStatus }
+            : item,
+        ),
+      );
+
+      await updateStatus(appointmentId, newStatus);
+    } catch (error) {
+      console.error('Error updating status:', error);
+    }
+  };
+
   return (
     <div className="px-[20px]">
       <AppointmentsFilterSearchAdd
@@ -141,6 +177,7 @@ const Appointments = () => {
             columnNames={columnNames}
             tableData={tableData}
             onViewClick={handleViewClick}
+            onStatusChange={handleStatusChange}
           />
           <PaginationProvider
             currentPage={currentPage}
