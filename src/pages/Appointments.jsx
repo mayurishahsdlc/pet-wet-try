@@ -129,7 +129,7 @@ const Appointments = () => {
     try {
       const response = await apiPOST(
         `/doctor-appointment/update-status/${appointmentId}`,
-        { appointmentStatus: newStatus.toLowerCase() },
+        { appointmentStatus: newStatus },
       );
       console.log('Status updated successfully:', response.data.code);
       if (response.data.code === 200) {

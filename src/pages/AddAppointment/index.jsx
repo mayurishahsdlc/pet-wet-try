@@ -354,7 +354,6 @@ const AddAppointment = () => {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Enter note here"
-              // disabled={!editMode} // Disable editing if not in edit mode
             />
           </span>
         </div>

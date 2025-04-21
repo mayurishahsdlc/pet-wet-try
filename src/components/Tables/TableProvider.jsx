@@ -259,13 +259,21 @@ const TableProvider = ({
                   </td>
                 ))}
                 {tableName === 'appointments' && (
-                  <td className="w-5 mx-5 p-3 h-auto">
+                  <td className="px-4 py-3 text-center ">
                     <img
                       src={viewIcon}
                       alt="View"
-                      className="cursor-pointer inline-block"
+                      className="cursor-pointer w-6 h-6"
                       onClick={() => handleViewClick(tableRow)}
                     />
+                    {/* <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                    </svg> */}
+                    {/* abc */}
                   </td>
                 )}
               </tr>
