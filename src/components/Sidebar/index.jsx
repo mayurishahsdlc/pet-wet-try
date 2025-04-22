@@ -64,11 +64,18 @@ const sidebarConfig = {
       label: 'Clinic Profile',
     },
     {
+      to: '/post',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Posts',
+    },
+    {
       to: '/settings',
       iconWhite: settingsWhite,
       iconDark: settingsDark,
       label: 'Settings',
     },
+  
   ],
   vet: [
     {

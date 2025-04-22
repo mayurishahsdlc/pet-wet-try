@@ -29,6 +29,7 @@ export async function apiDELETE(url, config = {}) {
 }
 
 export async function uploadPost(data) {
+
   const myHeaders = new Headers();
   myHeaders.append('Content-Type', 'application/json');
   // const accessToken = localStorage.getItem("accessToken")
@@ -41,9 +42,10 @@ export async function uploadPost(data) {
     redirect: 'follow',
   };
   try {
-    const uploadUrl = `${baseUrl}/v1/upload-file`;
+    const uploadUrl = `${baseUrl}/utils/file-upload`;
     const result = await fetch(uploadUrl, requestOptions);
     const response = await result.json();
+
     return response.data;
   } catch (err) {
     console.log('err errerr ', err.message);
