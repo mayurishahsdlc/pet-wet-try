@@ -1,0 +1,254 @@
+import React, { useState } from 'react';
+
+const treatmentOptions = ['vaccination', 'nail clipping'];
+const subtypeOptions = ['RCP', 'Subtype A', 'Subtype B'];
+const frequencyUnits = ['day', 'week', 'month', 'year'];
+const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+const RegularAppointments = ({ open, onClose }) => {
+  const [appointments, setAppointments] = useState([]);
+
+  if (!open) return null;
+
+  const handleChange = (index, field, value) => {
+    const updated = [...appointments];
+    updated[index][field] = value;
+    setAppointments(updated);
+  };
+
+  const addAppointment = () => {
+    setAppointments([
+      ...appointments,
+      {
+        treatment: '',
+        subtype: '',
+        frequencyNum: 1,
+        frequencyUnit: 'month',
+        startDate: '',
+        endDate: '',
+      },
+    ]);
+  };
+
+  const generateText = () => {
+    return appointments
+      .map((appt) => {
+        const {
+          treatment,
+          subtype,
+          frequencyNum,
+          frequencyUnit,
+          startDate,
+          endDate,
+        } = appt;
+        let text = `Indication: ${treatment}`;
+        if (subtype) text += ` (${subtype})`;
+        text += `, every ${frequencyNum} ${frequencyUnit}`;
+        if (startDate) text += `, starting from ${formatDate(startDate)}`;
+        if (endDate) text += `, until ${formatDate(endDate)}`;
+        else text += `, continuous.`;
+        return text;
+      })
+      .join('\n\n');
+  };
+
+  const formatDate = (date) => {
+    return date.split('-').reverse().join('.');
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-5xl p-6 relative flex flex-col h-[90vh]">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+
+        {/* Header */}
+        <div className="text-center mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">
+            Regular Appointment Plan
+          </h2>
+        </div>
+
+        {/* Two Column Layout */}
+        <div className="flex flex-1 gap-6 overflow-hidden">
+          {/* Left Column - Appointment Form */}
+          <div className="w-1/2 flex flex-col border-r pr-6 overflow-y-auto">
+            <div className="space-y-4 flex-1 overflow-y-auto pr-2">
+              {appointments.map((appt, index) => (
+                <div
+                  key={index}
+                  className="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                >
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Treatment
+                      </label>
+                      <select
+                        value={appt.treatment}
+                        onChange={(e) =>
+                          handleChange(index, 'treatment', e.target.value)
+                        }
+                        className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                      >
+                        <option value="">Select Treatment</option>
+                        {treatmentOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Subtype
+                      </label>
+                      <select
+                        value={appt.subtype}
+                        onChange={(e) =>
+                          handleChange(index, 'subtype', e.target.value)
+                        }
+                        className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                      >
+                        <option value="">Select Subtype</option>
+                        {subtypeOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Frequency
+                      </label>
+                      <div className="flex gap-2">
+                        <select
+                          value={appt.frequencyNum}
+                          onChange={(e) =>
+                            handleChange(index, 'frequencyNum', e.target.value)
+                          }
+                          className="w-1/2 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                        >
+                          {frequencyNumbers.map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={appt.frequencyUnit}
+                          onChange={(e) =>
+                            handleChange(index, 'frequencyUnit', e.target.value)
+                          }
+                          className="w-1/2 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                        >
+                          {frequencyUnits.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={appt.startDate}
+                        onChange={(e) =>
+                          handleChange(index, 'startDate', e.target.value)
+                        }
+                        className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500 mb-1">
+                      End Date (optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={appt.endDate}
+                      onChange={(e) =>
+                        handleChange(index, 'endDate', e.target.value)
+                      }
+                      className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              onClick={addAppointment}
+              className="mt-4 w-full py-2 bg-secondary text-white  rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors flex items-center justify-center gap-2"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Add Another Appointment
+            </button>
+          </div>
+
+          <div className="w-1/2 flex flex-col">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-lg font-semibold text-gray-800">
+                Appointment Summary
+              </h3>
+              <button className="text-sm text-blue-600 hover:text-blue-800">
+                Copy to Clipboard
+              </button>
+            </div>
+            <textarea
+              value={generateText()}
+              readOnly
+              className="flex-1 w-full p-4 text-sm border rounded-lg focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none"
+              placeholder="Appointment summary will appear here..."
+            />
+            <button className="mt-4 w-20 - py-2 bg-gray-500 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default RegularAppointments;
