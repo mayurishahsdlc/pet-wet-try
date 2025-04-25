@@ -10,6 +10,7 @@ const TreatmentPop = ({
   clinicPetId,
   fitPezPetId,
   fitPezUserId,
+  setStep = { setStep }
 }) => {
   return (
     <Transition appear show={open} as={Fragment}>
@@ -92,7 +93,7 @@ const TreatmentPop = ({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <div className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer">
+                        <div className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer" onClick={() => setStep(2)}>
                           <h2 className="text-blue-600 text-lg font-medium mb-2">
                             Anamnesis Process
                           </h2>

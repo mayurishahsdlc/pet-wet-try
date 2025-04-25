@@ -1,7 +1,7 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 
-const AnamnesisProcessTab = ({ open, onClose }) => {
+const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
   const [formData, setFormData] = useState({
     'Dry Food': { checked: false, details: '' },
     'Wet Food': { checked: false, details: '' },
@@ -30,25 +30,20 @@ const AnamnesisProcessTab = ({ open, onClose }) => {
 
           switch (item.title) {
             case 'Dry Food':
-              return `Pet is fed with dry food${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              return `Pet is fed with dry food${data.details ? ` (especially with ${data.details})` : ''
+                }`;
             case 'Wet Food':
-              return `Pet is fed with wet food${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              return `Pet is fed with wet food${data.details ? ` (especially with ${data.details})` : ''
+                }`;
             case 'BARF':
-              return `Pet is fed with BARF${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              return `Pet is fed with BARF${data.details ? ` (especially with ${data.details})` : ''
+                }`;
             case 'Treats/Snacks':
-              return `Pet receives treats/snacks${
-                data.details ? ` (especially ${data.details})` : ''
-              }`;
+              return `Pet receives treats/snacks${data.details ? ` (especially ${data.details})` : ''
+                }`;
             case 'Individual Food':
-              return `Pet has individual dietary requirements${
-                data.details ? ` (${data.details})` : ''
-              }`;
+              return `Pet has individual dietary requirements${data.details ? ` (${data.details})` : ''
+                }`;
             default:
               return null;
           }
@@ -194,7 +189,7 @@ const AnamnesisProcessTab = ({ open, onClose }) => {
                   <button
                     type="button"
                     className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-                    onClick={onClose}
+                    onClick={() => setStep(4)}
                   >
                     Next
                   </button>

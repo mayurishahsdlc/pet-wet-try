@@ -4,7 +4,7 @@ import DatePicker from 'react-datepicker';
 import { FaCalendarAlt } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 
-const AnamnesisTab = ({ open, onClose }) => {
+const AnamnesisTab = ({ open, onClose, setStep }) => {
   const [formData, setFormData] = useState({
     Vaccination: { check: false, product: '', date: null },
     'Nail Clipping': { check: false, product: '' },
@@ -85,25 +85,21 @@ const AnamnesisTab = ({ open, onClose }) => {
 
     switch (title) {
       case 'Vaccination':
-        return `Vaccination is ${data.check ? '' : 'not '}needed${
-          data.product ? ` with ${data.product}` : ''
-        }${
-          data.date
+        return `Vaccination is ${data.check ? '' : 'not '}needed${data.product ? ` with ${data.product}` : ''
+          }${data.date
             ? `. Next due: ${data.date?.toLocaleDateString() || ''}`
             : ''
-        }`;
+          }`;
       case 'Nail Clipping':
         return `Nail clipping ${data.check ? 'needed' : 'not needed'}`;
       case 'Anal Glands':
         return `Anal glands treatment ${data.check ? 'needed' : 'not needed'}`;
       case 'Deworming':
-        return `${data.type} deworming ${data.check ? 'needed' : 'not needed'}${
-          data.months ? ` (last ${data.months} months ago)` : ''
-        }`;
+        return `${data.type} deworming ${data.check ? 'needed' : 'not needed'}${data.months ? ` (last ${data.months} months ago)` : ''
+          }`;
       case 'Ectoparasites':
-        return `${data.type} ectoparasite treatment ${
-          data.check ? 'needed' : 'not needed'
-        }${data.months ? ` (last ${data.months} months ago)` : ''}`;
+        return `${data.type} ectoparasite treatment ${data.check ? 'needed' : 'not needed'
+          }${data.months ? ` (last ${data.months} months ago)` : ''}`;
       case 'Outdoor Cat':
         return `Patient is ${data.check ? '' : 'not '}an outdoor cat`;
       default:
@@ -270,7 +266,7 @@ const AnamnesisTab = ({ open, onClose }) => {
                 </button>
                 <div className="mt-4 flex justify-end">
                   <button
-                    onClick={onClose}
+                    onClick={() =>setStep(3)} 
                     className=" w-30 py-2 text-xs bg-gray-600 text-white rounded hover:bg-gray-700"
                   >
                     Next

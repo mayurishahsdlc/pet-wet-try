@@ -1,7 +1,7 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 
-const PrevDisease = ({ open, onClose }) => {
+const PrevDisease = ({ open, onClose, setStep }) => {
   const bodyAreas = [
     {
       title: 'Gastro Intestinal Tract',
@@ -151,13 +151,12 @@ const PrevDisease = ({ open, onClose }) => {
                             {area.diseases.map((disease) => (
                               <button
                                 key={disease}
-                                className={`p-2 border rounded-md text-xs w-full text-left ${
-                                  selectedDiseases[area.title]?.includes(
-                                    disease,
-                                  )
-                                    ? 'bg-[#0BD7EC] text-white'
-                                    : 'bg-white text-black border-[#0BD7EC]'
-                                }`}
+                                className={`p-2 border rounded-md text-xs w-full text-left ${selectedDiseases[area.title]?.includes(
+                                  disease,
+                                )
+                                  ? 'bg-[#0BD7EC] text-white'
+                                  : 'bg-white text-black border-[#0BD7EC]'
+                                  }`}
                                 onClick={() =>
                                   toggleDiseaseSelection(area.title, disease)
                                 }
@@ -190,7 +189,7 @@ const PrevDisease = ({ open, onClose }) => {
                     Cancel
                   </button>
                   <button
-                    onClick={onClose}
+                    onClick={() => setStep(6)}
                     className="px-6 py-2 bg-gray-500 text-white rounded-lg"
                   >
                     Next
