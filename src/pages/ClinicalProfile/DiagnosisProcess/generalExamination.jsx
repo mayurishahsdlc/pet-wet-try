@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { FaCopy } from 'react-icons/fa';
 
-const GeneralExamination = ({ open, onClose }) => {
+const GeneralExamination = ({ open, onClose, setStep }) => {
   const [inputs, setInputs] = useState({
     prophylaxis: '',
     deworming: '',
@@ -80,22 +81,37 @@ const GeneralExamination = ({ open, onClose }) => {
             ))}
           </div>
 
-          <div className="flex flex-col space-y-2">
+          <div className="flex flex-col space-y-2 relative">
             <label className="font-medium">Anamnesis Text</label>
-            <textarea
-              className="border rounded p-2 h-full min-h-[300px]"
-              value={anamnesisText}
-              onChange={(e) => setAnamnesisText(e.target.value)}
-              placeholder="Examination findings will appear here..."
-            />
+            <div className="relative">
+              <textarea
+                className="border rounded p-2 h-full min-h-[300px] w-full pr-10"
+                value={anamnesisText}
+                onChange={(e) => setAnamnesisText(e.target.value)}
+                placeholder="Examination findings will appear here..."
+              />
+              <button
+                className="absolute top-2 right-2 text-gray-500 hover:text-blue-600"
+                onClick={() => navigator.clipboard.writeText(anamnesisText)}
+                title="Copy to clipboard"
+              >
+                <FaCopy />
+              </button>
+            </div>
           </div>
         </div>
         <div className="flex justify-end mt-6 space-x-4">
           <button
-            onClick={onClose}
-            className="px-6 py-2 bg-gray-400 text-white rounded-lg"
+            onClick={() => setStep('treatmentPopup')}
+            className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
           >
-            Next
+            Back
+          </button>
+          <button
+            onClick={() => setStep('furtherExam')}
+            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+          >
+            Save and Next
           </button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import DatePicker from 'react-datepicker';
-import { FaCalendarAlt } from 'react-icons/fa';
+import { FaCalendarAlt, FaTimes, FaCopy } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const AnamnesisTab = ({ open, onClose, setStep }) => {
@@ -50,7 +50,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
       subTitle: 'Therapeutic deworming:',
       check: true,
       date: false,
-      type: true,
+      type: false,
       months: true,
     },
     {
@@ -59,7 +59,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
       subTitle: 'Therapeutic ectoparasite treatment:',
       check: true,
       date: false,
-      type: true,
+      type: false,
       months: true,
     },
     {
@@ -85,26 +85,35 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
 
     switch (title) {
       case 'Vaccination':
-        return `Vaccination is ${data.check ? '' : 'not '}needed${data.product ? ` with ${data.product}` : ''
-          }${data.date
+        return `Vaccination is ${data.check ? '' : 'not '}needed${
+          data.product ? ` with ${data.product}` : ''
+        }${
+          data.date
             ? `. Next due: ${data.date?.toLocaleDateString() || ''}`
             : ''
-          }`;
+        }`;
       case 'Nail Clipping':
         return `Nail clipping ${data.check ? 'needed' : 'not needed'}`;
       case 'Anal Glands':
         return `Anal glands treatment ${data.check ? 'needed' : 'not needed'}`;
       case 'Deworming':
-        return `${data.type} deworming ${data.check ? 'needed' : 'not needed'}${data.months ? ` (last ${data.months} months ago)` : ''
-          }`;
+        return `${data.type} deworming ${data.check ? 'needed' : 'not needed'}${
+          data.months ? ` (last ${data.months} months ago)` : ''
+        }`;
       case 'Ectoparasites':
-        return `${data.type} ectoparasite treatment ${data.check ? 'needed' : 'not needed'
-          }${data.months ? ` (last ${data.months} months ago)` : ''}`;
+        return `${data.type} ectoparasite treatment ${
+          data.check ? 'needed' : 'not needed'
+        }${data.months ? ` (last ${data.months} months ago)` : ''}`;
       case 'Outdoor Cat':
         return `Patient is ${data.check ? '' : 'not '}an outdoor cat`;
       default:
         return '';
     }
+  };
+
+  const handleCopyText = (text) => {
+    navigator.clipboard.writeText(text);
+    alert('Copied to clipboard!');
   };
 
   return (
@@ -134,12 +143,20 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-lg bg-white p-4 text-left align-middle shadow-xl transition-all">
+                <div className="flex justify-between items-center mb-4">
+                  <Dialog.Title className="text-lg font-semibold">
+                    Anamnesis Process
+                  </Dialog.Title>
+                  <button
+                    onClick={onClose}
+                    className="text-gray-500 hover:text-gray-700"
+                  >
+                    <FaTimes className="h-5 w-5" />
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Left Column - Form Inputs */}
                   <div className="space-y-3">
-                    <Dialog.Title className="text-lg font-semibold">
-                      Anamnesis Process
-                    </Dialog.Title>
                     {list.map((item) => (
                       <div key={item.id} className="space-y-2">
                         <div className="flex items-center">
@@ -244,32 +261,48 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
                     ))}
                   </div>
 
-                  {/* Right Column - Summary */}
                   <div className="space-y-3">
                     <Dialog.Title className="text-lg font-semibold">
                       Base Info
                     </Dialog.Title>
-                    {list.map((item) => (
-                      <div key={item.id} className="space-y-1">
-                        <div className="text-sm font-medium">{item.title}</div>
-                        <textarea
-                          value={generateDisplayText(item.title)}
-                          readOnly
-                          className="text-xs w-full h-16 p-2 border rounded"
-                        />
-                      </div>
-                    ))}
+                    {list.map((item) => {
+                      const text = generateDisplayText(item.title);
+                      return (
+                        <div key={item.id} className="space-y-1">
+                          <div className="text-sm font-medium">
+                            {item.title}
+                          </div>
+                          <div className="relative">
+                            <textarea
+                              value={text}
+                              readOnly
+                              className="text-xs w-full h-16 p-2 border rounded pr-8"
+                            />
+                            <button
+                              onClick={() => handleCopyText(text)}
+                              className="absolute right-2 top-2 text-gray-500 hover:text-gray-700"
+                              title="Copy to clipboard"
+                            >
+                              <FaCopy className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-                <button className="mt-4 w-20 py-2 bg-gray-500 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                  Close
-                </button>
-                <div className="mt-4 flex justify-end">
+                <div className="mt-4 flex justify-end gap-5">
                   <button
-                    onClick={() =>setStep(3)} 
-                    className=" w-30 py-2 text-xs bg-gray-600 text-white rounded hover:bg-gray-700"
+                    onClick={() => setStep('treatmentPopup')}
+                    className=" w-30 py-2 text-xs bg-gray-500 text-white rounded hover:bg-gray-700"
                   >
-                    Next
+                    Back
+                  </button>
+                  <button
+                    onClick={() => setStep(3)}
+                    className="w-30 py-2 text-xs bg-secondary text-white rounded hover:bg-secondary/80"
+                  >
+                    Save and Next
                   </button>
                 </div>
               </Dialog.Panel>

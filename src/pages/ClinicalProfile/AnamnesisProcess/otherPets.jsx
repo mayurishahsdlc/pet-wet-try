@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { FaCopy } from 'react-icons/fa';
 
-const OtherPets = ({ open, onClose }) => {
+const OtherPets = ({ open, onClose, setStep }) => {
   const [otherPetsEffected, setOtherPetsEffected] = useState(null);
   const [anamnesisText, setAnamnesisText] = useState(
     'Other pets who are living in the same household "are" / "are not" effected.',
@@ -13,7 +14,6 @@ const OtherPets = ({ open, onClose }) => {
     const value = e.target.value;
     setOtherPetsEffected(value);
 
-    // Update the anamnesis text based on selection
     if (value === 'yes') {
       setAnamnesisText(
         'Other pets who are living in the same household "are" effected.',
@@ -64,14 +64,26 @@ const OtherPets = ({ open, onClose }) => {
               </label>
             </div>
           </div>
-          <div className="border rounded-lg p-4">
+          <div className="border rounded-lg p-4 relative">
             <h3 className="font-semibold text-lg">Anamnesis Text</h3>
-            <textarea
-              className="w-full h-32 p-2 border rounded mt-2 text-sm"
-              value={anamnesisText}
-              onChange={(e) => setAnamnesisText(e.target.value)}
-            />
+
+            <div className="relative">
+              <textarea
+                className="w-full h-32 p-2 pr-10 border rounded mt-2 text-sm"
+                value={anamnesisText}
+                onChange={(e) => setAnamnesisText(e.target.value)}
+              />
+
+              <button
+                onClick={() => navigator.clipboard.writeText(anamnesisText)}
+                className="absolute top-3 right-3 text-gray-500 hover:text-blue-600"
+                title="Copy text"
+              >
+                <FaCopy />
+              </button>
+            </div>
           </div>
+
           <div className="border rounded-lg p-4 md:col-span-2">
             <h3 className="font-semibold text-lg">Note</h3>
             <textarea
@@ -84,10 +96,16 @@ const OtherPets = ({ open, onClose }) => {
         </div>
         <div className="flex justify-end mt-6 space-x-4">
           <button
-            onClick={onClose}
+            onClick={() => setStep(5)}
             className="px-6 py-2 bg-gray-400 text-white rounded-lg"
           >
-            Next
+            Back
+          </button>
+          <button
+            onClick={() => setStep(7)}
+            className="w-30 py-2 text-sm bg-secondary text-white rounded hover:bg-secondary/80"
+          >
+            Save and Next
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-
-const FurtherExamination = ({ open, onClose }) => {
+import { FaCopy } from 'react-icons/fa';
+const FurtherExamination = ({ open, onClose, setStep }) => {
   const [form, setForm] = useState({
     suspectedDiagnosis: '',
     differentialDiagnosis: '',
@@ -73,25 +73,37 @@ const FurtherExamination = ({ open, onClose }) => {
 
           <div className="flex justify-end gap-2 mt-4">
             <button
-              className="px-3 py-1 border rounded text-sm text-gray-600"
-              onClick={onClose}
+              className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+              onClick={() => setStep('diagnosisFurtherExamination')}
             >
               Back
             </button>
-            <button className="px-3 py-1 bg-gray-500 text-white rounded text-sm hover:bg-emerald-600">
-              Next
+            <button
+              className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+              onClick={() => setStep('treatmentPopup')}
+            >
+              Save and Next
             </button>
           </div>
         </div>
 
-        <div className="p-4 md:w-1/2">
+        <div className="p-4 md:w-1/2 relative">
           <h3 className="text-lg font-semibold mb-3">Diagnosis Summary</h3>
-          <textarea
-            value={editorText}
-            onChange={handleEditorChange}
-            className="w-full h-64 border rounded p-3 text-sm"
-            // placeholder="Your diagnosis summary will appear here automatically..."
-          />
+
+          <div className="relative">
+            <textarea
+              value={editorText}
+              onChange={handleEditorChange}
+              className="w-full h-64 border rounded p-3 pr-10 text-sm"
+            />
+            <button
+              onClick={() => navigator.clipboard.writeText(editorText)}
+              className="absolute top-3 right-3 text-gray-500 "
+              title="Copy text"
+            >
+              <FaCopy />
+            </button>
+          </div>
         </div>
       </div>
     </div>

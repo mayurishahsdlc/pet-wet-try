@@ -10,7 +10,7 @@ const TreatmentPop = ({
   clinicPetId,
   fitPezPetId,
   fitPezUserId,
-  setStep = { setStep }
+  setStep = { setStep },
 }) => {
   return (
     <Transition appear show={open} as={Fragment}>
@@ -55,7 +55,7 @@ const TreatmentPop = ({
                   </button>
                 </div>
 
-                {eventData && (
+                {/* {eventData && (
                   <div className="mb-6 p-4 bg-gray-50 rounded-lg">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
@@ -83,18 +83,21 @@ const TreatmentPop = ({
                       </div>
                     </div>
                   </div>
-                )}
+                )} */}
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-blue-50 rounded-lg shadow-lg p-6">
+                  <div className="bg-white rounded-lg shadow-lg p-6">
                     <h1 className="text-center text-black text-xl font-semibold mb-6">
                       Treatment
                     </h1>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <div className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer" onClick={() => setStep(2)}>
-                          <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <div
+                          className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer rounded-md"
+                          onClick={() => setStep(2)}
+                        >
+                          <h2 className="text-black text-lg font-medium mb-2">
                             Anamnesis Process
                           </h2>
                           <ul className="list-inside list-decimal space-y-1">
@@ -106,8 +109,11 @@ const TreatmentPop = ({
                           </ul>
                         </div>
 
-                        <div className="mb-6 border-2 p-1 border-[#0BD7EC]">
-                          <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <div
+                          className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer rounded-md"
+                          onClick={() => setStep('generalExamination')}
+                        >
+                          <h2 className="text-black text-lg font-medium mb-2">
                             Diagnosis Process
                           </h2>
                           <ul className="list-inside h-40 list-decimal text-black space-y-1">
@@ -117,8 +123,11 @@ const TreatmentPop = ({
                           </ul>
                         </div>
                         <div className="mt-6">
-                          <div className="mb-6 border-2 p-1  border-[#0BD7EC]">
-                            <h2 className="text-blue-600 text-lg font-medium mb-2">
+                          <div
+                            className="mb-6 border-2 p-1  border-[#0BD7EC] cursor-pointer rounded-md"
+                            onClick={() => setStep('medicationPlan')}
+                          >
+                            <h2 className="text-black text-lg font-medium mb-2">
                               Treatment Process
                             </h2>
                             <ul className="list-inside h-30 list-decimal text-black space-y-1">
@@ -131,8 +140,8 @@ const TreatmentPop = ({
                       </div>
 
                       <div>
-                        <div className="mb-6 border-2 p-1 border-[#0BD7EC]">
-                          <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <div className="mb-6 border-2 p-1 border-[#0BD7EC] rounded-md">
+                          <h2 className="text-black text-lg font-medium mb-2">
                             Anamnesis Text
                           </h2>
                           <ul className="list-inside list-decimal h-34 text-black space-y-1">
@@ -144,8 +153,8 @@ const TreatmentPop = ({
                           </ul>
                         </div>
 
-                        <div className="mb-6 border-2 p-1  border-[#0BD7EC]">
-                          <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <div className="mb-6 border-2 p-1  border-[#0BD7EC] rounded-md">
+                          <h2 className="text-black text-lg font-medium mb-2">
                             Diagnosis Text
                           </h2>
                           <ul className="list-inside list-decimal h-40 text-black space-y-1">
@@ -155,8 +164,8 @@ const TreatmentPop = ({
                             <li>Free Text (vet notes)</li>
                           </ul>
                         </div>
-                        <div className="mb-6 border-2 p-1  border-[#0BD7EC]">
-                          <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <div className="mb-6 border-2 p-1  border-[#0BD7EC] cursor-pointer rounded-md">
+                          <h2 className="text-black text-lg font-medium mb-2">
                             Treatment Text
                           </h2>
                           <ul className="list-inside list-decimal h-30 text-black space-y-1">
@@ -170,47 +179,50 @@ const TreatmentPop = ({
                     </div>
                   </div>
 
-                  <div className="bg-blue-50 rounded-lg shadow-lg p-6">
-                    <h1 className="text-center text-blue-700 text-xl font-semibold mb-6">
+                  <div className="bg-white rounded-lg shadow-lg p-6">
+                    <h1 className="text-center text-black text-xl font-semibold mb-6">
                       Base Info
                     </h1>
 
                     <div className="space-y-6">
                       <div>
-                        <h2 className="text-blue-600 text-lg font-medium mb-2">
-                          Clinic Pet ID
+                        <h2 className="text-black text-lg font-medium mb-2">
+                          Clinic Pet ID: {clinicPetId}
                         </h2>
-                        <p className="text-blue-500">{clinicPetId}</p>
                       </div>
 
                       <div>
-                        <h2 className="text-blue-600 text-lg font-medium mb-2">
-                          FitPez Pet ID
+                        <h2 className="text-black text-lg font-medium mb-2">
+                          FitPez Pet ID: {fitPezPetId}
                         </h2>
-                        <p className="text-blue-500">{fitPezPetId}</p>
                       </div>
 
                       <div>
-                        <h2 className="text-blue-600 text-lg font-medium mb-2">
-                          FitPez User ID
+                        <h2 className="text-black text-lg font-medium mb-2">
+                          FitPez User ID: {fitPezUserId}
                         </h2>
-                        <p className="text-blue-500">{fitPezUserId}</p>
                       </div>
 
                       <div>
-                        <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <h2 className="text-black text-center text-lg font-medium mb-2">
                           Appointments
                         </h2>
-                        <p className="text-blue-500">Info and Notes</p>
+                        <textarea
+                          value={''}
+                          onChange={() => {}}
+                          className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                        />
                       </div>
 
                       <div>
-                        <h2 className="text-blue-600 text-lg font-medium mb-2">
+                        <h2 className="text-black text-center text-lg font-medium mb-2">
                           Patient Info History
                         </h2>
-                        <p className="text-blue-500">
-                          Petinfo, Weight, Treatment Medical Info Documents
-                        </p>
+                        <textarea
+                          value={''}
+                          onChange={() => {}}
+                          className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                        />
                       </div>
                     </div>
                   </div>

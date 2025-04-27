@@ -16,19 +16,20 @@ import FurtherExamination from './DiagnosisProcess/furtherExamination';
 import MedicationPlan from './TreatmentProcess/medicationPlan';
 import RegularAppointments from './TreatmentProcess/regularAppointments';
 import GeneralExamination from './DiagnosisProcess/generalExamination';
+import DiagnosisFurtherExamination from './DiagnosisProcess/diagnosisFurtherExamination';
 
 const localizer = momentLocalizer(moment);
 
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(0);
   const [events, setEvents] = useState([
     {
       id: 1,
       title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 25, 8, 0),
-      end: new Date(2025, 3, 25, 9),
+      start: new Date(2025, 3, 27, 8, 0),
+      end: new Date(2025, 3, 27, 9),
       resourceId: 'r1',
       color: 'blue',
       status: 'Completed',
@@ -166,11 +167,9 @@ const ClinicSchedule = () => {
   ];
 
   const handleEventClick = (event) => {
-    console.log("sdjkhfgjsdhb");
-
-    setSelectedEvent(event); // Store the clicked event
-    setOpenPopup(true); // Open the popup
-    setStep(1)
+    setSelectedEvent(event);
+    setOpenPopup(true);
+    setStep('treatmentPopup');
   };
 
   const filteredEvents = events.filter((event) => {
@@ -213,7 +212,6 @@ const ClinicSchedule = () => {
       </div>
     );
   };
-  console.log('selectedDate', renderDateHeader);
 
   return (
     <div className="m-5 relative">
@@ -255,48 +253,13 @@ const ClinicSchedule = () => {
           resizable={false}
           toolbar={false}
           onSelectEvent={handleEventClick}
-          onNavigate={() => { }}
+          onNavigate={() => {}}
         />
       </div>
-      {/* {openPopup && (
-        // <TreatmentPop
-        //   open={openPopup}
-        //   onClose={() => setOpenPopup(false)}
-        //   clinicPetId={1}
-        //   fitPezPetId={1}
-        //   fitPezUserId={2}
-        //   eventData={selectedEvent}
-        // />
-        <div></div>
-        // <RegularAppointments
-        //   open={openPopup}
-        //   onClose={() => setOpenPopup(false)}
-        // />
-
-        // <AnamnesisTab open={openPopup} onClose={() => setOpenPopup(false)} />
-        // <AnamnesisProcessTab
-        //   open={openPopup}
-        //   onClose={() => setOpenPopup(false)}
-        // />
-        // <Symptoms open={openPopup} onClose={() => setOpenPopup(false)} />
-        // <PrevDisease open={openPopup} onClose={() => setOpenPopup(false)} />
-        // <OtherPets open={openPopup} onClose={() => setOpenPopup(false)} />
-        // <GeneralExamination
-        //   open={openPopup}
-        //   onClose={() => setOpenPopup(false)}
-        // />
-        // <FurtherExamination
-        //   open={openPopup}
-        //   onClose={() => setOpenPopup(false)}
-        // />
-        // <MedicationPlan open={openPopup} onClose={() => setOpenPopup(false)} />
-    
-        
-      )} */}
 
       {openPopup && (
         <div>
-          {step === 0 && (
+          {step === 'treatmentPopup' && (
             <TreatmentPop
               open={openPopup}
               onClose={() => setOpenPopup(false)}
@@ -308,7 +271,7 @@ const ClinicSchedule = () => {
             />
           )}
 
-          {step === "appointments" && (
+          {step === 'appointments' && (
             <RegularAppointments
               open={openPopup}
               onClose={() => setOpenPopup(false)}
@@ -356,7 +319,18 @@ const ClinicSchedule = () => {
             />
           )}
 
-          {step === 1 && (
+          {step == 7 && (
+            <TreatmentPop
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              clinicPetId={1}
+              fitPezPetId={1}
+              fitPezUserId={2}
+              eventData={selectedEvent}
+              setStep={setStep}
+            />
+          )}
+          {step === 'generalExamination' && (
             <GeneralExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
@@ -364,7 +338,15 @@ const ClinicSchedule = () => {
             />
           )}
 
-          {step === "furtherExam" && (
+          {/* {step === 'diagnosisFurtherExamination' && (
+            <DiagnosisFurtherExamination
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              setStep={setStep}
+            />
+          )} */}
+
+          {step === 'furtherExam' && (
             <FurtherExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
@@ -372,15 +354,21 @@ const ClinicSchedule = () => {
             />
           )}
 
-          {step === "medicationPlan" && (
+          {step === 'medicationPlan' && (
             <MedicationPlan
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
             />
           )}
+          {step === 'regularAppointment' && (
+            <RegularAppointments
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              setStep={setStep}
+            />
+          )}
         </div>
-
       )}
     </div>
   );

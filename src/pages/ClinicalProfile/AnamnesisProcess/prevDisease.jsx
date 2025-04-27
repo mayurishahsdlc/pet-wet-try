@@ -1,5 +1,6 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { FaTimes, FaCopy } from 'react-icons/fa';
 
 const PrevDisease = ({ open, onClose, setStep }) => {
   const bodyAreas = [
@@ -136,6 +137,14 @@ const PrevDisease = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <div className="relative w-full max-w-6xl p-6 bg-white rounded-lg">
+                <div className="absolute top-4 right-4">
+                  <button
+                    onClick={onClose}
+                    className="text-gray-500 hover:text-gray-700 text-lg"
+                  >
+                    <FaTimes />
+                  </button>
+                </div>
                 <div className="grid grid-cols-3 gap-6">
                   <div className="p-6 overflow-y-auto max-h-[70vh] col-span-2">
                     <h2 className="font-bold text-2xl mb-6">
@@ -151,12 +160,13 @@ const PrevDisease = ({ open, onClose, setStep }) => {
                             {area.diseases.map((disease) => (
                               <button
                                 key={disease}
-                                className={`p-2 border rounded-md text-xs w-full text-left ${selectedDiseases[area.title]?.includes(
-                                  disease,
-                                )
-                                  ? 'bg-[#0BD7EC] text-white'
-                                  : 'bg-white text-black border-[#0BD7EC]'
-                                  }`}
+                                className={`p-2 border rounded-md text-xs w-full text-left ${
+                                  selectedDiseases[area.title]?.includes(
+                                    disease,
+                                  )
+                                    ? 'bg-[#0BD7EC] text-white'
+                                    : 'bg-white text-black border-[#0BD7EC]'
+                                }`}
                                 onClick={() =>
                                   toggleDiseaseSelection(area.title, disease)
                                 }
@@ -172,37 +182,43 @@ const PrevDisease = ({ open, onClose, setStep }) => {
 
                   <div className="p-6">
                     <h2 className="font-bold text-2xl mb-4">Anamnesis Text</h2>
-                    <textarea
-                      className="border p-4 rounded-md w-full h-[60vh] text-sm"
-                      value={anamnesisText}
-                      onChange={handleAnamnesisChange}
-                      placeholder="Enter anamnesis details here..."
-                    />
+
+                    <div className="relative">
+                      <textarea
+                        className="border p-4 rounded-md w-full h-[60vh] text-sm pr-10"
+                        value={anamnesisText}
+                        onChange={handleAnamnesisChange}
+                        placeholder="Enter anamnesis details here..."
+                      />
+
+                      <button
+                        onClick={() =>
+                          navigator.clipboard.writeText(anamnesisText)
+                        }
+                        className="absolute top-3 right-3 text-gray-500 hover:text-blue-600"
+                        title="Copy text"
+                      >
+                        <FaCopy />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end mt-6 space-x-4">
-                  <button
-                    onClick={onClose}
-                    className="px-6 py-2 bg-gray-400 text-white rounded-lg"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => setStep(6)}
-                    className="px-6 py-2 bg-gray-500 text-white rounded-lg"
-                  >
-                    Next
-                  </button>
-                  {/* <button
-                    onClick={() => {
-                      console.log({ selectedDiseases, anamnesisText });
-                      onClose();
-                    }}
-                    className="px-6 py-2 border-[#0BD7EC] text-white rounded-lg"
-                  >
-                    Save Changes
-                  </button> */}
+                <div className="flex justify-end mt-6">
+                  <div className="flex space-x-4">
+                    <button
+                      onClick={() => setStep(4)}
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                    >
+                      Back
+                    </button>
+                    <button
+                      onClick={() => setStep(6)}
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                    >
+                      Save and Next
+                    </button>
+                  </div>
                 </div>
               </div>
             </Transition.Child>

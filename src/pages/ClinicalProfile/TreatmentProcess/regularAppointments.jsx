@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { FaTimes, FaCopy } from 'react-icons/fa';
 
 const treatmentOptions = ['vaccination', 'nail clipping'];
 const subtypeOptions = ['RCP', 'Subtype A', 'Subtype B'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
 const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const RegularAppointments = ({ open, onClose }) => {
+const RegularAppointments = ({ open, onClose, setStep }) => {
   const [appointments, setAppointments] = useState([]);
 
   if (!open) return null;
@@ -56,40 +57,30 @@ const RegularAppointments = ({ open, onClose }) => {
     return date.split('-').reverse().join('.');
   };
 
+  const handleCopyText = () => {
+    navigator.clipboard.writeText(generateText());
+    // You can add a toast notification here if you want
+    alert('Copied to clipboard!');
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-5xl p-6 relative flex flex-col h-[90vh]">
-        {/* Close Button */}
+        {/* Close button at top right */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <FaTimes className="h-6 w-6" />
         </button>
 
-        {/* Header */}
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold text-gray-800">
             Regular Appointment Plan
           </h2>
         </div>
 
-        {/* Two Column Layout */}
         <div className="flex flex-1 gap-6 overflow-hidden">
-          {/* Left Column - Appointment Form */}
           <div className="w-1/2 flex flex-col border-r pr-6 overflow-y-auto">
             <div className="space-y-4 flex-1 overflow-y-auto pr-2">
               {appointments.map((appt, index) => (
@@ -208,7 +199,7 @@ const RegularAppointments = ({ open, onClose }) => {
 
             <button
               onClick={addAppointment}
-              className="mt-4 w-full py-2 bg-secondary text-white  rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors flex items-center justify-center gap-2"
+              className="mt-4 w-full py-2 bg-secondary text-white rounded-lg hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -222,7 +213,7 @@ const RegularAppointments = ({ open, onClose }) => {
                   clipRule="evenodd"
                 />
               </svg>
-              Add Another Appointment
+              Add Appointment
             </button>
           </div>
 
@@ -231,8 +222,11 @@ const RegularAppointments = ({ open, onClose }) => {
               <h3 className="text-lg font-semibold text-gray-800">
                 Appointment Summary
               </h3>
-              <button className="text-sm text-blue-600 hover:text-blue-800">
-                Copy to Clipboard
+              <button
+                onClick={handleCopyText}
+                className="flex items-center gap-1 text-sm text-gray-500 "
+              >
+                <FaCopy className="h-4 w-4" />
               </button>
             </div>
             <textarea
@@ -241,8 +235,23 @@ const RegularAppointments = ({ open, onClose }) => {
               className="flex-1 w-full p-4 text-sm border rounded-lg focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none"
               placeholder="Appointment summary will appear here..."
             />
-            <button className="mt-4 w-20 - py-2 bg-gray-500 text-white rounded-lg hover:bg-blue-700 transition-colors">
-              Next
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <div className="flex gap-4">
+            <button
+              onClick={() => setStep('medicationPlan')}
+              className="px-4 py-2 text-sm font-medium text-white bg-gray-500 rounded-md hover:bg-gray-600"
+            >
+              Back
+            </button>
+
+            <button
+              onClick={() => setStep('treatmentPopup')}
+              className="px-4 py-2 text-sm font-medium text-white bg-secondary rounded-md hover:bg-secondary/80"
+            >
+              Save and Next
             </button>
           </div>
         </div>

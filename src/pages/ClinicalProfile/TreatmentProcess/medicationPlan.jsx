@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { FaCopy } from 'react-icons/fa';
+import { IoMdClose } from 'react-icons/io';
 
-const MedicationPlan = ({ open, onClose }) => {
+const MedicationPlan = ({ open, onClose, setStep }) => {
   const [medications, setMedications] = useState([
     {
       indication: '',
@@ -59,7 +61,7 @@ const MedicationPlan = ({ open, onClose }) => {
 
         if (med.start) text += `, starting from ${med.start}`;
         if (med.end) text += `, until ${med.end}`;
-        else if (med.start) text += `, continious`;
+        else if (med.start) text += `, continuous`;
 
         if (med.beforeFeeding)
           text += `, always ${med.beforeFeeding} min before feeding`;
@@ -79,6 +81,10 @@ const MedicationPlan = ({ open, onClose }) => {
         return text;
       })
       .join('\n\n');
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(generateText());
   };
 
   const renderRow = (med, index) => (
@@ -117,17 +123,14 @@ const MedicationPlan = ({ open, onClose }) => {
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
       <div className="bg-white w-full max-w-7xl rounded-lg shadow-lg overflow-auto p-6 relative">
         <button
-          className="absolute top-4 right-4 text-gray-500 hover:text-black text-xl"
+          className="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-2xl"
           onClick={onClose}
         >
-          ✕
+          <IoMdClose />
         </button>
 
         <div className="flex flex-col lg:flex-row gap-6 h-full">
           <div className="w-full lg:w-2/3">
-            <h2 className="text-center text-2xl font-semibold mb-2">
-              Treatment
-            </h2>
             <h3 className="text-center text-xl font-medium mb-6">
               Medication Plans
             </h3>
@@ -164,28 +167,23 @@ const MedicationPlan = ({ open, onClose }) => {
 
             <button
               onClick={handleAddRow}
-              className="mt-4 text-blue-600 text-xl font-bold hover:text-blue-800"
+              className="mt-4 bg-secondary p-2 rounded-md text-white text-xl font-bold hover:bg-secondary/80"
             >
-              + Add Medication
+              + Add
             </button>
           </div>
 
-          <div className="w-full lg:w-1/3 border rounded-lg p-4 bg-gray-50">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-semibold">Treatment Plan</h3>
-              <div className="flex gap-2"></div>
-              <div className="flex justify-end mt-6 space-x-4">
-                <button
-                  onClick={onClose}
-                  className="px-6 py-2 bg-gray-400 text-white rounded-lg"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-white p-4 rounded border h-[calc(100%-60px)]">
+          <div className="w-full lg:w-1/3 border rounded-lg p-4 bg-gray-50 flex flex-col">
+            <div className="bg-white p-4 rounded border flex-1 relative">
               <h4 className="font-medium mb-2">Medication Plan:</h4>
+
+              <button
+                onClick={handleCopy}
+                className="absolute top-16 right-6 text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm"
+              >
+                <FaCopy />
+              </button>
+
               <textarea
                 value={`\n\n${generateText()}\n\n`}
                 onChange={() => {}}
@@ -194,6 +192,21 @@ const MedicationPlan = ({ open, onClose }) => {
               />
             </div>
           </div>
+        </div>
+
+        <div className="flex justify-end mt-6 space-x-4">
+          <button
+            onClick={() => setStep('treatmentPopup')}
+            className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          >
+            Back
+          </button>
+          <button
+            onClick={() => setStep('regularAppointment')}
+            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+          >
+            Save and Next
+          </button>
         </div>
       </div>
     </div>

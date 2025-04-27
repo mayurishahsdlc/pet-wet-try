@@ -1,5 +1,6 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { FaCopy, FaTimes } from 'react-icons/fa';
 
 const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
   const [formData, setFormData] = useState({
@@ -30,20 +31,25 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
 
           switch (item.title) {
             case 'Dry Food':
-              return `Pet is fed with dry food${data.details ? ` (especially with ${data.details})` : ''
-                }`;
+              return `Pet is fed with dry food${
+                data.details ? ` (especially with ${data.details})` : ''
+              }`;
             case 'Wet Food':
-              return `Pet is fed with wet food${data.details ? ` (especially with ${data.details})` : ''
-                }`;
+              return `Pet is fed with wet food${
+                data.details ? ` (especially with ${data.details})` : ''
+              }`;
             case 'BARF':
-              return `Pet is fed with BARF${data.details ? ` (especially with ${data.details})` : ''
-                }`;
+              return `Pet is fed with BARF${
+                data.details ? ` (especially with ${data.details})` : ''
+              }`;
             case 'Treats/Snacks':
-              return `Pet receives treats/snacks${data.details ? ` (especially ${data.details})` : ''
-                }`;
+              return `Pet receives treats/snacks${
+                data.details ? ` (especially ${data.details})` : ''
+              }`;
             case 'Individual Food':
-              return `Pet has individual dietary requirements${data.details ? ` (${data.details})` : ''
-                }`;
+              return `Pet has individual dietary requirements${
+                data.details ? ` (${data.details})` : ''
+              }`;
             default:
               return null;
           }
@@ -86,6 +92,12 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
     setEditorText(e.target.value);
   };
 
+  const handleCopyText = () => {
+    navigator.clipboard.writeText(editorText);
+    // You can add a toast notification here if you want
+    alert('Copied to clipboard!');
+  };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -113,6 +125,23 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-lg font-bold leading-6 text-gray-900"
+                    >
+                      Anamnesis Process
+                    </Dialog.Title>
+                  </div>
+                  <button
+                    onClick={onClose}
+                    className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                  >
+                    <FaTimes className="h-5 w-5" />
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Left Column: Anamnesis Feeding */}
                   <div className="p-4 border border-[#0BD7EC] rounded-lg">
@@ -161,37 +190,47 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
                     </div>
                   </div>
 
-                  {/* Right Column: Text Editor */}
                   <div className="p-4">
-                    <Dialog.Title
-                      as="h3"
-                      className="text-lg font-bold leading-6 text-gray-900 mb-4"
-                    >
-                      Feeding Summary
-                    </Dialog.Title>
-                    <textarea
-                      value={editorText}
-                      onChange={handleEditorChange}
-                      className="w-full h-64 p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                      placeholder="Feeding information will appear here automatically..."
-                    />
+                    <div className="flex justify-between items-center mb-4">
+                      <Dialog.Title
+                        as="h3"
+                        className="text-lg font-bold leading-6 text-gray-900"
+                      >
+                        Feeding Summary
+                      </Dialog.Title>
+                    </div>
+                    <div className="relative">
+                      <textarea
+                        value={editorText}
+                        onChange={handleEditorChange}
+                        className="w-full h-64 p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm pr-10"
+                        placeholder="Feeding information will appear here automatically..."
+                      />
+                      <button
+                        onClick={handleCopyText}
+                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                        title="Copy to clipboard"
+                      >
+                        <FaCopy className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 <div className="mt-6 flex justify-end gap-5">
                   <button
                     type="button"
-                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-                    onClick={onClose}
+                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                    onClick={() => setStep(2)}
                   >
-                    Close
+                    Back
                   </button>
                   <button
                     type="button"
-                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
                     onClick={() => setStep(4)}
                   >
-                    Next
+                    Save and Next
                   </button>
                 </div>
               </Dialog.Panel>

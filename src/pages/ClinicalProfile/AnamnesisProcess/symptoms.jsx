@@ -1,5 +1,6 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { FaTimes, FaCopy } from 'react-icons/fa';
 import symptomsData from './symptoms.json';
 
 const Symptoms = ({ open, onClose, setStep }) => {
@@ -97,24 +98,34 @@ const Symptoms = ({ open, onClose, setStep }) => {
     });
 
     if (frequency.value) {
-      symptomsText += `Frequency: ${frequency.value} time${frequency.value !== '1' ? 's' : ''
-        } per ${frequency.unit}\n`;
+      symptomsText += `Frequency: ${frequency.value} time${
+        frequency.value !== '1' ? 's' : ''
+      } per ${frequency.unit}\n`;
     }
 
     if (firstNoticed.years || firstNoticed.months || firstNoticed.days) {
       symptomsText += `First Noticed: `;
       if (firstNoticed.years)
-        symptomsText += `${firstNoticed.years} year${firstNoticed.years !== '1' ? 's' : ''
-          } `;
+        symptomsText += `${firstNoticed.years} year${
+          firstNoticed.years !== '1' ? 's' : ''
+        } `;
       if (firstNoticed.months)
-        symptomsText += `${firstNoticed.months} month${firstNoticed.months !== '1' ? 's' : ''
-          } `;
+        symptomsText += `${firstNoticed.months} month${
+          firstNoticed.months !== '1' ? 's' : ''
+        } `;
       if (firstNoticed.days)
-        symptomsText += `${firstNoticed.days} day${firstNoticed.days !== '1' ? 's' : ''
-          }`;
+        symptomsText += `${firstNoticed.days} day${
+          firstNoticed.days !== '1' ? 's' : ''
+        }`;
     }
 
     setEditableText(symptomsText);
+  };
+
+  const handleCopyText = () => {
+    navigator.clipboard.writeText(editableText);
+    // You can add a toast notification here if you want
+    alert('Copied to clipboard!');
   };
 
   React.useEffect(() => {
@@ -148,6 +159,14 @@ const Symptoms = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <div className="relative w-full max-w-6xl p-6 bg-white rounded-lg">
+                {/* Close button at top right */}
+                <button
+                  onClick={onClose}
+                  className="absolute right-4 top-4 text-gray-500 hover:text-gray-700 focus:outline-none"
+                >
+                  <FaTimes className="h-5 w-5" />
+                </button>
+
                 <div className="grid grid-cols-2 gap-8">
                   <div className="p-6">
                     <h2 className="font-bold text-2xl mb-4">
@@ -160,10 +179,11 @@ const Symptoms = ({ open, onClose, setStep }) => {
                         {bodyAreas.map((area) => (
                           <div key={area.id} className="relative">
                             <button
-                              className={`p-2 border rounded-md text-sm w-full ${selectedSymptoms[area.title]?.length > 0
+                              className={`p-2 border rounded-md text-sm w-full ${
+                                selectedSymptoms[area.title]?.length > 0
                                   ? 'bg-[#0BD7EC] text-white'
                                   : 'bg-white text-black border-[#0BD7EC]'
-                                }`}
+                              }`}
                               onClick={() => toggleAreaSelection(area)}
                             >
                               {area.title}
@@ -180,12 +200,13 @@ const Symptoms = ({ open, onClose, setStep }) => {
                                   {area.symptoms.map((symptom) => (
                                     <div
                                       key={symptom}
-                                      className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${selectedSymptoms[area.title]?.includes(
-                                        symptom,
-                                      )
+                                      className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
+                                        selectedSymptoms[area.title]?.includes(
+                                          symptom,
+                                        )
                                           ? 'bg-blue-50'
                                           : ''
-                                        }`}
+                                      }`}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         toggleSymptomSelection(
@@ -229,28 +250,31 @@ const Symptoms = ({ open, onClose, setStep }) => {
                         />
                         <div className="flex space-x-2">
                           <button
-                            className={`p-2 border rounded-md ${frequency.unit === 'day'
+                            className={`p-2 border rounded-md ${
+                              frequency.unit === 'day'
                                 ? 'bg-[#0BD7EC] text-white'
                                 : ''
-                              }`}
+                            }`}
                             onClick={() => handleUnitChange('day')}
                           >
                             Per day
                           </button>
                           <button
-                            className={`p-2 border rounded-md ${frequency.unit === 'week'
+                            className={`p-2 border rounded-md ${
+                              frequency.unit === 'week'
                                 ? 'bg-[#0BD7EC] text-white'
                                 : ''
-                              }`}
+                            }`}
                             onClick={() => handleUnitChange('week')}
                           >
                             Per week
                           </button>
                           <button
-                            className={`p-2 border rounded-md ${frequency.unit === 'month'
+                            className={`p-2 border rounded-md ${
+                              frequency.unit === 'month'
                                 ? 'bg-[#0BD7EC] text-white'
                                 : ''
-                              }`}
+                            }`}
                             onClick={() => handleUnitChange('month')}
                           >
                             Per month
@@ -297,33 +321,44 @@ const Symptoms = ({ open, onClose, setStep }) => {
                   </div>
 
                   <div className="p-6">
-                    <h2 className="font-bold text-2xl mb-4">
-                      Editable Symptoms
-                    </h2>
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="font-bold text-2xl">Editable Symptoms</h2>
+                    </div>
 
-                    <textarea
-                      className="border p-2 rounded-md w-full h-64"
-                      value={editableText}
-                      onChange={(e) => setEditableText(e.target.value)}
-                      placeholder="Edit the symptoms and details here..."
-                    />
+                    <div className="relative">
+                      <textarea
+                        className="border p-2 rounded-md w-full h-64 pr-10"
+                        value={editableText}
+                        onChange={(e) => setEditableText(e.target.value)}
+                        placeholder="Edit the symptoms and details here..."
+                      />
+                      <button
+                        onClick={handleCopyText}
+                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                        title="Copy to clipboard"
+                      >
+                        <FaCopy className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 <div className="flex justify-end mt-6 space-x-4">
                   <button
-                    onClick={onClose}
-                    className="px-6 py-2 bg-gray-400 text-white rounded-lg"
+                    onClick={() => {
+                      setStep(3);
+                    }}
+                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                   >
-                    Cancel
+                    Back
                   </button>
                   <button
                     onClick={() => {
                       setStep(5);
                     }}
-                    className="px-6 py-2 bg-gray-500 text-white rounded-lg"
+                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
                   >
-                    Next
+                    Save and Next
                   </button>
                 </div>
               </div>
