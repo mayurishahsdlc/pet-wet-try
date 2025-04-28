@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
 
 const GeneralExamination = ({ open, onClose, setStep }) => {
+  // console.log('GeneralExamination component rendered');
   const [inputs, setInputs] = useState({
     prophylaxis: '',
     deworming: '',
@@ -108,7 +109,7 @@ const GeneralExamination = ({ open, onClose, setStep }) => {
             Back
           </button>
           <button
-            onClick={() => setStep('furtherExam')}
+            onClick={() => setStep('diagnosisFurtherExamination')}
             className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
           >
             Save and Next

@@ -158,7 +158,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-3">
                     {list.map((item) => (
-                      <div key={item.id} className="space-y-2">
+                      <div key={item.id} className="space-y-2 ">
                         <div className="flex items-center">
                           <div className="bg-[#0BD7EC] text-white text-sm px-3 py-1 rounded w-28">
                             {item.title}
@@ -290,6 +290,8 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
                       );
                     })}
                   </div>
+
+                  
                 </div>
                 <div className="mt-4 flex justify-end gap-5">
                   <button

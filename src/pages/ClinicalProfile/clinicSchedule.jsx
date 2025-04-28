@@ -28,8 +28,8 @@ const ClinicSchedule = () => {
     {
       id: 1,
       title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 27, 8, 0),
-      end: new Date(2025, 3, 27, 9),
+      start: new Date(2025, 3, 28, 8, 0),
+      end: new Date(2025, 3, 28, 9),
       resourceId: 'r1',
       color: 'blue',
       status: 'Completed',
@@ -338,13 +338,13 @@ const ClinicSchedule = () => {
             />
           )}
 
-          {/* {step === 'diagnosisFurtherExamination' && (
+          {step === 'diagnosisFurtherExamination' && (
             <DiagnosisFurtherExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
             />
-          )} */}
+          )}
 
           {step === 'furtherExam' && (
             <FurtherExamination
