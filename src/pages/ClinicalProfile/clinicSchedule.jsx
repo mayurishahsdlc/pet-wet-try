@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calendar, momentLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import moment from 'moment';
@@ -17,6 +17,8 @@ import MedicationPlan from './TreatmentProcess/medicationPlan';
 import RegularAppointments from './TreatmentProcess/regularAppointments';
 import GeneralExamination from './DiagnosisProcess/generalExamination';
 import DiagnosisFurtherExamination from './DiagnosisProcess/diagnosisFurtherExamination';
+import { apiGET } from '../../utils/apiHelper';
+import avatar from '../../images/authentication/adminIcon.svg';
 
 const localizer = momentLocalizer(moment);
 
@@ -24,148 +26,103 @@ const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [step, setStep] = useState(0);
-  const [events, setEvents] = useState([
-    {
-      id: 1,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 28, 8, 0),
-      end: new Date(2025, 3, 28, 9),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 2,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 23, 12, 0),
-      end: new Date(2025, 3, 23, 1, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 3,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 23, 11, 0),
-      end: new Date(2025, 3, 23, 12, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 4,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 23, 9, 0),
-      end: new Date(2025, 3, 23, 10, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 5,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 23, 10, 0),
-      end: new Date(2025, 3, 23, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 6,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 23, 10, 0),
-      end: new Date(2025, 3, 23, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 7,
-      title: 'Consultation',
-      start: new Date(2025, 3, 23, 0, 0),
-      end: new Date(2025, 3, 23, 1, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 8,
-      title: 'Consultation',
-      start: new Date(2025, 3, 23, 1, 0),
-      end: new Date(2025, 3, 23, 2, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 9,
-      title: 'Consultation',
-      start: new Date(2025, 3, 23, 2, 0),
-      end: new Date(2025, 3, 23, 3, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 10,
-      title: 'Consultation',
-      start: new Date(2025, 3, 23, 3, 0),
-      end: new Date(2025, 3, 23, 4, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 11,
-      title: 'Consultation',
-      start: new Date(2025, 3, 23, 4, 0),
-      end: new Date(2025, 3, 23, 5, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 12,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 23, 5, 0),
-      end: new Date(2025, 3, 23, 6, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 13,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 23, 6, 0),
-      end: new Date(2025, 3, 23, 7, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 14,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 23, 7, 0),
-      end: new Date(2025, 3, 23, 8, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-  ]);
+  const [events, setEvents] = useState([]);
+  const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const resources = [
-    {
-      id: 'r1',
-      title: 'Dr. Stranger',
-      imageUrl: img,
-    },
-    {
-      id: 'r2',
-      title: 'Dr. Strange',
-      imageUrl: img,
-    },
-    {
-      id: 'r3',
-      title: 'Dr. House',
-      imageUrl: img,
-    },
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(
+        '/doctor-appointment/get-all-appointments-slots/67ee4ec3e17806cb17e4591f?date=2025-04-28',
+      );
+      try {
+        if (response.status === 200) {
+          const formattedData = formatData(response.data.data.data);
+          console.log('Formatted Data:', formattedData);
+          setEvents(formattedData.events);
+          setResources(formattedData.resources);
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
 
+    fetchData();
+  }, []);
+
+  // console.log('Formatted Data:', events);
+
+  const formatData = (data) => {
+    const events = [];
+    const resources = [];
+
+    data.forEach((vet) => {
+      resources.push({
+        id: vet.vetId,
+        title: vet.vetName,
+        imageUrl: avatar,
+      });
+
+      vet.appointments.forEach((appointment) => {
+        const start = new Date(appointment.appointmentDateTime);
+        const end = new Date(appointment.appointmentEndDateTime);
+
+        const startDate = new Date(
+          Date.UTC(
+            start.getFullYear(), // Year
+            start.getMonth(), // Month (0-based)
+            start.getDate(), // Day of month
+            start.getHours(), // Hours
+            start.getMinutes(), // Minutes
+            start.getSeconds(), // Seconds
+            start.getMilliseconds(), // Milliseconds
+          ),
+        );
+
+        const endDate = new Date(
+          Date.UTC(
+            end.getFullYear(),
+            end.getMonth(),
+            end.getDate(),
+            end.getHours(),
+            end.getMinutes(),
+            end.getSeconds(),
+            end.getMilliseconds(),
+          ),
+        );
+        console.log('Start Date:', startDate);
+        console.log('End Date:', endDate);
+
+        events.push({
+          id: appointment._id,
+          title: `Consultation with Vet ${vet.vetName}`,
+          start: startDate,
+          end: endDate,
+          resourceId: vet.vetId,
+          color: getTaskColor(appointment.status),
+        });
+      });
+    });
+
+    return { events, resources };
+  };
+
+  const getTaskColor = (status) => {
+    switch (status) {
+      case 'Completed':
+        return '#76C7C0';
+      case 'In Treatment':
+        return '#B79DFF';
+      case 'Checked In':
+        return '#84E8A7';
+      case 'Pending':
+        return '#F5A623';
+      default:
+        return '#76C7C0';
+    }
+  };
+
+  console.log('Formatted Data resource:', events);
   const handleEventClick = (event) => {
     setSelectedEvent(event);
     setOpenPopup(true);
@@ -173,29 +130,26 @@ const ClinicSchedule = () => {
   };
 
   const filteredEvents = events.filter((event) => {
-    const startDate = new Date(event.start);
-    const endDate = new Date(event.end);
-    const selected = new Date(selectedDate);
+    const eventDay = new Date(event.start);
+    eventDay.setHours(0, 0, 0, 0);
 
-    selected.setHours(0, 0, 0, 0);
-    startDate.setHours(0, 0, 0, 0);
-    endDate.setHours(0, 0, 0, 0);
+    const selectedDay = new Date(selectedDate);
+    selectedDay.setHours(0, 0, 0, 0);
 
-    return (
-      startDate.getTime() === selected.getTime() ||
-      endDate.getTime() === selected.getTime() ||
-      (startDate < selected && endDate > selected)
-    );
+    return eventDay.getTime() === selectedDay.getTime();
   });
+
   const eventStyleGetter = (event) => {
-    const style = {
-      backgroundColor: event.color,
-      color: '#fff',
-      borderRadius: '10px',
-      padding: '10px',
-      marginBottom: '10px',
+    return {
+      style: {
+        backgroundColor: event.color,
+        color: '#fff',
+        borderRadius: '10px',
+        padding: '10px',
+        marginBottom: '10px',
+        boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.2)',
+      },
     };
-    return { style };
   };
 
   const renderDateHeader = () => {
@@ -228,22 +182,22 @@ const ClinicSchedule = () => {
         <Calendar
           resourceIdAccessor="id"
           resourceTitleAccessor={(resource) => (
-            <div className="flex flex-col items-center p-2">
+            <div className="flex flex-col items-center p-5">
               <img
-                src={resource.imageUrl}
+                src={resource.imageUrl || avatar}
                 alt={resource.title}
-                className="w-40 h-40 rounded-full object-cover mb-1 border-2 border-white shadow-sm"
+                className="w-20 h-20 rounded-full object-cover mb-1 shadow-lg"
                 onError={(e) =>
                   (e.target.src = 'https://via.placeholder.com/50')
                 }
               />
-              <span className="text-xs font-medium text-center whitespace-nowrap">
-                {resource.title}
+              <span className="text-md font-medium text-center whitespace-nowrap">
+                Dr. {resource.title}
               </span>
             </div>
           )}
           localizer={localizer}
-          events={filteredEvents}
+          events={events}
           resources={resources}
           defaultView="day"
           views={['day']}

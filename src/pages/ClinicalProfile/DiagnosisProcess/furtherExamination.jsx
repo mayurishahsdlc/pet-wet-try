@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
+
 const FurtherExamination = ({ open, onClose, setStep }) => {
   const [form, setForm] = useState({
     suspectedDiagnosis: '',
@@ -46,7 +47,8 @@ const FurtherExamination = ({ open, onClose, setStep }) => {
           &times;
         </button>
 
-        <div className="p-4 md:w-1/2 border-r">
+        {/* Left Side - Diagnosis Inputs */}
+        <div className="p-4 md:w-1/2 border-r flex flex-col">
           <h2 className="text-lg font-semibold mb-4 text-center">
             Final/Suspected Diagnosis
           </h2>
@@ -70,38 +72,42 @@ const FurtherExamination = ({ open, onClose, setStep }) => {
               />
             </div>
           ))}
+        </div>
 
-          <div className="flex justify-end gap-2 mt-4">
+        {/* Right Side - Diagnosis Summary */}
+        <div className="p-4 md:w-1/2 flex flex-col justify-between">
+          <div>
+            <h3 className="text-lg font-semibold mb-3">Diagnosis Summary</h3>
+
+            <div className="relative">
+              <textarea
+                value={editorText}
+                onChange={handleEditorChange}
+                className="w-full h-64 border rounded p-3 pr-10 text-sm"
+              />
+              <button
+                onClick={() => navigator.clipboard.writeText(editorText)}
+                className="absolute top-3 right-3 text-gray-500 "
+                title="Copy text"
+              >
+                <FaCopy />
+              </button>
+            </div>
+          </div>
+
+          {/* Buttons moved here */}
+          <div className="flex justify-end gap-4 mt-6">
             <button
-              className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+              className="inline-flex justify-center rounded-md border text-white border-gray-300 bg-gray-500 px-4 py-2 text-sm font-medium hover:bg-gray-700"
               onClick={() => setStep('diagnosisFurtherExamination')}
             >
               Back
             </button>
             <button
-              className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+              className="inline-flex justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
               onClick={() => setStep('treatmentPopup')}
             >
               Save and Next
-            </button>
-          </div>
-        </div>
-
-        <div className="p-4 md:w-1/2 relative">
-          <h3 className="text-lg font-semibold mb-3">Diagnosis Summary</h3>
-
-          <div className="relative">
-            <textarea
-              value={editorText}
-              onChange={handleEditorChange}
-              className="w-full h-64 border rounded p-3 pr-10 text-sm"
-            />
-            <button
-              onClick={() => navigator.clipboard.writeText(editorText)}
-              className="absolute top-3 right-3 text-gray-500 "
-              title="Copy text"
-            >
-              <FaCopy />
             </button>
           </div>
         </div>

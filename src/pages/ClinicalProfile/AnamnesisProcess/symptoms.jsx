@@ -74,17 +74,6 @@ const Symptoms = ({ open, onClose, setStep }) => {
     });
   };
 
-  const handleSymptomChange = (areaTitle, symptomIndex, newValue) => {
-    setSelectedSymptoms((prev) => {
-      const updatedSymptoms = [...(prev[areaTitle] || [])];
-      updatedSymptoms[symptomIndex] = newValue;
-      return {
-        ...prev,
-        [areaTitle]: updatedSymptoms,
-      };
-    });
-  };
-
   const updateEditableText = () => {
     let symptomsText = '';
     selectedAreas.forEach((area) => {
@@ -124,8 +113,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
 
   const handleCopyText = () => {
     navigator.clipboard.writeText(editableText);
-    // You can add a toast notification here if you want
-    alert('Copied to clipboard!');
+    // alert('Copied to clipboard!');
   };
 
   React.useEffect(() => {
@@ -159,7 +147,6 @@ const Symptoms = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <div className="relative w-full max-w-6xl p-6 bg-white rounded-lg">
-                {/* Close button at top right */}
                 <button
                   onClick={onClose}
                   className="absolute right-4 top-4 text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -167,19 +154,22 @@ const Symptoms = ({ open, onClose, setStep }) => {
                   <FaTimes className="h-5 w-5" />
                 </button>
 
-                <div className="grid grid-cols-2 gap-8">
-                  <div className="p-6">
-                    <h2 className="font-bold text-2xl mb-4">
-                      Anamnesis Symptoms
+                <div className="grid grid-cols-3 gap-2">
+                  {/* Left Section: Wider Column */}
+                  <div className="col-span-2 p-6">
+                    <h2 className="font-bold text-2xl mb-4 text-center">
+                      Anamnesis Process (Symptoms)
                     </h2>
 
                     <div className="mb-6">
-                      <h3 className="font-semibold text-lg mb-2">Body Areas</h3>
-                      <div className="grid grid-cols-3 gap-2">
+                      <h3 className="font-semibold text-lg mb-2 text-left">
+                        Body Areas
+                      </h3>
+                      <div className="grid grid-cols-4 gap-4">
                         {bodyAreas.map((area) => (
                           <div key={area.id} className="relative">
                             <button
-                              className={`p-2 border rounded-md text-sm w-full ${
+                              className={`p-2 border rounded-md text-sm w-40 h-20 ${
                                 selectedSymptoms[area.title]?.length > 0
                                   ? 'bg-[#0BD7EC] text-white'
                                   : 'bg-white text-black border-[#0BD7EC]'
@@ -188,7 +178,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                             >
                               {area.title}
                               {selectedSymptoms[area.title]?.length > 0 && (
-                                <span className="ml-1">
+                                <span className="ml-1 ">
                                   ({selectedSymptoms[area.title].length})
                                 </span>
                               )}
@@ -200,7 +190,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                                   {area.symptoms.map((symptom) => (
                                     <div
                                       key={symptom}
-                                      className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
+                                      className={`flex ml-0 items-center p-2 hover:bg-gray-100 cursor-pointer ${
                                         selectedSymptoms[area.title]?.includes(
                                           symptom,
                                         )
@@ -236,9 +226,10 @@ const Symptoms = ({ open, onClose, setStep }) => {
                       </div>
                     </div>
 
-                    {/* Frequency and Additional Info */}
                     <div className="mt-6">
-                      <h3 className="font-semibold text-lg mb-2">Frequency</h3>
+                      <h3 className="font-semibold text-lg mb-2 text-left">
+                        Frequency
+                      </h3>
                       <div className="flex items-center space-x-4">
                         <input
                           type="number"
@@ -282,8 +273,9 @@ const Symptoms = ({ open, onClose, setStep }) => {
                         </div>
                       </div>
                     </div>
+
                     <div className="mt-4">
-                      <h3 className="font-semibold text-lg mb-2">
+                      <h3 className="font-semibold text-lg mb-2 text-left">
                         First Time Noticed
                       </h3>
                       <div className="flex space-x-2">
@@ -320,14 +312,10 @@ const Symptoms = ({ open, onClose, setStep }) => {
                     </div>
                   </div>
 
-                  <div className="p-6">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="font-bold text-2xl">Editable Symptoms</h2>
-                    </div>
-
-                    <div className="relative">
+                  <div className="p-6 flex flex-col h-full">
+                    <div className="relative flex-grow">
                       <textarea
-                        className="border p-2 rounded-md w-full h-64 pr-10"
+                        className="border p-2 rounded-md w-[90%] h-full pr-10" // Reduced height
                         value={editableText}
                         onChange={(e) => setEditableText(e.target.value)}
                         placeholder="Edit the symptoms and details here..."

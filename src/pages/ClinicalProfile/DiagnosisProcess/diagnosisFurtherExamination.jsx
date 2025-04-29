@@ -115,9 +115,7 @@ const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
 
           <div className="flex flex-col w-full md:w-[280px]">
             <h2 className="text-xl font-semibold mb-4">Anamnesis Text</h2>
-            <label className="text-xs font-medium mb-1">
-              Text field symptoms
-            </label>
+            <label className="text-xs font-medium mb-1">Symptoms</label>
             <textarea
               value={anamnesisText}
               onChange={(e) => setAnamnesisText(e.target.value)}

@@ -59,7 +59,6 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
 
     setEditorText((prev) => {
       const baseText = 'Feeding Summary:\n\n';
-      // Only update if there are checked items to avoid overwriting manual edits
       if (generatedText.trim().length > 0) {
         return baseText + generatedText;
       }
@@ -125,15 +124,17 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <Dialog.Title
-                      as="h3"
-                      className="text-lg font-bold leading-6 text-gray-900"
-                    >
-                      Anamnesis Process
-                    </Dialog.Title>
-                  </div>
+                <div className="flex items-center justify-between mb-4 relative">
+                  {/* Empty div to push title to center - matches close button width */}
+                  <div className="w-5"></div>
+
+                  <Dialog.Title
+                    as="h3"
+                    className="text-2xl font-bold leading-6 text-gray-900 absolute left-1/2 transform -translate-x-1/2"
+                  >
+                    Anamnesis Process (Feeding)
+                  </Dialog.Title>
+
                   <button
                     onClick={onClose}
                     className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -143,14 +144,13 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Left Column: Anamnesis Feeding */}
-                  <div className="p-4 border border-[#0BD7EC] rounded-lg">
-                    <Dialog.Title
+                  <div className="p-4 rounded-lg">
+                    {/* <Dialog.Title
                       as="h3"
-                      className="text-lg font-bold leading-6 text-gray-900 mb-4"
+                      className="text-sm font-medium leading-6 text-gray-900 mb-4"
                     >
                       Anamnesis Feeding
-                    </Dialog.Title>
+                    </Dialog.Title> */}
                     <div className="space-y-4">
                       {list.map((item) => (
                         <div key={item.id} className="space-y-2">
@@ -192,12 +192,12 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
 
                   <div className="p-4">
                     <div className="flex justify-between items-center mb-4">
-                      <Dialog.Title
+                      {/* <Dialog.Title
                         as="h3"
-                        className="text-lg font-bold leading-6 text-gray-900"
+                        className="text-sm font-medium leading-6 text-gray-900"
                       >
                         Feeding Summary
-                      </Dialog.Title>
+                      </Dialog.Title> */}
                     </div>
                     <div className="relative">
                       <textarea
