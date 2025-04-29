@@ -1,10 +1,20 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import DatePicker from 'react-datepicker';
 import { FaCalendarAlt, FaTimes, FaCopy } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
-const AnamnesisTab = ({ open, onClose, setStep }) => {
+const AnamnesisTab = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  vetId,
+}) => {
   const [formData, setFormData] = useState({
     Vaccination: { check: false, product: '', date: null },
     'Nail Clipping': { check: false, product: '' },
@@ -18,7 +28,8 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
     },
     'Outdoor Cat': { check: false },
   });
-
+  const [editorText, setEditorText] = useState('');
+  const [isManualEdit, setIsManualEdit] = useState(false);
   const list = [
     {
       id: 1,
@@ -47,7 +58,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
     {
       id: 4,
       title: 'Deworming',
-      subTitle: 'Therapeutic deworming:',
+      subTitle: 'Therapeutic deworming: ',
       check: true,
       date: false,
       type: false,
@@ -56,7 +67,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
     {
       id: 5,
       title: 'Ectoparasites',
-      subTitle: 'Therapeutic ectoparasite treatment:',
+      subTitle: 'Therapeutic ectoparasite treatment: ',
       check: true,
       date: false,
       type: false,
@@ -72,67 +83,132 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
     },
   ];
 
+  const generateDisplayText = () => {
+    const bulletPoints = [];
+
+    if (formData.Vaccination.check) {
+      let point = `• Vaccination (with ${
+        formData.Vaccination.product || '...'
+      }) "necessary"`;
+      if (formData.Vaccination.date) {
+        point += ` Next vaccination should take place on ${formData.Vaccination.date.toLocaleDateString()}.`;
+      }
+      bulletPoints.push(point);
+    } else {
+      bulletPoints.push(`• Vaccination "not necessary"`);
+    }
+
+    if (formData.Deworming.check) {
+      let point = `• ${formData.Deworming.type} deworming "necessary"`;
+      if (formData.Deworming.months) {
+        point += ` Last deworming took place ${formData.Deworming.months} months ago.`;
+      }
+      bulletPoints.push(point);
+    } else {
+      bulletPoints.push(`• Deworming "not necessary"`);
+    }
+
+    if (formData.Ectoparasites.check) {
+      let point = `• ${formData.Ectoparasites.type} ectoparasite treatment "necessary"`;
+      if (formData.Ectoparasites.months) {
+        point += ` Last ectoparasite treatment took place ${formData.Ectoparasites.months} months ago.`;
+      }
+      bulletPoints.push(point);
+    } else {
+      bulletPoints.push(`• Ectoparasite treatment "not necessary"`);
+    }
+
+    bulletPoints.push(
+      `• Nail clipping ${
+        formData['Nail Clipping'].check ? '"necessary"' : '"not necessary"'
+      } today.`,
+    );
+
+    bulletPoints.push(
+      `• Anal glands treatment ${
+        formData['Anal Glands'].check ? '"necessary"' : '"not necessary"'
+      } today.`,
+    );
+
+    bulletPoints.push(
+      `• Patient is ${
+        formData['Outdoor Cat'].check ? 'an outdoor ' : 'not an outdoor'
+      }`,
+      // } and ${
+      //   formData['Outdoor Cat'].check ? '"necessary"' : '"not necessary"'
+      // } to be considered.`,
+    );
+
+    return bulletPoints.join('\n\n');
+  };
+
+  useEffect(() => {
+    if (!isManualEdit) {
+      setEditorText(generateDisplayText());
+    }
+  }, [formData, isManualEdit]);
+
   const handleChange = (title, field, value) => {
     setFormData({
       ...formData,
       [title]: { ...formData[title], [field]: value },
     });
+    setIsManualEdit(false);
   };
 
-  const generateDisplayText = () => {
-    const bulletPoints = [];
-
-    // Vaccination
-    if (formData.Vaccination.check) {
-      let point = '• Vaccination';
-      if (formData.Vaccination.product)
-        point += ` with ${formData.Vaccination.product}`;
-      if (formData.Vaccination.date)
-        point += `. Next due: ${
-          formData.Vaccination.date?.toLocaleDateString() || ''
-        }`;
-      bulletPoints.push(point);
-    }
-
-    // Nail Clipping
-    if (formData['Nail Clipping'].check) {
-      bulletPoints.push('• Nail clipping performed');
-    }
-
-    // Anal Glands
-    if (formData['Anal Glands'].check) {
-      bulletPoints.push('• Anal glands treatment performed');
-    }
-
-    // Deworming
-    if (formData.Deworming.check) {
-      let point = `• ${formData.Deworming.type} deworming`;
-      if (formData.Deworming.months)
-        point += ` (last ${formData.Deworming.months} months ago)`;
-      bulletPoints.push(point);
-    }
-
-    // Ectoparasites
-    if (formData.Ectoparasites.check) {
-      let point = `• ${formData.Ectoparasites.type} ectoparasite treatment`;
-      if (formData.Ectoparasites.months)
-        point += ` (last ${formData.Ectoparasites.months} months ago)`;
-      bulletPoints.push(point);
-    }
-
-    // Outdoor Cat
-    bulletPoints.push(
-      `• Patient is ${
-        formData['Outdoor Cat'].check ? 'an outdoor cat' : 'not an outdoor cat'
-      }`,
-    );
-
-    return bulletPoints.join('\n');
+  const handleTextChange = (e) => {
+    setEditorText(e.target.value);
+    setIsManualEdit(true);
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(generateDisplayText());
-    alert('Copied to clipboard!');
+    navigator.clipboard.writeText(editorText);
+    // alert('Copied to clipboard!');
+  };
+
+  const handleSubmit = async () => {
+    const Prophylaxis = {
+      treatmentData: editorText,
+      startDate: new Date(),
+      endDate: new Date(),
+    };
+
+    const payload = {
+      appointmentId,
+      petId,
+      ownerId,
+      vetId,
+      Prophylaxis,
+    };
+
+    try {
+      let response;
+      if (appointmentId) {
+        response = await apiPOST(
+          `/treatment/update-treatment/${appointmentId}`,
+          payload,
+        );
+        if (response.status === 200) {
+          toast.success('Treatment updated successfully');
+          setStep(3);
+        } else {
+          toast.error('Failed to update Treatment');
+        }
+      } else {
+        response = await apiPOST('/treatment/create-treatment', payload);
+        if (response.status === 200) {
+          toast.success('Treatment saved successfully');
+          setStep(3);
+          console.log('Treatment saved successfully:', response);
+        } else {
+          toast.error(response.data);
+          console.error('Failed to save treatment:', response.data);
+        }
+      }
+    } catch (error) {
+      // toast.error('Failed to save treatment');
+      console.error('Error:', error);
+    }
   };
 
   return (
@@ -161,7 +237,7 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-5xl transform overflow-hidden rounded-lg bg-white p-6 text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-lg bg-white p-6 text-left align-middle shadow-xl transition-all">
                 <div className="flex justify-between items-center mb-6 relative">
                   <Dialog.Title className="text-2xl font-semibold text-center w-full pr-8">
                     Anamnesis Process (Prophylaxis)
@@ -259,16 +335,27 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="text-sm font-medium">Summary</div>
+                    <div className="flex justify-between items-center">
+                      <div className="text-sm font-medium">Summary</div>
+                      {/* {isManualEdit && (
+                        <button
+                          onClick={handleRegenerateText}
+                          className="text-xs text-blue-500 hover:text-blue-700"
+                        >
+                          Re-generate from form
+                        </button>
+                      )} */}
+                    </div>
                     <div className="relative">
                       <textarea
-                        value={generateDisplayText()}
-                        readOnly
-                        className="text-xs w-full h-64 p-2 border rounded pr-8"
+                        value={editorText}
+                        onChange={handleTextChange}
+                        className="w-full h-100 p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm pr-10"
+                        placeholder="Summary"
                       />
                       <button
                         onClick={handleCopyText}
-                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700"
+                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 focus:outline-none"
                         title="Copy to clipboard"
                       >
                         <FaCopy className="h-4 w-4" />
@@ -279,14 +366,16 @@ const AnamnesisTab = ({ open, onClose, setStep }) => {
 
                 <div className="mt-6 flex justify-end gap-5">
                   <button
+                    type="button"
+                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                     onClick={() => setStep('treatmentPopup')}
-                    className="w-32 py-2 text-xs bg-gray-500 text-white rounded hover:bg-gray-700"
                   >
                     Back
                   </button>
                   <button
-                    onClick={() => setStep(3)}
-                    className="w-32 py-2 text-xs bg-secondary text-white rounded hover:bg-secondary/80"
+                    type="button"
+                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                    onClick={handleSubmit}
                   >
                     Save and Next
                   </button>

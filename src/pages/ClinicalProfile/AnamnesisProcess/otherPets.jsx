@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
 
-const OtherPets = ({ open, onClose, setStep }) => {
+const OtherPets = ({ open, onClose, setStep, appointmentId }) => {
   const [otherPetsEffected, setOtherPetsEffected] = useState(null);
   const [anamnesisText, setAnamnesisText] = useState(
     'Other pets who are living in the same household "are" / "are not" effected.',
@@ -25,6 +27,30 @@ const OtherPets = ({ open, onClose, setStep }) => {
     }
   };
 
+  const handleSubmit = async () => {
+    const otherPets = {
+      otherPets: {
+        treatmentData: anamnesisText,
+        startDate: new Date(),
+        endDate: new Date(),
+      },
+    };
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        otherPets,
+      );
+      if (response.status === 200) {
+        toast.success('Treatment added successfully');
+        setStep(7);
+      } else {
+        toast.error('Failed to added Treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-[90%] max-w-4xl shadow-lg relative">
@@ -34,7 +60,9 @@ const OtherPets = ({ open, onClose, setStep }) => {
         >
           ✕
         </button>
-        <h2 className="text-xl font-bold text-center mb-4">Treatment</h2>
+        <h2 className="text-xl font-bold text-center mb-4">
+          Anamnesis Process (Other Pets)
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="border rounded-lg p-4">
             <h3 className="font-semibold text-lg">Anamnesis Other Pets</h3>
@@ -65,7 +93,7 @@ const OtherPets = ({ open, onClose, setStep }) => {
             </div>
           </div>
           <div className="border rounded-lg p-4 relative">
-            <h3 className="font-semibold text-lg">Anamnesis Text</h3>
+            <h3 className="font-semibold text-lg">Summary</h3>
 
             <div className="relative">
               <textarea
@@ -90,7 +118,7 @@ const OtherPets = ({ open, onClose, setStep }) => {
               className="w-full h-32 p-2 border rounded mt-2 text-sm"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Enter your notes here..."
+              placeholder="Enter note"
             />
           </div>
         </div>
@@ -102,7 +130,7 @@ const OtherPets = ({ open, onClose, setStep }) => {
             Back
           </button>
           <button
-            onClick={() => setStep(7)}
+            onClick={handleSubmit}
             className="w-30 py-2 text-sm bg-secondary text-white rounded hover:bg-secondary/80"
           >
             Save and Next

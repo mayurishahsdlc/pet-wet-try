@@ -2,8 +2,10 @@ import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { FaTimes, FaCopy } from 'react-icons/fa';
 import symptomsData from './symptoms.json';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
 
-const Symptoms = ({ open, onClose, setStep }) => {
+const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
     .filter((area) => area && area !== 'Reminder, any')
     .map((area, index) => ({
@@ -116,6 +118,30 @@ const Symptoms = ({ open, onClose, setStep }) => {
     // alert('Copied to clipboard!');
   };
 
+  const handleSubmit = async () => {
+    const Symptoms = {
+      Symptoms: {
+        treatmentData: editableText,
+        startDate: new Date(),
+        endDate: new Date(),
+      },
+    };
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        Symptoms,
+      );
+      if (response.status === 200) {
+        toast.success('Treatment added successfully');
+        setStep(5);
+      } else {
+        toast.error('Failed to added Treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
   React.useEffect(() => {
     updateEditableText();
   }, [selectedSymptoms, frequency, firstNoticed]);
@@ -157,7 +183,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                 <div className="grid grid-cols-3 gap-2">
                   {/* Left Section: Wider Column */}
                   <div className="col-span-2 p-6">
-                    <h2 className="font-bold text-2xl mb-4 text-center">
+                    <h2 className="font-bold text-2xl mb-10 ml-50 text-center">
                       Anamnesis Process (Symptoms)
                     </h2>
 
@@ -169,7 +195,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                         {bodyAreas.map((area) => (
                           <div key={area.id} className="relative">
                             <button
-                              className={`p-2 border rounded-md text-sm w-40 h-20 ${
+                              className={`p-2 border-2 rounded-md text-sm w-40 h-20 ${
                                 selectedSymptoms[area.title]?.length > 0
                                   ? 'bg-[#0BD7EC] text-white'
                                   : 'bg-white text-black border-[#0BD7EC]'
@@ -236,8 +262,8 @@ const Symptoms = ({ open, onClose, setStep }) => {
                           min="0"
                           value={frequency.value}
                           onChange={handleFrequencyChange}
-                          placeholder="Enter number"
-                          className="p-2 border rounded-md w-20"
+                          placeholder=""
+                          className="p-3 border-2 border-secondary rounded-md w-20"
                         />
                         <div className="flex space-x-2">
                           <button
@@ -248,7 +274,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                             }`}
                             onClick={() => handleUnitChange('day')}
                           >
-                            Per day
+                            Times per day
                           </button>
                           <button
                             className={`p-2 border rounded-md ${
@@ -258,7 +284,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                             }`}
                             onClick={() => handleUnitChange('week')}
                           >
-                            Per week
+                            Times per week
                           </button>
                           <button
                             className={`p-2 border rounded-md ${
@@ -268,7 +294,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                             }`}
                             onClick={() => handleUnitChange('month')}
                           >
-                            Per month
+                            Time per month
                           </button>
                         </div>
                       </div>
@@ -285,9 +311,10 @@ const Symptoms = ({ open, onClose, setStep }) => {
                           min="0"
                           value={firstNoticed.years}
                           onChange={handleFirstNoticedChange}
-                          placeholder="Years"
-                          className="p-2 border rounded-md w-20"
+                          placeholder=""
+                          className="p-2 border-2 border-secondary rounded-md w-20"
                         />
+                        <label className="text-lg mt-1">Year</label>
                         <input
                           type="number"
                           name="months"
@@ -295,9 +322,10 @@ const Symptoms = ({ open, onClose, setStep }) => {
                           max="11"
                           value={firstNoticed.months}
                           onChange={handleFirstNoticedChange}
-                          placeholder="Months"
-                          className="p-2 border rounded-md w-20"
+                          placeholder=""
+                          className="p-2 border-2 border-secondary rounded-md w-20"
                         />
+                        <label className="text-lg mt-1">Month</label>
                         <input
                           type="number"
                           name="days"
@@ -305,20 +333,24 @@ const Symptoms = ({ open, onClose, setStep }) => {
                           max="30"
                           value={firstNoticed.days}
                           onChange={handleFirstNoticedChange}
-                          placeholder="Days"
-                          className="p-2 border rounded-md w-20"
+                          placeholder=""
+                          className="p-2 border-2 border-secondary rounded-md w-20"
                         />
+                        <label className="text-lg mt-1">Day(s) ago</label>
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-6 flex flex-col h-full">
+                  <div className="p-6 flex flex-col h-120 mt-15">
                     <div className="relative flex-grow">
+                      <label className="font-semibold text-lg mb-2 mr-44">
+                        Summary
+                      </label>
                       <textarea
                         className="border p-2 rounded-md w-[90%] h-full pr-10" // Reduced height
                         value={editableText}
                         onChange={(e) => setEditableText(e.target.value)}
-                        placeholder="Edit the symptoms and details here..."
+                        placeholder="Summary.."
                       />
                       <button
                         onClick={handleCopyText}
@@ -341,9 +373,7 @@ const Symptoms = ({ open, onClose, setStep }) => {
                     Back
                   </button>
                   <button
-                    onClick={() => {
-                      setStep(5);
-                    }}
+                    onClick={handleSubmit}
                     className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
                   >
                     Save and Next

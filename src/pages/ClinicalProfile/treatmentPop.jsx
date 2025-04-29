@@ -6,12 +6,14 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 const TreatmentPop = ({
   open,
   onClose,
-  eventData,
-  clinicPetId,
-  fitPezPetId,
-  fitPezUserId,
+  appointmentId,
+  petId,
+  hospitalId,
+  ownerId,
+  vetId,
   setStep = { setStep },
 }) => {
+  // console.log('event data', eventData);
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -187,19 +189,19 @@ const TreatmentPop = ({
                     <div className="space-y-6">
                       <div>
                         <h2 className="text-black text-lg font-medium mb-2">
-                          Clinic Pet ID: {clinicPetId}
+                          Clinic Pet ID: {hospitalId}
                         </h2>
                       </div>
 
                       <div>
                         <h2 className="text-black text-lg font-medium mb-2">
-                          FitPez Pet ID: {fitPezPetId}
+                          FitPez Pet ID: {petId}
                         </h2>
                       </div>
 
                       <div>
                         <h2 className="text-black text-lg font-medium mb-2">
-                          FitPez User ID: {fitPezUserId}
+                          FitPez User ID: {ownerId}
                         </h2>
                       </div>
 

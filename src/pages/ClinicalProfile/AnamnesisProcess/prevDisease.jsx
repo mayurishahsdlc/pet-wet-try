@@ -1,8 +1,10 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { FaTimes, FaCopy } from 'react-icons/fa';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
 
-const PrevDisease = ({ open, onClose, setStep }) => {
+const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   const bodyAreas = [
     {
       title: 'Gastro Intestinal Tract',
@@ -106,6 +108,30 @@ const PrevDisease = ({ open, onClose, setStep }) => {
     setAnamnesisText(text);
   };
 
+  const handleSubmit = async () => {
+    const previousDisease = {
+      previousDisease: {
+        treatmentData: anamnesisText,
+        startDate: new Date(),
+        endDate: new Date(),
+      },
+    };
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        previousDisease,
+      );
+      if (response.status === 200) {
+        toast.success('Treatment added successfully');
+        setStep(6);
+      } else {
+        toast.error('Failed to added Treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
   React.useEffect(() => {
     generateAnamnesisText();
   }, [selectedDiseases]);
@@ -145,22 +171,22 @@ const PrevDisease = ({ open, onClose, setStep }) => {
                     <FaTimes />
                   </button>
                 </div>
+                <h2 className="font-bold text-2xl mb-6">
+                  Anamnesis Process (Previous Diseases)
+                </h2>
                 <div className="grid grid-cols-3 gap-6">
                   <div className="p-6 overflow-y-auto max-h-[70vh] col-span-2">
-                    <h2 className="font-bold text-2xl mb-6">
-                      Previous Disease
-                    </h2>
-                    <div className="grid grid-cols-4 gap-4">
+                    <div className="flex flex-wrap gap-2">
                       {bodyAreas.map((area) => (
-                        <div key={area.title} className="space-y-4">
-                          <h3 className="font-semibold text-lg mb-2 text-center">
+                        <div key={area.title} className="w-[150px]">
+                          <h3 className="font-semibold text-[12px] text-center mb-2 bg-gray-200 p-1 rounded">
                             {area.title}
                           </h3>
-                          <div className="grid grid-cols-1 gap-2">
+                          <div className="flex flex-col gap-1">
                             {area.diseases.map((disease) => (
                               <button
                                 key={disease}
-                                className={`p-2 border rounded-md text-xs w-full text-left ${
+                                className={`p-1 text-[10px] border rounded text-left ${
                                   selectedDiseases[area.title]?.includes(
                                     disease,
                                   )
@@ -180,15 +206,18 @@ const PrevDisease = ({ open, onClose, setStep }) => {
                     </div>
                   </div>
 
-                  <div className="p-6">
-                    <h2 className="font-bold text-2xl mb-4">Anamnesis Text</h2>
+                  <div className="p-4 ">
+                    {/* <h2 className="font-bold text-2xl mb-4">Anamnesis Text</h2> */}
 
-                    <div className="relative">
+                    <div className="relative ">
+                      <div className="text-sm font-bold  p-2 mr-60">
+                        Summary
+                      </div>
                       <textarea
-                        className="border p-4 rounded-md w-full h-[60vh] text-sm pr-10"
+                        className="border p-4 rounded-md w-full h-[70vh] text-sm pr-10"
                         value={anamnesisText}
                         onChange={handleAnamnesisChange}
-                        placeholder="Enter anamnesis details here..."
+                        placeholder="Summary..."
                       />
 
                       <button
@@ -213,7 +242,7 @@ const PrevDisease = ({ open, onClose, setStep }) => {
                       Back
                     </button>
                     <button
-                      onClick={() => setStep(6)}
+                      onClick={handleSubmit}
                       className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
                     >
                       Save and Next

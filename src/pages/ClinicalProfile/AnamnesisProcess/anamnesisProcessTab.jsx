@@ -1,8 +1,10 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { FaCopy, FaTimes } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
-const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
+const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
   const [formData, setFormData] = useState({
     'Dry Food': { checked: false, details: '' },
     'Wet Food': { checked: false, details: '' },
@@ -21,7 +23,6 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
     { id: 5, title: 'Individual Food' },
   ];
 
-  // Update editor text whenever formData changes
   useEffect(() => {
     const generatedText =
       list
@@ -94,7 +95,32 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
   const handleCopyText = () => {
     navigator.clipboard.writeText(editorText);
     // You can add a toast notification here if you want
-    alert('Copied to clipboard!');
+    // alert('Copied to clipboard!');
+  };
+
+  const handleSubmit = async () => {
+    const Feeding = {
+      Feeding: {
+        treatmentData: editorText,
+        startDate: new Date(),
+        endDate: new Date(),
+      },
+    };
+
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        Feeding,
+      );
+      if (response.status === 200) {
+        toast.success('Treatment added successfully');
+        setStep(4);
+      } else {
+        toast.error('Failed to added Treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
   };
 
   return (
@@ -125,7 +151,6 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
             >
               <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
                 <div className="flex items-center justify-between mb-4 relative">
-                  {/* Empty div to push title to center - matches close button width */}
                   <div className="w-5"></div>
 
                   <Dialog.Title
@@ -151,7 +176,7 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
                     >
                       Anamnesis Feeding
                     </Dialog.Title> */}
-                    <div className="space-y-4">
+                    <div className="space-y-4 mt-5">
                       {list.map((item) => (
                         <div key={item.id} className="space-y-2">
                           <div className="flex items-center">
@@ -228,7 +253,7 @@ const AnamnesisProcessTab = ({ open, onClose, setStep }) => {
                   <button
                     type="button"
                     className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                    onClick={() => setStep(4)}
+                    onClick={handleSubmit}
                   >
                     Save and Next
                   </button>

@@ -19,6 +19,7 @@ import GeneralExamination from './DiagnosisProcess/generalExamination';
 import DiagnosisFurtherExamination from './DiagnosisProcess/diagnosisFurtherExamination';
 import { apiGET } from '../../utils/apiHelper';
 import avatar from '../../images/authentication/adminIcon.svg';
+import { useSelector } from 'react-redux';
 
 const localizer = momentLocalizer(moment);
 
@@ -29,16 +30,19 @@ const ClinicSchedule = () => {
   const [events, setEvents] = useState([]);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const user = useSelector((state) => state.auth?.user || {});
+  const hospitalId = user?.hospitalId;
 
   useEffect(() => {
     const fetchData = async () => {
+      const dateToFetch = selectedDate || new Date();
+      const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
       const response = await apiGET(
-        '/doctor-appointment/get-all-appointments-slots/67ee4ec3e17806cb17e4591f?date=2025-04-28',
+        `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
       );
       try {
         if (response.status === 200) {
           const formattedData = formatData(response.data.data.data);
-          console.log('Formatted Data:', formattedData);
           setEvents(formattedData.events);
           setResources(formattedData.resources);
         }
@@ -48,9 +52,7 @@ const ClinicSchedule = () => {
     };
 
     fetchData();
-  }, []);
-
-  // console.log('Formatted Data:', events);
+  }, [selectedDate]);
 
   const formatData = (data) => {
     const events = [];
@@ -90,11 +92,13 @@ const ClinicSchedule = () => {
             end.getMilliseconds(),
           ),
         );
-        console.log('Start Date:', startDate);
-        console.log('End Date:', endDate);
+        // console.log('Start Date:', startDate);
+        // console.log('End Date:', endDate);
 
         events.push({
           id: appointment._id,
+          petId: appointment.petId,
+          petOwnerId: appointment.petOwnerId,
           title: `Consultation with Vet ${vet.vetName}`,
           start: startDate,
           end: endDate,
@@ -106,7 +110,7 @@ const ClinicSchedule = () => {
 
     return { events, resources };
   };
-
+  console.log('event data ', events);
   const getTaskColor = (status) => {
     switch (status) {
       case 'Completed':
@@ -122,7 +126,7 @@ const ClinicSchedule = () => {
     }
   };
 
-  console.log('Formatted Data resource:', events);
+  // console.log('Formatted Data resource:', events);
   const handleEventClick = (event) => {
     setSelectedEvent(event);
     setOpenPopup(true);
@@ -166,7 +170,7 @@ const ClinicSchedule = () => {
       </div>
     );
   };
-
+  console.log('selected event', selectedEvent);
   return (
     <div className="m-5 relative">
       <div className="flex justify-between absolute items-center">
@@ -217,10 +221,11 @@ const ClinicSchedule = () => {
             <TreatmentPop
               open={openPopup}
               onClose={() => setOpenPopup(false)}
-              clinicPetId={1}
-              fitPezPetId={1}
-              fitPezUserId={2}
-              eventData={selectedEvent}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              hospitalId={hospitalId}
               setStep={setStep}
             />
           )}
@@ -230,6 +235,12 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              hospitalId={hospitalId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -238,6 +249,11 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -246,6 +262,11 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              // petId={selectedEvent?.petId}
+              // ownerId={selectedEvent?.petOwnerId}
+              // vetId={selectedEvent?.resourceId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -254,6 +275,11 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              // petId={selectedEvent?.petId}
+              // ownerId={selectedEvent?.petOwnerId}
+              // vetId={selectedEvent?.resourceId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -262,6 +288,11 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -270,6 +301,11 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              // hospitalId={hospitalId}
             />
           )}
 
@@ -277,10 +313,10 @@ const ClinicSchedule = () => {
             <TreatmentPop
               open={openPopup}
               onClose={() => setOpenPopup(false)}
-              clinicPetId={1}
-              fitPezPetId={1}
-              fitPezUserId={2}
-              eventData={selectedEvent}
+              appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
               setStep={setStep}
             />
           )}
