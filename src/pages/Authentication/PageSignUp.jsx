@@ -84,7 +84,7 @@ const PageSignUp = () => {
       isValid = false;
     } else if (!passwordRegex.test(password)) {
       errors.password =
-        'Password must include uppercase, lowercase, a symbol, and a number.';
+        'Password must contain at least 8 characters, 1 number, 1 special character (!@#$%&*)';
       isValid = false;
     }
 
@@ -93,7 +93,7 @@ const PageSignUp = () => {
       isValid = false;
     } else if (!passwordRegex.test(confirmPassword)) {
       errors.confirmPassword =
-        'Confirm Password must include uppercase, lowercase, a symbol, and a number.';
+        'Confirm password must contain at least 8 characters, 1 number, 1 special character (!@#$%&*)';
       isValid = false;
     } else if (password !== confirmPassword) {
       errors.confirmPassword = 'Passwords do not match';
@@ -165,7 +165,7 @@ const PageSignUp = () => {
             Create an account
           </h1>
           <p className="text-[16px] font-medium tracking-[0.32px] text-textgray">
-            Create your account in FitPiz, it takes less than a minute.
+           Create your FitPez account... it takes less than a minute
           </p>
         </div>
         <form onSubmit={handleSubmit}>
@@ -214,7 +214,7 @@ const PageSignUp = () => {
               value={userDetails.password}
               onChange={(e) => handleChange(e)}
               className={
-                'w-full px-[16px] pr-[40px] py-[10px]  text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary'
+                'w-full px-[16px] pr-[40px] py-[10px] text-[14px] font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary'
               }
             />
             {errorState.password && (
@@ -266,7 +266,7 @@ const PageSignUp = () => {
               )}
             </button>
           </div>
-          <div className="mt-[20px]">
+          <div className="mt-[20px]"> 
             <span className="text-textgray block px-[20px] text-center text-[12px] tracking-[0.24px] font-medium">
               By creating an account, you agree to our{' '}
               <span className="text-secondary underline cursor-pointer font-normal">
@@ -284,7 +284,7 @@ const PageSignUp = () => {
             className="w-full py-[10px]  mt-[31px] rounded-[20px] bg-secondary text-white font-medium"
             disabled={loading}
           >
-            {loading ? 'Creating account...' : 'Create account'}
+            {loading ? 'Creating account...' : 'Create Account'}
           </button>
           {/* {errorMessages && (
             <p className="text-red-500 text-center mt-4">{errorMessages}</p>
