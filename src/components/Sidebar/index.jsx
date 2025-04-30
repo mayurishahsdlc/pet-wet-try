@@ -102,6 +102,12 @@ const sidebarConfig = {
       iconDark: scheduleDark,
       label: 'Vet Profile',
     },
+    {
+      to: '/post',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Posts',
+    },
   ],
   nurse: [
     {

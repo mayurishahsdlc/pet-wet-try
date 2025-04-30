@@ -332,6 +332,15 @@ function MainRouter() {
                 </AuthRequired>
               }
             />
+             <Route
+              path="/post"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Post | Fit Pez" />
+                  <Post />
+                </AuthRequired>
+              }
+            />
           </>
         )}
 

@@ -1,104 +1,173 @@
 import React, { useState } from 'react';
-import { FaCopy } from 'react-icons/fa';
 
-const GeneralExamination = ({ open, onClose, setStep }) => {
-  // console.log('GeneralExamination component rendered');
+const GeneralExamination = ({ open, onClose, setStep  }) => {
   const [inputs, setInputs] = useState({
-    prophylaxis: '',
-    deworming: '',
-    ektoparasites: '',
-    nails: '',
-    analGlands: '',
-    vitalParameters: '',
-    abnormalities: '',
     temperature: '',
     pulse: '',
     respiration: '',
     capillary: '',
   });
+  const [abnormalities, setAbnormalities] = useState('');
+  const [showAbnormalities, setShowAbnormalities] = useState(false);
 
-  const [anamnesisText, setAnamnesisText] = useState('');
-  const [note, setNote] = useState('');
 
-  const handleChange = (e) => {
+
+  const [checked, setChecked] = useState({
+    deworming: false,
+    ektoparasites: false,
+    nails: false,
+    analGlands: false,
+  });
+
+  const handleCheck = (name) => {
+    setChecked((prev) => ({ ...prev, [name]: !prev[name] }));
+  };
+
+  const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setInputs({ ...inputs, [name]: value });
-
-    const nonEmptyInputs = Object.entries(inputs)
-      .filter(([key, val]) => val && name !== key)
-      .concat([[name, value]])
-      .filter(([_, val]) => val);
-
-    const summary = nonEmptyInputs
-      .map(([key, val]) => {
-        const label = key
-          .replace(/([A-Z])/g, ' $1')
-          .replace(/^./, (str) => str.toUpperCase());
-        return `${label}: ${val}`;
-      })
-      .join('\n');
-
-    setAnamnesisText(summary);
+    setInputs((prev) => ({ ...prev, [name]: value }));
   };
 
   if (!open) return null;
 
+  // Diagnosis logic
+  const generateDiagnosisText = () => {
+    return (
+      <div className="space-y-2 text-sm">
+        <div>
+          <p className='mb-2'>Textfield Prophylaxis Inputs:</p>
+          <p>
+            <>
+              {checked.deworming && (
+                <p className='mb-2'>
+                  Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.
+                  <br />
+                </p>
+              )}
+              {checked.ektoparasites && (
+                <p className='mb-2'>
+                  Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.
+                  <br />
+                </p>
+              )}
+              {checked.nails && (
+                <p className='mb-2'>
+                  Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.
+                  <br />
+                </p>
+              )}
+              {checked.analGlands && (
+                <p className='mb-2'>
+                  Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.
+                  <br />
+                </p>
+              )}
+            </>
+
+          </p>
+        </div>
+
+        <div>
+          <p>Textfield Vital Parameters:</p>
+          <p>
+            {inputs.temperature ? `Body temperature is “${inputs.temperature}” °C. ` : ''}
+            {inputs.pulse ? `Pulse is “${inputs.pulse}” bpm. ` : ''}
+            {inputs.respiration ? `Respiratory Rate is “${inputs.respiration}” bpm. ` : ''}
+            {inputs.capillary ? `Capillary filling time is “${inputs.capillary}” sec. ` : ''}
+            The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.
+          </p>
+        </div>
+        {
+          showAbnormalities ?
+            <div className="items-start space-x-2">
+              <p className="mt-4 whitespace-nowrap mb-2">Textfield Abnormalities:</p>
+              <textarea
+                value={abnormalities}
+                onChange={(e) => setAbnormalities(e.target.value)}
+                rows={4}
+                className="w-full text-sm border rounded p-2 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-200 "
+                placeholder="No abnormalities noted."
+              />
+            </div> : ""
+        }
+
+      </div>
+    );
+  };
+
+
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-[90%] max-w-4xl shadow-lg relative">
-        <button
-          className="absolute top-2 right-2 text-gray-500 hover:text-black"
-          onClick={onClose}
-        >
-          ✕
-        </button>
-        <h2 className="text-xl font-bold text-center mb-4">
-          Diagnosis General Examination
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div className="space-y-3 md:col-span-2">
-            {[
-              { label: 'Prophylaxis Inputs', name: 'prophylaxis' },
-              { label: 'Deworming (opt.)', name: 'deworming' },
-              { label: 'Ektoparasites (opt.)', name: 'ektoparasites' },
-              { label: 'Nails (opt.)', name: 'nails' },
-              { label: 'Anal Glands (opt.)', name: 'analGlands' },
-              { label: 'Vital Parameters', name: 'vitalParameters' },
-              { label: 'Abnormalities', name: 'abnormalities' },
-              { label: 'Body Temperature', name: 'temperature' },
-              { label: 'Pulse', name: 'pulse' },
-              { label: 'Respiratory Rate', name: 'respiration' },
-              { label: 'Capillary Filling Time', name: 'capillary' },
-            ].map((field) => (
-              <div className="flex items-center space-x-2" key={field.name}>
-                <label className="w-48">{field.label}</label>
-                <input
-                  name={field.name}
-                  value={inputs[field.name]}
-                  onChange={handleChange}
-                  className="flex-1 border px-2 py-1 rounded"
-                />
+      <div className="bg-white rounded-lg p-6 w-[90%]  shadow-lg relative overflow-y-auto h-[90vh]">
+        <h2 className="text-center text-xl font-bold mb-4">Treatment</h2>
+        <div className="grid grid-cols-2 gap-6">
+          {/* Left Column */}
+          <div className="flex flex-wrap justify-between gap-4">
+            {/* Prophylaxis Inputs */}
+            <div>
+              <h3 className="font-medium mb-2">Prophylaxis Inputs</h3>
+              <div className="flex flex-col space-y-4">
+                {[
+                  { key: 'deworming', label: 'Deworming (opt.)' },
+                  { key: 'ektoparasites', label: 'Ektoparasites (opt.)' },
+                  { key: 'nails', label: 'Nails (opt.)' },
+                  { key: 'analGlands', label: 'Anal Glands (opt.)' },
+                ].map((item) => (
+                  <label key={item.key} className="flex items-center space-x-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={checked[item.key]}
+                      onChange={() => handleCheck(item.key)}
+                      className="w-4 h-4"
+                    />
+                    <span>{item.label}</span>
+                  </label>
+                ))}
               </div>
-            ))}
+            </div>
+
+            {/* Vital Parameters */}
+            <div>
+              <h3 className="font-medium mb-2">Vital Parameters</h3>
+              {[
+                { key: 'temperature', label: 'Body Temperature', unit: '°C' },
+                { key: 'pulse', label: 'Pulse', unit: 'bpm' },
+                { key: 'respiration', label: 'Respiratory Rate', unit: 'bpm' },
+                { key: 'capillary', label: 'Capillary Filling Time', unit: 'sec' },
+              ].map((item) => (
+                <div key={item.key} className="mb-1 flex items-center space-x-2">
+                  <label className="block text-xs w-40">{item.label}</label>
+                  <input
+                    type="text"
+                    name={item.key}
+                    value={inputs[item.key]}
+                    onChange={handleInputChange}
+                    className="border rounded w-10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200 "
+                  />
+                  <span className="text-xs">{item.unit}</span>
+                </div>
+              ))}
+
+            </div>
+
+            {/* Abnormalities (Static) */}
+            <div>
+              <label className="flex items-center space-x-2 mb-2">
+                <input
+                  type="checkbox"
+                  className="w-4 h-4"
+                  onChange={(e) => setShowAbnormalities(e.target.checked)}
+                />
+                <h3 className="text-sm font-medium mb-0">Abnormalities</h3>
+              </label>
+            </div>
           </div>
 
-          <div className="flex flex-col space-y-2 relative">
-            <label className="font-medium">Anamnesis Text</label>
-            <div className="relative">
-              <textarea
-                className="border rounded p-2 h-full min-h-[300px] w-full pr-10"
-                value={anamnesisText}
-                onChange={(e) => setAnamnesisText(e.target.value)}
-                placeholder="Examination findings will appear here..."
-              />
-              <button
-                className="absolute top-2 right-2 text-gray-500 hover:text-blue-600"
-                onClick={() => navigator.clipboard.writeText(anamnesisText)}
-                title="Copy to clipboard"
-              >
-                <FaCopy />
-              </button>
-            </div>
+          {/* Right Column: Diagnosis Text */}
+          <div className="border p-4 rounded bg-gray-50 whitespace-pre-wrap text-sm overflow-y-auto h-[68vh]">
+            <h3 className="font-semibold mb-2">Diagnosis Text</h3>
+            {generateDiagnosisText()}
           </div>
         </div>
         <div className="flex justify-end mt-6 space-x-4">
