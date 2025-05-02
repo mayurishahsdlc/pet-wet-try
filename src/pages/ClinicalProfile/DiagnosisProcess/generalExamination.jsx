@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
-const GeneralExamination = ({ open, onClose, setStep  }) => {
+const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [inputs, setInputs] = useState({
     temperature: '',
     pulse: '',
     respiration: '',
     capillary: '',
   });
+
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
-
-
+  const [isLoading, setIsLoading] = useState(false);
 
   const [checked, setChecked] = useState({
     deworming: false,
@@ -30,81 +32,101 @@ const GeneralExamination = ({ open, onClose, setStep  }) => {
 
   if (!open) return null;
 
-  // Diagnosis logic
-  const generateDiagnosisText = () => {
-    return (
-      <div className="space-y-2 text-sm">
-        <div>
-          <p className='mb-2'>Textfield Prophylaxis Inputs:</p>
-          <p>
-            <>
-              {checked.deworming && (
-                <p className='mb-2'>
-                  Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.
-                  <br />
-                </p>
-              )}
-              {checked.ektoparasites && (
-                <p className='mb-2'>
-                  Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.
-                  <br />
-                </p>
-              )}
-              {checked.nails && (
-                <p className='mb-2'>
-                  Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.
-                  <br />
-                </p>
-              )}
-              {checked.analGlands && (
-                <p className='mb-2'>
-                  Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.
-                  <br />
-                </p>
-              )}
-            </>
-
-          </p>
-        </div>
-
-        <div>
-          <p>Textfield Vital Parameters:</p>
-          <p>
-            {inputs.temperature ? `Body temperature is “${inputs.temperature}” °C. ` : ''}
-            {inputs.pulse ? `Pulse is “${inputs.pulse}” bpm. ` : ''}
-            {inputs.respiration ? `Respiratory Rate is “${inputs.respiration}” bpm. ` : ''}
-            {inputs.capillary ? `Capillary filling time is “${inputs.capillary}” sec. ` : ''}
-            The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.
-          </p>
-        </div>
-        {
-          showAbnormalities ?
-            <div className="items-start space-x-2">
-              <p className="mt-4 whitespace-nowrap mb-2">Textfield Abnormalities:</p>
-              <textarea
-                value={abnormalities}
-                onChange={(e) => setAbnormalities(e.target.value)}
-                rows={4}
-                className="w-full text-sm border rounded p-2 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-200 "
-                placeholder="No abnormalities noted."
-              />
-            </div> : ""
-        }
-
+  const generateDiagnosisText = () => (
+    <div className="space-y-2 text-sm">
+      <div>
+        <p className='mb-2'>Textfield Prophylaxis Inputs:</p>
+        {checked.deworming && <p className='mb-2'>Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.</p>}
+        {checked.ektoparasites && <p className='mb-2'>Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.</p>}
+        {checked.nails && <p className='mb-2'>Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.</p>}
+        {checked.analGlands && <p className='mb-2'>Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.</p>}
       </div>
-    );
+
+      <div>
+        <p>Textfield Vital Parameters:</p>
+        <p>
+          {inputs.temperature && `Body temperature is “${inputs.temperature}” °C. `}
+          {inputs.pulse && `Pulse is “${inputs.pulse}” bpm. `}
+          {inputs.respiration && `Respiratory Rate is “${inputs.respiration}” bpm. `}
+          {inputs.capillary && `Capillary filling time is “${inputs.capillary}” sec. `}
+          The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.
+        </p>
+      </div>
+
+      {showAbnormalities && (
+        <div className="items-start space-x-2">
+          <p className="mt-4 whitespace-nowrap mb-2">Textfield Abnormalities:</p>
+          <textarea
+            value={abnormalities}
+            onChange={(e) => setAbnormalities(e.target.value)}
+            rows={4}
+            className="w-full text-sm border rounded p-2 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-200"
+            placeholder="No abnormalities noted."
+          />
+        </div>
+      )}
+    </div>
+  );
+
+  const generateDiagnosisTextString = () => {
+    let text = '';
+
+    if (checked.deworming) text += 'Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.\n';
+    if (checked.ektoparasites) text += 'Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.\n';
+    if (checked.nails) text += 'Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.\n';
+    if (checked.analGlands) text += 'Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.\n';
+
+    text += '\n';
+    text += inputs.temperature ? `Body temperature is “${inputs.temperature}” °C. ` : '';
+    text += inputs.pulse ? `Pulse is “${inputs.pulse}” bpm. ` : '';
+    text += inputs.respiration ? `Respiratory Rate is “${inputs.respiration}” bpm. ` : '';
+    text += inputs.capillary ? `Capillary filling time is “${inputs.capillary}” sec. ` : '';
+    text += 'The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.\n';
+
+    if (showAbnormalities) {
+      text += `Abnormalities: ${abnormalities || 'No abnormalities noted.'}`;
+    }
+
+    return text.trim();
   };
 
-
+  const handleSubmit = async () => {
+    console.log(appointmentId, "appointmentId")
+    const payload = {
+      appointmentId: appointmentId,  
+      generalExamination: {
+        prophylaxisInputs: { ...checked },
+        vitalParameters: { ...inputs },
+        abnormalities: showAbnormalities ? abnormalities : '',
+        diagnosisText: generateDiagnosisTextString(),
+      },
+    };
+  
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,  
+        payload
+      );
+      if (response.status === 200) {
+        toast.success('Treatment updated successfully');
+        setStep('diagnosisFurtherExamination');
+      } else {
+        toast.error('Failed to update treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Error occurred while updating treatment');
+    }
+  };
+  
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-[90%]  shadow-lg relative overflow-y-auto h-[90vh]">
-        <h2 className="text-center text-xl font-bold mb-4">Treatment</h2>
+      <div className="bg-white rounded-lg p-6 w-[90%] shadow-lg relative overflow-y-auto h-[90vh]">
+        <h2 className="text-center text-xl font-bold mb-4"> Diagnosis Process (General Examination)</h2>
         <div className="grid grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="flex flex-wrap justify-between gap-4">
-            {/* Prophylaxis Inputs */}
             <div>
               <h3 className="font-medium mb-2">Prophylaxis Inputs</h3>
               <div className="flex flex-col space-y-4">
@@ -143,20 +165,20 @@ const GeneralExamination = ({ open, onClose, setStep  }) => {
                     name={item.key}
                     value={inputs[item.key]}
                     onChange={handleInputChange}
-                    className="border rounded w-10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200 "
+                    className="border rounded w-10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
                   />
                   <span className="text-xs">{item.unit}</span>
                 </div>
               ))}
-
             </div>
 
-            {/* Abnormalities (Static) */}
+            {/* Abnormalities Checkbox */}
             <div>
               <label className="flex items-center space-x-2 mb-2">
                 <input
                   type="checkbox"
                   className="w-4 h-4"
+                  checked={showAbnormalities}
                   onChange={(e) => setShowAbnormalities(e.target.checked)}
                 />
                 <h3 className="text-sm font-medium mb-0">Abnormalities</h3>
@@ -170,18 +192,22 @@ const GeneralExamination = ({ open, onClose, setStep  }) => {
             {generateDiagnosisText()}
           </div>
         </div>
+
+        {/* Buttons */}
         <div className="flex justify-end mt-6 space-x-4">
           <button
             onClick={() => setStep('treatmentPopup')}
             className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+            disabled={isLoading}
           >
             Back
           </button>
           <button
-            onClick={() => setStep('diagnosisFurtherExamination')}
+            onClick={handleSubmit}
             className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+            disabled={isLoading}
           >
-            Save and Next
+            {isLoading ? 'Saving...' : 'Save and Next'}
           </button>
         </div>
       </div>

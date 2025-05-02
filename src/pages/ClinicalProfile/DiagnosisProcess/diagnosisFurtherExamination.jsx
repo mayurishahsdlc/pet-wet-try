@@ -1,13 +1,27 @@
 import { useState } from 'react';
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
-const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
+const DiagnosisFurtherExamination = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  checked,
+  inputs,
+  showAbnormalities,
+  abnormalities,
+}) => {
   const [selectedItems, setSelectedItems] = useState({
     "Imaging diagnostics": [],
     "Laboratory": [],
     "Special examination": [],
   });
 
-  if (!open) return null;
+  const [tableData, setTableData] = useState([
+    { time: "18:00 / 02.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
+    { time: "20:00 / 03.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
+  ]);
 
   const buttonGroups = {
     "Imaging diagnostics": [
@@ -19,12 +33,7 @@ const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
       "Orthopedia", "Dental", "Stationary"
     ]
   };
-
-  const [tableData, setTableData] = useState([
-    { time: "18:00 / 02.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
-    { time: "20:00 / 03.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
-  ]);
-
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleButtonClick = (group, item) => {
     setSelectedItems(prev => {
@@ -39,11 +48,72 @@ const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
     });
   };
 
+  const generateDiagnosisTextString = () => {
+    let text = '';
+
+    Object.entries(selectedItems).forEach(([group, items]) => {
+      if (items.length > 0) {
+        text += `${group}: ${items.join(', ')}.\n`;
+      }
+    });
+
+    tableData.forEach((row) => {
+      text += `${row.time}, medicine: ${row.medicine}, temperature: ${row.temp}, pulse: ${row.pulse}, respiratory rate: ${row.resp}, feeding: ${row.feed}, urine: ${row.urine}, faeces: ${row.faeces}, doctor/nurse: ${row.doctor}.\n`;
+    });
+
+    return text.trim();
+  };
+
+  const handleSubmit = async () => {
+    setIsLoading(true);
+    const payload = {
+      appointmentId: appointmentId,
+      diagnosisFurtherExamination: {
+        imagingDiagnostics: selectedItems["Imaging diagnostics"] || [],
+        laboratory: selectedItems["Laboratory"] || [],
+        specialExamination: selectedItems["Special examination"] || [],
+        diagnosisText: tableData.map(entry => ({
+          time: entry.time,
+          details: {
+            medicine: entry.medicine || "",
+            temperature: entry.temp || "",
+            pulse: entry.pulse || "",
+            respiratoryRate: entry.resp || "",
+            feeding: entry.feed || "",
+            urine: entry.urine || "",
+            faeces: entry.faeces || "",
+            doctorNurse: entry.doctor || ""
+          }
+        }))
+      }
+    };
+  
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        payload
+      );
+      if (response.status === 200) {
+        toast.success('Treatment updated successfully');
+        setStep('furtherExam');
+      } else {
+        toast.error('Failed to update treatment');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Error occurred while updating treatment');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+
+
+
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col p-4">
-        <h2 className="text-2xl font-bold text-center mb-4">Treatment</h2>
-
+        <h2 className="text-2xl font-bold text-center mb-4">Diagnosis Process (Further Examination)</h2>
         <div className="flex flex-1 gap-6 overflow-y-auto">
           {/* LEFT PANEL */}
           <div className="flex flex-col w-2/3 space-y-4">
@@ -185,7 +255,6 @@ const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
                 </p>
               ))}
             </div>
-
           </div>
         </div>
 
@@ -198,10 +267,11 @@ const DiagnosisFurtherExamination = ({ open, onClose, setStep }) => {
             Back
           </button>
           <button
-            className="inline-flex justify-center rounded-md border border-transparent bg-secondary px-6 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-            onClick={() => setStep('furtherExam')}
+            onClick={handleSubmit}
+            className="inline-flex items-center justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80 transition-colors disabled:opacity-50"
+
           >
-            Save and Next
+            {isLoading ? 'Saving...' : 'Save and Next'}
           </button>
         </div>
       </div>

@@ -1,13 +1,25 @@
 import React, { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
+import axios from 'axios';  
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
-const FurtherExamination = ({ open, onClose, setStep }) => {
+const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [form, setForm] = useState({
     suspectedDiagnosis: '',
     differentialDiagnosis: '',
     finalDiagnosis: '',
   });
   const [editorText, setEditorText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [checked, setChecked] = useState({});
+  const [inputs, setInputs] = useState({});
+  const [abnormalities, setAbnormalities] = useState('');
+  const [showAbnormalities, setShowAbnormalities] = useState(false);
+
+  const generateDiagnosisTextString = () => {
+    return `Diagnosis string generated based on your inputs`;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -37,41 +49,82 @@ const FurtherExamination = ({ open, onClose, setStep }) => {
 
   if (!open) return null;
 
+  const handleSubmit = async () => {
+    setIsLoading(true);  
+
+    const payload = {
+      appointmentId: appointmentId,
+      generalExamination: {
+        prophylaxisInputs: { ...checked },
+        vitalParameters: { ...inputs },
+        abnormalities: showAbnormalities ? abnormalities : '',
+        diagnosisText: generateDiagnosisTextString(),
+      },
+      diagnosisData: {
+        suspectedDiagnosis: form.suspectedDiagnosis,
+        differentialDiagnosis: form.differentialDiagnosis,
+        finalDiagnosis: form.finalDiagnosis,
+        diagnosisText: {
+          suspected: `The Suspected Diagnosis: ${form.suspectedDiagnosis}`,
+          differential: `The Differential Diagnosis: ${form.differentialDiagnosis}`,
+          final: `The Final Diagnosis is: ${form.finalDiagnosis}`,
+        },
+        freeText: '',
+      },
+    };
+
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        payload
+      );
+      if (response.status === 200) {
+        toast.success('Treatment updated successfully');
+        setStep('medicationPlan');
+      } else {
+        toast.error('Failed to update treatment');
+      }
+    } catch (error) {
+      toast.error('Error occurred while updating treatment');
+    } finally {
+      setIsLoading(false);  
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-4xl rounded-xl shadow-xl relative flex flex-col md:flex-row">
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-gray-500 hover:text-black text-xl font-bold"
+          className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
         >
           &times;
         </button>
-
+    
         {/* Left Side - Diagnosis Inputs */}
         <div className="p-4 md:w-full border-r flex flex-col">
           <h2 className="text-lg font-semibold mb-8 text-center">
             Final/Suspected Diagnosis
           </h2>
 
-          {[
-            { label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
+          {[{ label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
             { label: 'Differential Diagnosis', name: 'differentialDiagnosis' },
-            { label: 'Final Diagnosis', name: 'finalDiagnosis' },
-          ].map((field) => (
-            <div key={field.name} className="mb-6 flex justify-center">
-              <label className="block text-sm font-medium mr-2 w-40">
-                {field.label}:
-              </label>
-              <input
-                type="text"
-                name={field.name}
-                value={form[field.name]}
-                onChange={handleChange}
-                className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                placeholder={`Enter ${field.label.toLowerCase()}`}
-              />
-            </div>
-          ))}
+            { label: 'Final Diagnosis', name: 'finalDiagnosis' }]
+            .map((field) => (
+              <div key={field.name} className="mb-6 flex justify-center">
+                <label className="block text-sm font-medium mr-2 w-40">
+                  {field.label}:
+                </label>
+                <input
+                  type="text"
+                  name={field.name}
+                  value={form[field.name]}
+                  onChange={handleChange}
+                  className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                  placeholder={`Enter ${field.label.toLowerCase()}`}
+                />
+              </div>
+            ))}
         </div>
 
         {/* Right Side - Diagnosis Summary */}
@@ -93,7 +146,7 @@ const FurtherExamination = ({ open, onClose, setStep }) => {
             </div>
 
             {/* Action Buttons */}
-            <div className="absolute top-3 right-3 flex gap-2">
+            <div className="absolute top-2 right-2 flex gap-2">
               <button
                 onClick={() => navigator.clipboard.writeText(editorText)}
                 title="Copy text"
@@ -121,10 +174,11 @@ const FurtherExamination = ({ open, onClose, setStep }) => {
               Back
             </button>
             <button
-              className="inline-flex justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-              onClick={() => setStep('treatmentPopup')}
+              onClick={handleSubmit}
+              disabled={isLoading}
+              className="inline-flex items-center justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80 transition-colors disabled:opacity-50"
             >
-              Save and Next
+              {isLoading ? 'Saving...' : 'Save and Next'}
             </button>
           </div>
         </div>

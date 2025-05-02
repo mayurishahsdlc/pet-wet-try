@@ -23,6 +23,13 @@ import { useSelector } from 'react-redux';
 
 const localizer = momentLocalizer(moment);
 
+const handleSelectEvent = (event) => {
+  setSelectedEvent(event);
+  setStep('generalExamination');
+  setOpenPopup(true);           // Open the popup/modal
+};
+
+
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -211,7 +218,7 @@ const ClinicSchedule = () => {
           resizable={false}
           toolbar={false}
           onSelectEvent={handleEventClick}
-          onNavigate={() => {}}
+          onNavigate={() => { }}
         />
       </div>
 
@@ -240,7 +247,7 @@ const ClinicSchedule = () => {
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -253,7 +260,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -263,10 +270,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-              // petId={selectedEvent?.petId}
-              // ownerId={selectedEvent?.petOwnerId}
-              // vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // petId={selectedEvent?.petId}
+            // ownerId={selectedEvent?.petOwnerId}
+            // vetId={selectedEvent?.resourceId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -276,10 +283,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-              // petId={selectedEvent?.petId}
-              // ownerId={selectedEvent?.petOwnerId}
-              // vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // petId={selectedEvent?.petId}
+            // ownerId={selectedEvent?.petOwnerId}
+            // vetId={selectedEvent?.resourceId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -292,7 +299,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -305,7 +312,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -320,27 +327,32 @@ const ClinicSchedule = () => {
               setStep={setStep}
             />
           )}
-          {step === 'generalExamination' && (
+          {step === 'generalExamination' && selectedEvent && (
             <GeneralExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
             />
           )}
+
 
           {step === 'diagnosisFurtherExamination' && (
             <DiagnosisFurtherExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
             />
           )}
+
 
           {step === 'furtherExam' && (
             <FurtherExamination
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
             />
           )}
 
