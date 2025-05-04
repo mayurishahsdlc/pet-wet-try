@@ -167,10 +167,36 @@ const AnamnesisTab = ({
   };
 
   const handleSubmit = async () => {
-    const Prophylaxis = {
-      treatmentData: editorText,
-      startDate: new Date(),
-      endDate: new Date(),
+    const prophylaxisData = {
+      Vaccination: {
+        performed: formData.Vaccination.check,
+        product: formData.Vaccination.product,
+        nextDate: formData.Vaccination.date
+          ? formData.Vaccination.date.toISOString()
+          : null,
+      },
+      NailClipping: {
+        performed: formData['Nail Clipping'].check,
+        product: formData['Nail Clipping'].product,
+      },
+      AnalGlands: {
+        performed: formData['Anal Glands'].check,
+        product: formData['Anal Glands'].product,
+      },
+      Deworming: {
+        performed: formData.Deworming.check,
+        type: formData.Deworming.type,
+        product: formData.Deworming.product,
+        monthsAgo: formData.Deworming.months,
+      },
+      Ectoparasites: {
+        performed: formData.Ectoparasites.check,
+        type: formData.Ectoparasites.type,
+        product: formData.Ectoparasites.product,
+        monthsAgo: formData.Ectoparasites.months,
+      },
+      OutdoorCat: formData['Outdoor Cat'].check,
+      notes: editorText,
     };
 
     const payload = {
@@ -178,7 +204,7 @@ const AnamnesisTab = ({
       petId,
       ownerId,
       vetId,
-      Prophylaxis,
+      prophylaxis: prophylaxisData,
     };
 
     try {
@@ -191,23 +217,17 @@ const AnamnesisTab = ({
         if (response.status === 200) {
           toast.success('Treatment updated successfully');
           setStep(3);
-        } else {
-          toast.error('Failed to update Treatment');
         }
       } else {
         response = await apiPOST('/treatment/create-treatment', payload);
         if (response.status === 200) {
           toast.success('Treatment saved successfully');
           setStep(3);
-          console.log('Treatment saved successfully:', response);
-        } else {
-          toast.error(response.data);
-          console.error('Failed to save treatment:', response.data);
         }
       }
     } catch (error) {
-      // toast.error('Failed to save treatment');
       console.error('Error:', error);
+      toast.error('Failed to save treatment');
     }
   };
 

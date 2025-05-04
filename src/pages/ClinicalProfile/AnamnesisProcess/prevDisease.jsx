@@ -109,26 +109,30 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const previousDisease = {
-      previousDisease: {
-        treatmentData: anamnesisText,
-        startDate: new Date(),
-        endDate: new Date(),
-      },
+    const previousDiseasesData = {
+      diseasesByArea: selectedDiseases,
     };
+
+    const payload = {
+      appointmentId,
+      previousDiseases: previousDiseasesData,
+    };
+
     try {
       const response = await apiPOST(
         `/treatment/update-treatment/${appointmentId}`,
-        previousDisease,
+        payload,
       );
+
       if (response.status === 200) {
-        toast.success('Treatment added successfully');
+        toast.success('Previous diseases information saved successfully');
         setStep(6);
       } else {
-        toast.error('Failed to added Treatment');
+        toast.error('Failed to save previous diseases information');
       }
     } catch (error) {
       console.error('Error:', error);
+      toast.error('Failed to save previous diseases information');
     }
   };
 

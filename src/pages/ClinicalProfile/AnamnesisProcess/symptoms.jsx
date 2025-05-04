@@ -99,15 +99,15 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
       if (firstNoticed.years)
         symptomsText += `${firstNoticed.years} year${
           firstNoticed.years !== '1' ? 's' : ''
-        } `;
+        } ago`;
       if (firstNoticed.months)
         symptomsText += `${firstNoticed.months} month${
           firstNoticed.months !== '1' ? 's' : ''
-        } `;
+        } ago`;
       if (firstNoticed.days)
         symptomsText += `${firstNoticed.days} day${
           firstNoticed.days !== '1' ? 's' : ''
-        }`;
+        } ago`;
     }
 
     setEditableText(symptomsText);
@@ -119,26 +119,39 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const Symptoms = {
-      Symptoms: {
-        treatmentData: editableText,
-        startDate: new Date(),
-        endDate: new Date(),
+    const symptomsData = {
+      symptomsByArea: selectedSymptoms,
+      frequency: {
+        value: frequency.value,
+        unit: frequency.unit,
+      },
+      firstNoticed: {
+        years: firstNoticed.years,
+        months: firstNoticed.months,
+        days: firstNoticed.days,
       },
     };
+
+    const payload = {
+      // appointmentId,
+      symptoms: symptomsData,
+    };
+
     try {
       const response = await apiPOST(
         `/treatment/update-treatment/${appointmentId}`,
-        Symptoms,
+        payload,
       );
+
       if (response.status === 200) {
-        toast.success('Treatment added successfully');
+        toast.success('Symptoms information saved successfully');
         setStep(5);
       } else {
-        toast.error('Failed to added Treatment');
+        toast.error('Failed to save symptoms information');
       }
     } catch (error) {
       console.error('Error:', error);
+      toast.error('Failed to save symptoms information');
     }
   };
 
@@ -181,7 +194,6 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
                 </button>
 
                 <div className="grid grid-cols-3 gap-2">
-                  {/* Left Section: Wider Column */}
                   <div className="col-span-2 p-6">
                     <h2 className="font-bold text-2xl mb-10 ml-50 text-center">
                       Anamnesis Process (Symptoms)
@@ -204,19 +216,19 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
                             >
                               {area.title}
                               {selectedSymptoms[area.title]?.length > 0 && (
-                                <span className="ml-1 ">
+                                <span className="ml-1">
                                   ({selectedSymptoms[area.title].length})
                                 </span>
                               )}
                             </button>
 
                             {expandedArea === area.id && (
-                              <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg">
+                              <div className="absolute z-10 mt-1 w-40 bg-white border border-gray-200 rounded-md shadow-lg left-0">
                                 <div className="p-2 max-h-60 overflow-auto">
                                   {area.symptoms.map((symptom) => (
                                     <div
                                       key={symptom}
-                                      className={`flex ml-0 items-center p-2 hover:bg-gray-100 cursor-pointer ${
+                                      className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
                                         selectedSymptoms[area.title]?.includes(
                                           symptom,
                                         )
@@ -241,7 +253,9 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
                                         readOnly
                                         className="mr-2"
                                       />
-                                      <span>{symptom}</span>
+                                      <span className="text-sm text-start ">
+                                        {symptom}
+                                      </span>
                                     </div>
                                   ))}
                                 </div>

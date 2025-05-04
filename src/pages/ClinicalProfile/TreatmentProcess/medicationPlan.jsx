@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
 import { IoMdClose } from 'react-icons/io';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
 
-const MedicationPlan = ({ open, onClose, setStep }) => {
+const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
   const [medications, setMedications] = useState([
     {
       indication: '',
@@ -119,6 +121,51 @@ const MedicationPlan = ({ open, onClose, setStep }) => {
     </tr>
   );
 
+  const handleSubmit = async () => {
+    const generateMedicationData = () => {
+      return medications
+        .filter((med) => med.name)
+        .map((med) => ({
+          indication: med.indication || '',
+          medicineName: med.name,
+          dosage: med.dosage || '',
+          form: med.form || '',
+          timesPerDay: med.times || '',
+          frequency: med.frequency || '',
+          startDate: med.start || '',
+          endDate: med.end || '',
+          beforeFeeding: med.beforeFeeding || '',
+          afterFeeding: med.afterFeeding || '',
+          amount: med.amount || '',
+        }));
+    };
+    const payload = {
+      medicationPlan: generateMedicationData(),
+    };
+
+    try {
+      // const response = await apiPOST(
+      //   `/treatment/update-treatment/${appointmentId}`,
+      //   payload,
+      // );
+
+      const response = await apiPOST(
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        payload,
+      );
+
+      if (response.status === 200) {
+        toast.success('Medication Plan saved successfully');
+        setStep('regularAppointment');
+      } else {
+        toast.error('Failed to save Medication Plan');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to save Medication Plan');
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
       <div className="bg-white w-full max-w-7xl rounded-lg shadow-lg overflow-auto p-6 relative">
@@ -129,12 +176,11 @@ const MedicationPlan = ({ open, onClose, setStep }) => {
           <IoMdClose />
         </button>
 
+        <h2 className="text-2xl mb-5 text-center font-bold text-gray-800">
+          Treatment Process (Medication Plan)
+        </h2>
         <div className="flex flex-col lg:flex-row gap-6 h-full">
           <div className="w-full lg:w-2/3">
-            <h3 className="text-center text-xl font-medium mb-6">
-              Medication Plans
-            </h3>
-
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
@@ -167,27 +213,27 @@ const MedicationPlan = ({ open, onClose, setStep }) => {
 
             <button
               onClick={handleAddRow}
-              className="mt-4 bg-secondary p-2 rounded-md text-white text-xl font-bold hover:bg-secondary/80"
+              className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
             >
               + Add
             </button>
           </div>
 
-          <div className="w-full lg:w-1/3 border rounded-lg p-4 bg-gray-50 flex flex-col">
+          <div className="w-full lg:w-1/3  flex flex-col">
+            <label className="font-medium mb-2">Summary</label>
             <div className="bg-white p-4 rounded border flex-1 relative">
-              <h4 className="font-medium mb-2">Medication Plan:</h4>
+              {/* <h4 className="font-medium mb-2">Medication Plan:</h4> */}
 
               <button
                 onClick={handleCopy}
-                className="absolute top-16 right-6 text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm"
+                className="absolute top-10 right-6 text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm"
               >
                 <FaCopy />
               </button>
-
               <textarea
                 value={`\n\n${generateText()}\n\n`}
                 onChange={() => {}}
-                className="w-full h-96 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="w-full h-96 p-2 text-sm "
                 readOnly={!isEditing}
               />
             </div>
@@ -202,7 +248,8 @@ const MedicationPlan = ({ open, onClose, setStep }) => {
             Back
           </button>
           <button
-            onClick={() => setStep('regularAppointment')}
+            // onClick={() => setStep('regularAppointment')}
+            onClick={handleSubmit}
             className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
           >
             Save and Next

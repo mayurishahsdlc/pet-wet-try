@@ -99,30 +99,51 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const Feeding = {
-      Feeding: {
-        treatmentData: editorText,
-        startDate: new Date(),
-        endDate: new Date(),
+    const feedingData = {
+      DryFood: {
+        fed: formData['Dry Food'].checked,
+        details: formData['Dry Food'].details,
       },
+      WetFood: {
+        fed: formData['Wet Food'].checked,
+        details: formData['Wet Food'].details,
+      },
+      BARF: {
+        fed: formData['BARF'].checked,
+        details: formData['BARF'].details,
+      },
+      TreatsSnacks: {
+        fed: formData['Treats/Snacks'].checked,
+        details: formData['Treats/Snacks'].details,
+      },
+      IndividualFood: {
+        fed: formData['Individual Food'].checked,
+        details: formData['Individual Food'].details,
+      },
+    };
+
+    const payload = {
+      appointmentId,
+      feeding: feedingData,
     };
 
     try {
       const response = await apiPOST(
         `/treatment/update-treatment/${appointmentId}`,
-        Feeding,
+        payload,
       );
+
       if (response.status === 200) {
-        toast.success('Treatment added successfully');
+        toast.success('Feeding information saved successfully');
         setStep(4);
       } else {
-        toast.error('Failed to added Treatment');
+        toast.error('Failed to save feeding information');
       }
     } catch (error) {
       console.error('Error:', error);
+      toast.error('Failed to save feeding information');
     }
   };
-
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>

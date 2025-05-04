@@ -1,13 +1,32 @@
 import React, { useState } from 'react';
 import { FaTimes, FaCopy } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import { apiPOST } from '../../../utils/apiHelper';
 
 const treatmentOptions = ['vaccination', 'nail clipping'];
 const subtypeOptions = ['RCP', 'Subtype A', 'Subtype B'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
 const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const RegularAppointments = ({ open, onClose, setStep }) => {
-  const [appointments, setAppointments] = useState([]);
+const RegularAppointments = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  vetId,
+}) => {
+  const [appointments, setAppointments] = useState([
+    {
+      treatment: '',
+      subtype: '',
+      frequencyNum: 1,
+      frequencyUnit: 'month',
+      startDate: '',
+      endDate: '',
+    },
+  ]);
 
   if (!open) return null;
 
@@ -31,22 +50,29 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
     ]);
   };
 
-  const generateText = () => {
-    return appointments
+  const generateAppointmentData = () => {
+    return appointments.map((appt) => ({
+      treatment: appt.treatment,
+      subtype: appt.subtype || '',
+      frequency: {
+        number: parseInt(appt.frequencyNum) || 1,
+        unit: appt.frequencyUnit,
+      },
+      startDate: appt.startDate || '',
+      endDate: appt.endDate || '',
+      isContinuous: !appt.endDate,
+    }));
+  };
+
+  const generateDisplayText = () => {
+    return generateAppointmentData()
       .map((appt) => {
-        const {
-          treatment,
-          subtype,
-          frequencyNum,
-          frequencyUnit,
-          startDate,
-          endDate,
-        } = appt;
-        let text = `Indication: ${treatment}`;
-        if (subtype) text += ` (${subtype})`;
-        text += `, every ${frequencyNum} ${frequencyUnit}`;
-        if (startDate) text += `, starting from ${formatDate(startDate)}`;
-        if (endDate) text += `, until ${formatDate(endDate)}`;
+        let text = `Indication: ${appt.treatment}`;
+        if (appt.subtype) text += ` (${appt.subtype})`;
+        text += `, every ${appt.frequency.number} ${appt.frequency.unit}`;
+        if (appt.startDate)
+          text += `, starting from ${formatDate(appt.startDate)}`;
+        if (appt.endDate) text += `, until ${formatDate(appt.endDate)}`;
         else text += `, continuous.`;
         return text;
       })
@@ -58,15 +84,42 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(generateText());
-    // You can add a toast notification here if you want
-    alert('Copied to clipboard!');
+    navigator.clipboard.writeText(generateDisplayText());
+    toast.info('Copied to clipboard!');
+  };
+
+  const handleSubmit = async () => {
+    const regularAppointmentData = generateAppointmentData();
+    const payload = {
+      regularAppointments: regularAppointmentData,
+    };
+
+    try {
+      // const response = await apiPOST(
+      //   `/treatment/update-treatment/${appointmentId}`,
+      //   payload,
+      // );
+
+      const response = await apiPOST(
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        payload,
+      );
+
+      if (response.status === 200) {
+        toast.success('Regular appointments saved successfully');
+        setStep('surgery');
+      } else {
+        toast.error('Failed to save regular appointments');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to save regular appointments');
+    }
   };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-5xl p-6 relative flex flex-col h-[90vh]">
-        {/* Close button at top right */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
@@ -76,7 +129,7 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
 
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold text-gray-800">
-            Regular Appointment Plan
+            Treatment Process (Regular Appointments)
           </h2>
         </div>
 
@@ -199,7 +252,7 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
 
             <button
               onClick={addAppointment}
-              className="mt-4 w-full py-2 bg-secondary text-white rounded-lg hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
+              className="mt-14 w-full py-2 bg-secondary text-white rounded-lg hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -219,9 +272,7 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
 
           <div className="w-1/2 flex flex-col">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-semibold text-gray-800">
-                Appointment Summary
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-800">Summary</h3>
               <button
                 onClick={handleCopyText}
                 className="flex items-center gap-1 text-sm text-gray-500 "
@@ -230,10 +281,10 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
               </button>
             </div>
             <textarea
-              value={generateText()}
+              value={generateDisplayText()}
               readOnly
               className="flex-1 w-full p-4 text-sm border rounded-lg focus:ring-2 focus:ring-blue-200 focus:outline-none resize-none"
-              placeholder="Appointment summary will appear here..."
+              placeholder=""
             />
           </div>
         </div>
@@ -248,7 +299,7 @@ const RegularAppointments = ({ open, onClose, setStep }) => {
             </button>
 
             <button
-              onClick={() => setStep('treatmentPopup')}
+              onClick={handleSubmit}
               className="px-4 py-2 text-sm font-medium text-white bg-secondary rounded-md hover:bg-secondary/80"
             >
               Save and Next

@@ -20,6 +20,7 @@ import DiagnosisFurtherExamination from './DiagnosisProcess/diagnosisFurtherExam
 import { apiGET } from '../../utils/apiHelper';
 import avatar from '../../images/authentication/adminIcon.svg';
 import { useSelector } from 'react-redux';
+import Surgery from './TreatmentProcess/surgery';
 
 const localizer = momentLocalizer(moment);
 
@@ -34,32 +35,171 @@ const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [step, setStep] = useState(0);
-  const [events, setEvents] = useState([]);
-  const [resources, setResources] = useState([]);
+  // const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
   const hospitalId = user?.hospitalId;
+  const [events, setEvents] = useState([
+    {
+      id: 1,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 4, 5, 8, 0),
+      end: new Date(2025, 4, 5, 9),
+      resourceId: 'r1',
+      color: 'blue',
+      status: 'Completed',
+      statusColor: 'green',
+    },
+    {
+      id: 2,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 3, 15, 12, 0),
+      end: new Date(2025, 3, 15, 1, 0),
+      resourceId: 'r1',
+      color: 'blue',
+      status: 'Completed',
+      statusColor: 'green',
+    },
+    {
+      id: 3,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 3, 15, 11, 0),
+      end: new Date(2025, 3, 15, 12, 0),
+      resourceId: 'r1',
+      color: 'blue',
+      status: 'Completed',
+      statusColor: 'green',
+    },
+    {
+      id: 4,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 3, 15, 9, 0),
+      end: new Date(2025, 3, 15, 10, 0),
+      resourceId: 'r1',
+      color: 'blue',
+      status: 'Completed',
+      statusColor: 'green',
+    },
+    {
+      id: 5,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 3, 15, 10, 0),
+      end: new Date(2025, 3, 15, 11, 0),
+      resourceId: 'r1',
+      color: 'blue',
+    },
+    {
+      id: 6,
+      title: 'Dr. Stranger - Grooming',
+      start: new Date(2025, 3, 15, 10, 0),
+      end: new Date(2025, 3, 15, 11, 0),
+      resourceId: 'r1',
+      color: 'blue',
+    },
+    {
+      id: 7,
+      title: 'Dr. Stranger - Consultation',
+      start: new Date(2025, 3, 15, 0, 0), // 0 represents 12:00 AM
+      end: new Date(2025, 3, 15, 1, 0), // 23 represents 11:30 PM
+      resourceId: 'r2',
+      color: 'orange',
+    },
+    {
+      id: 8,
+      title: 'Dr. Stranger - Consultation',
+      start: new Date(2025, 3, 15, 1, 0),
+      end: new Date(2025, 3, 15, 2, 0),
+      resourceId: 'r2',
+      color: 'orange',
+    },
+    {
+      id: 9,
+      title: 'Dr. Stranger - Consultation',
+      start: new Date(2025, 3, 15, 2, 0),
+      end: new Date(2025, 3, 15, 3, 0),
+      resourceId: 'r2',
+      color: 'orange',
+    },
+    {
+      id: 10,
+      title: 'Dr. Stranger - Consultation',
+      start: new Date(2025, 3, 15, 3, 0),
+      end: new Date(2025, 3, 15, 4, 0),
+      resourceId: 'r2',
+      color: 'orange',
+    },
+    {
+      id: 11,
+      title: 'Dr. Stranger - Consultation',
+      start: new Date(2025, 3, 15, 4, 0),
+      end: new Date(2025, 3, 15, 5, 0),
+      resourceId: 'r2',
+      color: 'orange',
+    },
+    {
+      id: 12,
+      title: 'Dr. Stranger - Surgery',
+      start: new Date(2025, 3, 15, 5, 0),
+      end: new Date(2025, 3, 15, 6, 0),
+      resourceId: 'r3',
+      color: 'green',
+    },
+    {
+      id: 13,
+      title: 'Dr. Stranger - Surgery',
+      start: new Date(2025, 3, 15, 6, 0),
+      end: new Date(2025, 3, 15, 7, 0),
+      resourceId: 'r3',
+      color: 'green',
+    },
+    {
+      id: 14,
+      title: 'Dr. Stranger - Surgery',
+      start: new Date(2025, 3, 16, 7, 0),
+      end: new Date(2025, 3, 16, 8, 0),
+      resourceId: 'r3',
+      color: 'green',
+    },
+  ]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const dateToFetch = selectedDate || new Date();
-      const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
-      const response = await apiGET(
-        `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
-      );
-      try {
-        if (response.status === 200) {
-          const formattedData = formatData(response.data.data.data);
-          setEvents(formattedData.events);
-          setResources(formattedData.resources);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    };
+  const resources = [
+    {
+      id: 'r1',
+      title: 'Dr. Stranger',
+      imageUrl: img,
+    },
+    {
+      id: 'r2',
+      title: 'Dr. Strange',
+      imageUrl: img,
+    },
+    {
+      id: 'r3',
+      title: 'Dr. House',
+      imageUrl: img,
+    },
+  ];
 
-    fetchData();
-  }, [selectedDate]);
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const dateToFetch = selectedDate || new Date();
+  //     const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
+  //     const response = await apiGET(
+  //       `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
+  //     );
+  //     try {
+  //       if (response.status === 200) {
+  //         const formattedData = formatData(response.data.data.data);
+  //         setEvents(formattedData.events);
+  //         setResources(formattedData.resources);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching data:', error);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, [selectedDate]);
 
   const formatData = (data) => {
     const events = [];
@@ -99,8 +239,8 @@ const ClinicSchedule = () => {
             end.getMilliseconds(),
           ),
         );
-        // console.log('Start Date:', startDate);
-        // console.log('End Date:', endDate);
+        console.log('Start Date:', startDate);
+        console.log('End Date:', endDate);
 
         events.push({
           id: appointment._id,
@@ -177,7 +317,6 @@ const ClinicSchedule = () => {
       </div>
     );
   };
-  console.log('selected event', selectedEvent);
   return (
     <div className="m-5 relative">
       <div className="flex justify-between absolute items-center">
@@ -361,6 +500,7 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
             />
           )}
           {step === 'regularAppointment' && (
@@ -368,6 +508,15 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
+              appointmentId={selectedEvent?.id}
+            />
+          )}
+          {step === 'surgery' && (
+            <Surgery
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              setStep={setStep}
+              appointmentId={selectedEvent?.id}
             />
           )}
         </div>

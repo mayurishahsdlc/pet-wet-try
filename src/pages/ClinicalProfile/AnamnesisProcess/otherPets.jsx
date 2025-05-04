@@ -28,26 +28,31 @@ const OtherPets = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const otherPets = {
-      otherPets: {
-        treatmentData: anamnesisText,
-        startDate: new Date(),
-        endDate: new Date(),
-      },
+    const otherPetsData = {
+      otherPetsEffected: otherPetsEffected,
+      note: note,
     };
+
+    const payload = {
+      appointmentId,
+      otherPets: otherPetsData,
+    };
+
     try {
       const response = await apiPOST(
         `/treatment/update-treatment/${appointmentId}`,
-        otherPets,
+        payload,
       );
+
       if (response.status === 200) {
-        toast.success('Treatment added successfully');
+        toast.success('Other pets information saved successfully');
         setStep(7);
       } else {
-        toast.error('Failed to added Treatment');
+        toast.error('Failed to save other pets information');
       }
     } catch (error) {
       console.error('Error:', error);
+      toast.error('Failed to save other pets information');
     }
   };
 
