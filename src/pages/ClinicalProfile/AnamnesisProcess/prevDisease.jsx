@@ -109,18 +109,20 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const previousDiseasesData = {
-      diseasesByArea: selectedDiseases,
-    };
-
     const payload = {
-      appointmentId,
-      previousDiseases: previousDiseasesData,
+      // appointmentId,
+      previousDisease: {
+        areas: Object.keys(selectedDiseases).map((area) => ({
+          areaName: area,
+          diseases: selectedDiseases[area],
+        })),
+        // summary: anamnesisText,
+      },
     };
 
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,
       );
 

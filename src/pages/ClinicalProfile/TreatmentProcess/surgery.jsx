@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
 
@@ -8,6 +8,8 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     surgery: false,
     protocol: false,
   });
+
+  const [editableTreatmentText, setEditableTreatmentText] = useState('');
 
   const [subOptions, setSubOptions] = useState({
     informedExams: false,
@@ -89,7 +91,11 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     '302',
     '301',
   ];
-
+  useEffect(() => {
+    setEditableTreatmentText(
+      formatTreatmentForDisplay(generateTreatmentText()),
+    );
+  }, [sections, subOptions, selectedTeeth, protocolRows]);
   const handleSectionChange = (section) => {
     setSections((prev) => ({
       ...prev,
@@ -139,61 +145,6 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     ]);
   };
 
-  // const generateTreatmentText = () => {
-  //   const treatment = [];
-
-  //   if (sections.preConsultation) {
-  //     treatment.push('Surgery Pre-consultation:');
-  //     if (subOptions.informedExams)
-  //       treatment.push('  • Informed about further examinations');
-  //     if (subOptions.informedRisks)
-  //       treatment.push('  • Informed about risks during and after anaesthesia');
-  //     if (subOptions.informedPricing)
-  //       treatment.push('  • Informed about pricing');
-  //     if (subOptions.informedSober) treatment.push('  • Informed to be sober');
-  //     if (subOptions.petAggressive) treatment.push('  • Pet is aggressive');
-  //   }
-
-  //   if (sections.surgery) {
-  //     treatment.push('Surgery:');
-  //     if (subOptions.softTissue) treatment.push('  • Soft tissue surgery');
-  //     if (subOptions.orthopaedic) treatment.push('  • Orthopaedic surgery');
-  //     if (subOptions.tumorSurgery) treatment.push('  • Tumor surgery');
-  //     if (subOptions.dentalSurgery)
-  //       treatment.push('  • Dental surgery/cleaning');
-  //     if (subOptions.dentalXRay) treatment.push('  • Dental X-Ray necessary');
-  //   }
-
-  //   if (subOptions.missingTeeth && selectedTeeth.missingTeeth.length > 0) {
-  //     treatment.push('Missing Teeth / Abnormalities:');
-  //     treatment.push(`  • Teeth: ${selectedTeeth.missingTeeth.join(', ')}`);
-  //   }
-
-  //   if (subOptions.teethExtracted && selectedTeeth.teethExtracted.length > 0) {
-  //     treatment.push('Teeth Extracted Today:');
-  //     treatment.push(`  • Teeth: ${selectedTeeth.teethExtracted.join(', ')}`);
-  //   }
-
-  //   if (sections.protocol) {
-  //     treatment.push('Surgery Protocol:');
-  //     protocolRows.forEach((row) => {
-  //       treatment.push(
-  //         `  • Time: ${row.time || ''}, ECG/Pulse: ${
-  //           row.ecgPulse || ''
-  //         } bpm, Respiratory Rate: ${
-  //           row.respiratoryRate || ''
-  //         } rpm, Oxygen Saturation: ${
-  //           row.oxygenSaturation || ''
-  //         }%, Capnography: ${row.capnography || ''}%, Temperature: ${
-  //           row.temperature || ''
-  //         }°C, Anaesthesia level: ${row.anaesthesia || ''}%`,
-  //       );
-  //     });
-  //   }
-
-  //   return treatment.join('\n');
-  // };
-
   const renderToothSelection = (type, title) => {
     return (
       <div className="mt-4 bg-gray-50 p-4 rounded-lg">
@@ -209,7 +160,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
                     onClick={() => handleToothSelection(tooth, type)}
                     className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
                       selectedTeeth[type].includes(tooth)
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
                     }`}
                   >
@@ -219,7 +170,6 @@ const Surgery = ({ appointmentId, close, setStep }) => {
               </div>
             </div>
 
-            {/* Left Side */}
             <div>
               <div className="grid grid-cols-5 gap-1 mb-2">
                 {upperLeftTeeth.map((tooth) => (
@@ -240,10 +190,8 @@ const Surgery = ({ appointmentId, close, setStep }) => {
           </div>
         </div>
 
-        {/* Lower Jaw */}
         <div className="mt-6">
           <div className="flex justify-center">
-            {/* Right Side */}
             <div className="mr-4">
               <div className="grid grid-cols-5 gap-1 mb-2">
                 {lowerRightTeeth.map((tooth) => (
@@ -262,7 +210,6 @@ const Surgery = ({ appointmentId, close, setStep }) => {
               </div>
             </div>
 
-            {/* Left Side */}
             <div>
               <div className="grid grid-cols-5 gap-1 mb-2">
                 {lowerLeftTeeth.map((tooth) => (
@@ -282,7 +229,6 @@ const Surgery = ({ appointmentId, close, setStep }) => {
             </div>
           </div>
 
-          {/* Lower Jaw Heading */}
           <div className="flex justify-center mt-2">
             <h4 className="font-medium">Lower Jaw</h4>
           </div>
@@ -291,6 +237,49 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     );
   };
 
+  const dentalSurgeryTemplate = `
+  • Dental Surgery/ Cleaning:
+    Preoperative Preparation:
+    • Clinical Examination: 
+      - Stable general condition
+      - Critical general condition 
+      - No abnormalities
+      - Difficult to breathe
+    • Sedation:
+      - Diazepam IV
+      - Induction of anesthesia with propofol IV
+      - Maintenance by inhalation anesthesia with isoflurane
+    • Monitoring:
+      - ECG
+      - Pulse oximeter
+      - Capnography
+      - Body temperature recording
+    • Personnel:
+      - Surgeon/s: (...)
+      - Assistants: (...)
+      - Anesthesia protocol assistant: (...)
+    Surgical Procedure:
+    • Tooth restoration 
+    • Tooth cleaning
+    • Removal of (...) teeth
+    • Comment on tooth (...)
+    • Comment on gum (...)
+    • Gums were sutured with (...)
+    
+    Postoperative Phase:
+    • Monitoring until full awakening
+    • Partly in the recovery box
+    • Discharge in an ambulatory and stable condition
+    
+    Post-operative Care:
+    • Offer soft food if possible for the first 3 days
+    • Please do not remove collar for the next 3/5/7/10 days
+    • Come to the practice for a check-up in 3/5/7/10 days
+    • A check-up is not necessary
+    
+    Dental X-ray:
+    • Dental X-ray is necessary and was proposed/done
+  `;
   const generateTreatmentText = () => {
     const treatment = {};
 
@@ -305,7 +294,9 @@ const Surgery = ({ appointmentId, close, setStep }) => {
           '• Informed about risks during and after anaesthesia',
         );
       if (subOptions.informedPricing)
-        treatment['Surgery Pre-consultation'].push('• Informed about pricing');
+        treatment['Surgery Pre-consultation'].push(
+          '• Informed about pricing :(Enter price)',
+        );
       if (subOptions.informedSober)
         treatment['Surgery Pre-consultation'].push('• Informed to be sober');
       if (subOptions.petAggressive)
@@ -320,7 +311,8 @@ const Surgery = ({ appointmentId, close, setStep }) => {
         treatment['Surgery'].push('• Orthopaedic surgery');
       if (subOptions.tumorSurgery) treatment['Surgery'].push('• Tumor surgery');
       if (subOptions.dentalSurgery)
-        treatment['Surgery'].push('• Dental surgery/cleaning');
+        // treatment['Surgery'].push('• Dental surgery/cleaning');
+        treatment['Dental Surgery Details'] = [dentalSurgeryTemplate];
       if (subOptions.dentalXRay)
         treatment['Surgery'].push('• Dental X-Ray necessary');
     }
@@ -335,6 +327,9 @@ const Surgery = ({ appointmentId, close, setStep }) => {
       treatment['Teeth Extracted Today'] = [
         `• Teeth: ${selectedTeeth.teethExtracted.join(', ')}`,
       ];
+    }
+    if (subOptions.dentalSurgery) {
+      treatment['Dental Surgery Details'] = [dentalSurgeryTemplate];
     }
 
     if (sections.protocol) {
@@ -369,7 +364,48 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     const treatmentData = generateTreatmentText();
 
     const payload = {
-      surgery: treatmentData,
+      surgery: {
+        preConsultation: sections.preConsultation
+          ? {
+              informedExams: subOptions.informedExams,
+              informedRisks: subOptions.informedRisks,
+              informedPricing: subOptions.informedPricing,
+              informedSober: subOptions.informedSober,
+              petAggressive: subOptions.petAggressive,
+            }
+          : null,
+
+        surgeryDetails: sections.surgery
+          ? {
+              softTissue: subOptions.softTissue,
+              orthopaedic: subOptions.orthopaedic,
+              tumorSurgery: subOptions.tumorSurgery,
+              dentalSurgery: subOptions.dentalSurgery,
+              dentalXRay: subOptions.dentalXRay,
+              missingTeeth: subOptions.missingTeeth
+                ? selectedTeeth.missingTeeth
+                : [],
+              teethExtracted: subOptions.teethExtracted
+                ? selectedTeeth.teethExtracted
+                : [],
+            }
+          : null,
+
+        protocol: sections.protocol
+          ? {
+              records: protocolRows.filter(
+                (row) =>
+                  row.time ||
+                  row.ecgPulse ||
+                  row.respiratoryRate ||
+                  row.oxygenSaturation ||
+                  row.capnography ||
+                  row.temperature ||
+                  row.anaesthesia,
+              ),
+            }
+          : null,
+      },
     };
 
     try {
@@ -380,7 +416,6 @@ const Surgery = ({ appointmentId, close, setStep }) => {
 
       if (response.status === 200) {
         toast.success('Surgery details saved successfully');
-        // close();
         setStep('treatmentPopup');
       } else {
         toast.error('Failed to save surgery details');
@@ -400,14 +435,13 @@ const Surgery = ({ appointmentId, close, setStep }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
       <div className="bg-white rounded-lg p-8 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <header className="text-center mb-6">
+          <h1 className="text-2xl font-semibold">
+            Treatment Process (Surgery)
+          </h1>
+        </header>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div>
-            <header className="text-center mb-6">
-              <h1 className="text-2xl font-semibold">
-                Treatment Process (Surgery)
-              </h1>
-            </header>
-
             <div className="space-y-4 mb-6">
               <label className="flex items-center space-x-2">
                 <input
@@ -456,7 +490,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
                   },
                   {
                     id: 'informedPricing',
-                    label: 'Informed about pricing',
+                    label: 'Informed about pricing ',
                   },
                   {
                     id: 'informedSober',
@@ -632,11 +666,11 @@ const Surgery = ({ appointmentId, close, setStep }) => {
           </div>
 
           <div className="border-l pl-8">
-            <h2 className="text-xl font-semibold mb-4">Treatment Text</h2>
+            <h3 className="text-lg font-semibold text-gray-800">Summary</h3>
             <div className="bg-gray-50 p-4 rounded-lg">
               <textarea
-                value={formatTreatmentForDisplay(generateTreatmentText())}
-                readOnly
+                value={editableTreatmentText}
+                onChange={(e) => setEditableTreatmentText(e.target.value)}
                 className="w-full h-[70vh] p-3 text-sm border rounded bg-white font-mono"
               />
             </div>

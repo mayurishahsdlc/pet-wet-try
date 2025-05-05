@@ -99,37 +99,31 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const feedingData = {
-      DryFood: {
-        fed: formData['Dry Food'].checked,
-        details: formData['Dry Food'].details,
-      },
-      WetFood: {
-        fed: formData['Wet Food'].checked,
-        details: formData['Wet Food'].details,
-      },
-      BARF: {
-        fed: formData['BARF'].checked,
-        details: formData['BARF'].details,
-      },
-      TreatsSnacks: {
-        fed: formData['Treats/Snacks'].checked,
-        details: formData['Treats/Snacks'].details,
-      },
-      IndividualFood: {
-        fed: formData['Individual Food'].checked,
-        details: formData['Individual Food'].details,
-      },
-    };
-
     const payload = {
-      appointmentId,
-      feeding: feedingData,
+      // appointmentId,
+      feeding: {
+        // Single object (not an array)
+
+        dryFood: formData['Dry Food'].checked,
+        with: formData['Dry Food'].details,
+
+        wetFood: formData['Wet Food'].checked,
+        with: formData['Wet Food'].details,
+
+        barf: formData['BARF'].checked,
+        with: formData['BARF'].details,
+
+        treatsSnacks: formData['Treats/Snacks'].checked,
+        with: formData['Treats/Snacks'].details,
+
+        individualFood: formData['Individual Food'].checked,
+        with: formData['Individual Food'].details,
+      },
     };
 
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,
       );
 

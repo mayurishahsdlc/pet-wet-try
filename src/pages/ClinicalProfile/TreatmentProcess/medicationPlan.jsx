@@ -122,33 +122,27 @@ const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
   );
 
   const handleSubmit = async () => {
-    const generateMedicationData = () => {
-      return medications
-        .filter((med) => med.name)
-        .map((med) => ({
-          indication: med.indication || '',
-          medicineName: med.name,
-          dosage: med.dosage || '',
-          form: med.form || '',
-          timesPerDay: med.times || '',
-          frequency: med.frequency || '',
-          startDate: med.start || '',
-          endDate: med.end || '',
-          beforeFeeding: med.beforeFeeding || '',
-          afterFeeding: med.afterFeeding || '',
-          amount: med.amount || '',
-        }));
-    };
     const payload = {
-      medicationPlan: generateMedicationData(),
+      medicationPlan: {
+        medications: medications
+          .filter((med) => med.name)
+          .map((med) => ({
+            indication: med.indication || '',
+            name: med.name,
+            dosage: med.dosage || '',
+            form: med.form || '',
+            timesPerDay: med.times || '',
+            frequency: med.frequency || '',
+            startDate: med.start || '',
+            endDate: med.end || '',
+            beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
+            afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
+            amount: med.amount || '',
+          })),
+      },
     };
 
     try {
-      // const response = await apiPOST(
-      //   `/treatment/update-treatment/${appointmentId}`,
-      //   payload,
-      // );
-
       const response = await apiPOST(
         '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaTimes, FaCopy } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
@@ -8,15 +8,7 @@ const subtypeOptions = ['RCP', 'Subtype A', 'Subtype B'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
 const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const RegularAppointments = ({
-  open,
-  onClose,
-  setStep,
-  appointmentId,
-  petId,
-  ownerId,
-  vetId,
-}) => {
+const RegularAppointments = ({ open, onClose, setStep, appointmentId }) => {
   const [appointments, setAppointments] = useState([
     {
       treatment: '',
@@ -27,8 +19,13 @@ const RegularAppointments = ({
       endDate: '',
     },
   ]);
+  const [editableTreatmentText, setEditableTreatmentText] = useState('');
 
   if (!open) return null;
+
+  useEffect(() => {
+    setEditableText(generateDisplayText());
+  }, [appointments]);
 
   const handleChange = (index, field, value) => {
     const updated = [...appointments];
@@ -85,21 +82,27 @@ const RegularAppointments = ({
 
   const handleCopyText = () => {
     navigator.clipboard.writeText(generateDisplayText());
-    toast.info('Copied to clipboard!');
+    // toast.info('Copied to clipboard!');
   };
 
   const handleSubmit = async () => {
-    const regularAppointmentData = generateAppointmentData();
     const payload = {
-      regularAppointments: regularAppointmentData,
+      regularAppointments: {
+        appointments: appointments.map((appt) => ({
+          treatmentType: appt.treatment,
+          subtype: appt.subtype || null,
+          frequency: {
+            value: parseInt(appt.frequencyNum) || 1,
+            unit: appt.frequencyUnit,
+          },
+          startDate: appt.startDate || null,
+          endDate: appt.endDate || null,
+          isContinuous: !appt.endDate,
+        })),
+      },
     };
 
     try {
-      // const response = await apiPOST(
-      //   `/treatment/update-treatment/${appointmentId}`,
-      //   payload,
-      // );
-
       const response = await apiPOST(
         '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,

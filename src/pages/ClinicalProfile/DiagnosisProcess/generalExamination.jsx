@@ -9,8 +9,8 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     respiration: '',
     capillary: '',
   });
-  console.log(appointmentId );
-  
+  console.log(appointmentId);
+
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -36,27 +36,53 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const generateDiagnosisText = () => (
     <div className="space-y-2 text-sm">
       <div>
-        <p className='mb-2'>Textfield Prophylaxis Inputs:</p>
-        {checked.deworming && <p className='mb-2'>Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.</p>}
-        {checked.ektoparasites && <p className='mb-2'>Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.</p>}
-        {checked.nails && <p className='mb-2'>Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.</p>}
-        {checked.analGlands && <p className='mb-2'>Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.</p>}
+        <p className="mb-2">Textfield Prophylaxis Inputs:</p>
+        {checked.deworming && (
+          <p className="mb-2">
+            Deworming: therapeutic treatment necessary, because last treatment
+            too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.
+          </p>
+        )}
+        {checked.ektoparasites && (
+          <p className="mb-2">
+            Ektoparasites: therapeutic treatment necessary, because last
+            treatment too long ago/ parasites visible/ scratching.
+          </p>
+        )}
+        {checked.nails && (
+          <p className="mb-2">
+            Nail clipping: therapeutic treatment necessary, because last
+            treatment too long ago/ damaged nails.
+          </p>
+        )}
+        {checked.analGlands && (
+          <p className="mb-2">
+            Anal Glands: therapeutic treatment necessary, because last treatment
+            too long ago/ inflammation/ scrubbing.
+          </p>
+        )}
       </div>
 
       <div>
         <p>Textfield Vital Parameters:</p>
         <p>
-          {inputs.temperature && `Body temperature is “${inputs.temperature}” °C. `}
+          {inputs.temperature &&
+            `Body temperature is “${inputs.temperature}” °C. `}
           {inputs.pulse && `Pulse is “${inputs.pulse}” bpm. `}
-          {inputs.respiration && `Respiratory Rate is “${inputs.respiration}” bpm. `}
-          {inputs.capillary && `Capillary filling time is “${inputs.capillary}” sec. `}
-          The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.
+          {inputs.respiration &&
+            `Respiratory Rate is “${inputs.respiration}” bpm. `}
+          {inputs.capillary &&
+            `Capillary filling time is “${inputs.capillary}” sec. `}
+          The mucous membranes are pink /pale /white /cyanotic /icteric. The
+          lymph nodes are inconspicuous.
         </p>
       </div>
 
       {showAbnormalities && (
         <div className="items-start space-x-2">
-          <p className="mt-4 whitespace-nowrap mb-2">Textfield Abnormalities:</p>
+          <p className="mt-4 whitespace-nowrap mb-2">
+            Textfield Abnormalities:
+          </p>
           <textarea
             value={abnormalities}
             onChange={(e) => setAbnormalities(e.target.value)}
@@ -72,16 +98,30 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const generateDiagnosisTextString = () => {
     let text = '';
 
-    if (checked.deworming) text += 'Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.\n';
-    if (checked.ektoparasites) text += 'Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.\n';
-    if (checked.nails) text += 'Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.\n';
-    if (checked.analGlands) text += 'Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.\n';
+    if (checked.deworming)
+      text +=
+        'Deworming: therapeutic treatment necessary, because last treatment too long ago/ diarrhea /hiccups/ scratching/ worm eggs visible.\n';
+    if (checked.ektoparasites)
+      text +=
+        'Ektoparasites: therapeutic treatment necessary, because last treatment too long ago/ parasites visible/ scratching.\n';
+    if (checked.nails)
+      text +=
+        'Nail clipping: therapeutic treatment necessary, because last treatment too long ago/ damaged nails.\n';
+    if (checked.analGlands)
+      text +=
+        'Anal Glands: therapeutic treatment necessary, because last treatment too long ago/ inflammation/ scrubbing.\n';
 
     text += '\n';
-    text += inputs.temperature ? `Body temperature is “${inputs.temperature}” °C. ` : '';
+    text += inputs.temperature
+      ? `Body temperature is “${inputs.temperature}” °C. `
+      : '';
     text += inputs.pulse ? `Pulse is “${inputs.pulse}” bpm. ` : '';
-    text += inputs.respiration ? `Respiratory Rate is “${inputs.respiration}” bpm. ` : '';
-    text += inputs.capillary ? `Capillary filling time is “${inputs.capillary}” sec. ` : '';
+    text += inputs.respiration
+      ? `Respiratory Rate is “${inputs.respiration}” bpm. `
+      : '';
+    text += inputs.capillary
+      ? `Capillary filling time is “${inputs.capillary}” sec. `
+      : '';
     text += '';
 
     if (showAbnormalities) {
@@ -92,7 +132,9 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
+    console.log(appointmentId, 'appointmentId');
     const payload = {
+      // appointmentId: appointmentId,
       generalExamination: {
         prophylaxisInputs: { ...checked },
         vitalParameters: { ...inputs },
@@ -100,10 +142,11 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
         diagnosisText: generateDiagnosisTextString(),
       },
     };
+
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId?.id}`,  
-        payload
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        payload,
       );
       if (response.status === 200) {
         toast.success('Treatment updated successfully');
@@ -116,12 +159,14 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
       toast.error('Error occurred while updating treatment');
     }
   };
-  
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-[90%] shadow-lg relative overflow-y-auto h-[90vh]">
-        <h2 className="text-center text-xl font-bold mb-4"> Diagnosis Process (General Examination)</h2>
+        <h2 className="text-center text-xl font-bold mb-4">
+          {' '}
+          Diagnosis Process (General Examination)
+        </h2>
         <div className="grid grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="flex flex-wrap justify-between gap-4">
@@ -134,7 +179,10 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
                   { key: 'nails', label: 'Nails (opt.)' },
                   { key: 'analGlands', label: 'Anal Glands (opt.)' },
                 ].map((item) => (
-                  <label key={item.key} className="flex items-center space-x-2 text-xs">
+                  <label
+                    key={item.key}
+                    className="flex items-center space-x-2 text-xs"
+                  >
                     <input
                       type="checkbox"
                       checked={checked[item.key]}
@@ -154,9 +202,16 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
                 { key: 'temperature', label: 'Body Temperature', unit: '°C' },
                 { key: 'pulse', label: 'Pulse', unit: 'bpm' },
                 { key: 'respiration', label: 'Respiratory Rate', unit: 'bpm' },
-                { key: 'capillary', label: 'Capillary Filling Time', unit: 'sec' },
+                {
+                  key: 'capillary',
+                  label: 'Capillary Filling Time',
+                  unit: 'sec',
+                },
               ].map((item) => (
-                <div key={item.key} className="mb-1 flex items-center space-x-2">
+                <div
+                  key={item.key}
+                  className="mb-1 flex items-center space-x-2"
+                >
                   <label className="block text-xs w-40">{item.label}</label>
                   <input
                     type="text"

@@ -28,19 +28,17 @@ const OtherPets = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const otherPetsData = {
-      otherPetsEffected: otherPetsEffected,
-      note: note,
-    };
-
     const payload = {
-      appointmentId,
-      otherPets: otherPetsData,
+      otherPets: {
+        effected: otherPetsEffected === 'yes',
+        note: note,
+        // summary: anamnesisText,
+      },
     };
 
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,
       );
 
@@ -55,7 +53,6 @@ const OtherPets = ({ open, onClose, setStep, appointmentId }) => {
       toast.error('Failed to save other pets information');
     }
   };
-
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-[90%] max-w-4xl shadow-lg relative">

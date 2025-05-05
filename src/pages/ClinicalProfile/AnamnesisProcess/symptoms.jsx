@@ -119,27 +119,28 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    const symptomsData = {
-      symptomsByArea: selectedSymptoms,
-      frequency: {
-        value: frequency.value,
-        unit: frequency.unit,
-      },
-      firstNoticed: {
-        years: firstNoticed.years,
-        months: firstNoticed.months,
-        days: firstNoticed.days,
-      },
-    };
-
     const payload = {
-      // appointmentId,
-      symptoms: symptomsData,
+      Symptoms: {
+        areas: Object.keys(selectedSymptoms).map((area) => ({
+          areaName: area,
+          symptoms: selectedSymptoms[area],
+        })),
+        frequency: {
+          value: frequency.value,
+          unit: frequency.unit,
+        },
+        firstNoticed: {
+          years: firstNoticed.years,
+          months: firstNoticed.months,
+          days: firstNoticed.days,
+        },
+        // summary: editableText,
+      },
     };
 
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
         payload,
       );
 
@@ -154,7 +155,6 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
       toast.error('Failed to save symptoms information');
     }
   };
-
   React.useEffect(() => {
     updateEditableText();
   }, [selectedSymptoms, frequency, firstNoticed]);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FaCopy } from 'react-icons/fa';
-import axios from 'axios';  
+import axios from 'axios';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
 
@@ -33,9 +33,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   const updateEditorText = (formData) => {
     const text = [
       formData.suspectedDiagnosis &&
-      `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
+        `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
       formData.differentialDiagnosis &&
-      `Differential Diagnosis: ${formData.differentialDiagnosis}`,
+        `Differential Diagnosis: ${formData.differentialDiagnosis}`,
       formData.finalDiagnosis && `Final Diagnosis: ${formData.finalDiagnosis}`,
     ]
       .filter(Boolean)
@@ -50,10 +50,10 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   if (!open) return null;
 
   const handleSubmit = async () => {
-    setIsLoading(true);  
+    setIsLoading(true);
 
     const payload = {
-      appointmentId: appointmentId,
+      // appointmentId: appointmentId,
       generalExamination: {
         prophylaxisInputs: { ...checked },
         vitalParameters: { ...inputs },
@@ -75,8 +75,8 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload
+        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        payload,
       );
       if (response.status === 200) {
         toast.success('Treatment updated successfully');
@@ -87,7 +87,7 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
     } catch (error) {
       toast.error('Error occurred while updating treatment');
     } finally {
-      setIsLoading(false);  
+      setIsLoading(false);
     }
   };
 
@@ -100,45 +100,52 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
         >
           &times;
         </button>
-    
+
         {/* Left Side - Diagnosis Inputs */}
         <div className="p-4 md:w-full border-r flex flex-col">
           <h2 className="text-lg font-semibold mb-8 text-center">
             Final/Suspected Diagnosis
           </h2>
 
-          {[{ label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
+          {[
+            { label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
             { label: 'Differential Diagnosis', name: 'differentialDiagnosis' },
-            { label: 'Final Diagnosis', name: 'finalDiagnosis' }]
-            .map((field) => (
-              <div key={field.name} className="mb-6 flex justify-center">
-                <label className="block text-sm font-medium mr-2 w-40">
-                  {field.label}:
-                </label>
-                <input
-                  type="text"
-                  name={field.name}
-                  value={form[field.name]}
-                  onChange={handleChange}
-                  className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                  placeholder={`Enter ${field.label.toLowerCase()}`}
-                />
-              </div>
-            ))}
+            { label: 'Final Diagnosis', name: 'finalDiagnosis' },
+          ].map((field) => (
+            <div key={field.name} className="mb-6 flex justify-center">
+              <label className="block text-sm font-medium mr-2 w-40">
+                {field.label}:
+              </label>
+              <input
+                type="text"
+                name={field.name}
+                value={form[field.name]}
+                onChange={handleChange}
+                className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                placeholder={`Enter ${field.label.toLowerCase()}`}
+              />
+            </div>
+          ))}
         </div>
 
         {/* Right Side - Diagnosis Summary */}
         <div className="p-4 md:w-1/2 flex flex-col border-l border-gray-300 rounded-tr-xl rounded-br-xl">
-          <h3 className="text-lg font-semibold text-center mb-4">Diagnosis Text</h3>
+          <h3 className="text-lg font-semibold text-center mb-4">
+            Diagnosis Text
+          </h3>
 
           <div className="bg-gray-100 rounded-lg p-4 relative shadow-sm mb-6 break-words">
             <div className="text-sm mb-2">
               <p>The Suspected Diagnosis:</p>
-              <p className="break-words ml-2">{form.suspectedDiagnosis || '...'}</p>
+              <p className="break-words ml-2">
+                {form.suspectedDiagnosis || '...'}
+              </p>
             </div>
             <div className="text-sm mb-2">
               <p>The Differential Diagnosis:</p>
-              <p className="break-words ml-2">{form.differentialDiagnosis || '...'}</p>
+              <p className="break-words ml-2">
+                {form.differentialDiagnosis || '...'}
+              </p>
             </div>
             <div className="text-sm">
               <p>The Final Diagnosis is:</p>
@@ -158,7 +165,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-2 text-center">Free Text Field</h4>
+            <h4 className="text-lg font-semibold mb-2 text-center">
+              Free Text Field
+            </h4>
             <textarea
               placeholder="Additional vet notes or further diagnostic tests..."
               className="w-full h-32 border rounded-md p-3 text-sm resize-none break-words focus:outline-none focus:ring-2 focus:ring-cyan-200"
@@ -182,7 +191,6 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

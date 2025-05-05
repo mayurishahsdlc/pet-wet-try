@@ -167,52 +167,84 @@ const AnamnesisTab = ({
   };
 
   const handleSubmit = async () => {
-    const prophylaxisData = {
-      Vaccination: {
-        performed: formData.Vaccination.check,
-        product: formData.Vaccination.product,
-        nextDate: formData.Vaccination.date
-          ? formData.Vaccination.date.toISOString()
-          : null,
-      },
-      NailClipping: {
-        performed: formData['Nail Clipping'].check,
-        product: formData['Nail Clipping'].product,
-      },
-      AnalGlands: {
-        performed: formData['Anal Glands'].check,
-        product: formData['Anal Glands'].product,
-      },
-      Deworming: {
-        performed: formData.Deworming.check,
-        type: formData.Deworming.type,
-        product: formData.Deworming.product,
-        monthsAgo: formData.Deworming.months,
-      },
-      Ectoparasites: {
-        performed: formData.Ectoparasites.check,
-        type: formData.Ectoparasites.type,
-        product: formData.Ectoparasites.product,
-        monthsAgo: formData.Ectoparasites.months,
-      },
-      OutdoorCat: formData['Outdoor Cat'].check,
-      notes: editorText,
-    };
-
     const payload = {
       appointmentId,
       petId,
       ownerId,
       vetId,
-      prophylaxis: prophylaxisData,
+      Prophylaxis: {
+        vaccination: {
+          performed: formData.Vaccination.check,
+          // product: formData.Vaccination.product,
+          nextDate: formData.Vaccination.date
+            ? formData.Vaccination.date.toISOString()
+            : null,
+        },
+        nailClipping: {
+          // performed: formData['Nail Clipping'].check,
+          product: formData['Nail Clipping'].product,
+        },
+        analGlands: {
+          // performed: formData['Anal Glands'].check,
+          product: formData['Anal Glands'].product,
+        },
+        deworming: {
+          performed: formData.Deworming.check,
+          type: formData.Deworming.type,
+          // product: formData.Deworming.product,
+          monthsAgo: formData.Deworming.months,
+        },
+        ectoparasites: {
+          performed: formData.Ectoparasites.check,
+          type: formData.Ectoparasites.type,
+          // product: formData.Ectoparasites.product,
+          monthsAgo: formData.Ectoparasites.months,
+        },
+        outdoorCat: formData['Outdoor Cat'].check,
+        // notes: editorText,
+      },
+    };
+
+    const updatePayload = {
+      Prophylaxis: {
+        vaccination: {
+          performed: formData.Vaccination.check,
+          product: formData.Vaccination.product,
+          nextDate: formData.Vaccination.date
+            ? formData.Vaccination.date.toISOString()
+            : null,
+        },
+        nailClipping: {
+          performed: formData['Nail Clipping'].check,
+          product: formData['Nail Clipping'].product,
+        },
+        analGlands: {
+          performed: formData['Anal Glands'].check,
+          product: formData['Anal Glands'].product,
+        },
+        deworming: {
+          performed: formData.Deworming.check,
+          type: formData.Deworming.type,
+          product: formData.Deworming.product,
+          monthsAgo: formData.Deworming.months,
+        },
+        ectoparasites: {
+          performed: formData.Ectoparasites.check,
+          type: formData.Ectoparasites.type,
+          product: formData.Ectoparasites.product,
+          monthsAgo: formData.Ectoparasites.months,
+        },
+        outdoorCat: formData['Outdoor Cat'].check,
+        notes: editorText,
+      },
     };
 
     try {
       let response;
       if (appointmentId) {
         response = await apiPOST(
-          `/treatment/update-treatment/${appointmentId}`,
-          payload,
+          '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+          updatePayload,
         );
         if (response.status === 200) {
           toast.success('Treatment updated successfully');

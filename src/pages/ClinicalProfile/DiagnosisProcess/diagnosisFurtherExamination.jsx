@@ -67,7 +67,7 @@ const DiagnosisFurtherExamination = ({
   const handleSubmit = async () => {
     setIsLoading(true);
     const payload = {
-      appointmentId: appointmentId,
+      // appointmentId: appointmentId,
       diagnosisFurtherExamination: {
         imagingDiagnostics: selectedItems["Imaging diagnostics"] || [],
         laboratory: selectedItems["Laboratory"] || [],
@@ -90,7 +90,8 @@ const DiagnosisFurtherExamination = ({
   
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
+        // `/treatment/update-treatment/${appointmentId}`,
+        "/treatment/update-treatment/67ea7c332f8dcda6b419b0d0",
         payload
       );
       if (response.status === 200) {
