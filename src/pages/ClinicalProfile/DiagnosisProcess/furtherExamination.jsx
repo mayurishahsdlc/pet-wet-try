@@ -150,9 +150,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
               <button
                 onClick={() => navigator.clipboard.writeText(editorText)}
                 title="Copy text"
-                className="text-gray-600 hover:text-black"
+                className="text-gray-500 hover:text-black"
               >
-                <FaCopy size={16} />
+                <FaCopy />
               </button>
             </div>
           </div>

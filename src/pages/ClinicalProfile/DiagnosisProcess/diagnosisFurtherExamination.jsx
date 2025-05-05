@@ -113,7 +113,7 @@ const DiagnosisFurtherExamination = ({
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col p-4">
-        <h2 className="text-2xl font-bold text-center mb-4">Diagnosis Process (Further Examination)</h2>
+        <h2 className="text-center text-xl font-bold mb-4">Diagnosis Process (Further Examination)</h2>
         <div className="flex flex-1 gap-6 overflow-y-auto">
           {/* LEFT PANEL */}
           <div className="flex flex-col w-2/3 space-y-4">

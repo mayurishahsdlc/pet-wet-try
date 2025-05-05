@@ -24,18 +24,12 @@ import Surgery from './TreatmentProcess/surgery';
 
 const localizer = momentLocalizer(moment);
 
-const handleSelectEvent = (event) => {
-  setSelectedEvent(event);
-  setStep('generalExamination');
-  setOpenPopup(true);           // Open the popup/modal
-};
-
-
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  console.log(selectedEvent, "selectedEvent")
   const [step, setStep] = useState(0);
-  // const [resources, setResources] = useState([]);
+  const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
   const hospitalId = user?.hospitalId;
@@ -162,44 +156,28 @@ const ClinicSchedule = () => {
     },
   ]);
 
-  const resources = [
-    {
-      id: 'r1',
-      title: 'Dr. Stranger',
-      imageUrl: img,
-    },
-    {
-      id: 'r2',
-      title: 'Dr. Strange',
-      imageUrl: img,
-    },
-    {
-      id: 'r3',
-      title: 'Dr. House',
-      imageUrl: img,
-    },
-  ];
 
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     const dateToFetch = selectedDate || new Date();
-  //     const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
-  //     const response = await apiGET(
-  //       `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
-  //     );
-  //     try {
-  //       if (response.status === 200) {
-  //         const formattedData = formatData(response.data.data.data);
-  //         setEvents(formattedData.events);
-  //         setResources(formattedData.resources);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching data:', error);
-  //     }
-  //   };
 
-  //   fetchData();
-  // }, [selectedDate]);
+  useEffect(() => {
+    const fetchData = async () => {
+      const dateToFetch = selectedDate || new Date();
+      const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
+      const response = await apiGET(
+        `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
+      );
+      try {
+        if (response.status === 200) {
+          const formattedData = formatData(response.data.data.data);
+          setEvents(formattedData.events);
+          setResources(formattedData.resources);
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, [selectedDate]);
 
   const formatData = (data) => {
     const events = [];
@@ -273,7 +251,6 @@ const ClinicSchedule = () => {
     }
   };
 
-  // console.log('Formatted Data resource:', events);
   const handleEventClick = (event) => {
     setSelectedEvent(event);
     setOpenPopup(true);
@@ -471,7 +448,7 @@ const ClinicSchedule = () => {
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
-              appointmentId={selectedEvent?.id}
+              appointmentId={selectedEvent}
             />
           )}
 

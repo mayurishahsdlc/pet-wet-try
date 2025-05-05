@@ -9,7 +9,8 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     respiration: '',
     capillary: '',
   });
-
+  console.log(appointmentId );
+  
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,7 +82,7 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     text += inputs.pulse ? `Pulse is “${inputs.pulse}” bpm. ` : '';
     text += inputs.respiration ? `Respiratory Rate is “${inputs.respiration}” bpm. ` : '';
     text += inputs.capillary ? `Capillary filling time is “${inputs.capillary}” sec. ` : '';
-    text += 'The mucous membranes are pink /pale /white /cyanotic /icteric. The lymph nodes are inconspicuous.\n';
+    text += '';
 
     if (showAbnormalities) {
       text += `Abnormalities: ${abnormalities || 'No abnormalities noted.'}`;
@@ -91,9 +92,7 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   };
 
   const handleSubmit = async () => {
-    console.log(appointmentId, "appointmentId")
     const payload = {
-      appointmentId: appointmentId,  
       generalExamination: {
         prophylaxisInputs: { ...checked },
         vitalParameters: { ...inputs },
@@ -101,10 +100,9 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
         diagnosisText: generateDiagnosisTextString(),
       },
     };
-  
     try {
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,  
+        `/treatment/update-treatment/${appointmentId?.id}`,  
         payload
       );
       if (response.status === 200) {
