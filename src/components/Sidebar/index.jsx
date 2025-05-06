@@ -51,12 +51,12 @@ const sidebarConfig = {
       iconDark: vetsDark,
       label: 'Employees',
     },
-    // {
-    //   to: '/schedule',
-    //   iconWhite: scheduleWhite,
-    //   iconDark: scheduleDark,
-    //   label: 'Schedule',
-    // },
+    {
+      to: '/schedule',
+      iconWhite: scheduleWhite,
+      iconDark: scheduleDark,
+      label: 'Schedule',
+    },
     {
       to: '/clinic-profile',
       iconWhite: clinicProfileWhite,
@@ -163,7 +163,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     >
       <div
         className={`flex flex-col h-full py-12 gap-13.5 ${
-          sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
+          sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'
         }`}
       >
         {/* Sidebar Header */}
@@ -201,7 +201,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                   {typeof iconWhite === 'string' ? (
                     <img
                       src={isActive || hovered === to ? iconWhite : iconDark}
-                      className={`${label === 'Home' ? 'w-6' : 'w-7'}`}
+                      className={`${label === 'Home' ? 'w-7' : 'w-7'}`}
                       alt="icon"
                     />
                   ) : (

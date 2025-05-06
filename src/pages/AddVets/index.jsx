@@ -354,7 +354,6 @@ const AddVets = () => {
                     <label htmlFor={name} className={labelStyle}>
                       {label}
                       {required && <span className="text-red-500 ml-1">*</span>}
-                      :
                     </label>
                     {type === 'checkbox' ? (
                       <input

@@ -97,24 +97,27 @@ const Dashboard = () => {
               <AppointmentCard />
             </div>
             <PetChart />
-            <div className="font-semibold mt-4 mb-2 text-textsecondary">
-              Connection Requests
-            </div>
-            <TableProvider
-              tableName="connectionRequests"
-              columnNames={columnNames}
-              tableData={tableData}
-              acceptRequest={acceptRequest}
-              rejectRequest={rejectRequest}
-            />
-            {connectionRequestsList?.length < 5 && (
-              <PaginationProvider
+            <div className='mt-4'>
+              <TableProvider
                 tableName="connectionRequests"
-                currentPage={5}
-                totalPages={20}
+                columnNames={columnNames}
+                tableData={tableData}
+                acceptRequest={acceptRequest}
+                rejectRequest={rejectRequest}
+              >
+                <div className="font-semibold mt-4 mb-2 ml-5 text-black">
+                  Connection Requests
+                </div>
+              </TableProvider>
+              {connectionRequestsList?.length < 5 && (
+                <PaginationProvider
+                  tableName="connectionRequests"
+                  currentPage={5}
+                  totalPages={20}
                 // onPageChange = {}
-              />
-            )}
+                />
+              )}
+            </div>
           </div>
           <div>
             <EmployeeBarChart />

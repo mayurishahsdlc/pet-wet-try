@@ -19,6 +19,7 @@ const TableProvider = ({
   onDelete,
   onViewClick,
   onStatusChange,
+  children,
 }) => {
   const navigate = useNavigate();
   const dropdownRefs = useRef([]);
@@ -90,6 +91,7 @@ const TableProvider = ({
 
   return (
     <div className="overflow-x-auto rounded-lg min-h-[70vh] max-h-[70vh] bg-white border border-[#E6E6E6]">
+      {children && <div className="mb-2">{children}</div>}
       <table className="min-w-full">
         <tbody>
           {tableData && tableData.length > 0 ? (
