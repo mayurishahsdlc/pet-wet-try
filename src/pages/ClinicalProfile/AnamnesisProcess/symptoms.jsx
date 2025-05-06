@@ -1,9 +1,13 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy } from 'react-icons/fa';
+import { FaTimes, FaCopy, FaPen, FaCalendarAlt, FaClock } from 'react-icons/fa';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import symptomsData from './symptoms.json';
 import { apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
@@ -26,14 +30,12 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   const [expandedArea, setExpandedArea] = useState(null);
   const [frequency, setFrequency] = useState({
     value: '',
-    unit: 'day', // default to 'day'
+    unit: 'day',
   });
-  const [firstNoticed, setFirstNoticed] = useState({
-    years: '',
-    months: '',
-    days: '',
-  });
-  const [editableText, setEditableText] = useState('');
+  const [symptomDate, setSymptomDate] = useState(null);
+  const [symptomTime, setSymptomTime] = useState(null);
+  const [editorContent, setEditorContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
   const toggleAreaSelection = (area) => {
     setExpandedArea(expandedArea === area.id ? null : area.id);
@@ -68,54 +70,65 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
     });
   };
 
-  const handleFirstNoticedChange = (e) => {
-    const { name, value } = e.target;
-    setFirstNoticed({
-      ...firstNoticed,
-      [name]: value,
-    });
+  const handleDateChange = (date) => {
+    setSymptomDate(date);
   };
 
-  const updateEditableText = () => {
-    let symptomsText = '';
-    selectedAreas.forEach((area) => {
-      if (selectedSymptoms[area.title]?.length > 0) {
-        symptomsText += `${area.title}: \n`;
-        selectedSymptoms[area.title].forEach((symptom) => {
-          symptomsText += `- ${symptom}\n`;
-        });
-        symptomsText += '\n';
-      }
-    });
+  const handleTimeChange = (time) => {
+    setSymptomTime(time);
+  };
 
-    if (frequency.value) {
-      symptomsText += `Frequency: ${frequency.value} time${
-        frequency.value !== '1' ? 's' : ''
-      } per ${frequency.unit}\n`;
-    }
-
-    if (firstNoticed.years || firstNoticed.months || firstNoticed.days) {
-      symptomsText += `First Noticed: `;
-      if (firstNoticed.years)
-        symptomsText += `${firstNoticed.years} year${
-          firstNoticed.years !== '1' ? 's' : ''
-        } ago`;
-      if (firstNoticed.months)
-        symptomsText += `${firstNoticed.months} month${
-          firstNoticed.months !== '1' ? 's' : ''
-        } ago`;
-      if (firstNoticed.days)
-        symptomsText += `${firstNoticed.days} day${
-          firstNoticed.days !== '1' ? 's' : ''
-        } ago`;
-    }
-
-    setEditableText(symptomsText);
+  const handleEditorChange = (content) => {
+    setEditorContent(content);
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(editableText);
-    // alert('Copied to clipboard!');
+    const strippedText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(strippedText);
+    toast.success('Copied to clipboard!');
+  };
+
+  const toggleEditMode = () => {
+    setIsEditing((prev) => !prev);
+  };
+
+  const updateEditorContent = () => {
+    let htmlContent = '';
+
+    // Add symptoms by area
+    Object.keys(selectedSymptoms).forEach((area) => {
+      if (selectedSymptoms[area].length > 0) {
+        htmlContent += `<strong>${area}:</strong><ul>`;
+        selectedSymptoms[area].forEach((symptom) => {
+          htmlContent += `<li>${symptom}</li>`;
+        });
+        htmlContent += '</ul>';
+      }
+    });
+
+    // Add frequency if specified
+    if (frequency.value) {
+      htmlContent += `<p><strong>Frequency:</strong> ${frequency.value} time${
+        frequency.value !== '1' ? 's' : ''
+      } per ${frequency.unit}</p>`;
+    }
+
+    // Add date if specified
+    if (symptomDate) {
+      const dateString = symptomDate.toLocaleDateString();
+      htmlContent += `<p><strong>First Noticed Date:</strong> ${dateString}</p>`;
+    }
+
+    // Add time if specified
+    if (symptomTime) {
+      const timeString = symptomTime.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      htmlContent += `<p><strong>First Noticed Time:</strong> ${timeString}</p>`;
+    }
+
+    setEditorContent(htmlContent);
   };
 
   const handleSubmit = async () => {
@@ -129,18 +142,14 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
           value: frequency.value,
           unit: frequency.unit,
         },
-        firstNoticed: {
-          years: firstNoticed.years,
-          months: firstNoticed.months,
-          days: firstNoticed.days,
-        },
-        // summary: editableText,
+        firstNoticedDate: symptomDate?.toISOString(),
+        firstNoticedTime: symptomTime?.toISOString(),
       },
     };
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
         payload,
       );
 
@@ -155,9 +164,10 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
       toast.error('Failed to save symptoms information');
     }
   };
-  React.useEffect(() => {
-    updateEditableText();
-  }, [selectedSymptoms, frequency, firstNoticed]);
+
+  useEffect(() => {
+    updateEditorContent();
+  }, [selectedSymptoms, frequency, symptomDate, symptomTime]);
 
   return (
     <Transition appear show={open} as={Fragment}>
@@ -185,215 +195,255 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <div className="relative w-full max-w-6xl p-6 bg-white rounded-lg">
-                <button
-                  onClick={onClose}
-                  className="absolute right-4 top-4 text-gray-500 hover:text-gray-700 focus:outline-none"
-                >
-                  <FaTimes className="h-5 w-5" />
-                </button>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="col-span-2 p-6">
-                    <h2 className="font-bold text-2xl mb-10 ml-50 text-center">
+              <Dialog.Panel
+                className="w-full max-w-6xl transform bg-white shadow-xl transition-all flex flex-col"
+                style={{ maxHeight: '90vh' }}
+              >
+                {/* Header */}
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    <div className="w-5"></div>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-xl font-bold leading-6 text-gray-900"
+                    >
                       Anamnesis Process (Symptoms)
-                    </h2>
+                    </Dialog.Title>
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
 
-                    <div className="mb-6">
-                      <h3 className="font-semibold text-lg mb-2 text-left">
-                        Body Areas
-                      </h3>
-                      <div className="grid grid-cols-4 gap-4">
-                        {bodyAreas.map((area) => (
-                          <div key={area.id} className="relative">
-                            <button
-                              className={`p-2 border-2 rounded-md text-sm w-40 h-20 ${
-                                selectedSymptoms[area.title]?.length > 0
-                                  ? 'bg-[#0BD7EC] text-white'
-                                  : 'bg-white text-black border-[#0BD7EC]'
-                              }`}
-                              onClick={() => toggleAreaSelection(area)}
-                            >
-                              {area.title}
-                              {selectedSymptoms[area.title]?.length > 0 && (
-                                <span className="ml-1">
-                                  ({selectedSymptoms[area.title].length})
-                                </span>
-                              )}
-                            </button>
+                {/* Scrollable Content */}
+                <div className="overflow-y-auto flex-grow px-6 py-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Left Column (2/3 width) */}
+                    <div className="md:col-span-2 p-4 rounded-lg">
+                      {/* <h2 className="text-md font-bold text-black mb-4">
+                        Select Symptoms
+                      </h2> */}
 
-                            {expandedArea === area.id && (
-                              <div className="absolute z-10 mt-1 w-40 bg-white border border-gray-200 rounded-md shadow-lg left-0">
-                                <div className="p-2 max-h-60 overflow-auto">
-                                  {area.symptoms.map((symptom) => (
-                                    <div
-                                      key={symptom}
-                                      className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
-                                        selectedSymptoms[area.title]?.includes(
-                                          symptom,
-                                        )
-                                          ? 'bg-blue-50'
-                                          : ''
-                                      }`}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleSymptomSelection(
-                                          area.title,
-                                          symptom,
-                                        );
-                                      }}
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        checked={
+                      {/* Body Areas */}
+                      <div className="mb-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          Body Areas
+                        </h3>
+                        <div className="grid grid-cols-4 gap-4">
+                          {bodyAreas.map((area) => (
+                            <div key={area.id} className="relative">
+                              <button
+                                className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${
+                                  selectedSymptoms[area.title]?.length > 0
+                                    ? 'bg-[#0BD7EC] text-white'
+                                    : 'bg-white text-black border-[#0BD7EC]'
+                                }`}
+                                onClick={() => toggleAreaSelection(area)}
+                              >
+                                {area.title}
+                                {selectedSymptoms[area.title]?.length > 0 && (
+                                  <span className="ml-1">
+                                    ({selectedSymptoms[area.title].length})
+                                  </span>
+                                )}
+                              </button>
+
+                              {expandedArea === area.id && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg left-0">
+                                  <div className="p-2 max-h-60 overflow-auto">
+                                    {area.symptoms.map((symptom) => (
+                                      <div
+                                        key={symptom}
+                                        className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
                                           selectedSymptoms[
                                             area.title
-                                          ]?.includes(symptom) || false
-                                        }
-                                        readOnly
-                                        className="mr-2"
-                                      />
-                                      <span className="text-sm text-start ">
-                                        {symptom}
-                                      </span>
-                                    </div>
-                                  ))}
+                                          ]?.includes(symptom)
+                                            ? 'bg-blue-50'
+                                            : ''
+                                        }`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          toggleSymptomSelection(
+                                            area.title,
+                                            symptom,
+                                          );
+                                        }}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={
+                                            selectedSymptoms[
+                                              area.title
+                                            ]?.includes(symptom) || false
+                                          }
+                                          readOnly
+                                          className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                        />
+                                        <span className="text-sm text-start">
+                                          {symptom}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
                                 </div>
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="mt-6">
-                      <h3 className="font-semibold text-lg mb-2 text-left">
-                        Frequency
-                      </h3>
-                      <div className="flex items-center space-x-4">
-                        <input
-                          type="number"
-                          min="0"
-                          value={frequency.value}
-                          onChange={handleFrequencyChange}
-                          placeholder=""
-                          className="p-3 border-2 border-secondary rounded-md w-20"
-                        />
-                        <div className="flex space-x-2">
-                          <button
-                            className={`p-2 border rounded-md ${
-                              frequency.unit === 'day'
-                                ? 'bg-[#0BD7EC] text-white'
-                                : ''
-                            }`}
-                            onClick={() => handleUnitChange('day')}
-                          >
-                            Times per day
-                          </button>
-                          <button
-                            className={`p-2 border rounded-md ${
-                              frequency.unit === 'week'
-                                ? 'bg-[#0BD7EC] text-white'
-                                : ''
-                            }`}
-                            onClick={() => handleUnitChange('week')}
-                          >
-                            Times per week
-                          </button>
-                          <button
-                            className={`p-2 border rounded-md ${
-                              frequency.unit === 'month'
-                                ? 'bg-[#0BD7EC] text-white'
-                                : ''
-                            }`}
-                            onClick={() => handleUnitChange('month')}
-                          >
-                            Time per month
-                          </button>
+                      {/* Frequency */}
+                      <div className="mt-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          Frequency
+                        </h3>
+                        <div className="flex items-center space-x-4">
+                          <input
+                            type="number"
+                            min="0"
+                            value={frequency.value}
+                            onChange={handleFrequencyChange}
+                            className="p-2 border border-gray-300 rounded-md w-20 focus:border-blue-500 focus:ring-blue-500"
+                          />
+                          <div className="flex space-x-2">
+                            {['day', 'week', 'month'].map((unit) => (
+                              <button
+                                key={unit}
+                                className={`p-2 border rounded-md text-sm ${
+                                  frequency.unit === unit
+                                    ? 'bg-[#0BD7EC] text-white'
+                                    : 'border-gray-300'
+                                }`}
+                                onClick={() => handleUnitChange(unit)}
+                              >
+                                Times per {unit}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Date and Time Pickers */}
+                      <div className="mt-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          First Noticed
+                        </h3>
+                        <div className="flex items-center space-x-4">
+                          {/* Date Picker */}
+                          <div className="relative">
+                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                              <FaCalendarAlt className="text-gray-400" />
+                            </div>
+                            <DatePicker
+                              selected={symptomDate}
+                              onChange={handleDateChange}
+                              className="pl-10 p-2 border border-gray-300 rounded-md w-full focus:border-blue-500 focus:ring-blue-500"
+                              placeholderText="Select date"
+                              dateFormat="MMMM d, yyyy"
+                            />
+                          </div>
+
+                          {/* Time Picker */}
+                          <div className="relative">
+                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                              <FaClock className="text-gray-400" />
+                            </div>
+                            <DatePicker
+                              selected={symptomTime}
+                              onChange={handleTimeChange}
+                              showTimeSelect
+                              showTimeSelectOnly
+                              timeIntervals={15}
+                              timeCaption="Time"
+                              dateFormat="h:mm aa"
+                              className="pl-10 p-2 border border-gray-300 rounded-md w-full focus:border-blue-500 focus:ring-blue-500"
+                              placeholderText="Select time"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4">
-                      <h3 className="font-semibold text-lg mb-2 text-left">
-                        First Time Noticed
-                      </h3>
-                      <div className="flex space-x-2">
-                        <input
-                          type="number"
-                          name="years"
-                          min="0"
-                          value={firstNoticed.years}
-                          onChange={handleFirstNoticedChange}
-                          placeholder=""
-                          className="p-2 border-2 border-secondary rounded-md w-20"
+                    {/* Right Column (1/3 width) */}
+                    <div className="p-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-md font-bold text-black">
+                          Anamnesis Text
+                        </h2>
+                        <div className="flex space-x-2">
+                          <button
+                            onClick={handleCopyText}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Copy to clipboard"
+                          >
+                            <FaCopy className="h-3 w-3 mr-1" />
+                            Copy
+                          </button>
+                          <button
+                            onClick={toggleEditMode}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Edit"
+                          >
+                            <FaPen className="h-3 w-3 mr-1" />
+                            Edit
+                          </button>
+                        </div>
+                      </div>
+                      <div className="h-[400px]">
+                        <ReactQuill
+                          value={editorContent}
+                          onChange={handleEditorChange}
+                          modules={{
+                            toolbar: [
+                              [{ header: [2, 3, false] }],
+                              ['bold', 'italic', 'underline'],
+                              [{ list: 'ordered' }, { list: 'bullet' }],
+                              ['clean'],
+                            ],
+                          }}
+                          formats={[
+                            'header',
+                            'bold',
+                            'italic',
+                            'underline',
+                            'list',
+                            'bullet',
+                          ]}
+                          className={`h-full rounded-md ${
+                            isEditing
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
+                          }`}
+                          readOnly={!isEditing}
                         />
-                        <label className="text-lg mt-1">Year</label>
-                        <input
-                          type="number"
-                          name="months"
-                          min="0"
-                          max="11"
-                          value={firstNoticed.months}
-                          onChange={handleFirstNoticedChange}
-                          placeholder=""
-                          className="p-2 border-2 border-secondary rounded-md w-20"
-                        />
-                        <label className="text-lg mt-1">Month</label>
-                        <input
-                          type="number"
-                          name="days"
-                          min="0"
-                          max="30"
-                          value={firstNoticed.days}
-                          onChange={handleFirstNoticedChange}
-                          placeholder=""
-                          className="p-2 border-2 border-secondary rounded-md w-20"
-                        />
-                        <label className="text-lg mt-1">Day(s) ago</label>
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  <div className="p-6 flex flex-col h-120 mt-15">
-                    <div className="relative flex-grow">
-                      <label className="font-semibold text-lg mb-2 mr-44">
-                        Summary
-                      </label>
-                      <textarea
-                        className="border p-2 rounded-md w-[90%] h-full pr-10" // Reduced height
-                        value={editableText}
-                        onChange={(e) => setEditableText(e.target.value)}
-                        placeholder="Summary.."
-                      />
-                      <button
-                        onClick={handleCopyText}
-                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                        title="Copy to clipboard"
-                      >
-                        <FaCopy className="h-4 w-4" />
-                      </button>
-                    </div>
+                {/* Footer */}
+                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(3)}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
+                    >
+                      Save and Next
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex justify-end mt-6 space-x-4">
-                  <button
-                    onClick={() => {
-                      setStep(3);
-                    }}
-                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                  >
-                    Back
-                  </button>
-                  <button
-                    onClick={handleSubmit}
-                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                  >
-                    Save and Next
-                  </button>
-                </div>
-              </div>
+              </Dialog.Panel>
             </Transition.Child>
           </div>
         </div>

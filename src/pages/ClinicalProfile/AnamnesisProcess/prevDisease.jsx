@@ -1,8 +1,10 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy } from 'react-icons/fa';
+import { FaTimes, FaCopy, FaPen } from 'react-icons/fa';
 import { apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   const bodyAreas = [
@@ -76,7 +78,8 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   ];
 
   const [selectedDiseases, setSelectedDiseases] = useState({});
-  const [anamnesisText, setAnamnesisText] = useState('');
+  const [editorContent, setEditorContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
   const toggleDiseaseSelection = (area, disease) => {
     setSelectedDiseases((prev) => {
@@ -90,8 +93,18 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
     });
   };
 
-  const handleAnamnesisChange = (e) => {
-    setAnamnesisText(e.target.value);
+  const handleEditorChange = (content) => {
+    setEditorContent(content);
+  };
+
+  const handleCopyText = () => {
+    const strippedText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(strippedText);
+    toast.success('Copied to clipboard!');
+  };
+
+  const toggleEditMode = () => {
+    setIsEditing((prev) => !prev);
   };
 
   const generateAnamnesisText = () => {
@@ -99,30 +112,29 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
     Object.keys(selectedDiseases).forEach((area) => {
       const diseases = selectedDiseases[area];
       if (diseases.length > 0) {
-        text += `${area}: \n`;
+        text += `<strong>${area}:</strong><ul>`;
         diseases.forEach((disease) => {
-          text += `- ${disease}\n`;
+          text += `<li>${disease}</li>`;
         });
+        text += '</ul>';
       }
     });
-    setAnamnesisText(text);
+    setEditorContent(text);
   };
 
   const handleSubmit = async () => {
     const payload = {
-      // appointmentId,
       previousDisease: {
         areas: Object.keys(selectedDiseases).map((area) => ({
           areaName: area,
           diseases: selectedDiseases[area],
         })),
-        // summary: anamnesisText,
       },
     };
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
         payload,
       );
 
@@ -168,94 +180,144 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <div className="relative w-full max-w-6xl p-6 bg-white rounded-lg">
-                <div className="absolute top-4 right-4">
-                  <button
-                    onClick={onClose}
-                    className="text-gray-500 hover:text-gray-700 text-lg"
-                  >
-                    <FaTimes />
-                  </button>
-                </div>
-                <h2 className="font-bold text-2xl mb-6">
-                  Anamnesis Process (Previous Diseases)
-                </h2>
-                <div className="grid grid-cols-3 gap-6">
-                  <div className="p-6 overflow-y-auto max-h-[70vh] col-span-2">
-                    <div className="flex flex-wrap gap-2">
-                      {bodyAreas.map((area) => (
-                        <div key={area.title} className="w-[150px]">
-                          <h3 className="font-semibold text-[12px] text-center mb-2 bg-gray-200 p-1 rounded">
-                            {area.title}
-                          </h3>
-                          <div className="flex flex-col gap-1">
-                            {area.diseases.map((disease) => (
-                              <button
-                                key={disease}
-                                className={`p-1 text-[10px] border rounded text-left ${
-                                  selectedDiseases[area.title]?.includes(
-                                    disease,
-                                  )
-                                    ? 'bg-[#0BD7EC] text-white'
-                                    : 'bg-white text-black border-[#0BD7EC]'
-                                }`}
-                                onClick={() =>
-                                  toggleDiseaseSelection(area.title, disease)
-                                }
-                              >
-                                {disease}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-4 ">
-                    {/* <h2 className="font-bold text-2xl mb-4">Anamnesis Text</h2> */}
-
-                    <div className="relative ">
-                      <div className="text-sm font-bold  p-2 mr-60">
-                        Summary
-                      </div>
-                      <textarea
-                        className="border p-4 rounded-md w-full h-[70vh] text-sm pr-10"
-                        value={anamnesisText}
-                        onChange={handleAnamnesisChange}
-                        placeholder="Summary..."
-                      />
-
-                      <button
-                        onClick={() =>
-                          navigator.clipboard.writeText(anamnesisText)
-                        }
-                        className="absolute top-3 right-3 text-gray-500 hover:text-blue-600"
-                        title="Copy text"
-                      >
-                        <FaCopy />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end mt-6">
-                  <div className="flex space-x-4">
+              <Dialog.Panel
+                className="w-full max-w-6xl transform bg-white shadow-xl transition-all flex flex-col"
+                style={{ maxHeight: '90vh' }}
+              >
+                {/* Header */}
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    <div className="w-5"></div>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-xl font-bold leading-6 text-gray-900"
+                    >
+                      Anamnesis Process (Previous Diseases)
+                    </Dialog.Title>
                     <button
-                      onClick={() => setStep(4)}
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="overflow-y-auto flex-grow px-6 py-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Disease Selection Area (2 columns) */}
+                    <div className="md:col-span-2 p-4 rounded-lg">
+                      <h2 className="text-md font-bold text-start text-black mb-4">
+                        Select Previous Diseases
+                      </h2>
+                      <div className="flex flex-wrap gap-4">
+                        {bodyAreas.map((area) => (
+                          <div key={area.title} className="w-[150px]">
+                            <h3 className="font-semibold text-xs text-center mb-2 bg-gray-200 p-1 rounded">
+                              {area.title}
+                            </h3>
+                            <div className="flex flex-col gap-1">
+                              {area.diseases.map((disease) => (
+                                <button
+                                  key={disease}
+                                  className={`p-1 text-xs border rounded text-left ${
+                                    selectedDiseases[area.title]?.includes(
+                                      disease,
+                                    )
+                                      ? 'bg-[#0BD7EC] text-white'
+                                      : 'bg-white text-black border-[#0BD7EC]'
+                                  }`}
+                                  onClick={() =>
+                                    toggleDiseaseSelection(area.title, disease)
+                                  }
+                                >
+                                  {disease}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Summary Area (1 column) */}
+                    <div className="p-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-md font-bold text-black">
+                          Anamnesis Text
+                        </h2>
+                        <div className="flex space-x-2">
+                          <button
+                            onClick={handleCopyText}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Copy to clipboard"
+                          >
+                            <FaCopy className="h-3 w-3 mr-1" />
+                            Copy
+                          </button>
+                          <button
+                            onClick={toggleEditMode}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Edit"
+                          >
+                            <FaPen className="h-3 w-3 mr-1" />
+                            Edit
+                          </button>
+                        </div>
+                      </div>
+                      <div className="h-[400px]">
+                        <ReactQuill
+                          value={editorContent}
+                          onChange={handleEditorChange}
+                          modules={{
+                            toolbar: [
+                              [{ header: [2, 3, false] }],
+                              ['bold', 'italic', 'underline'],
+                              [{ list: 'ordered' }, { list: 'bullet' }],
+                              ['clean'],
+                            ],
+                          }}
+                          formats={[
+                            'header',
+                            'bold',
+                            'italic',
+                            'underline',
+                            'list',
+                            'bullet',
+                          ]}
+                          className={`h-full rounded-md ${
+                            isEditing
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
+                          }`}
+                          readOnly={!isEditing}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
                       className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(4)}
                     >
                       Back
                     </button>
                     <button
-                      onClick={handleSubmit}
+                      type="button"
                       className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
                     >
                       Save and Next
                     </button>
                   </div>
                 </div>
-              </div>
+              </Dialog.Panel>
             </Transition.Child>
           </div>
         </div>

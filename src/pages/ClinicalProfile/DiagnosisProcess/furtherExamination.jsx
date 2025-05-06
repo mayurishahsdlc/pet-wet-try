@@ -75,7 +75,7 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
         payload,
       );
       if (response.status === 200) {

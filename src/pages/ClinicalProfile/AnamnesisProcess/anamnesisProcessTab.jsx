@@ -1,26 +1,39 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaCopy, FaTimes } from 'react-icons/fa';
+import { FaCopy, FaPen, FaTimes, FaCalendarAlt } from 'react-icons/fa';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
   const [formData, setFormData] = useState({
-    'Dry Food': { checked: false, details: '' },
-    'Wet Food': { checked: false, details: '' },
-    BARF: { checked: false, details: '' },
-    'Treats/Snacks': { checked: false, details: '' },
-    'Individual Food': { checked: false, details: '' },
+    'Dry Food': { checked: false, details: '', date: null },
+    'Wet Food': { checked: false, details: '', date: null },
+    BARF: { checked: false, details: '', date: null },
+    'Treats/Snacks': { checked: false, details: '', date: null },
+    'Individual Food': { checked: false, details: '', date: null },
   });
 
-  const [editorText, setEditorText] = useState('');
+  const [editorContent, setEditorContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
 
   const list = [
-    { id: 1, title: 'Dry Food' },
-    { id: 2, title: 'Wet Food' },
-    { id: 3, title: 'BARF' },
-    { id: 4, title: 'Treats/Snacks' },
-    { id: 5, title: 'Individual Food' },
+    { id: 1, title: 'Dry Food', subText: 'Pet is fed with dry food.' },
+    { id: 2, title: 'Wet Food', subText: 'Pet is fed with wet food.' },
+    { id: 3, title: 'BARF', subText: 'Pet is fed with BARF.' },
+    {
+      id: 4,
+      title: 'Treats/Snacks',
+      subText: 'Pet is fed with treats/snacks.',
+    },
+    {
+      id: 5,
+      title: 'Individual Food',
+      subText: 'Pet has individual dietary requirements.',
+    },
   ];
 
   useEffect(() => {
@@ -30,36 +43,47 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
           const data = formData[item.title];
           if (!data.checked) return null;
 
+          let text = '';
           switch (item.title) {
             case 'Dry Food':
-              return `Pet is fed with dry food${
+              text = `Pet is fed with dry food${
                 data.details ? ` (especially with ${data.details})` : ''
               }`;
+              break;
             case 'Wet Food':
-              return `Pet is fed with wet food${
+              text = `Pet is fed with wet food${
                 data.details ? ` (especially with ${data.details})` : ''
               }`;
+              break;
             case 'BARF':
-              return `Pet is fed with BARF${
+              text = `Pet is fed with BARF${
                 data.details ? ` (especially with ${data.details})` : ''
               }`;
+              break;
             case 'Treats/Snacks':
-              return `Pet receives treats/snacks${
+              text = `Pet receives treats/snacks${
                 data.details ? ` (especially ${data.details})` : ''
               }`;
+              break;
             case 'Individual Food':
-              return `Pet has individual dietary requirements${
+              text = `Pet has individual dietary requirements${
                 data.details ? ` (${data.details})` : ''
               }`;
+              break;
             default:
               return null;
           }
+
+          if (data.date) {
+            text += ` since ${data.date.toLocaleDateString()}`;
+          }
+          return text;
         })
         .filter(Boolean)
-        .join('.\n\n') + (editorText.includes('Feeding Summary:') ? '' : '.');
+        .join('.<br/><br/>') + (editorContent.includes('') ? '' : '.');
 
-    setEditorText((prev) => {
-      const baseText = 'Feeding Summary:\n\n';
+    setEditorContent((prev) => {
+      const baseText = '';
       if (generatedText.trim().length > 0) {
         return baseText + generatedText;
       }
@@ -74,6 +98,7 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
         ...formData[title],
         checked: !formData[title].checked,
         details: formData[title].checked ? '' : formData[title].details,
+        date: formData[title].checked ? null : formData[title].date,
       },
     });
   };
@@ -88,42 +113,46 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
     });
   };
 
-  const handleEditorChange = (e) => {
-    setEditorText(e.target.value);
+  const handleDateChange = (title, date) => {
+    setFormData({
+      ...formData,
+      [title]: {
+        ...formData[title],
+        date: date,
+      },
+    });
+  };
+
+  const handleEditorChange = (content) => {
+    setEditorContent(content);
   };
 
   const handleCopyText = () => {
-    navigator.clipboard.writeText(editorText);
-    // You can add a toast notification here if you want
-    // alert('Copied to clipboard!');
+    const strippedText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(strippedText);
+    toast.success('Copied to clipboard!');
   };
 
   const handleSubmit = async () => {
     const payload = {
-      // appointmentId,
-      feeding: {
-        // Single object (not an array)
-
-        dryFood: formData['Dry Food'].checked,
-        with: formData['Dry Food'].details,
-
-        wetFood: formData['Wet Food'].checked,
-        with: formData['Wet Food'].details,
-
-        barf: formData['BARF'].checked,
-        with: formData['BARF'].details,
-
-        treatsSnacks: formData['Treats/Snacks'].checked,
-        with: formData['Treats/Snacks'].details,
-
-        individualFood: formData['Individual Food'].checked,
-        with: formData['Individual Food'].details,
-      },
+      feeding: Object.fromEntries(
+        list.map((item) => {
+          const data = formData[item.title];
+          return [
+            item.title.replace(/\s+/g, '').toLowerCase(),
+            {
+              checked: data.checked,
+              with: data.details,
+              date: data.date ? data.date.toISOString() : null,
+            },
+          ];
+        }),
+      ),
     };
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/67ea7c332f8dcda6b419b0d0',
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
         payload,
       );
 
@@ -138,6 +167,11 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
       toast.error('Failed to save feeding information');
     }
   };
+
+  const toggleEditMode = () => {
+    setIsEditing((prev) => !prev);
+  };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -153,7 +187,7 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
           <div className="fixed inset-0 bg-black bg-opacity-25" />
         </Transition.Child>
 
-        <div className="fixed inset-0 overflow-y-auto">
+        <div className="fixed inset-0">
           <div className="flex min-h-full items-center justify-center p-4 text-center">
             <Transition.Child
               as={Fragment}
@@ -164,114 +198,166 @@ const AnamnesisProcessTab = ({ open, onClose, setStep, appointmentId }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                <div className="flex items-center justify-between mb-4 relative">
-                  <div className="w-5"></div>
-
-                  <Dialog.Title
-                    as="h3"
-                    className="text-2xl font-bold leading-6 text-gray-900 absolute left-1/2 transform -translate-x-1/2"
-                  >
-                    Anamnesis Process (Feeding)
-                  </Dialog.Title>
-
-                  <button
-                    onClick={onClose}
-                    className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                  >
-                    <FaTimes className="h-5 w-5" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="p-4 rounded-lg">
-                    {/* <Dialog.Title
+              <Dialog.Panel className="w-full max-w-[800px] h-[660px] md:max-w-3xl transform bg-white shadow-xl transition-all">
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <div className="w-5"></div>
+                    <Dialog.Title
                       as="h3"
-                      className="text-sm font-medium leading-6 text-gray-900 mb-4"
+                      className="text-xl font-bold leading-6 text-gray-900"
                     >
-                      Anamnesis Feeding
-                    </Dialog.Title> */}
-                    <div className="space-y-4 mt-5">
-                      {list.map((item) => (
-                        <div key={item.id} className="space-y-2">
-                          <div className="flex items-center">
-                            <input
-                              type="checkbox"
-                              id={item.title}
-                              checked={formData[item.title].checked}
-                              onChange={() => handleCheckboxChange(item.title)}
-                              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                            />
-                            <label
-                              htmlFor={item.title}
-                              className="ml-2 block text-sm font-medium text-gray-700"
-                            >
-                              {item.title}
-                            </label>
-                          </div>
-                          {formData[item.title].checked && (
-                            <div className="ml-6">
-                              <input
-                                type="text"
-                                value={formData[item.title].details}
-                                onChange={(e) =>
-                                  handleDetailsChange(
-                                    item.title,
-                                    e.target.value,
-                                  )
-                                }
-                                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
-                                placeholder={`Details about ${item.title}`}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                      Anamnesis Process (Feeding)
+                    </Dialog.Title>
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
                   </div>
+                </div>
 
-                  <div className="p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      {/* <Dialog.Title
-                        as="h3"
-                        className="text-sm font-medium leading-6 text-gray-900"
-                      >
-                        Feeding Summary
-                      </Dialog.Title> */}
+                {/* Main Content Section */}
+                <div className="px-6 py-4 flex-grow overflow-y-auto">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-4 rounded-lg">
+                      <div className="space-y-4">
+                        {list.map((item) => (
+                          <div key={item.id} className="space-y-2">
+                            <div className="flex items-center">
+                              <input
+                                type="checkbox"
+                                id={item.title}
+                                checked={formData[item.title].checked}
+                                onChange={() =>
+                                  handleCheckboxChange(item.title)
+                                }
+                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                              />
+                              <label
+                                htmlFor={item.title}
+                                className="ml-2 block text-md font-bold text-gray-700"
+                              >
+                                {item.title}
+                              </label>
+                            </div>
+                            <div className="ml-6 text-left">
+                              <p className="mt-1 text-sm text-gray-500">
+                                {item.subText}
+                              </p>
+                            </div>
+                            {formData[item.title].checked && (
+                              <div className="ml-6 space-y-2">
+                                <input
+                                  type="text"
+                                  value={formData[item.title].details}
+                                  onChange={(e) =>
+                                    handleDetailsChange(
+                                      item.title,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
+                                  placeholder={`Details about ${item.title}`}
+                                />
+
+                                {(formData[item.title].details ||
+                                  formData[item.title].date) && (
+                                  <p className="mt-2 text-sm text-gray-500">
+                                    Pet is fed with {item.title.toLowerCase()}.
+                                    {formData[item.title].details
+                                      ? ` (especially with ${
+                                          formData[item.title].details
+                                        })`
+                                      : ''}
+                                    {formData[item.title].date
+                                      ? ` since ${formData[
+                                          item.title
+                                        ].date.toLocaleDateString()}`
+                                      : ''}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="relative">
-                      <textarea
-                        value={editorText}
-                        onChange={handleEditorChange}
-                        className="w-full h-64 p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm pr-10"
-                        placeholder="Feeding information will appear here automatically..."
-                      />
-                      <button
-                        onClick={handleCopyText}
-                        className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                        title="Copy to clipboard"
-                      >
-                        <FaCopy className="h-4 w-4" />
-                      </button>
+
+                    <div className="p-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-md font-bold text-black">
+                          Anamnesis Text
+                        </h2>
+                        <div className="flex space-x-2">
+                          <button
+                            onClick={handleCopyText}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Copy to clipboard"
+                          >
+                            <FaCopy className="h-3 w-3 mr-1" />
+                            Copy
+                          </button>
+                          <button
+                            onClick={toggleEditMode}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                            title="Edit"
+                          >
+                            <FaPen className="h-3 w-3 mr-1" />
+                            Edit
+                          </button>
+                        </div>
+                      </div>
+                      <div className="h-[300px]">
+                        <ReactQuill
+                          value={editorContent}
+                          onChange={handleEditorChange}
+                          modules={{
+                            toolbar: [
+                              [{ header: [2, 3, false] }],
+                              ['bold', 'italic', 'underline'],
+                              [{ list: 'ordered' }, { list: 'bullet' }],
+                              ['clean'],
+                            ],
+                          }}
+                          formats={[
+                            'header',
+                            'bold',
+                            'italic',
+                            'underline',
+                            'list',
+                            'bullet',
+                          ]}
+                          className={`h-[370px] rounded-md ${
+                            isEditing
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
+                          }`}
+                          readOnly={!isEditing}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 flex justify-end gap-5">
-                  <button
-                    type="button"
-                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                    onClick={() => setStep(2)}
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                    onClick={handleSubmit}
-                  >
-                    Save and Next
-                  </button>
+                {/* Footer Section */}
+                <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(2)}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
+                    >
+                      Save and Next
+                    </button>
+                  </div>
                 </div>
               </Dialog.Panel>
             </Transition.Child>

@@ -27,229 +27,106 @@ const localizer = momentLocalizer(moment);
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  console.log(selectedEvent, "selectedEvent")
+  console.log(selectedEvent, 'selectedEvent');
   const [step, setStep] = useState(0);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
   const hospitalId = user?.hospitalId;
-  const [events, setEvents] = useState([
-    {
-      id: 1,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 4, 5, 8, 0),
-      end: new Date(2025, 4, 5, 9),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 2,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 12, 0),
-      end: new Date(2025, 3, 15, 1, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 3,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 11, 0),
-      end: new Date(2025, 3, 15, 12, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 4,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 9, 0),
-      end: new Date(2025, 3, 15, 10, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 5,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 10, 0),
-      end: new Date(2025, 3, 15, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 6,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 10, 0),
-      end: new Date(2025, 3, 15, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 7,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 0, 0), // 0 represents 12:00 AM
-      end: new Date(2025, 3, 15, 1, 0), // 23 represents 11:30 PM
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 8,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 1, 0),
-      end: new Date(2025, 3, 15, 2, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 9,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 2, 0),
-      end: new Date(2025, 3, 15, 3, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 10,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 3, 0),
-      end: new Date(2025, 3, 15, 4, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 11,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 4, 0),
-      end: new Date(2025, 3, 15, 5, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 12,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 15, 5, 0),
-      end: new Date(2025, 3, 15, 6, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 13,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 15, 6, 0),
-      end: new Date(2025, 3, 15, 7, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 14,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 16, 7, 0),
-      end: new Date(2025, 3, 16, 8, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-  ]);
-
-
+  const [events, setEvents] = useState([]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      const dateToFetch = selectedDate || new Date();
-      const formattedDate = moment(dateToFetch).format('YYYY-MM-DD');
-      const response = await apiGET(
-        `/doctor-appointment/get-all-appointments-slots/${hospitalId}?date=${formattedDate}`,
-      );
-      try {
-        if (response.status === 200) {
-          const formattedData = formatData(response.data.data.data);
-          setEvents(formattedData.events);
-          setResources(formattedData.resources);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    };
-
-    fetchData();
-  }, [selectedDate]);
-
-  const formatData = (data) => {
-    const events = [];
-    const resources = [];
-
-    data.forEach((vet) => {
-      resources.push({
-        id: vet.vetId,
-        title: vet.vetName,
+    // Using dummy data instead of API call
+    const dummyResources = [
+      {
+        id: 'r1',
+        title: 'John Doe',
         imageUrl: avatar,
-      });
+      },
+      {
+        id: 'r2',
+        title: 'Jane Smith',
+        imageUrl: avatar,
+      },
+      {
+        id: 'r3',
+        title: 'Robert Johnson',
+        imageUrl: avatar,
+      },
+    ];
 
-      vet.appointments.forEach((appointment) => {
-        const start = new Date(appointment.appointmentDateTime);
-        const end = new Date(appointment.appointmentEndDateTime);
+    const dummyEvents = [
+      {
+        id: 1,
+        petId: 'pet1',
+        petOwnerId: 'owner1',
+        title: 'Consultation with Vet John Doe',
+        start: new Date(2025, 4, 6, 8, 0),
+        end: new Date(2025, 4, 6, 9, 0),
+        resourceId: 'r1',
+        color: '#76C7C0',
+        status: 'Completed',
+      },
+      {
+        id: 2,
+        petId: 'pet2',
+        petOwnerId: 'owner2',
+        title: 'Consultation with Vet Jane Smith',
+        start: new Date(2025, 4, 6, 10, 0),
+        end: new Date(2025, 4, 6, 11, 0),
+        resourceId: 'r2',
+        color: '#B79DFF',
+        status: 'In Treatment',
+      },
+      {
+        id: 3,
+        petId: 'pet3',
+        petOwnerId: 'owner3',
+        title: 'Consultation with Vet Robert Johnson',
+        start: new Date(2025, 4, 6, 13, 0),
+        end: new Date(2025, 4, 6, 14, 0),
+        resourceId: 'r3',
+        color: '#84E8A7',
+        status: 'Checked In',
+      },
+      {
+        id: 4,
+        petId: 'pet4',
+        petOwnerId: 'owner4',
+        title: 'Consultation with Vet John Doe',
+        start: new Date(2025, 4, 6, 15, 0),
+        end: new Date(2025, 4, 6, 16, 0),
+        resourceId: 'r1',
+        color: '#F5A623',
+        status: 'Pending',
+      },
+      {
+        id: 5,
+        petId: 'pet5',
+        petOwnerId: 'owner5',
+        title: 'Consultation with Vet Jane Smith',
+        start: new Date(2025, 4, 7, 9, 0),
+        end: new Date(2025, 4, 7, 10, 0),
+        resourceId: 'r2',
+        color: '#76C7C0',
+        status: 'Completed',
+      },
+      {
+        id: 6,
+        petId: 'pet6',
+        petOwnerId: 'owner6',
+        title: 'Consultation with Vet Robert Johnson',
+        start: new Date(2025, 4, 7, 11, 0),
+        end: new Date(2025, 4, 7, 12, 0),
+        resourceId: 'r3',
+        color: '#B79DFF',
+        status: 'In Treatment',
+      },
+    ];
 
-        const startDate = new Date(
-          Date.UTC(
-            start.getFullYear(), // Year
-            start.getMonth(), // Month (0-based)
-            start.getDate(), // Day of month
-            start.getHours(), // Hours
-            start.getMinutes(), // Minutes
-            start.getSeconds(), // Seconds
-            start.getMilliseconds(), // Milliseconds
-          ),
-        );
-
-        const endDate = new Date(
-          Date.UTC(
-            end.getFullYear(),
-            end.getMonth(),
-            end.getDate(),
-            end.getHours(),
-            end.getMinutes(),
-            end.getSeconds(),
-            end.getMilliseconds(),
-          ),
-        );
-        console.log('Start Date:', startDate);
-        console.log('End Date:', endDate);
-
-        events.push({
-          id: appointment._id,
-          petId: appointment.petId,
-          petOwnerId: appointment.petOwnerId,
-          title: `Consultation with Vet ${vet.vetName}`,
-          start: startDate,
-          end: endDate,
-          resourceId: vet.vetId,
-          color: getTaskColor(appointment.status),
-        });
-      });
-    });
-
-    return { events, resources };
-  };
-  console.log('event data ', events);
-  const getTaskColor = (status) => {
-    switch (status) {
-      case 'Completed':
-        return '#76C7C0';
-      case 'In Treatment':
-        return '#B79DFF';
-      case 'Checked In':
-        return '#84E8A7';
-      case 'Pending':
-        return '#F5A623';
-      default:
-        return '#76C7C0';
-    }
-  };
+    setResources(dummyResources);
+    setEvents(dummyEvents);
+  }, [selectedDate]);
 
   const handleEventClick = (event) => {
     setSelectedEvent(event);
@@ -294,6 +171,7 @@ const ClinicSchedule = () => {
       </div>
     );
   };
+
   return (
     <div className="m-5 relative">
       <div className="flex justify-between absolute items-center">
@@ -334,7 +212,7 @@ const ClinicSchedule = () => {
           resizable={false}
           toolbar={false}
           onSelectEvent={handleEventClick}
-          onNavigate={() => { }}
+          onNavigate={() => {}}
         />
       </div>
 
@@ -363,7 +241,6 @@ const ClinicSchedule = () => {
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -376,7 +253,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -386,10 +262,6 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-            // petId={selectedEvent?.petId}
-            // ownerId={selectedEvent?.petOwnerId}
-            // vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -399,10 +271,6 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-            // petId={selectedEvent?.petId}
-            // ownerId={selectedEvent?.petOwnerId}
-            // vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -415,7 +283,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -428,7 +295,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -452,7 +318,6 @@ const ClinicSchedule = () => {
             />
           )}
 
-
           {step === 'diagnosisFurtherExamination' && (
             <DiagnosisFurtherExamination
               open={openPopup}
@@ -461,7 +326,6 @@ const ClinicSchedule = () => {
               appointmentId={selectedEvent?.id}
             />
           )}
-
 
           {step === 'furtherExam' && (
             <FurtherExamination

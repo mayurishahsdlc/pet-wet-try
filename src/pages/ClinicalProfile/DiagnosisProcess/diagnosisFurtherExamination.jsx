@@ -13,36 +13,68 @@ const DiagnosisFurtherExamination = ({
   abnormalities,
 }) => {
   const [selectedItems, setSelectedItems] = useState({
-    "Imaging diagnostics": [],
-    "Laboratory": [],
-    "Special examination": [],
+    'Imaging diagnostics': [],
+    Laboratory: [],
+    'Special examination': [],
   });
 
   const [tableData, setTableData] = useState([
-    { time: "18:00 / 02.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
-    { time: "20:00 / 03.2025", medicine: "", temp: "", pulse: "", resp: "", feed: "", urine: "", faeces: "", doctor: "" },
+    {
+      time: '18:00 / 02.2025',
+      medicine: '',
+      temp: '',
+      pulse: '',
+      resp: '',
+      feed: '',
+      urine: '',
+      faeces: '',
+      doctor: '',
+    },
+    {
+      time: '20:00 / 03.2025',
+      medicine: '',
+      temp: '',
+      pulse: '',
+      resp: '',
+      feed: '',
+      urine: '',
+      faeces: '',
+      doctor: '',
+    },
   ]);
 
   const buttonGroups = {
-    "Imaging diagnostics": [
-      "X-Ray/Thorax", "X-Ray/other", "Endoscopia", "Cardial Sonography", "CT", "MRT", "Abdominal Sonography"
+    'Imaging diagnostics': [
+      'X-Ray/Thorax',
+      'X-Ray/other',
+      'Endoscopia',
+      'Cardial Sonography',
+      'CT',
+      'MRT',
+      'Abdominal Sonography',
     ],
-    "Laboratory": ["Blood exam", "Stool exam", "Urin exam"],
-    "Special examination": [
-      "Neurology", "Ophtalmology", "Cardiology", "Dermatology", "Onkology",
-      "Orthopedia", "Dental", "Stationary"
-    ]
+    Laboratory: ['Blood exam', 'Stool exam', 'Urin exam'],
+    'Special examination': [
+      'Neurology',
+      'Ophtalmology',
+      'Cardiology',
+      'Dermatology',
+      'Onkology',
+      'Orthopedia',
+      'Dental',
+      'Stationary',
+    ],
   };
   const [isLoading, setIsLoading] = useState(false);
 
   const handleButtonClick = (group, item) => {
-    setSelectedItems(prev => {
+    setSelectedItems((prev) => {
       const groupItems = prev[group];
       const isSelected = groupItems.includes(item);
       return {
         ...prev,
         [group]: isSelected
-          ? groupItems.filter(i => i !== item)
+          ? groupItems.filter((i) => i !== item)
           : [...groupItems, item],
       };
     });
@@ -69,30 +101,30 @@ const DiagnosisFurtherExamination = ({
     const payload = {
       // appointmentId: appointmentId,
       diagnosisFurtherExamination: {
-        imagingDiagnostics: selectedItems["Imaging diagnostics"] || [],
-        laboratory: selectedItems["Laboratory"] || [],
-        specialExamination: selectedItems["Special examination"] || [],
-        diagnosisText: tableData.map(entry => ({
+        imagingDiagnostics: selectedItems['Imaging diagnostics'] || [],
+        laboratory: selectedItems['Laboratory'] || [],
+        specialExamination: selectedItems['Special examination'] || [],
+        diagnosisText: tableData.map((entry) => ({
           time: entry.time,
           details: {
-            medicine: entry.medicine || "",
-            temperature: entry.temp || "",
-            pulse: entry.pulse || "",
-            respiratoryRate: entry.resp || "",
-            feeding: entry.feed || "",
-            urine: entry.urine || "",
-            faeces: entry.faeces || "",
-            doctorNurse: entry.doctor || ""
-          }
-        }))
-      }
+            medicine: entry.medicine || '',
+            temperature: entry.temp || '',
+            pulse: entry.pulse || '',
+            respiratoryRate: entry.resp || '',
+            feeding: entry.feed || '',
+            urine: entry.urine || '',
+            faeces: entry.faeces || '',
+            doctorNurse: entry.doctor || '',
+          },
+        })),
+      },
     };
-  
+
     try {
       const response = await apiPOST(
         // `/treatment/update-treatment/${appointmentId}`,
-        "/treatment/update-treatment/67ea7c332f8dcda6b419b0d0",
-        payload
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        payload,
       );
       if (response.status === 200) {
         toast.success('Treatment updated successfully');
@@ -107,18 +139,19 @@ const DiagnosisFurtherExamination = ({
       setIsLoading(false);
     }
   };
-  
-
-
 
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col p-4">
-        <h2 className="text-center text-xl font-bold mb-4">Diagnosis Process (Further Examination)</h2>
+        <h2 className="text-center text-xl font-bold mb-4">
+          Diagnosis Process (Further Examination)
+        </h2>
         <div className="flex flex-1 gap-6 overflow-y-auto">
           {/* LEFT PANEL */}
           <div className="flex flex-col w-2/3 space-y-4">
-            <h3 className="text-xl font-semibold">Diagnosis Further Examination</h3>
+            <h3 className="text-xl font-semibold">
+              Diagnosis Further Examination
+            </h3>
 
             {Object.entries(buttonGroups).map(([title, buttons]) => (
               <div key={title}>
@@ -128,10 +161,11 @@ const DiagnosisFurtherExamination = ({
                     <button
                       key={idx}
                       onClick={() => handleButtonClick(title, btn)}
-                      className={`border rounded-md h-12 text-xs px-1 ${selectedItems[title]?.includes(btn)
-                        ? 'bg-cyan-900 text-white'
-                        : 'bg-gray-200'
-                        }`}
+                      className={`border rounded-md h-12 text-xs px-1 ${
+                        selectedItems[title]?.includes(btn)
+                          ? 'bg-cyan-900 text-white'
+                          : 'bg-gray-200'
+                      }`}
                     >
                       {btn}
                     </button>
@@ -146,25 +180,39 @@ const DiagnosisFurtherExamination = ({
                 <thead>
                   <tr className="bg-white">
                     {[
-                      "Time/date", "Medicine", "Temperature", "Pulse", "Respiratory rate",
-                      "Feeding", "Urin", "Feaces", "Doctor/nurse", ""
+                      'Time/date',
+                      'Medicine',
+                      'Temperature',
+                      'Pulse',
+                      'Respiratory rate',
+                      'Feeding',
+                      'Urin',
+                      'Feaces',
+                      'Doctor/nurse',
+                      '',
                     ].map((head, i) => (
-                      <th key={i} className="border border-cyan-500 px-2 py-1">{head}</th>
+                      <th key={i} className="border border-cyan-500 px-2 py-1">
+                        {head}
+                      </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {[["14:00/12.02.2025"], ["10:00/13.02.2025"]].map((row, idx) => (
-                    <tr key={idx}>
-                      <td className="border border-cyan-500">{row[0]}</td>
-                      {[...Array(8)].map((_, i) => (
-                        <td key={i} className="border border-cyan-500"></td>
-                      ))}
-                      <td className="border border-cyan-500">
-                        <button className="text-cyan-700 font-semibold text-xs hover:underline">confirm</button>
-                      </td>
-                    </tr>
-                  ))}
+                  {[['14:00/12.02.2025'], ['10:00/13.02.2025']].map(
+                    (row, idx) => (
+                      <tr key={idx}>
+                        <td className="border border-cyan-500">{row[0]}</td>
+                        {[...Array(8)].map((_, i) => (
+                          <td key={i} className="border border-cyan-500"></td>
+                        ))}
+                        <td className="border border-cyan-500">
+                          <button className="text-cyan-700 font-semibold text-xs hover:underline">
+                            confirm
+                          </button>
+                        </td>
+                      </tr>
+                    ),
+                  )}
                 </tbody>
               </table>
             </div>
@@ -183,7 +231,10 @@ const DiagnosisFurtherExamination = ({
                       'Faeces',
                       'Doctor/Nurse',
                     ].map((head, index) => (
-                      <th key={index} className="border border-cyan-400 px-2 py-1">
+                      <th
+                        key={index}
+                        className="border border-cyan-400 px-2 py-1"
+                      >
                         {head}
                       </th>
                     ))}
@@ -192,8 +243,19 @@ const DiagnosisFurtherExamination = ({
                 <tbody>
                   {tableData.map((row, rowIndex) => (
                     <tr key={rowIndex}>
-                      <td className="border border-cyan-400 py-1">{row.time}</td>
-                      {["medicine", "temp", "pulse", "resp", "feed", "urine", "faeces", "doctor"].map((field, i) => (
+                      <td className="border border-cyan-400 py-1">
+                        {row.time}
+                      </td>
+                      {[
+                        'medicine',
+                        'temp',
+                        'pulse',
+                        'resp',
+                        'feed',
+                        'urine',
+                        'faeces',
+                        'doctor',
+                      ].map((field, i) => (
                         <td key={i} className="border border-cyan-400 p-1">
                           <input
                             type="text"
@@ -210,7 +272,7 @@ const DiagnosisFurtherExamination = ({
                       <td className="border border-cyan-400">
                         <button
                           className="text-cyan-600 font-medium hover:underline"
-                          onClick={() => console.log("Confirmed row", row)}
+                          onClick={() => console.log('Confirmed row', row)}
                         >
                           Confirm
                         </button>
@@ -220,32 +282,33 @@ const DiagnosisFurtherExamination = ({
                 </tbody>
               </table>
             </div>
-
           </div>
 
           {/* RIGHT PANEL */}
           <div className="flex flex-col w-1/3 border rounded-xl border-gray-300 p-4 relative">
             <div className="absolute top-2 right-2 flex gap-2">
-              <button className="text-xs bg-gray-200 px-2 py-1 rounded">edit</button>
+              <button className="text-xs bg-gray-200 px-2 py-1 rounded">
+                edit
+              </button>
             </div>
             <h3 className="text-xl font-semibold mb-2">Diagnosis Text</h3>
             <div className="text-sm space-y-2">
-              {selectedItems["Imaging diagnostics"].length > 0 && (
+              {selectedItems['Imaging diagnostics'].length > 0 && (
                 <p>
                   <span className="font-semibold">Imaging diagnostics:</span>{' '}
-                  {selectedItems["Imaging diagnostics"].join(", ")}
+                  {selectedItems['Imaging diagnostics'].join(', ')}
                 </p>
               )}
-              {selectedItems["Laboratory"].length > 0 && (
+              {selectedItems['Laboratory'].length > 0 && (
                 <p>
                   <span className="font-semibold">Laboratory:</span>{' '}
-                  {selectedItems["Laboratory"].join(", ")}
+                  {selectedItems['Laboratory'].join(', ')}
                 </p>
               )}
-              {selectedItems["Special examination"].length > 0 && (
+              {selectedItems['Special examination'].length > 0 && (
                 <p>
                   <span className="font-semibold">Special examination:</span>{' '}
-                  {selectedItems["Special examination"].join(", ")}
+                  {selectedItems['Special examination'].join(', ')}
                 </p>
               )}
             </div>
@@ -270,7 +333,6 @@ const DiagnosisFurtherExamination = ({
           <button
             onClick={handleSubmit}
             className="inline-flex items-center justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80 transition-colors disabled:opacity-50"
-
           >
             {isLoading ? 'Saving...' : 'Save and Next'}
           </button>
