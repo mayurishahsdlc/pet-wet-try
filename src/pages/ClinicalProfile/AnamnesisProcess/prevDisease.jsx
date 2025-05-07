@@ -265,57 +265,117 @@ const PrevDisease = ({
 
                     {/* Summary Area */}
                     <div className="p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h2 className="text-md font-bold text-black">
-                          Anamnesis Text
-                        </h2>
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={handleCopyText}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Copy to clipboard"
-                          >
-                            <FaCopy className="h-3 w-3 mr-1" />
-                            Copy
-                          </button>
-                          <button
-                            onClick={toggleEditMode}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Edit"
-                          >
-                            <FaPen className="h-3 w-3 mr-1" />
-                            Edit
-                          </button>
+                      {showPatientInfo ? (
+                        <div className="bg-white rounded-lg shadow-lg p-6 h-[100%] overflow-y-auto">
+                          <div className="flex justify-between items-center mb-4">
+                            <h1 className="text-black text-xl font-semibold">
+                              Base Info
+                            </h1>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="h-5 w-5" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-6">
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Clinic Pet ID: {hospitalId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez Pet ID: {petId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez User ID: {ownerId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Appointments
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Patient Info History
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="h-[400px]">
-                        <ReactQuill
-                          value={editorContent}
-                          onChange={handleEditorChange}
-                          modules={{
-                            toolbar: [
-                              [{ header: [2, 3, false] }],
-                              ['bold', 'italic', 'underline'],
-                              [{ list: 'ordered' }, { list: 'bullet' }],
-                              ['clean'],
-                            ],
-                          }}
-                          formats={[
-                            'header',
-                            'bold',
-                            'italic',
-                            'underline',
-                            'list',
-                            'bullet',
-                          ]}
-                          className={`h-full rounded-md ${
-                            isEditing
-                              ? 'border-white'
-                              : 'border-gray-300 bg-gray-100'
-                          }`}
-                          readOnly={!isEditing}
-                        />
-                      </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center mb-2">
+                            <h2 className="text-md font-bold text-black">
+                              Anamnesis Text
+                            </h2>
+                            <div className="flex space-x-2">
+                              <button
+                                onClick={handleCopyText}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Copy to clipboard"
+                              >
+                                <FaCopy className="h-3 w-3 mr-1" />
+                                Copy
+                              </button>
+                              <button
+                                onClick={toggleEditMode}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Edit"
+                              >
+                                <FaPen className="h-3 w-3 mr-1" />
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                          <div className="h-[400px]">
+                            <ReactQuill
+                              value={editorContent}
+                              onChange={handleEditorChange}
+                              modules={{
+                                toolbar: [
+                                  [{ header: [2, 3, false] }],
+                                  ['bold', 'italic', 'underline'],
+                                  [{ list: 'ordered' }, { list: 'bullet' }],
+                                  ['clean'],
+                                ],
+                              }}
+                              formats={[
+                                'header',
+                                'bold',
+                                'italic',
+                                'underline',
+                                'list',
+                                'bullet',
+                              ]}
+                              className={`h-full rounded-md ${
+                                isEditing
+                                  ? 'border-white'
+                                  : 'border-gray-300 bg-gray-100'
+                              }`}
+                              readOnly={!isEditing}
+                            />
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

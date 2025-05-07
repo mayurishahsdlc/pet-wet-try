@@ -547,8 +547,251 @@ const Surgery = ({
 
                 <div className="flex flex-col lg:flex-row gap-6 p-6 h-full">
                   <div className="w-full mt-5 mx-5 lg:w-2/3">
+                    <div className="space-y-4 mb-6">
+                      <label className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          checked={sections.preConsultation}
+                          onChange={() =>
+                            handleSectionChange('preConsultation')
+                          }
+                          className="h-4 w-4 text-blue-600 rounded"
+                        />
+                        <span className="text-sm font-medium">
+                          Surgery Pre-consultation
+                        </span>
+                      </label>
+
+                      <label className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          checked={sections.surgery}
+                          onChange={() => handleSectionChange('surgery')}
+                          className="h-4 w-4 text-blue-600 rounded"
+                        />
+                        <span className="text-sm font-medium">Surgery</span>
+                      </label>
+
+                      <label className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          checked={sections.protocol}
+                          onChange={() => handleSectionChange('protocol')}
+                          className="h-4 w-4 text-blue-600 rounded"
+                        />
+                        <span className="text-sm font-medium">
+                          Surgery Protocol
+                        </span>
+                      </label>
+                    </div>
+
+                    {sections.preConsultation && (
+                      <div className="mt-4 space-y-2 pl-6 mb-6">
+                        <h3 className="font-medium mb-2">
+                          Pre-consultation Options
+                        </h3>
+                        {[
+                          {
+                            id: 'informedExams',
+                            label: 'Informed about further examinations',
+                          },
+                          {
+                            id: 'informedRisks',
+                            label:
+                              'Informed about risks during and after anaesthesia',
+                          },
+                          {
+                            id: 'informedPricing',
+                            label: 'Informed about pricing',
+                          },
+                          {
+                            id: 'informedSober',
+                            label: 'Informed to be sober',
+                          },
+                          {
+                            id: 'petAggressive',
+                            label: 'Pet is aggressive',
+                          },
+                        ].map((option) => (
+                          <label
+                            key={option.id}
+                            className="flex items-center space-x-2"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={subOptions[option.id]}
+                              onChange={() => handleSubOptionChange(option.id)}
+                              className="h-4 w-4 text-blue-600 rounded"
+                            />
+                            <span className="text-sm">{option.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+
+                    {sections.surgery && (
+                      <div className="mt-4 space-y-2 pl-6 mb-6">
+                        <h3 className="font-medium mb-2">Surgery Options</h3>
+                        {[
+                          {
+                            id: 'softTissue',
+                            label: 'Soft tissue surgery',
+                          },
+                          {
+                            id: 'orthopaedic',
+                            label: 'Orthopaedic surgery',
+                          },
+                          { id: 'tumorSurgery', label: 'Tumor surgery' },
+                          {
+                            id: 'dentalSurgery',
+                            label: 'Dental surgery/cleaning',
+                          },
+                        ].map((option) => (
+                          <label
+                            key={option.id}
+                            className="flex items-center space-x-2"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={subOptions[option.id]}
+                              onChange={() => handleSubOptionChange(option.id)}
+                              className="h-4 w-4 text-blue-600 rounded"
+                            />
+                            <span className="text-sm">{option.label}</span>
+                          </label>
+                        ))}
+
+                        {subOptions.dentalSurgery && (
+                          <div className="mt-3 space-y-2 pl-4">
+                            <label className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                checked={subOptions.dentalXRay}
+                                onChange={() =>
+                                  handleSubOptionChange('dentalXRay')
+                                }
+                                className="h-4 w-4 text-blue-600 rounded"
+                              />
+                              <span className="text-sm">
+                                Dental X-Ray necessary
+                              </span>
+                            </label>
+
+                            <label className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                checked={subOptions.missingTeeth}
+                                onChange={() =>
+                                  handleSubOptionChange('missingTeeth')
+                                }
+                                className="h-4 w-4 text-blue-600 rounded"
+                              />
+                              <span className="text-sm">
+                                Missing Teeth / Abnormalities
+                              </span>
+                            </label>
+
+                            <label className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                checked={subOptions.teethExtracted}
+                                onChange={() =>
+                                  handleSubOptionChange('teethExtracted')
+                                }
+                                className="h-4 w-4 text-blue-600 rounded"
+                              />
+                              <span className="text-sm">
+                                Teeth Extracted Today
+                              </span>
+                            </label>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {subOptions.missingTeeth &&
+                      renderToothSelection(
+                        'missingTeeth',
+                        'Missing Teeth / Abnormalities',
+                      )}
+                    {subOptions.teethExtracted &&
+                      renderToothSelection(
+                        'teethExtracted',
+                        'Teeth Extracted Today',
+                      )}
+
+                    {sections.protocol && (
+                      <div className="mt-6">
+                        <h3 className="text-lg font-semibold mb-3">
+                          Surgery Protocol
+                        </h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full border-collapse">
+                            <thead>
+                              <tr className="bg-gray-100">
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Time
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  ECG/Pulse (bpm)
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Respiratory Rate (rpm)
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Oxygen Saturation (%)
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Capnography (%)
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Temperature (°C)
+                                </th>
+                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                  Anaesthesia (level %)
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {protocolRows.map((row, index) => (
+                                <tr
+                                  key={index}
+                                  className="border-b hover:bg-gray-50"
+                                >
+                                  {Object.keys(row).map((field) => (
+                                    <td key={field} className="p-1">
+                                      <input
+                                        type="text"
+                                        value={row[field]}
+                                        onChange={(e) =>
+                                          handleProtocolRowChange(
+                                            index,
+                                            field,
+                                            e.target.value,
+                                          )
+                                        }
+                                        className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                      />
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <button
+                          onClick={handleAddRow}
+                          className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+                        >
+                          + Add Row
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-2 flex flex-col h-full">
                     {showPatientInfo ? (
-                      <div className="bg-white rounded-lg shadow-lg p-6">
+                      <div className="bg-white rounded-lg shadow-lg w-95 p-5 h-full overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
                           <h1 className="text-black text-xl font-semibold">
                             Base Info
@@ -605,301 +848,48 @@ const Surgery = ({
                       </div>
                     ) : (
                       <>
-                        <div className="space-y-4 mb-6">
-                          <label className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              checked={sections.preConsultation}
-                              onChange={() =>
-                                handleSectionChange('preConsultation')
-                              }
-                              className="h-4 w-4 text-blue-600 rounded"
-                            />
-                            <span className="text-sm font-medium">
-                              Surgery Pre-consultation
-                            </span>
-                          </label>
-
-                          <label className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              checked={sections.surgery}
-                              onChange={() => handleSectionChange('surgery')}
-                              className="h-4 w-4 text-blue-600 rounded"
-                            />
-                            <span className="text-sm font-medium">Surgery</span>
-                          </label>
-
-                          <label className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              checked={sections.protocol}
-                              onChange={() => handleSectionChange('protocol')}
-                              className="h-4 w-4 text-blue-600 rounded"
-                            />
-                            <span className="text-sm font-medium">
-                              Surgery Protocol
-                            </span>
-                          </label>
-                        </div>
-
-                        {sections.preConsultation && (
-                          <div className="mt-4 space-y-2 pl-6 mb-6">
-                            <h3 className="font-medium mb-2">
-                              Pre-consultation Options
-                            </h3>
-                            {[
-                              {
-                                id: 'informedExams',
-                                label: 'Informed about further examinations',
-                              },
-                              {
-                                id: 'informedRisks',
-                                label:
-                                  'Informed about risks during and after anaesthesia',
-                              },
-                              {
-                                id: 'informedPricing',
-                                label: 'Informed about pricing',
-                              },
-                              {
-                                id: 'informedSober',
-                                label: 'Informed to be sober',
-                              },
-                              {
-                                id: 'petAggressive',
-                                label: 'Pet is aggressive',
-                              },
-                            ].map((option) => (
-                              <label
-                                key={option.id}
-                                className="flex items-center space-x-2"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={subOptions[option.id]}
-                                  onChange={() =>
-                                    handleSubOptionChange(option.id)
-                                  }
-                                  className="h-4 w-4 text-blue-600 rounded"
-                                />
-                                <span className="text-sm">{option.label}</span>
-                              </label>
-                            ))}
-                          </div>
-                        )}
-
-                        {sections.surgery && (
-                          <div className="mt-4 space-y-2 pl-6 mb-6">
-                            <h3 className="font-medium mb-2">
-                              Surgery Options
-                            </h3>
-                            {[
-                              {
-                                id: 'softTissue',
-                                label: 'Soft tissue surgery',
-                              },
-                              {
-                                id: 'orthopaedic',
-                                label: 'Orthopaedic surgery',
-                              },
-                              { id: 'tumorSurgery', label: 'Tumor surgery' },
-                              {
-                                id: 'dentalSurgery',
-                                label: 'Dental surgery/cleaning',
-                              },
-                            ].map((option) => (
-                              <label
-                                key={option.id}
-                                className="flex items-center space-x-2"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={subOptions[option.id]}
-                                  onChange={() =>
-                                    handleSubOptionChange(option.id)
-                                  }
-                                  className="h-4 w-4 text-blue-600 rounded"
-                                />
-                                <span className="text-sm">{option.label}</span>
-                              </label>
-                            ))}
-
-                            {subOptions.dentalSurgery && (
-                              <div className="mt-3 space-y-2 pl-4">
-                                <label className="flex items-center space-x-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={subOptions.dentalXRay}
-                                    onChange={() =>
-                                      handleSubOptionChange('dentalXRay')
-                                    }
-                                    className="h-4 w-4 text-blue-600 rounded"
-                                  />
-                                  <span className="text-sm">
-                                    Dental X-Ray necessary
-                                  </span>
-                                </label>
-
-                                <label className="flex items-center space-x-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={subOptions.missingTeeth}
-                                    onChange={() =>
-                                      handleSubOptionChange('missingTeeth')
-                                    }
-                                    className="h-4 w-4 text-blue-600 rounded"
-                                  />
-                                  <span className="text-sm">
-                                    Missing Teeth / Abnormalities
-                                  </span>
-                                </label>
-
-                                <label className="flex items-center space-x-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={subOptions.teethExtracted}
-                                    onChange={() =>
-                                      handleSubOptionChange('teethExtracted')
-                                    }
-                                    className="h-4 w-4 text-blue-600 rounded"
-                                  />
-                                  <span className="text-sm">
-                                    Teeth Extracted Today
-                                  </span>
-                                </label>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {subOptions.missingTeeth &&
-                          renderToothSelection(
-                            'missingTeeth',
-                            'Missing Teeth / Abnormalities',
-                          )}
-                        {subOptions.teethExtracted &&
-                          renderToothSelection(
-                            'teethExtracted',
-                            'Teeth Extracted Today',
-                          )}
-
-                        {sections.protocol && (
-                          <div className="mt-6">
-                            <h3 className="text-lg font-semibold mb-3">
-                              Surgery Protocol
-                            </h3>
-                            <div className="overflow-x-auto">
-                              <table className="w-full border-collapse">
-                                <thead>
-                                  <tr className="bg-gray-100">
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Time
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      ECG/Pulse (bpm)
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Respiratory Rate (rpm)
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Oxygen Saturation (%)
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Capnography (%)
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Temperature (°C)
-                                    </th>
-                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                      Anaesthesia (level %)
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {protocolRows.map((row, index) => (
-                                    <tr
-                                      key={index}
-                                      className="border-b hover:bg-gray-50"
-                                    >
-                                      {Object.keys(row).map((field) => (
-                                        <td key={field} className="p-1">
-                                          <input
-                                            type="text"
-                                            value={row[field]}
-                                            onChange={(e) =>
-                                              handleProtocolRowChange(
-                                                index,
-                                                field,
-                                                e.target.value,
-                                              )
-                                            }
-                                            className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                                          />
-                                        </td>
-                                      ))}
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
+                        <div className="flex justify-between items-center">
+                          <h2 className="text-md font-bold text-black">
+                            Anamnesis Text
+                          </h2>
+                          <div className="flex gap-2">
                             <button
-                              onClick={handleAddRow}
-                              className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+                              onClick={() => setIsEditing(!isEditing)}
+                              className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                              title={
+                                isEditing ? 'Lock Editing' : 'Enable Editing'
+                              }
                             >
-                              + Add Row
+                              <FaPen size={14} />
+                            </button>
+                            <button
+                              onClick={handleCopy}
+                              className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                              title="Copy to Clipboard"
+                            >
+                              <FaCopy size={14} />
                             </button>
                           </div>
-                        )}
+                        </div>
+
+                        <div className="bg-white rounded flex-1 flex flex-col">
+                          <div className="h-[300px]">
+                            <ReactQuill
+                              value={editableTreatmentText}
+                              onChange={setEditableTreatmentText}
+                              modules={modules}
+                              formats={formats}
+                              readOnly={!isEditing}
+                              className={`h-[100%] border-0 ${
+                                isEditing ? 'bg-white' : 'bg-gray-100'
+                              }`}
+                              theme="snow"
+                            />
+                          </div>
+                        </div>
                       </>
                     )}
                   </div>
-
-                  {!showPatientInfo && (
-                    <div className="p-2 flex flex-col h-full">
-                      <div className="flex justify-between items-center ">
-                        <h2 className="text-md font-bold text-black">
-                          Anamnesis Text
-                        </h2>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => setIsEditing(!isEditing)}
-                            className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
-                            title={
-                              isEditing ? 'Lock Editing' : 'Enable Editing'
-                            }
-                          >
-                            <FaPen size={14} />
-                          </button>
-                          <button
-                            onClick={handleCopy}
-                            className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
-                            title="Copy to Clipboard"
-                          >
-                            <FaCopy size={14} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="bg-white rounded  flex-1 flex flex-col">
-                        <div className="px-4 py-2 "></div>
-
-                        <div className=" h-[300px]">
-                          <ReactQuill
-                            value={editableTreatmentText}
-                            onChange={setEditableTreatmentText}
-                            modules={modules}
-                            formats={formats}
-                            readOnly={!isEditing}
-                            className={`h-[100%] border-0 ${
-                              isEditing ? 'bg-white' : 'bg-gray-100'
-                            }`}
-                            theme="snow"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="flex w-full border-t justify-end bg-gray-100 p-6 space-x-4">

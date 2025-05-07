@@ -411,7 +411,7 @@ const MedicationPlan = ({
                     <button
                       type="button"
                       className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                      onClick={() => setStep(2)}
+                      onClick={() => setStep('treatmentPopup')}
                     >
                       Back
                     </button>

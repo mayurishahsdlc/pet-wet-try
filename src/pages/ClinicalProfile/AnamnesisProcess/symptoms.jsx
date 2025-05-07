@@ -5,7 +5,6 @@ import {
   FaCopy,
   FaPen,
   FaCalendarAlt,
-  FaClock,
   FaUserAlt,
 } from 'react-icons/fa';
 import DatePicker from 'react-datepicker';
@@ -47,8 +46,7 @@ const Symptoms = ({
     value: '',
     unit: 'day',
   });
-  const [symptomDate, setSymptomDate] = useState(null);
-  const [symptomTime, setSymptomTime] = useState(null);
+  const [symptomDateTime, setSymptomDateTime] = useState(null);
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
@@ -86,12 +84,8 @@ const Symptoms = ({
     });
   };
 
-  const handleDateChange = (date) => {
-    setSymptomDate(date);
-  };
-
-  const handleTimeChange = (time) => {
-    setSymptomTime(time);
+  const handleDateTimeChange = (date) => {
+    setSymptomDateTime(date);
   };
 
   const handleEditorChange = (content) => {
@@ -129,19 +123,14 @@ const Symptoms = ({
       } per ${frequency.unit}</p>`;
     }
 
-    // Add date if specified
-    if (symptomDate) {
-      const dateString = symptomDate.toLocaleDateString();
-      htmlContent += `<p><strong>First Noticed Date:</strong> ${dateString}</p>`;
-    }
-
-    // Add time if specified
-    if (symptomTime) {
-      const timeString = symptomTime.toLocaleTimeString([], {
+    // Add date and time if specified
+    if (symptomDateTime) {
+      const dateString = symptomDateTime.toLocaleDateString();
+      const timeString = symptomDateTime.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       });
-      htmlContent += `<p><strong>First Noticed Time:</strong> ${timeString}</p>`;
+      htmlContent += `<p><strong>First Noticed:</strong> ${dateString} at ${timeString}</p>`;
     }
 
     setEditorContent(htmlContent);
@@ -158,8 +147,7 @@ const Symptoms = ({
           value: frequency.value,
           unit: frequency.unit,
         },
-        firstNoticedDate: symptomDate?.toISOString(),
-        firstNoticedTime: symptomTime?.toISOString(),
+        firstNoticed: symptomDateTime?.toISOString(),
       },
     };
 
@@ -183,7 +171,7 @@ const Symptoms = ({
 
   useEffect(() => {
     updateEditorContent();
-  }, [selectedSymptoms, frequency, symptomDate, symptomTime]);
+  }, [selectedSymptoms, frequency, symptomDateTime]);
 
   const togglePatientInfo = () => {
     setShowPatientInfo((prev) => !prev);
@@ -219,7 +207,6 @@ const Symptoms = ({
                 {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                    {/* <div className="w-5"></div> */}
                     <button
                       onClick={togglePatientInfo}
                       className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
@@ -235,9 +222,6 @@ const Symptoms = ({
                     >
                       Anamnesis Process (Symptoms)
                     </Dialog.Title>
-
-                    {/* View Patient Info Button */}
-
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -351,100 +335,140 @@ const Symptoms = ({
                         </div>
                       </div>
 
-                      {/* Date and Time Pickers */}
                       <div className="mt-6">
                         <h3 className="font-semibold text-start text-md mb-2">
                           First Noticed
                         </h3>
-                        <div className="flex items-center space-x-4">
-                          {/* Date Picker */}
-                          <div className="relative">
-                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                              <FaCalendarAlt className="text-gray-400" />
-                            </div>
-                            <DatePicker
-                              selected={symptomDate}
-                              onChange={handleDateChange}
-                              className="pl-10 p-2 border border-gray-300 rounded-md w-full focus:border-blue-500 focus:ring-blue-500"
-                              placeholderText="Select date"
-                              dateFormat="MMMM d, yyyy"
-                            />
+                        <div className="relative ">
+                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <FaCalendarAlt className="text-gray-400" />
                           </div>
-
-                          {/* Time Picker */}
-                          <div className="relative">
-                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                              <FaClock className="text-gray-400" />
-                            </div>
-                            <DatePicker
-                              selected={symptomTime}
-                              onChange={handleTimeChange}
-                              showTimeSelect
-                              showTimeSelectOnly
-                              timeIntervals={15}
-                              timeCaption="Time"
-                              dateFormat="h:mm aa"
-                              className="pl-10 p-2 border border-gray-300 rounded-md w-full focus:border-blue-500 focus:ring-blue-500"
-                              placeholderText="Select time"
-                            />
-                          </div>
+                          <DatePicker
+                            selected={symptomDateTime}
+                            onChange={handleDateTimeChange}
+                            showTimeSelect
+                            timeFormat="HH:mm"
+                            timeIntervals={15}
+                            dateFormat="MMMM d, yyyy h:mm aa"
+                            className="mr-95 p-2 border border-gray-300 rounded-md w-50 focus:border-blue-500 focus:ring-blue-500"
+                            placeholderText="Select date and time"
+                          />
                         </div>
                       </div>
                     </div>
 
-                    {/* Right Column (1/3 width) */}
                     <div className="p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h2 className="text-md font-bold text-black">
-                          Anamnesis Text
-                        </h2>
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={handleCopyText}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Copy to clipboard"
-                          >
-                            <FaCopy className="h-3 w-3 mr-1" />
-                            Copy
-                          </button>
-                          <button
-                            onClick={toggleEditMode}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Edit"
-                          >
-                            <FaPen className="h-3 w-3 mr-1" />
-                            Edit
-                          </button>
+                      {showPatientInfo ? (
+                        <div className="bg-white rounded-lg shadow-lg p-6 h-[100%] overflow-y-auto">
+                          <div className="flex justify-between items-center mb-4">
+                            <h1 className="text-black text-xl font-semibold">
+                              Base Info
+                            </h1>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="h-5 w-5" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-6">
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Clinic Pet ID: {hospitalId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez Pet ID: {petId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez User ID: {ownerId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Appointments
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Patient Info History
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="h-[400px]">
-                        <ReactQuill
-                          value={editorContent}
-                          onChange={handleEditorChange}
-                          modules={{
-                            toolbar: [
-                              [{ header: [2, 3, false] }],
-                              ['bold', 'italic', 'underline'],
-                              [{ list: 'ordered' }, { list: 'bullet' }],
-                              ['clean'],
-                            ],
-                          }}
-                          formats={[
-                            'header',
-                            'bold',
-                            'italic',
-                            'underline',
-                            'list',
-                            'bullet',
-                          ]}
-                          className={`h-full rounded-md ${
-                            isEditing
-                              ? 'border-white'
-                              : 'border-gray-300 bg-gray-100'
-                          }`}
-                          readOnly={!isEditing}
-                        />
-                      </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center mb-2">
+                            <h2 className="text-md font-bold text-black">
+                              Anamnesis Text
+                            </h2>
+                            <div className="flex space-x-2">
+                              <button
+                                onClick={handleCopyText}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Copy to clipboard"
+                              >
+                                <FaCopy className="h-3 w-3 mr-1" />
+                                Copy
+                              </button>
+                              <button
+                                onClick={toggleEditMode}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Edit"
+                              >
+                                <FaPen className="h-3 w-3 mr-1" />
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                          <div className="h-[400px]">
+                            <ReactQuill
+                              value={editorContent}
+                              onChange={handleEditorChange}
+                              modules={{
+                                toolbar: [
+                                  [{ header: [2, 3, false] }],
+                                  ['bold', 'italic', 'underline'],
+                                  [{ list: 'ordered' }, { list: 'bullet' }],
+                                  ['clean'],
+                                ],
+                              }}
+                              formats={[
+                                'header',
+                                'bold',
+                                'italic',
+                                'underline',
+                                'list',
+                                'bullet',
+                              ]}
+                              className={`h-full rounded-md ${
+                                isEditing
+                                  ? 'border-white'
+                                  : 'border-gray-300 bg-gray-100'
+                              }`}
+                              readOnly={!isEditing}
+                            />
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
