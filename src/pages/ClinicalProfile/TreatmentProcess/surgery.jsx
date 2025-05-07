@@ -1,8 +1,21 @@
 import React, { useEffect, useState } from 'react';
+import { FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
+import { IoMdClose } from 'react-icons/io';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+import { Dialog, Transition } from '@headlessui/react';
 
-const Surgery = ({ appointmentId, close, setStep }) => {
+const Surgery = ({
+  open,
+  appointmentId,
+  onClose,
+  setStep,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
   const [sections, setSections] = useState({
     preConsultation: false,
     surgery: false,
@@ -10,6 +23,8 @@ const Surgery = ({ appointmentId, close, setStep }) => {
   });
 
   const [editableTreatmentText, setEditableTreatmentText] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const [subOptions, setSubOptions] = useState({
     informedExams: false,
@@ -91,11 +106,11 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     '302',
     '301',
   ];
+
   useEffect(() => {
-    setEditableTreatmentText(
-      formatTreatmentForDisplay(generateTreatmentText()),
-    );
+    setEditableTreatmentText(generateTreatmentText());
   }, [sections, subOptions, selectedTeeth, protocolRows]);
+
   const handleSectionChange = (section) => {
     setSections((prev) => ({
       ...prev,
@@ -145,6 +160,161 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     ]);
   };
 
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
+  const dentalSurgeryTemplate = `
+    <h3>Dental Surgery/Cleaning:</h3>
+    <h4>Preoperative Preparation:</h4>
+    <ul>
+      <li><strong>Clinical Examination:</strong>
+        <ul>
+          <li>Stable general condition</li>
+          <li>Critical general condition</li>
+          <li>No abnormalities</li>
+          <li>Difficult to breathe</li>
+        </ul>
+      </li>
+      <li><strong>Sedation:</strong>
+        <ul>
+          <li>Diazepam IV</li>
+          <li>Induction of anesthesia with propofol IV</li>
+          <li>Maintenance by inhalation anesthesia with isoflurane</li>
+        </ul>
+      </li>
+      <li><strong>Monitoring:</strong>
+        <ul>
+          <li>ECG</li>
+          <li>Pulse oximeter</li>
+          <li>Capnography</li>
+          <li>Body temperature recording</li>
+        </ul>
+      </li>
+      <li><strong>Personnel:</strong>
+        <ul>
+          <li>Surgeon/s: (...)</li>
+          <li>Assistants: (...)</li>
+          <li>Anesthesia protocol assistant: (...)</li>
+        </ul>
+      </li>
+    </ul>
+    <h4>Surgical Procedure:</h4>
+    <ul>
+      <li>Tooth restoration</li>
+      <li>Tooth cleaning</li>
+      <li>Removal of (...) teeth</li>
+      <li>Comment on tooth (...)</li>
+      <li>Comment on gum (...)</li>
+      <li>Gums were sutured with (...)</li>
+    </ul>
+    <h4>Postoperative Phase:</h4>
+    <ul>
+      <li>Monitoring until full awakening</li>
+      <li>Partly in the recovery box</li>
+      <li>Discharge in an ambulatory and stable condition</li>
+    </ul>
+    <h4>Post-operative Care:</h4>
+    <ul>
+      <li>Offer soft food if possible for the first 3 days</li>
+      <li>Please do not remove collar for the next 3/5/7/10 days</li>
+      <li>Come to the practice for a check-up in 3/5/7/10 days</li>
+      <li>A check-up is not necessary</li>
+    </ul>
+    <h4>Dental X-ray:</h4>
+    <ul>
+      <li>Dental X-ray is necessary and was proposed/done</li>
+    </ul>
+  `;
+
+  const generateTreatmentText = () => {
+    let htmlContent = '';
+
+    if (sections.preConsultation) {
+      htmlContent += '<h2>Surgery Pre-consultation</h2><ul>';
+      if (subOptions.informedExams)
+        htmlContent += '<li>Informed about further examinations</li>';
+      if (subOptions.informedRisks)
+        htmlContent +=
+          '<li>Informed about risks during and after anaesthesia</li>';
+      if (subOptions.informedPricing)
+        htmlContent += '<li>Informed about pricing: (Enter price)</li>';
+      if (subOptions.informedSober)
+        htmlContent += '<li>Informed to be sober</li>';
+      if (subOptions.petAggressive) htmlContent += '<li>Pet is aggressive</li>';
+      htmlContent += '</ul>';
+    }
+
+    if (sections.surgery) {
+      htmlContent += '<h2>Surgery</h2><ul>';
+      if (subOptions.softTissue) htmlContent += '<li>Soft tissue surgery</li>';
+      if (subOptions.orthopaedic) htmlContent += '<li>Orthopaedic surgery</li>';
+      if (subOptions.tumorSurgery) htmlContent += '<li>Tumor surgery</li>';
+      if (subOptions.dentalSurgery)
+        htmlContent += '<li>Dental surgery/cleaning</li>';
+      if (subOptions.dentalXRay)
+        htmlContent += '<li>Dental X-Ray necessary</li>';
+      htmlContent += '</ul>';
+    }
+
+    if (subOptions.missingTeeth && selectedTeeth.missingTeeth.length > 0) {
+      htmlContent += `<h2>Missing Teeth / Abnormalities</h2><ul><li>Teeth: ${selectedTeeth.missingTeeth.join(
+        ', ',
+      )}</li></ul>`;
+    }
+
+    if (subOptions.teethExtracted && selectedTeeth.teethExtracted.length > 0) {
+      htmlContent += `<h2>Teeth Extracted Today</h2><ul><li>Teeth: ${selectedTeeth.teethExtracted.join(
+        ', ',
+      )}</li></ul>`;
+    }
+
+    if (subOptions.dentalSurgery) {
+      htmlContent += dentalSurgeryTemplate;
+    }
+
+    if (sections.protocol) {
+      htmlContent += '<h2>Surgery Protocol</h2>';
+      protocolRows.forEach((row) => {
+        if (
+          row.time ||
+          row.ecgPulse ||
+          row.respiratoryRate ||
+          row.oxygenSaturation ||
+          row.capnography ||
+          row.temperature ||
+          row.anaesthesia
+        ) {
+          htmlContent += `
+            <ul>
+              <li><strong>Time:</strong> ${row.time || ''}</li>
+              <li><strong>ECG/Pulse:</strong> ${row.ecgPulse || ''} bpm</li>
+              <li><strong>Respiratory Rate:</strong> ${
+                row.respiratoryRate || ''
+              } rpm</li>
+              <li><strong>Oxygen Saturation:</strong> ${
+                row.oxygenSaturation || ''
+              }%</li>
+              <li><strong>Capnography:</strong> ${row.capnography || ''}%</li>
+              <li><strong>Temperature:</strong> ${row.temperature || ''}°C</li>
+              <li><strong>Anaesthesia level:</strong> ${
+                row.anaesthesia || ''
+              }%</li>
+            </ul>
+          `;
+        }
+      });
+    }
+
+    return htmlContent || '<p>No surgery details entered yet.</p>';
+  };
+
+  const handleCopy = () => {
+    const plainText = editableTreatmentText.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(plainText);
+    toast.success('Copied to clipboard');
+  };
+
   const renderToothSelection = (type, title) => {
     return (
       <div className="mt-4 bg-gray-50 p-4 rounded-lg">
@@ -178,7 +348,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
                     onClick={() => handleToothSelection(tooth, type)}
                     className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
                       selectedTeeth[type].includes(tooth)
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
                     }`}
                   >
@@ -200,7 +370,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
                     onClick={() => handleToothSelection(tooth, type)}
                     className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
                       selectedTeeth[type].includes(tooth)
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
                     }`}
                   >
@@ -218,7 +388,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
                     onClick={() => handleToothSelection(tooth, type)}
                     className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
                       selectedTeeth[type].includes(tooth)
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
                     }`}
                   >
@@ -237,132 +407,7 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     );
   };
 
-  const dentalSurgeryTemplate = `
-  • Dental Surgery/ Cleaning:
-    Preoperative Preparation:
-    • Clinical Examination: 
-      - Stable general condition
-      - Critical general condition 
-      - No abnormalities
-      - Difficult to breathe
-    • Sedation:
-      - Diazepam IV
-      - Induction of anesthesia with propofol IV
-      - Maintenance by inhalation anesthesia with isoflurane
-    • Monitoring:
-      - ECG
-      - Pulse oximeter
-      - Capnography
-      - Body temperature recording
-    • Personnel:
-      - Surgeon/s: (...)
-      - Assistants: (...)
-      - Anesthesia protocol assistant: (...)
-    Surgical Procedure:
-    • Tooth restoration 
-    • Tooth cleaning
-    • Removal of (...) teeth
-    • Comment on tooth (...)
-    • Comment on gum (...)
-    • Gums were sutured with (...)
-    
-    Postoperative Phase:
-    • Monitoring until full awakening
-    • Partly in the recovery box
-    • Discharge in an ambulatory and stable condition
-    
-    Post-operative Care:
-    • Offer soft food if possible for the first 3 days
-    • Please do not remove collar for the next 3/5/7/10 days
-    • Come to the practice for a check-up in 3/5/7/10 days
-    • A check-up is not necessary
-    
-    Dental X-ray:
-    • Dental X-ray is necessary and was proposed/done
-  `;
-  const generateTreatmentText = () => {
-    const treatment = {};
-
-    if (sections.preConsultation) {
-      treatment['Surgery Pre-consultation'] = [];
-      if (subOptions.informedExams)
-        treatment['Surgery Pre-consultation'].push(
-          '• Informed about further examinations',
-        );
-      if (subOptions.informedRisks)
-        treatment['Surgery Pre-consultation'].push(
-          '• Informed about risks during and after anaesthesia',
-        );
-      if (subOptions.informedPricing)
-        treatment['Surgery Pre-consultation'].push(
-          '• Informed about pricing :(Enter price)',
-        );
-      if (subOptions.informedSober)
-        treatment['Surgery Pre-consultation'].push('• Informed to be sober');
-      if (subOptions.petAggressive)
-        treatment['Surgery Pre-consultation'].push('• Pet is aggressive');
-    }
-
-    if (sections.surgery) {
-      treatment['Surgery'] = [];
-      if (subOptions.softTissue)
-        treatment['Surgery'].push('• Soft tissue surgery');
-      if (subOptions.orthopaedic)
-        treatment['Surgery'].push('• Orthopaedic surgery');
-      if (subOptions.tumorSurgery) treatment['Surgery'].push('• Tumor surgery');
-      if (subOptions.dentalSurgery)
-        // treatment['Surgery'].push('• Dental surgery/cleaning');
-        treatment['Dental Surgery Details'] = [dentalSurgeryTemplate];
-      if (subOptions.dentalXRay)
-        treatment['Surgery'].push('• Dental X-Ray necessary');
-    }
-
-    if (subOptions.missingTeeth && selectedTeeth.missingTeeth.length > 0) {
-      treatment['Missing Teeth / Abnormalities'] = [
-        `• Teeth: ${selectedTeeth.missingTeeth.join(', ')}`,
-      ];
-    }
-
-    if (subOptions.teethExtracted && selectedTeeth.teethExtracted.length > 0) {
-      treatment['Teeth Extracted Today'] = [
-        `• Teeth: ${selectedTeeth.teethExtracted.join(', ')}`,
-      ];
-    }
-    if (subOptions.dentalSurgery) {
-      treatment['Dental Surgery Details'] = [dentalSurgeryTemplate];
-    }
-
-    if (sections.protocol) {
-      treatment['Surgery Protocol'] = [];
-      protocolRows.forEach((row) => {
-        if (
-          row.time ||
-          row.ecgPulse ||
-          row.respiratoryRate ||
-          row.oxygenSaturation ||
-          row.capnography ||
-          row.temperature ||
-          row.anaesthesia
-        ) {
-          treatment['Surgery Protocol'].push(
-            `• Time: ${row.time || ''}\n` +
-              `ECG/Pulse: ${row.ecgPulse || ''} bpm\n` +
-              `Respiratory Rate: ${row.respiratoryRate || ''} rpm\n` +
-              `Oxygen Saturation: ${row.oxygenSaturation || ''}%\n` +
-              `Capnography: ${row.capnography || ''}%\n` +
-              `Temperature: ${row.temperature || ''}°C\n` +
-              `Anaesthesia level: ${row.anaesthesia || ''}%`,
-          );
-        }
-      });
-    }
-
-    return treatment;
-  };
-
   const handleSubmit = async () => {
-    const treatmentData = generateTreatmentText();
-
     const payload = {
       surgery: {
         preConsultation: sections.preConsultation
@@ -426,272 +471,457 @@ const Surgery = ({ appointmentId, close, setStep }) => {
     }
   };
 
-  const formatTreatmentForDisplay = (treatment) => {
-    return Object.entries(treatment)
-      .map(([section, items]) => `${section}:\n${items.join('\n')}`)
-      .join('\n\n');
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }],
+      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      ['link', 'clean'],
+    ],
   };
 
+  const formats = [
+    'header',
+    'bold',
+    'italic',
+    'underline',
+    'strike',
+    'blockquote',
+    'list',
+    'bullet',
+    'link',
+  ];
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
-      <div className="bg-white rounded-lg p-8 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
-        <header className="text-center mb-6">
-          <h1 className="text-2xl font-semibold">
-            Treatment Process (Surgery)
-          </h1>
-        </header>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div>
-            <div className="space-y-4 mb-6">
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={sections.preConsultation}
-                  onChange={() => handleSectionChange('preConsultation')}
-                  className="h-4 w-4 text-blue-600 rounded"
-                />
-                <span className="text-sm font-medium">
-                  Surgery Pre-consultation
-                </span>
-              </label>
+    <Transition appear show={open} as={React.Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={React.Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-black bg-opacity-30" />
+        </Transition.Child>
 
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={sections.surgery}
-                  onChange={() => handleSectionChange('surgery')}
-                  className="h-4 w-4 text-blue-600 rounded"
-                />
-                <span className="text-sm font-medium">Surgery</span>
-              </label>
-
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={sections.protocol}
-                  onChange={() => handleSectionChange('protocol')}
-                  className="h-4 w-4 text-blue-600 rounded"
-                />
-                <span className="text-sm font-medium">Surgery Protocol</span>
-              </label>
-            </div>
-
-            {sections.preConsultation && (
-              <div className="mt-4 space-y-2 pl-6 mb-6">
-                <h3 className="font-medium mb-2">Pre-consultation Options</h3>
-                {[
-                  {
-                    id: 'informedExams',
-                    label: 'Informed about further examinations',
-                  },
-                  {
-                    id: 'informedRisks',
-                    label: 'Informed about risks during and after anaesthesia',
-                  },
-                  {
-                    id: 'informedPricing',
-                    label: 'Informed about pricing ',
-                  },
-                  {
-                    id: 'informedSober',
-                    label: 'Informed to be sober',
-                  },
-                  {
-                    id: 'petAggressive',
-                    label: 'Pet is aggressive',
-                  },
-                ].map((option) => (
-                  <label
-                    key={option.id}
-                    className="flex items-center space-x-2"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={subOptions[option.id]}
-                      onChange={() => handleSubOptionChange(option.id)}
-                      className="h-4 w-4 text-blue-600 rounded"
-                    />
-                    <span className="text-sm">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-
-            {sections.surgery && (
-              <div className="mt-4 space-y-2 pl-6 mb-6">
-                <h3 className="font-medium mb-2">Surgery Options</h3>
-                {[
-                  {
-                    id: 'softTissue',
-                    label: 'Soft tissue surgery',
-                  },
-                  {
-                    id: 'orthopaedic',
-                    label: 'Orthopaedic surgery',
-                  },
-                  {
-                    id: 'tumorSurgery',
-                    label: 'Tumor surgery',
-                  },
-                  {
-                    id: 'dentalSurgery',
-                    label: 'Dental surgery/cleaning',
-                  },
-                ].map((option) => (
-                  <label
-                    key={option.id}
-                    className="flex items-center space-x-2"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={subOptions[option.id]}
-                      onChange={() => handleSubOptionChange(option.id)}
-                      className="h-4 w-4 text-blue-600 rounded"
-                    />
-                    <span className="text-sm">{option.label}</span>
-                  </label>
-                ))}
-
-                {subOptions.dentalSurgery && (
-                  <div className="mt-3 space-y-2 pl-4">
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={subOptions.dentalXRay}
-                        onChange={() => handleSubOptionChange('dentalXRay')}
-                        className="h-4 w-4 text-blue-600 rounded"
-                      />
-                      <span className="text-sm">Dental X-Ray necessary</span>
-                    </label>
-
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={subOptions.missingTeeth}
-                        onChange={() => handleSubOptionChange('missingTeeth')}
-                        className="h-4 w-4 text-blue-600 rounded"
-                      />
-                      <span className="text-sm">
-                        Missing Teeth / Abnormalities
-                      </span>
-                    </label>
-
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={subOptions.teethExtracted}
-                        onChange={() => handleSubOptionChange('teethExtracted')}
-                        className="h-4 w-4 text-blue-600 rounded"
-                      />
-                      <span className="text-sm">Teeth Extracted Today</span>
-                    </label>
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <Transition.Child
+              as={React.Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto transform rounded-lg bg-white text-left align-middle shadow-xl transition-all">
+                <div className="relative bg-gray-100">
+                  <div className="flex justify-between items-center px-6 py-4 border-b">
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
+                    <Dialog.Title
+                      as="h2"
+                      className="text-2xl text-center font-bold text-gray-800"
+                    >
+                      Treatment Process (Surgery)
+                    </Dialog.Title>
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-red-600 text-2xl"
+                    >
+                      <IoMdClose />
+                    </button>
                   </div>
-                )}
-              </div>
-            )}
-
-            {subOptions.missingTeeth &&
-              renderToothSelection(
-                'missingTeeth',
-                'Missing Teeth / Abnormalities',
-              )}
-            {subOptions.teethExtracted &&
-              renderToothSelection('teethExtracted', 'Teeth Extracted Today')}
-
-            {sections.protocol && (
-              <div className="mt-6">
-                <h3 className="text-lg font-semibold mb-3">Surgery Protocol</h3>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full border-collapse border border-gray-300">
-                    <thead>
-                      <tr className="bg-gray-100">
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Time
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          ECG/Pulse (bpm)
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Respiratory Rate (rpm)
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Oxygen Saturation (%)
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Capnography (%)
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Temperature (°C)
-                        </th>
-                        <th className="px-3 py-2 border border-gray-300 text-sm font-medium">
-                          Anaesthesia (level %)
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {protocolRows.map((row, index) => (
-                        <tr key={index}>
-                          {Object.keys(row).map((field) => (
-                            <td
-                              key={field}
-                              className="p-1 border border-gray-300"
-                            >
-                              <input
-                                type="text"
-                                value={row[field]}
-                                onChange={(e) =>
-                                  handleProtocolRowChange(
-                                    index,
-                                    field,
-                                    e.target.value,
-                                  )
-                                }
-                                className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                              />
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
                 </div>
-                <button
-                  onClick={handleAddRow}
-                  className="mt-2 px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
-                >
-                  Add Row
-                </button>
-              </div>
-            )}
-          </div>
 
-          <div className="border-l pl-8">
-            <h3 className="text-lg font-semibold text-gray-800">Summary</h3>
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <textarea
-                value={editableTreatmentText}
-                onChange={(e) => setEditableTreatmentText(e.target.value)}
-                className="w-full h-[70vh] p-3 text-sm border rounded bg-white font-mono"
-              />
-            </div>
-            <div className="mt-4 flex justify-end space-x-3">
-              <button
-                onClick={() => setStep('regularAppointment')}
-                className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-              >
-                Back
-              </button>
-              <button
-                onClick={handleSubmit}
-                className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-              >
-                Save and Next
-              </button>
-            </div>
+                <div className="flex flex-col lg:flex-row gap-6 p-6 h-full">
+                  <div className="w-full mt-5 mx-5 lg:w-2/3">
+                    {showPatientInfo ? (
+                      <div className="bg-white rounded-lg shadow-lg p-6">
+                        <div className="flex justify-between items-center mb-4">
+                          <h1 className="text-black text-xl font-semibold">
+                            Base Info
+                          </h1>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                          >
+                            <IoMdClose className="h-5 w-5" />
+                          </button>
+                        </div>
+
+                        <div className="space-y-6">
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Clinic Pet ID: {hospitalId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              FitPez Pet ID: {petId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              FitPez User ID: {ownerId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Appointments
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => {}}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                            />
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Patient Info History
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => {}}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="space-y-4 mb-6">
+                          <label className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              checked={sections.preConsultation}
+                              onChange={() =>
+                                handleSectionChange('preConsultation')
+                              }
+                              className="h-4 w-4 text-blue-600 rounded"
+                            />
+                            <span className="text-sm font-medium">
+                              Surgery Pre-consultation
+                            </span>
+                          </label>
+
+                          <label className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              checked={sections.surgery}
+                              onChange={() => handleSectionChange('surgery')}
+                              className="h-4 w-4 text-blue-600 rounded"
+                            />
+                            <span className="text-sm font-medium">Surgery</span>
+                          </label>
+
+                          <label className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              checked={sections.protocol}
+                              onChange={() => handleSectionChange('protocol')}
+                              className="h-4 w-4 text-blue-600 rounded"
+                            />
+                            <span className="text-sm font-medium">
+                              Surgery Protocol
+                            </span>
+                          </label>
+                        </div>
+
+                        {sections.preConsultation && (
+                          <div className="mt-4 space-y-2 pl-6 mb-6">
+                            <h3 className="font-medium mb-2">
+                              Pre-consultation Options
+                            </h3>
+                            {[
+                              {
+                                id: 'informedExams',
+                                label: 'Informed about further examinations',
+                              },
+                              {
+                                id: 'informedRisks',
+                                label:
+                                  'Informed about risks during and after anaesthesia',
+                              },
+                              {
+                                id: 'informedPricing',
+                                label: 'Informed about pricing',
+                              },
+                              {
+                                id: 'informedSober',
+                                label: 'Informed to be sober',
+                              },
+                              {
+                                id: 'petAggressive',
+                                label: 'Pet is aggressive',
+                              },
+                            ].map((option) => (
+                              <label
+                                key={option.id}
+                                className="flex items-center space-x-2"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={subOptions[option.id]}
+                                  onChange={() =>
+                                    handleSubOptionChange(option.id)
+                                  }
+                                  className="h-4 w-4 text-blue-600 rounded"
+                                />
+                                <span className="text-sm">{option.label}</span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+
+                        {sections.surgery && (
+                          <div className="mt-4 space-y-2 pl-6 mb-6">
+                            <h3 className="font-medium mb-2">
+                              Surgery Options
+                            </h3>
+                            {[
+                              {
+                                id: 'softTissue',
+                                label: 'Soft tissue surgery',
+                              },
+                              {
+                                id: 'orthopaedic',
+                                label: 'Orthopaedic surgery',
+                              },
+                              { id: 'tumorSurgery', label: 'Tumor surgery' },
+                              {
+                                id: 'dentalSurgery',
+                                label: 'Dental surgery/cleaning',
+                              },
+                            ].map((option) => (
+                              <label
+                                key={option.id}
+                                className="flex items-center space-x-2"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={subOptions[option.id]}
+                                  onChange={() =>
+                                    handleSubOptionChange(option.id)
+                                  }
+                                  className="h-4 w-4 text-blue-600 rounded"
+                                />
+                                <span className="text-sm">{option.label}</span>
+                              </label>
+                            ))}
+
+                            {subOptions.dentalSurgery && (
+                              <div className="mt-3 space-y-2 pl-4">
+                                <label className="flex items-center space-x-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={subOptions.dentalXRay}
+                                    onChange={() =>
+                                      handleSubOptionChange('dentalXRay')
+                                    }
+                                    className="h-4 w-4 text-blue-600 rounded"
+                                  />
+                                  <span className="text-sm">
+                                    Dental X-Ray necessary
+                                  </span>
+                                </label>
+
+                                <label className="flex items-center space-x-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={subOptions.missingTeeth}
+                                    onChange={() =>
+                                      handleSubOptionChange('missingTeeth')
+                                    }
+                                    className="h-4 w-4 text-blue-600 rounded"
+                                  />
+                                  <span className="text-sm">
+                                    Missing Teeth / Abnormalities
+                                  </span>
+                                </label>
+
+                                <label className="flex items-center space-x-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={subOptions.teethExtracted}
+                                    onChange={() =>
+                                      handleSubOptionChange('teethExtracted')
+                                    }
+                                    className="h-4 w-4 text-blue-600 rounded"
+                                  />
+                                  <span className="text-sm">
+                                    Teeth Extracted Today
+                                  </span>
+                                </label>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {subOptions.missingTeeth &&
+                          renderToothSelection(
+                            'missingTeeth',
+                            'Missing Teeth / Abnormalities',
+                          )}
+                        {subOptions.teethExtracted &&
+                          renderToothSelection(
+                            'teethExtracted',
+                            'Teeth Extracted Today',
+                          )}
+
+                        {sections.protocol && (
+                          <div className="mt-6">
+                            <h3 className="text-lg font-semibold mb-3">
+                              Surgery Protocol
+                            </h3>
+                            <div className="overflow-x-auto">
+                              <table className="w-full border-collapse">
+                                <thead>
+                                  <tr className="bg-gray-100">
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Time
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      ECG/Pulse (bpm)
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Respiratory Rate (rpm)
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Oxygen Saturation (%)
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Capnography (%)
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Temperature (°C)
+                                    </th>
+                                    <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
+                                      Anaesthesia (level %)
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {protocolRows.map((row, index) => (
+                                    <tr
+                                      key={index}
+                                      className="border-b hover:bg-gray-50"
+                                    >
+                                      {Object.keys(row).map((field) => (
+                                        <td key={field} className="p-1">
+                                          <input
+                                            type="text"
+                                            value={row[field]}
+                                            onChange={(e) =>
+                                              handleProtocolRowChange(
+                                                index,
+                                                field,
+                                                e.target.value,
+                                              )
+                                            }
+                                            className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                          />
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            <button
+                              onClick={handleAddRow}
+                              className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+                            >
+                              + Add Row
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {!showPatientInfo && (
+                    <div className="p-2 flex flex-col h-full">
+                      <div className="flex justify-between items-center ">
+                        <h2 className="text-md font-bold text-black">
+                          Anamnesis Text
+                        </h2>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => setIsEditing(!isEditing)}
+                            className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                            title={
+                              isEditing ? 'Lock Editing' : 'Enable Editing'
+                            }
+                          >
+                            <FaPen size={14} />
+                          </button>
+                          <button
+                            onClick={handleCopy}
+                            className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                            title="Copy to Clipboard"
+                          >
+                            <FaCopy size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded  flex-1 flex flex-col">
+                        <div className="px-4 py-2 "></div>
+
+                        <div className=" h-[300px]">
+                          <ReactQuill
+                            value={editableTreatmentText}
+                            onChange={setEditableTreatmentText}
+                            modules={modules}
+                            formats={formats}
+                            readOnly={!isEditing}
+                            className={`h-[100%] border-0 ${
+                              isEditing ? 'bg-white' : 'bg-gray-100'
+                            }`}
+                            theme="snow"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex w-full border-t justify-end bg-gray-100 p-6 space-x-4">
+                  <button
+                    onClick={() => setStep('regularAppointment')}
+                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                  >
+                    Back
+                  </button>
+                  <button
+                    onClick={handleSubmit}
+                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                  >
+                    Save and Next
+                  </button>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
         </div>
-      </div>
-    </div>
+      </Dialog>
+    </Transition>
   );
 };
 

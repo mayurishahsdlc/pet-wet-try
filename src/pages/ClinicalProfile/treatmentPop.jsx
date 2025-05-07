@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import { apiGET } from '../../utils/apiHelper';
 
 const TreatmentPop = ({
   open,
@@ -13,7 +14,51 @@ const TreatmentPop = ({
   vetId,
   setStep = { setStep },
 }) => {
-  // console.log('event data', eventData);
+  const [treatmentData, setTreatmentData] = useState(null);
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(
+          '/treatment/get-treatment/6815c54757fe097f7bac25b1',
+        );
+
+        if (response.status) {
+          setTreatmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, [appointmentId]);
+
+  const isStepCompleted = (step) => {
+    if (!treatmentData) return false;
+
+    switch (step) {
+      case 'anamnesis':
+        // Check if otherPets exists in response
+        return treatmentData.otherPets !== undefined;
+      case 'diagnosis':
+        // Check if generalExamination exists in response
+        return treatmentData.generalExamination !== undefined;
+      case 'treatment':
+        // Check if surgery exists in response
+        return treatmentData.surgery !== undefined;
+      default:
+        return false;
+    }
+  };
+
+  // Dynamic styles based on step completion
+  const getStepStyle = (step) => {
+    return isStepCompleted(step)
+      ? 'bg-secondary text-white [&>h2]:text-white [&_li]:text-white' // Completed step style
+      : 'bg-white text-black'; // Incomplete step style
+  };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -57,36 +102,6 @@ const TreatmentPop = ({
                   </button>
                 </div>
 
-                {/* {eventData && (
-                  <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">
-                          Title
-                        </p>
-                        <p className="text-gray-900">{eventData.title}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">
-                          Time
-                        </p>
-                        <p className="text-gray-900">
-                          {eventData.start.toLocaleTimeString()} -{' '}
-                          {eventData.end.toLocaleTimeString()}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-500">
-                          Status
-                        </p>
-                        <p className="text-gray-900">
-                          {eventData.status || 'Scheduled'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )} */}
-
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white rounded-lg shadow-lg p-6">
                     <h1 className="text-center text-black text-xl font-semibold mb-6">
@@ -96,10 +111,12 @@ const TreatmentPop = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <div
-                          className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer rounded-md"
+                          className={`mb-6 border-2 p-1 cursor-pointer rounded-md ${getStepStyle(
+                            'anamnesis',
+                          )}`}
                           onClick={() => setStep(2)}
                         >
-                          <h2 className="text-black text-lg font-medium mb-2">
+                          <h2 className="text-lg font-medium mb-2">
                             Anamnesis Process
                           </h2>
                           <ul className="list-inside list-decimal space-y-1">
@@ -112,7 +129,9 @@ const TreatmentPop = ({
                         </div>
 
                         <div
-                          className="mb-6 border-2 p-1 border-[#0BD7EC] cursor-pointer rounded-md"
+                          className={`mb-6 border-2 p-1 cursor-pointer rounded-md ${getStepStyle(
+                            'diagnosis',
+                          )}`}
                           onClick={() => setStep('generalExamination')}
                         >
                           <h2 className="text-black text-lg font-medium mb-2">
@@ -126,7 +145,9 @@ const TreatmentPop = ({
                         </div>
                         <div className="mt-6">
                           <div
-                            className="mb-6 border-2 p-1  border-[#0BD7EC] cursor-pointer rounded-md"
+                            className={`mb-6 border-2 p-1 cursor-pointer rounded-md ${getStepStyle(
+                              'treatment',
+                            )}`}
                             onClick={() => setStep('medicationPlan')}
                           >
                             <h2 className="text-black text-lg font-medium mb-2">
@@ -142,8 +163,12 @@ const TreatmentPop = ({
                       </div>
 
                       <div>
-                        <div className="mb-6 border-2 p-1 border-[#0BD7EC] rounded-md">
-                          <h2 className="text-black text-lg font-medium mb-2">
+                        <div
+                          className={
+                            'mb-6 border-2 p-1 cursor-pointer rounded-md  border-secondary'
+                          }
+                        >
+                          <h2 className="text-lg font-medium mb-2 ">
                             Anamnesis Text
                           </h2>
                           <ul className="list-inside list-decimal h-34 text-black space-y-1">
@@ -155,7 +180,11 @@ const TreatmentPop = ({
                           </ul>
                         </div>
 
-                        <div className="mb-6 border-2 p-1  border-[#0BD7EC] rounded-md">
+                        <div
+                          className={
+                            'mb-6 border-2 p-1 cursor-pointer border-secondary rounded-md '
+                          }
+                        >
                           <h2 className="text-black text-lg font-medium mb-2">
                             Diagnosis Text
                           </h2>
@@ -166,7 +195,11 @@ const TreatmentPop = ({
                             <li>Free Text (vet notes)</li>
                           </ul>
                         </div>
-                        <div className="mb-6 border-2 p-1  border-[#0BD7EC] cursor-pointer rounded-md">
+                        <div
+                          className={
+                            'mb-6 border-2 p-1 cursor-pointer rounded-md border-secondary'
+                          }
+                        >
                           <h2 className="text-black text-lg font-medium mb-2">
                             Treatment Text
                           </h2>

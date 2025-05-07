@@ -80,7 +80,7 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
       );
       if (response.status === 200) {
         toast.success('Treatment updated successfully');
-        setStep('medicationPlan');
+        setStep('treatmentPopup');
       } else {
         toast.error('Failed to update treatment');
       }

@@ -1,12 +1,20 @@
 import React, { useState, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy, FaPen } from 'react-icons/fa';
+import { FaTimes, FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
 import { apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
+const PrevDisease = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
   const bodyAreas = [
     {
       title: 'Gastro Intestinal Tract',
@@ -80,6 +88,7 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
   const [selectedDiseases, setSelectedDiseases] = useState({});
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const toggleDiseaseSelection = (area, disease) => {
     setSelectedDiseases((prev) => {
@@ -154,6 +163,10 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
     generateAnamnesisText();
   }, [selectedDiseases]);
 
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -180,20 +193,29 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel
-                className="w-full max-w-6xl transform bg-white shadow-xl transition-all flex flex-col"
-                style={{ maxHeight: '90vh' }}
-              >
-                {/* Header */}
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                    <div className="w-5"></div>
+                    {/* <div className="w-5"></div> */}
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
                       Anamnesis Process (Previous Diseases)
                     </Dialog.Title>
+
+                    {/* View Patient Info Button */}
+
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -203,10 +225,10 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
                   </div>
                 </div>
 
-                {/* Scrollable Content */}
+                {/* Main Content */}
                 <div className="overflow-y-auto flex-grow px-6 py-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Disease Selection Area (2 columns) */}
+                    {/* Disease Selection Area */}
                     <div className="md:col-span-2 p-4 rounded-lg">
                       <h2 className="text-md font-bold text-start text-black mb-4">
                         Select Previous Diseases
@@ -241,7 +263,7 @@ const PrevDisease = ({ open, onClose, setStep, appointmentId }) => {
                       </div>
                     </div>
 
-                    {/* Summary Area (1 column) */}
+                    {/* Summary Area */}
                     <div className="p-4">
                       <div className="flex justify-between items-center mb-2">
                         <h2 className="text-md font-bold text-black">

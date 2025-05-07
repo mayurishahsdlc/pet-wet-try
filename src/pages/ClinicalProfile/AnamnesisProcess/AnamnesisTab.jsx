@@ -1,7 +1,13 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import DatePicker from 'react-datepicker';
-import { FaCalendarAlt, FaTimes, FaCopy, FaPen } from 'react-icons/fa';
+import {
+  FaCalendarAlt,
+  FaTimes,
+  FaCopy,
+  FaPen,
+  FaUserAlt,
+} from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
@@ -16,6 +22,7 @@ const AnamnesisTab = ({
   petId,
   ownerId,
   vetId,
+  hospitalId,
 }) => {
   const [formData, setFormData] = useState({
     Vaccination: { check: false, product: '', date: null },
@@ -32,6 +39,7 @@ const AnamnesisTab = ({
   });
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const list = [
     {
@@ -91,7 +99,7 @@ const AnamnesisTab = ({
 
     if (formData.Vaccination.check) {
       let point = `Vaccination (with ${
-        formData.Vaccination.product || '...'
+        formData.Vaccination.product || 'buddy'
       }) "necessary"`;
       if (formData.Vaccination.date) {
         point += ` Next vaccination should take place on ${formData.Vaccination.date.toLocaleDateString()}.`;
@@ -168,6 +176,11 @@ const AnamnesisTab = ({
   const toggleEditMode = () => {
     setIsEditing((prev) => !prev);
   };
+
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
   const id = '6815c54757fe097f7bac25b1';
   const handleSubmit = async () => {
     const payload = {
@@ -253,6 +266,7 @@ const AnamnesisTab = ({
       toast.error('Failed to save treatment');
     }
   };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -268,7 +282,7 @@ const AnamnesisTab = ({
           <div className="fixed inset-0 bg-black bg-opacity-25" />
         </Transition.Child>
 
-        <div className="fixed inset-0">
+        <div className="fixed inset-0 overflow-y-auto">
           <div className="flex min-h-full items-center justify-center p-4 text-center">
             <Transition.Child
               as={Fragment}
@@ -279,10 +293,18 @@ const AnamnesisTab = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full  md:max-w-6xl overflow-y-auto transform bg-white shadow-xl transition-all">
+              <Dialog.Panel className="w-full md:max-w-6xl  transform bg-white shadow-xl transition-all max-h-[98vh] flex flex-col">
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center justify-between">
-                    <div className="w-5"></div>
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
@@ -298,17 +320,17 @@ const AnamnesisTab = ({
                   </div>
                 </div>
 
-                <div className="px-6 py-4">
+                <div className="px-6 py-4 overflow-y-auto flex-1">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="p-4 rounded-lg">
                       <div className="space-y-4">
                         {list.map((item) => (
                           <div key={item.id} className="space-y-2">
                             <div className="flex mr-10">
-                              <div className="bg-[#0BD7EC] text-white text-xs  py-1 rounded w-28 text-center">
+                              <div className="bg-[#0BD7EC] text-white text-xs py-1 rounded w-28 text-center">
                                 {item.title}
                               </div>
-                              <div className="text-xs ml-2 font-medium flex-1">
+                              <div className="text-xs ml-4 font-medium text-start flex-1">
                                 {item.subText}
                               </div>
                             </div>
@@ -341,14 +363,14 @@ const AnamnesisTab = ({
                             )}
 
                             {item.date && (
-                              <div className="flex items-center ml-32 mt-2">
+                              <div className="flex items-center mt-2">
                                 <div className="w-full">
-                                  <span className="text-sm mr-5 font-medium ">
+                                  <span className="text-sm mr-15 font-medium">
                                     Next Vaccination date
                                   </span>
 
                                   <div className="relative w-full mt-1">
-                                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none z-10">
+                                    <div className="absolute inset-y-0 left-25 flex items-center pl-3 pointer-events-none z-10">
                                       <FaCalendarAlt className="text-gray-400" />
                                     </div>
 
@@ -391,63 +413,121 @@ const AnamnesisTab = ({
                       </div>
                     </div>
 
-                    <div className="p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h2 className="text-md font-bold text-black">
-                          Anamnesis Text
-                        </h2>
-                        <div className="flex space-x-2">
+                    {showPatientInfo ? (
+                      <div className="bg-white rounded-lg shadow-lg p-6">
+                        <div className="flex justify-between items-center mb-4">
+                          <h1 className="text-black text-xl font-semibold">
+                            Base Info
+                          </h1>
                           <button
-                            onClick={handleCopyText}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Copy to clipboard"
+                            onClick={togglePatientInfo}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none"
                           >
-                            <FaCopy className="h-3 w-3 mr-1" />
-                            Copy
-                          </button>
-                          <button
-                            onClick={toggleEditMode}
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                            title="Edit"
-                          >
-                            <FaPen className="h-3 w-3 mr-1" />
-                            Edit
+                            <FaTimes className="h-5 w-5" />
                           </button>
                         </div>
+
+                        <div className="space-y-6">
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Clinic Pet ID: {hospitalId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              FitPez Pet ID: {petId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              FitPez User ID: {ownerId}
+                            </h2>
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Appointments
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => {}}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                            />
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Patient Info History
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => {}}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <div className="h-[300px]">
-                        <ReactQuill
-                          value={editorContent}
-                          onChange={handleEditorChange}
-                          modules={{
-                            toolbar: [
-                              [{ header: [2, 3, false] }],
-                              ['bold', 'italic', 'underline'],
-                              [{ list: 'ordered' }, { list: 'bullet' }],
-                              ['clean'],
-                            ],
-                          }}
-                          formats={[
-                            'header',
-                            'bold',
-                            'italic',
-                            'underline',
-                            'list',
-                            'bullet',
-                          ]}
-                          className={`h-[100%] rounded-md ${
-                            isEditing
-                              ? 'border-white'
-                              : 'border-gray-300 bg-gray-100'
-                          }`}
-                          readOnly={!isEditing}
-                        />
+                    ) : (
+                      <div className="p-4">
+                        <div className="flex justify-between items-center mb-2">
+                          <h2 className="text-md font-bold text-black">
+                            Anamnesis Text
+                          </h2>
+                          <div className="flex space-x-2">
+                            <button
+                              onClick={handleCopyText}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                              title="Copy to clipboard"
+                            >
+                              <FaCopy className="h-3 w-3 mr-1" />
+                              Copy
+                            </button>
+                            <button
+                              onClick={toggleEditMode}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                              title="Edit"
+                            >
+                              <FaPen className="h-3 w-3 mr-1" />
+                              Edit
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex-grow">
+                          <ReactQuill
+                            value={editorContent}
+                            onChange={handleEditorChange}
+                            modules={{
+                              toolbar: [
+                                [{ header: [2, 3, false] }],
+                                ['bold', 'italic', 'underline'],
+                                [{ list: 'ordered' }, { list: 'bullet' }],
+                                ['clean'],
+                              ],
+                            }}
+                            formats={[
+                              'header',
+                              'bold',
+                              'italic',
+                              'underline',
+                              'list',
+                              'bullet',
+                            ]}
+                            className={`h-[300px] rounded-md ${
+                              isEditing
+                                ? 'border-white'
+                                : 'border-gray-300 bg-gray-100'
+                            }`}
+                            readOnly={!isEditing}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="bg-gray-50 mt-10 px-6 py-4 border-t border-gray-200">
+                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-end gap-4">
                     <button
                       type="button"

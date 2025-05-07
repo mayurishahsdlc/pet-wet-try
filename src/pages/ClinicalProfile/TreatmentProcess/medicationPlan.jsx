@@ -1,10 +1,20 @@
-import React, { useState } from 'react';
-import { FaCopy } from 'react-icons/fa';
-import { IoMdClose } from 'react-icons/io';
+import React, { useState, Fragment } from 'react';
+import { FaCopy, FaPen, FaTimes, FaUserAlt } from 'react-icons/fa';
 import { apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+import { Transition, Dialog } from '@headlessui/react';
 
-const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
+const MedicationPlan = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
   const [medications, setMedications] = useState([
     {
       indication: '',
@@ -20,7 +30,9 @@ const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
       amount: '',
     },
   ]);
-  const [isEditing, setIsEditing] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editorContent, setEditorContent] = useState('');
+  const [showPatientInfo, setShowPatientInfo] = useState(false); // State to toggle patient info visibility
 
   if (!open) return null;
 
@@ -47,13 +59,16 @@ const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
     const updatedMeds = [...medications];
     updatedMeds[index][field] = value;
     setMedications(updatedMeds);
+    updateEditorContent(updatedMeds);
   };
 
-  const generateText = () => {
-    return medications
+  const updateEditorContent = (meds) => {
+    const content = meds
       .filter((med) => med.name)
       .map((med) => {
-        let text = `Indication: ${med.indication || '...'}, ${med.name}`;
+        let text = `<p><strong>Indication:</strong> ${
+          med.indication || '...'
+        }, ${med.name}`;
 
         if (med.dosage) text += `, ${med.dosage}`;
         if (med.form) text += ` ${med.form}`;
@@ -80,13 +95,17 @@ const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
           text += '.';
         }
 
-        return text;
+        return text + '</p>';
       })
-      .join('\n\n');
+      .join('');
+
+    setEditorContent(content);
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(generateText());
+    const plainText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(plainText);
+    toast.success('Copied to clipboard');
   };
 
   const renderRow = (med, index) => (
@@ -160,97 +179,257 @@ const MedicationPlan = ({ open, onClose, setStep, appointmentId }) => {
     }
   };
 
+  const modules = {
+    toolbar: [
+      [{ header: [1, 2, false] }],
+      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      ['link', 'clean'],
+    ],
+  };
+
+  const formats = [
+    'header',
+    'bold',
+    'italic',
+    'underline',
+    'strike',
+    'blockquote',
+    'list',
+    'bullet',
+    'link',
+  ];
+
+  // Toggle Patient Info
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex justify-center items-center p-4">
-      <div className="bg-white w-full max-w-7xl rounded-lg shadow-lg overflow-auto p-6 relative">
-        <button
-          className="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-2xl"
-          onClick={onClose}
+    <Transition appear show={open} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
         >
-          <IoMdClose />
-        </button>
+          <div className="fixed inset-0 bg-black bg-opacity-25" />
+        </Transition.Child>
 
-        <h2 className="text-2xl mb-5 text-center font-bold text-gray-800">
-          Treatment Process (Medication Plan)
-        </h2>
-        <div className="flex flex-col lg:flex-row gap-6 h-full">
-          <div className="w-full lg:w-2/3">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-gray-100">
-                    {[
-                      'Indication',
-                      'Medicine Name',
-                      'Dosage',
-                      'Form',
-                      'Times/Day',
-                      'Frequency',
-                      'Start Date',
-                      'End Date',
-                      'Before Feeding',
-                      'After Feeding',
-                      'Amount',
-                    ].map((title, idx) => (
-                      <th
-                        key={idx}
-                        className="border px-3 py-2 text-sm font-semibold text-gray-700"
-                      >
-                        {title}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>{medications.map(renderRow)}</tbody>
-              </table>
-            </div>
-
-            <button
-              onClick={handleAddRow}
-              className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+        <div className="fixed inset-0">
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
             >
-              + Add
-            </button>
-          </div>
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                {/* Header */}
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    {/* <div className="w-5"></div> */}
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-xl font-bold leading-6 text-gray-900"
+                    >
+                      Medication Plan (Treatment Process)
+                    </Dialog.Title>
 
-          <div className="w-full lg:w-1/3  flex flex-col">
-            <label className="font-medium mb-2">Summary</label>
-            <div className="bg-white p-4 rounded border flex-1 relative">
-              {/* <h4 className="font-medium mb-2">Medication Plan:</h4> */}
+                    {/* View Patient Info Button */}
 
-              <button
-                onClick={handleCopy}
-                className="absolute top-10 right-6 text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm"
-              >
-                <FaCopy />
-              </button>
-              <textarea
-                value={`\n\n${generateText()}\n\n`}
-                onChange={() => {}}
-                className="w-full h-96 p-2 text-sm "
-                readOnly={!isEditing}
-              />
-            </div>
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Main Content Section */}
+                <div className="px-6 py-4 flex-grow overflow-y-auto">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Left side table */}
+                    <div className="p-4 rounded-lg overflow-auto">
+                      <h2 className="text-lg text-start font-bold text-gray-800 mb-4">
+                        Medication Table
+                      </h2>
+                      <table className="min-w-full table-auto border-collapse border border-gray-200">
+                        <thead>
+                          <tr>
+                            {[
+                              'Indication',
+                              'Medicine Name',
+                              'Dosage',
+                              'Form',
+                              'Times/Day',
+                              'Frequency',
+                              'Start Date',
+                              'End Date',
+                              'Before Feeding',
+                              'After Feeding',
+                              'Amount',
+                            ].map((title, idx) => (
+                              <th
+                                key={idx}
+                                className="border px-3 py-2 text-sm font-semibold text-gray-700"
+                              >
+                                {title}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>{medications.map(renderRow)}</tbody>
+                      </table>
+                      <button
+                        onClick={handleAddRow}
+                        className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+                      >
+                        + Add Medication
+                      </button>
+                    </div>
+
+                    {/* Right side editor or patient info */}
+                    <div className="p-4 rounded-lg">
+                      {showPatientInfo ? (
+                        <div className="bg-white rounded-lg shadow-lg p-6">
+                          <div className="flex justify-between items-center mb-4">
+                            <h1 className="text-black text-xl font-semibold">
+                              Base Info
+                            </h1>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="h-5 w-5" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-6">
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Clinic Pet ID: {hospitalId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez Pet ID: {petId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez User ID: {ownerId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Appointments
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Patient Info History
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <div className="flex justify-between items-center mb-2">
+                            <h2 className="text-md font-bold text-black">
+                              Anamnesis Text
+                            </h2>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => setIsEditing(!isEditing)}
+                                className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                                title={
+                                  isEditing ? 'Lock Editing' : 'Enable Editing'
+                                }
+                              >
+                                <FaPen size={14} />
+                              </button>
+                              <button
+                                onClick={handleCopy}
+                                className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
+                                title="Copy to Clipboard"
+                              >
+                                <FaCopy size={14} />
+                              </button>
+                            </div>
+                          </div>
+                          <ReactQuill
+                            value={editorContent}
+                            onChange={setEditorContent}
+                            modules={modules}
+                            formats={formats}
+                            readOnly={!isEditing}
+                            className={`h-[300px] border-0 ${
+                              isEditing ? 'bg-white' : 'bg-gray-100'
+                            }`}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Section */}
+                <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(2)}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
+                    >
+                      Save and Next
+                    </button>
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
         </div>
-
-        <div className="flex justify-end mt-6 space-x-4">
-          <button
-            onClick={() => setStep('treatmentPopup')}
-            className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-          >
-            Back
-          </button>
-          <button
-            // onClick={() => setStep('regularAppointment')}
-            onClick={handleSubmit}
-            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-          >
-            Save and Next
-          </button>
-        </div>
-      </div>
-    </div>
+      </Dialog>
+    </Transition>
   );
 };
 

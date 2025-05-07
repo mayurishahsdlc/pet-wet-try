@@ -1,6 +1,13 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy, FaPen, FaCalendarAlt, FaClock } from 'react-icons/fa';
+import {
+  FaTimes,
+  FaCopy,
+  FaPen,
+  FaCalendarAlt,
+  FaClock,
+  FaUserAlt,
+} from 'react-icons/fa';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import symptomsData from './symptoms.json';
@@ -9,7 +16,15 @@ import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
+const Symptoms = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
   const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
     .filter((area) => area && area !== 'Reminder, any')
     .map((area, index) => ({
@@ -36,6 +51,7 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
   const [symptomTime, setSymptomTime] = useState(null);
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const toggleAreaSelection = (area) => {
     setExpandedArea(expandedArea === area.id ? null : area.id);
@@ -169,6 +185,10 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
     updateEditorContent();
   }, [selectedSymptoms, frequency, symptomDate, symptomTime]);
 
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -195,20 +215,29 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel
-                className="w-full max-w-6xl transform bg-white shadow-xl transition-all flex flex-col"
-                style={{ maxHeight: '90vh' }}
-              >
-                {/* Header */}
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                    <div className="w-5"></div>
+                    {/* <div className="w-5"></div> */}
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
                       Anamnesis Process (Symptoms)
                     </Dialog.Title>
+
+                    {/* View Patient Info Button */}
+
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -218,15 +247,11 @@ const Symptoms = ({ open, onClose, setStep, appointmentId }) => {
                   </div>
                 </div>
 
-                {/* Scrollable Content */}
+                {/* Main Content */}
                 <div className="overflow-y-auto flex-grow px-6 py-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Left Column (2/3 width) */}
                     <div className="md:col-span-2 p-4 rounded-lg">
-                      {/* <h2 className="text-md font-bold text-black mb-4">
-                        Select Symptoms
-                      </h2> */}
-
                       {/* Body Areas */}
                       <div className="mb-6">
                         <h3 className="font-semibold text-start text-md mb-2">
