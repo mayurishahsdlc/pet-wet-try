@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+import { FaCopy } from 'react-icons/fa';
 
 const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [inputs, setInputs] = useState({
@@ -9,7 +12,6 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     respiration: '',
     capillary: '',
   });
-  console.log(appointmentId);
 
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
@@ -79,16 +81,13 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
       </div>
 
       {showAbnormalities && (
-        <div className="items-start space-x-2">
-          <p className="mt-4 whitespace-nowrap mb-2">
-            Textfield Abnormalities:
-          </p>
-          <textarea
+        <div className="mt-4">
+          <p className="mb-2">Textfield Abnormalities:</p>
+          <ReactQuill
             value={abnormalities}
-            onChange={(e) => setAbnormalities(e.target.value)}
-            rows={4}
-            className="w-full text-sm border rounded p-2 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-200"
-            placeholder="No abnormalities noted."
+            onChange={setAbnormalities}
+            className="bg-white"
+            theme="snow"
           />
         </div>
       )}
@@ -122,19 +121,16 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     text += inputs.capillary
       ? `Capillary filling time is “${inputs.capillary}” sec. `
       : '';
-    text += '';
 
     if (showAbnormalities) {
-      text += `Abnormalities: ${abnormalities || 'No abnormalities noted.'}`;
+      text += `\nAbnormalities: ${abnormalities || 'No abnormalities noted.'}`;
     }
 
     return text.trim();
   };
 
   const handleSubmit = async () => {
-    console.log(appointmentId, 'appointmentId');
     const payload = {
-      // appointmentId: appointmentId,
       generalExamination: {
         prophylaxisInputs: { ...checked },
         vitalParameters: { ...inputs },
@@ -146,7 +142,7 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     try {
       const response = await apiPOST(
         '/treatment/update-treatment/6815c54757fe097f7bac25b1',
-        payload,
+        payload
       );
       if (response.status === 200) {
         toast.success('Treatment updated successfully');
@@ -160,108 +156,131 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     }
   };
 
+  const copyToClipboard = () => {
+    const diagnosisText = generateDiagnosisTextString();
+    navigator.clipboard.writeText(diagnosisText).then(() => {
+      toast.success('Diagnosis text copied to clipboard');
+    }).catch((err) => {
+      toast.error('Failed to copy text');
+      console.error(err);
+    });
+  };
+
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-[90%] shadow-lg relative overflow-y-auto h-[90vh]">
-        <h2 className="text-center text-xl font-bold mb-4">
-          {' '}
-          Diagnosis Process (General Examination)
-        </h2>
-        <div className="grid grid-cols-2 gap-6">
-          {/* Left Column */}
-          <div className="flex flex-wrap justify-between gap-4">
-            <div>
-              <h3 className="font-medium mb-2">Prophylaxis Inputs</h3>
-              <div className="flex flex-col space-y-4">
+      <div className="bg-white rounded-lg w-[90%] shadow-lg relative overflow-y-auto h-[90vh]">
+        <div className='p-4'>
+          <h2 className="text-center text-xl font-bold mb-4">
+            Diagnosis Process (General Examination)
+          </h2>
+        </div>
+        <div className='border-b'></div>
+        <div className='p-6'>
+          <div className="grid grid-cols-2 gap-6">
+            {/* Left Column */}
+            <div className="flex flex-wrap justify-between gap-4">
+              <div>
+                <h3 className="font-medium mb-2">Prophylaxis Inputs</h3>
+                <div className="flex flex-col space-y-4">
+                  {[
+                    { key: 'deworming', label: 'Deworming (opt.)' },
+                    { key: 'ektoparasites', label: 'Ektoparasites (opt.)' },
+                    { key: 'nails', label: 'Nails (opt.)' },
+                    { key: 'analGlands', label: 'Anal Glands (opt.)' },
+                  ].map((item) => (
+                    <label
+                      key={item.key}
+                      className="flex items-center space-x-2 text-xs"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked[item.key]}
+                        onChange={() => handleCheck(item.key)}
+                        className="w-4 h-4"
+                      />
+                      <span>{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Vital Parameters */}
+              <div>
+                <h3 className="font-medium mb-2">Vital Parameters</h3>
                 {[
-                  { key: 'deworming', label: 'Deworming (opt.)' },
-                  { key: 'ektoparasites', label: 'Ektoparasites (opt.)' },
-                  { key: 'nails', label: 'Nails (opt.)' },
-                  { key: 'analGlands', label: 'Anal Glands (opt.)' },
+                  { key: 'temperature', label: 'Body Temperature', unit: '°C' },
+                  { key: 'pulse', label: 'Pulse', unit: 'bpm' },
+                  { key: 'respiration', label: 'Respiratory Rate', unit: 'bpm' },
+                  {
+                    key: 'capillary',
+                    label: 'Capillary Filling Time',
+                    unit: 'sec',
+                  },
                 ].map((item) => (
-                  <label
+                  <div
                     key={item.key}
-                    className="flex items-center space-x-2 text-xs"
+                    className="mb-1 flex items-center space-x-2"
                   >
+                    <label className="block text-xs w-40">{item.label}</label>
                     <input
-                      type="checkbox"
-                      checked={checked[item.key]}
-                      onChange={() => handleCheck(item.key)}
-                      className="w-4 h-4"
+                      type="text"
+                      name={item.key}
+                      value={inputs[item.key]}
+                      onChange={handleInputChange}
+                      className="border rounded w-10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
                     />
-                    <span>{item.label}</span>
-                  </label>
+                    <span className="text-xs">{item.unit}</span>
+                  </div>
                 ))}
+              </div>
+
+              {/* Abnormalities Checkbox */}
+              <div>
+                <label className="flex items-center space-x-2 mb-2">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4"
+                    checked={showAbnormalities}
+                    onChange={(e) => setShowAbnormalities(e.target.checked)}
+                  />
+                  <h3 className="text-sm font-medium mb-0">Abnormalities</h3>
+                </label>
               </div>
             </div>
 
-            {/* Vital Parameters */}
-            <div>
-              <h3 className="font-medium mb-2">Vital Parameters</h3>
-              {[
-                { key: 'temperature', label: 'Body Temperature', unit: '°C' },
-                { key: 'pulse', label: 'Pulse', unit: 'bpm' },
-                { key: 'respiration', label: 'Respiratory Rate', unit: 'bpm' },
-                {
-                  key: 'capillary',
-                  label: 'Capillary Filling Time',
-                  unit: 'sec',
-                },
-              ].map((item) => (
-                <div
-                  key={item.key}
-                  className="mb-1 flex items-center space-x-2"
+            {/* Right Column: Diagnosis Text */}
+            <div className="border p-4 rounded bg-gray-50 whitespace-pre-wrap text-sm overflow-y-auto h-[68vh]">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-lg font-semibold">Diagnosis Text</h3>
+                <button
+                  className="text-gray-500 hover:text-gray-700 transition"
+                  onClick={copyToClipboard}
                 >
-                  <label className="block text-xs w-40">{item.label}</label>
-                  <input
-                    type="text"
-                    name={item.key}
-                    value={inputs[item.key]}
-                    onChange={handleInputChange}
-                    className="border rounded w-10 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                  />
-                  <span className="text-xs">{item.unit}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Abnormalities Checkbox */}
-            <div>
-              <label className="flex items-center space-x-2 mb-2">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4"
-                  checked={showAbnormalities}
-                  onChange={(e) => setShowAbnormalities(e.target.checked)}
-                />
-                <h3 className="text-sm font-medium mb-0">Abnormalities</h3>
-              </label>
+                  <FaCopy size={18} />
+                </button>
+              </div>
+              {generateDiagnosisText()}
             </div>
           </div>
 
-          {/* Right Column: Diagnosis Text */}
-          <div className="border p-4 rounded bg-gray-50 whitespace-pre-wrap text-sm overflow-y-auto h-[68vh]">
-            <h3 className="font-semibold mb-2">Diagnosis Text</h3>
-            {generateDiagnosisText()}
+          {/* Buttons */}
+          <div className="flex justify-end mt-6 space-x-4">
+            <button
+              onClick={() => setStep('treatmentPopup')}
+              className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+              disabled={isLoading}
+            >
+              Back
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Saving...' : 'Save and Next'}
+            </button>
           </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex justify-end mt-6 space-x-4">
-          <button
-            onClick={() => setStep('treatmentPopup')}
-            className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-            disabled={isLoading}
-          >
-            Back
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save and Next'}
-          </button>
         </div>
       </div>
     </div>

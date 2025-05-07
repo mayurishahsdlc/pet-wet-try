@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
+import { FaCopy } from 'react-icons/fa';
 
 const DiagnosisFurtherExamination = ({
   open,
@@ -96,10 +97,16 @@ const DiagnosisFurtherExamination = ({
     return text.trim();
   };
 
+  const copyToClipboard = () => {
+    const text = generateDiagnosisTextString();
+    navigator.clipboard.writeText(text)
+      .then(() => toast.success('Diagnosis text copied to clipboard!'))
+      .catch(() => toast.error('Failed to copy text.'));
+  };
+
   const handleSubmit = async () => {
     setIsLoading(true);
     const payload = {
-      // appointmentId: appointmentId,
       diagnosisFurtherExamination: {
         imagingDiagnostics: selectedItems['Imaging diagnostics'] || [],
         laboratory: selectedItems['Laboratory'] || [],
@@ -122,7 +129,6 @@ const DiagnosisFurtherExamination = ({
 
     try {
       const response = await apiPOST(
-        // `/treatment/update-treatment/${appointmentId}`,
         '/treatment/update-treatment/6815c54757fe097f7bac25b1',
         payload,
       );
@@ -149,10 +155,6 @@ const DiagnosisFurtherExamination = ({
         <div className="flex flex-1 gap-6 overflow-y-auto">
           {/* LEFT PANEL */}
           <div className="flex flex-col w-2/3 space-y-4">
-            <h3 className="text-xl font-semibold">
-              Diagnosis Further Examination
-            </h3>
-
             {Object.entries(buttonGroups).map(([title, buttons]) => (
               <div key={title}>
                 <h4 className="text-sm font-semibold mb-1">{title}</h4>
@@ -161,11 +163,10 @@ const DiagnosisFurtherExamination = ({
                     <button
                       key={idx}
                       onClick={() => handleButtonClick(title, btn)}
-                      className={`border rounded-md h-12 text-xs px-1 ${
-                        selectedItems[title]?.includes(btn)
-                          ? 'bg-cyan-900 text-white'
-                          : 'bg-gray-200'
-                      }`}
+                      className={`border rounded-md h-12 text-xs px-1 ${selectedItems[title]?.includes(btn)
+                        ? 'bg-cyan-900 text-white'
+                        : 'bg-gray-200'
+                        }`}
                     >
                       {btn}
                     </button>
@@ -175,123 +176,94 @@ const DiagnosisFurtherExamination = ({
             ))}
 
             {/* TABLE */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs border border-cyan-500 text-center">
-                <thead>
-                  <tr className="bg-white">
-                    {[
-                      'Time/date',
-                      'Medicine',
-                      'Temperature',
-                      'Pulse',
-                      'Respiratory rate',
-                      'Feeding',
-                      'Urin',
-                      'Feaces',
-                      'Doctor/nurse',
-                      '',
-                    ].map((head, i) => (
-                      <th key={i} className="border border-cyan-500 px-2 py-1">
-                        {head}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {[['14:00/12.02.2025'], ['10:00/13.02.2025']].map(
-                    (row, idx) => (
-                      <tr key={idx}>
-                        <td className="border border-cyan-500">{row[0]}</td>
-                        {[...Array(8)].map((_, i) => (
-                          <td key={i} className="border border-cyan-500"></td>
-                        ))}
-                        <td className="border border-cyan-500">
-                          <button className="text-cyan-700 font-semibold text-xs hover:underline">
-                            confirm
-                          </button>
-                        </td>
-                      </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className="mb-3">
-              <table className="w-full border-collapse border border-cyan-400 text-center text-xs">
-                <thead className="bg-white">
-                  <tr>
-                    {[
-                      'Time / date',
-                      'Medicine',
-                      'Temperature',
-                      'Pulse',
-                      'Respiratory rate',
-                      'Feeding',
-                      'Urine',
-                      'Faeces',
-                      'Doctor/Nurse',
-                    ].map((head, index) => (
-                      <th
-                        key={index}
-                        className="border border-cyan-400 px-2 py-1"
-                      >
-                        {head}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableData.map((row, rowIndex) => (
-                    <tr key={rowIndex}>
-                      <td className="border border-cyan-400 py-1">
-                        {row.time}
-                      </td>
+            <div className="mb-3 overflow-auto max-w-full">
+              {selectedItems['Special examination'].includes('Stationary') && (
+                <table className="w-full border-collapse border border-cyan-400 text-center text-xs">
+                  <thead className="bg-white">
+                    <tr>
                       {[
-                        'medicine',
-                        'temp',
-                        'pulse',
-                        'resp',
-                        'feed',
-                        'urine',
-                        'faeces',
-                        'doctor',
-                      ].map((field, i) => (
-                        <td key={i} className="border border-cyan-400 p-1">
+                        'Time / date',
+                        'Medicine',
+                        'Temperature',
+                        'Pulse',
+                        'Respiratory rate',
+                        'Feeding',
+                        'Urine',
+                        'Faeces',
+                        'Doctor/Nurse',
+                      ].map((head, index) => (
+                        <th key={index} className="border border-cyan-400 px-2 py-1">
+                          {head}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableData.map((row, rowIndex) => (
+                      <tr key={rowIndex}>
+                        <td className="border border-cyan-400 py-1">
                           <input
-                            type="text"
-                            value={row[field]}
+                            type="datetime-local"
+                            value={row.time}
                             onChange={(e) => {
                               const newData = [...tableData];
-                              newData[rowIndex][field] = e.target.value;
+                              newData[rowIndex].time = e.target.value;
                               setTableData(newData);
                             }}
                             className="w-full text-xs p-1 border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-cyan-200"
                           />
                         </td>
-                      ))}
-                      <td className="border border-cyan-400">
-                        <button
-                          className="text-cyan-600 font-medium hover:underline"
-                          onClick={() => console.log('Confirmed row', row)}
-                        >
-                          Confirm
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        {[
+                          'medicine',
+                          'temp',
+                          'pulse',
+                          'resp',
+                          'feed',
+                          'urine',
+                          'faeces',
+                          'doctor',
+                        ].map((field, i) => (
+                          <td key={i} className="border border-cyan-400 p-1">
+                            <input
+                              type="text"
+                              value={row[field]}
+                              onChange={(e) => {
+                                const newData = [...tableData];
+                                newData[rowIndex][field] = e.target.value;
+                                setTableData(newData);
+                              }}
+                              className="w-full text-xs p-1 border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                            />
+                          </td>
+                        ))}
+                        <td className="border border-cyan-400">
+                          <button
+                            className="text-cyan-600 font-medium hover:underline"
+                            onClick={() => console.log('Confirmed row', row)}
+                          >
+                            Confirm
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
 
           {/* RIGHT PANEL */}
           <div className="flex flex-col w-1/3 border rounded-xl border-gray-300 p-4 relative">
             <div className="absolute top-2 right-2 flex gap-2">
-              <button className="text-xs bg-gray-200 px-2 py-1 rounded">
-                edit
+              <button
+                className="text-gray-500"
+                onClick={copyToClipboard}
+              >
+                <FaCopy />
               </button>
+
             </div>
-            <h3 className="text-xl font-semibold mb-2">Diagnosis Text</h3>
+            <h3 className="text-lg font-semibold mb-2">Diagnosis Text</h3>
             <div className="text-sm space-y-2">
               {selectedItems['Imaging diagnostics'].length > 0 && (
                 <p>
