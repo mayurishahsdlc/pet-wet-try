@@ -5,6 +5,10 @@ import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Transition, Dialog } from '@headlessui/react';
+import IndicationForm from '../../../components/Dropdowns/IndicationDropdown';
+import MedicineDropdown from '../../../components/Dropdowns/MedicineDropdown';
+import DosageFormDropdown from '../../../components/Dropdowns/DosageFormDropdown';
+import FrequencyDropdown from '../../../components/Dropdowns/FrequencyDropdown';
 
 const MedicationPlan = ({
   open,
@@ -64,11 +68,10 @@ const MedicationPlan = ({
 
   const updateEditorContent = (meds) => {
     const content = meds
-      .filter((med) => med.name)
+      .filter((med) => med.indication)
       .map((med) => {
-        let text = `<p><strong>Indication:</strong> ${
-          med.indication || '...'
-        }, ${med.name}`;
+        let text = `<p><strong>Indication:</strong> ${med.indication || '...'
+          }, ${med.name}`;
 
         if (med.dosage) text += `, ${med.dosage}`;
         if (med.form) text += ` ${med.form}`;
@@ -86,9 +89,8 @@ const MedicationPlan = ({
           text += `, always ${med.afterFeeding} min after feeding`;
 
         if (med.amount) {
-          text += `. ${med.amount} ${
-            med.form || (med.dosage ? 'pills' : 'applicator')
-          }`;
+          text += `. ${med.amount} ${med.form || (med.dosage ? 'pills' : 'applicator')
+            }`;
           text += med.amount > 1 ? 's' : '';
           text += ' given.';
         } else {
@@ -124,17 +126,52 @@ const MedicationPlan = ({
         'amount',
       ].map((field) => (
         <td key={field} className="p-1">
-          <input
-            value={med[field] || ''}
-            onChange={(e) => handleChange(index, field, e.target.value)}
-            className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-            placeholder={field.includes('date') ? 'YYYY-MM-DD' : ''}
-            disabled={!isEditing}
-          />
-          {(field === 'beforeFeeding' || field === 'afterFeeding') &&
-            med[field] && (
-              <span className="text-xs text-gray-500 ml-1">min</span>
-            )}
+          {field === 'indication' ? (
+            <IndicationForm
+              value={med[field]}
+              onChange={(val) => handleChange(index, field, val)}
+              disabled={false}
+            />
+          ) : field === 'name' ? (
+            <MedicineDropdown
+              value={med[field]}
+              onChange={(val) => handleChange(index, field, val)}
+              disabled={false}
+            />
+          ) : field === 'form' ? (
+            <DosageFormDropdown
+              value={med[field]}
+              onChange={(val) => handleChange(index, field, val)}
+              disabled={false}
+            />
+          ) : field === 'frequency' ? (
+            <FrequencyDropdown
+              value={med[field]}
+              onChange={(val) => handleChange(index, field, val)}
+              disabled={false}
+            />
+          ) : field === 'start' || field === 'end' ? (
+            <input
+              type="date"
+              value={med[field] || ''}
+              onChange={(e) => handleChange(index, field, e.target.value)}
+              className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+            />
+          ) : (
+            <>
+              <input
+                value={med[field] || ''}
+                onChange={(e) => handleChange(index, field, e.target.value)}
+                className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                placeholder={field.includes('date') ? 'YYYY-MM-DD' : ''}
+                disabled={false}
+              />
+              {(field === 'beforeFeeding' || field === 'afterFeeding') &&
+                med[field] && (
+                  <span className="text-xs text-gray-500 ml-1">min</span>
+                )}
+            </>
+          )}
         </td>
       ))}
     </tr>
@@ -277,8 +314,8 @@ const MedicationPlan = ({
                             {[
                               'Indication',
                               'Medicine Name',
-                              'Dosage',
-                              'Form',
+                              'Dosage Amount',
+                              'Dosage Form',
                               'Times/Day',
                               'Frequency',
                               'Start Date',
@@ -347,7 +384,7 @@ const MedicationPlan = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -358,7 +395,7 @@ const MedicationPlan = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -395,9 +432,8 @@ const MedicationPlan = ({
                             modules={modules}
                             formats={formats}
                             readOnly={!isEditing}
-                            className={`h-[300px] border-0 ${
-                              isEditing ? 'bg-white' : 'bg-gray-100'
-                            }`}
+                            className={`h-[300px] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
+                              }`}
                           />
                         </div>
                       )}

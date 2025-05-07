@@ -289,17 +289,14 @@ const Surgery = ({
             <ul>
               <li><strong>Time:</strong> ${row.time || ''}</li>
               <li><strong>ECG/Pulse:</strong> ${row.ecgPulse || ''} bpm</li>
-              <li><strong>Respiratory Rate:</strong> ${
-                row.respiratoryRate || ''
-              } rpm</li>
-              <li><strong>Oxygen Saturation:</strong> ${
-                row.oxygenSaturation || ''
-              }%</li>
+              <li><strong>Respiratory Rate:</strong> ${row.respiratoryRate || ''
+            } rpm</li>
+              <li><strong>Oxygen Saturation:</strong> ${row.oxygenSaturation || ''
+            }%</li>
               <li><strong>Capnography:</strong> ${row.capnography || ''}%</li>
               <li><strong>Temperature:</strong> ${row.temperature || ''}°C</li>
-              <li><strong>Anaesthesia level:</strong> ${
-                row.anaesthesia || ''
-              }%</li>
+              <li><strong>Anaesthesia level:</strong> ${row.anaesthesia || ''
+            }%</li>
             </ul>
           `;
         }
@@ -328,11 +325,10 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
-                      selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     {tooth}
                   </button>
@@ -346,11 +342,10 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
-                      selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     {tooth}
                   </button>
@@ -368,11 +363,10 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
-                      selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     {tooth}
                   </button>
@@ -386,11 +380,10 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
-                      selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                    }`}
+                      }`}
                   >
                     {tooth}
                   </button>
@@ -412,43 +405,43 @@ const Surgery = ({
       surgery: {
         preConsultation: sections.preConsultation
           ? {
-              informedExams: subOptions.informedExams,
-              informedRisks: subOptions.informedRisks,
-              informedPricing: subOptions.informedPricing,
-              informedSober: subOptions.informedSober,
-              petAggressive: subOptions.petAggressive,
-            }
+            informedExams: subOptions.informedExams,
+            informedRisks: subOptions.informedRisks,
+            informedPricing: subOptions.informedPricing,
+            informedSober: subOptions.informedSober,
+            petAggressive: subOptions.petAggressive,
+          }
           : null,
 
         surgeryDetails: sections.surgery
           ? {
-              softTissue: subOptions.softTissue,
-              orthopaedic: subOptions.orthopaedic,
-              tumorSurgery: subOptions.tumorSurgery,
-              dentalSurgery: subOptions.dentalSurgery,
-              dentalXRay: subOptions.dentalXRay,
-              missingTeeth: subOptions.missingTeeth
-                ? selectedTeeth.missingTeeth
-                : [],
-              teethExtracted: subOptions.teethExtracted
-                ? selectedTeeth.teethExtracted
-                : [],
-            }
+            softTissue: subOptions.softTissue,
+            orthopaedic: subOptions.orthopaedic,
+            tumorSurgery: subOptions.tumorSurgery,
+            dentalSurgery: subOptions.dentalSurgery,
+            dentalXRay: subOptions.dentalXRay,
+            missingTeeth: subOptions.missingTeeth
+              ? selectedTeeth.missingTeeth
+              : [],
+            teethExtracted: subOptions.teethExtracted
+              ? selectedTeeth.teethExtracted
+              : [],
+          }
           : null,
 
         protocol: sections.protocol
           ? {
-              records: protocolRows.filter(
-                (row) =>
-                  row.time ||
-                  row.ecgPulse ||
-                  row.respiratoryRate ||
-                  row.oxygenSaturation ||
-                  row.capnography ||
-                  row.temperature ||
-                  row.anaesthesia,
-              ),
-            }
+            records: protocolRows.filter(
+              (row) =>
+                row.time ||
+                row.ecgPulse ||
+                row.respiratoryRate ||
+                row.oxygenSaturation ||
+                row.capnography ||
+                row.temperature ||
+                row.anaesthesia,
+            ),
+          }
           : null,
       },
     };
@@ -754,24 +747,28 @@ const Surgery = ({
                             </thead>
                             <tbody>
                               {protocolRows.map((row, index) => (
-                                <tr
-                                  key={index}
-                                  className="border-b hover:bg-gray-50"
-                                >
+                                <tr key={index} className="border-b hover:bg-gray-50">
                                   {Object.keys(row).map((field) => (
                                     <td key={field} className="p-1">
-                                      <input
-                                        type="text"
-                                        value={row[field]}
-                                        onChange={(e) =>
-                                          handleProtocolRowChange(
-                                            index,
-                                            field,
-                                            e.target.value,
-                                          )
-                                        }
-                                        className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                                      />
+                                      {field === 'time' ? (
+                                        <input
+                                          type="datetime-local"
+                                          value={row[field]}
+                                          onChange={(e) =>
+                                            handleProtocolRowChange(index, field, e.target.value)
+                                          }
+                                          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                        />
+                                      ) : (
+                                        <input
+                                          type="text"
+                                          value={row[field]}
+                                          onChange={(e) =>
+                                            handleProtocolRowChange(index, field, e.target.value)
+                                          }
+                                          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                        />
+                                      )}
                                     </td>
                                   ))}
                                 </tr>
@@ -829,7 +826,7 @@ const Surgery = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -840,7 +837,7 @@ const Surgery = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -880,9 +877,8 @@ const Surgery = ({
                               modules={modules}
                               formats={formats}
                               readOnly={!isEditing}
-                              className={`h-[100%] border-0 ${
-                                isEditing ? 'bg-white' : 'bg-gray-100'
-                              }`}
+                              className={`h-[100%] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
+                                }`}
                               theme="snow"
                             />
                           </div>
