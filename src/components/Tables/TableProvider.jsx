@@ -24,7 +24,6 @@ const TableProvider = ({
   const navigate = useNavigate();
   const dropdownRefs = useRef([]);
   const [openDropdownIndex, setOpenDropdownIndex] = useState(null);
-
   const capitalize = (str) =>
     str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
 
@@ -45,32 +44,32 @@ const TableProvider = ({
         'Completed': 'Completed',
         'Cancelled': 'Cancelled',
       };
-  
+
       const apiStatus = apiStatusMap[newStatus];
       if (!apiStatus) {
         console.error('Invalid status mapping');
         return;
       }
-  
+
       const appointmentId = tableData[rowIndex].fitpezId;
       console.log('Sending status to API:', apiStatus);
       console.log('Appointment ID:', appointmentId);
-  
+
       await onStatusChange(appointmentId, apiStatus);
-  
+
       setStatuses((prevStatuses) => {
         const updatedStatuses = [...prevStatuses];
         updatedStatuses[rowIndex] = newStatus;
         return updatedStatuses;
       });
-  
+
       setOpenDropdownIndex(null);
     } catch (error) {
       console.error('Error updating status:', error);
     }
   };
-  
-  
+
+
   const toggleDropdown = (rowIndex, e) => {
     e.stopPropagation();
     setOpenDropdownIndex(openDropdownIndex === rowIndex ? null : rowIndex);
@@ -112,12 +111,11 @@ const TableProvider = ({
                 {columnNames.map((column, colIndex) => (
                   <td
                     key={colIndex}
-                    className={`${
-                      tableName === 'appointments' ||
+                    className={`${tableName === 'appointments' ||
                       tableName === 'connectionRequests'
-                        ? 'py-3'
-                        : 'py-5'
-                    } px-6 text-xs text-gray-700 text-center relative`}
+                      ? 'py-3'
+                      : 'py-5'
+                      } px-6 text-xs text-gray-700 text-center relative`}
                   >
                     {column.key === 'status' && tableName === 'appointments' ? (
                       <div
@@ -126,24 +124,34 @@ const TableProvider = ({
                       >
                         <button
                           onClick={(e) => toggleDropdown(rowIndex, e)}
-                          className={`rounded-xl flex items-center gap-2
-                            ${
-                              statuses[rowIndex] === 'Pending'
-                                ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
-                                : statuses[rowIndex] === 'Completed'
-                                ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
-                                : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
+                          className={`rounded-xl flex items-center gap-2 ${(() => {
+                              const status = statuses[rowIndex];
+                              console.log('Current status:', status); // Debug log
+
+                              if (status === 'Open') {
+                                return 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500';
+                              } else if (
+                                status === 'Check-in' ||
+                                status === 'In-treatment' ||
+                                status === 'Completed' ||
+                                status === 'Cancelled'
+                              ) {
+                                return 'px-4 py-2 bg-green-100 text-green-500 border border-green-500';
+                              } else {
+                                return 'px-4 py-2 bg-red-100 text-red-500 border border-red-500';
+                              }
+                            })()
                             }`}
                         >
-                          {statuses[rowIndex]}
+                          {tableRow[column.key]}
                           <span className="ml-2">
                             <img
                               src={
                                 statuses[rowIndex] === 'Pending'
                                   ? arrowDownPending
                                   : statuses[rowIndex] === 'Completed'
-                                  ? arrowDownSuccess
-                                  : arrowDownFailure
+                                    ? arrowDownSuccess
+                                    : arrowDownFailure
                               }
                               alt="status indicator"
                               className="max-w-8"

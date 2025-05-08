@@ -73,7 +73,7 @@ const Appointments = () => {
           breed: petDetails.petBreed,
           petId: petDetails._id,
           clinicId: item.hospitalId || 'N/A',
-          status: item.status || 'Pending',
+          status: item.appointmentStatus || 'Pending',
         };
       });
 
