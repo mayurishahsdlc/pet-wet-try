@@ -19,7 +19,6 @@ const Appointments = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(false);
   const [itemsPerPage] = useState(10);
-
   const columnNames = [
     { key: 'fitpezId', name: 'FitPiz ID', indexCol: true },
     { key: 'name', name: 'Name' },
@@ -36,7 +35,7 @@ const Appointments = () => {
       const response = await apiGET(
         `/doctor-appointment/get-all-appointments/${hospitalId}?limit=${itemsPerPage}&page=${page}`,
       );
-
+      console.log(response)
       const rawData = response?.data?.data?.data || [];
       const totalCount = response?.data?.data?.totalCount || 0;
 
@@ -124,7 +123,7 @@ const Appointments = () => {
   const handleAdd = () => {
     console.log('Add Appointment Clicked');
   };
-
+  console.log("skdug",tableData)
   const updateStatus = async (appointmentId, newStatus) => {
     try {
       const response = await apiPOST(

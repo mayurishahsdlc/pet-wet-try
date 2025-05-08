@@ -34,31 +34,43 @@ const TableProvider = ({
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const appointmentStatusOptions = ['Pending', 'Completed', 'Not Attempted'];
+  const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
 
   const handleStatusChange = async (rowIndex, newStatus) => {
     try {
       const apiStatusMap = {
-        Pending: 'pending',
-        Completed: 'complete',
-        'Not Attempted': 'notAttempt',
+        'Open': 'Open',
+        'Check-in': 'Check-in',
+        'In-treatment': 'In-treatment',
+        'Completed': 'Completed',
+        'Cancelled': 'Cancelled',
       };
-
+  
       const apiStatus = apiStatusMap[newStatus];
       if (!apiStatus) {
         console.error('Invalid status mapping');
         return;
       }
-
+  
       const appointmentId = tableData[rowIndex].fitpezId;
+      console.log('Sending status to API:', apiStatus);
+      console.log('Appointment ID:', appointmentId);
+  
       await onStatusChange(appointmentId, apiStatus);
-
+  
+      setStatuses((prevStatuses) => {
+        const updatedStatuses = [...prevStatuses];
+        updatedStatuses[rowIndex] = newStatus;
+        return updatedStatuses;
+      });
+  
       setOpenDropdownIndex(null);
     } catch (error) {
       console.error('Error updating status:', error);
     }
   };
-
+  
+  
   const toggleDropdown = (rowIndex, e) => {
     e.stopPropagation();
     setOpenDropdownIndex(openDropdownIndex === rowIndex ? null : rowIndex);
