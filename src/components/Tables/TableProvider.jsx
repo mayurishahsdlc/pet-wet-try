@@ -16,6 +16,9 @@ const TableProvider = ({
   acceptRequest,
   rejectRequest,
   onDelete,
+  onViewClick,
+  onStatusChange,
+  children,
 }) => {
   const navigate = useNavigate();
 
@@ -28,17 +31,76 @@ const TableProvider = ({
 
   const [dropdownOpen, setDropdownOpen] = useState(null);
 
-  const appointmentStatusOptions = ['Pending', 'Confirmed', 'Cancelled'];
+  const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
 
-  const handleStatusChange = (rowIndex, newStatus) => {
-    const updatedStatuses = [...statuses];
-    updatedStatuses[rowIndex] = newStatus;
-    setStatuses(updatedStatuses);
-    setDropdownOpen(null);
+  const handleStatusChange = async (rowIndex, newStatus) => {
+    try {
+      const apiStatusMap = {
+        'Open': 'Open',
+        'Check-in': 'Check-in',
+        'In-treatment': 'In-treatment',
+        'Completed': 'Completed',
+        'Cancelled': 'Cancelled',
+      };
+  
+      const apiStatus = apiStatusMap[newStatus];
+      if (!apiStatus) {
+        console.error('Invalid status mapping');
+        return;
+      }
+  
+      const appointmentId = tableData[rowIndex].fitpezId;
+      console.log('Sending status to API:', apiStatus);
+      console.log('Appointment ID:', appointmentId);
+  
+      await onStatusChange(appointmentId, apiStatus);
+  
+      setStatuses((prevStatuses) => {
+        const updatedStatuses = [...prevStatuses];
+        updatedStatuses[rowIndex] = newStatus;
+        return updatedStatuses;
+      });
+  
+      setOpenDropdownIndex(null);
+    } catch (error) {
+      console.error('Error updating status:', error);
+    }
   };
+  
+  
+  const toggleDropdown = (rowIndex, e) => {
+    e.stopPropagation();
+    setOpenDropdownIndex(openDropdownIndex === rowIndex ? null : rowIndex);
+  };
+  // const handleDropdownClick = (e, rowIndex) => {
+  //   e.stopPropagation();
+  //   setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex);
+  // };
+
+  const handleViewClick = (tableRow) => {
+    navigate('/treatment-info');
+    onViewClick(tableRow);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownOpen !== false &&
+        dropdownRefs.current[dropdownOpen] &&
+        !dropdownRefs.current[dropdownOpen].contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [dropdownOpen]);
 
   return (
     <div className="overflow-x-auto rounded-lg min-h-[70vh] max-h-[70vh] bg-white border border-[#E6E6E6]">
+      {children && <div className="mb-2">{children}</div>}
       <table className="min-w-full">
         <thead className="sticky top-0 bg-white z-20 rounded shadow">
           <tr>

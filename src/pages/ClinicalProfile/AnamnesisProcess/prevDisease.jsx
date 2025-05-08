@@ -1,0 +1,412 @@
+import React, { useState, Fragment } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import { FaTimes, FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+
+const PrevDisease = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
+  const bodyAreas = [
+    {
+      title: 'Gastro Intestinal Tract',
+      diseases: [
+        'Obesity',
+        'Allergies',
+        'Pancreatitis',
+        'Gastric Torsion',
+        'IBD',
+        'Foreign Body',
+      ],
+    },
+    {
+      title: 'Oral Cavity',
+      diseases: [
+        'Dental Disease (FORL)',
+        'Dental Calculus',
+        'Dental Extractions',
+      ],
+    },
+    {
+      title: 'Respiratory System',
+      diseases: [
+        'Kernel Cough',
+        'Asthma',
+        'Pneumonia',
+        'Tracheal Collapse',
+        'Bronchial Cough',
+      ],
+    },
+    {
+      title: 'Cardiovascular System',
+      diseases: [
+        'Mitral Valve Insufficiency',
+        'PDA',
+        'Hypertensive',
+        'DCM',
+        'HCM',
+      ],
+    },
+    { title: 'Eyes', diseases: ['Conjunctivitis', 'Corneal Ulcer'] },
+    {
+      title: 'Neurology',
+      diseases: ['Epilepsy', 'Herniated Disc', 'Vestibular Syndrome'],
+    },
+    {
+      title: 'Skeleton and Muscles',
+      diseases: [
+        'Arthritis',
+        'Patella Luxation',
+        'Cruciate Ligament Tear',
+        'Bone Fracture',
+      ],
+    },
+    { title: 'Skin', diseases: ['Alopecia', 'Ear Infection', 'Hot Spot'] },
+    { title: 'Tumor', diseases: ['Tumor Type'] },
+    {
+      title: 'Urogenital Tract',
+      diseases: ['Renal Insufficiency', 'Pyometra', 'Cystitis'],
+    },
+    {
+      title: 'Endocrinology',
+      diseases: ['Diabetes', 'Hypothyroidism', 'Hyperthyroidism'],
+    },
+    {
+      title: 'Other Organ Systems',
+      diseases: ['Parvovirus', 'Cushing', 'Addison', 'FIP', 'FIV', 'FELV'],
+    },
+  ];
+
+  const [selectedDiseases, setSelectedDiseases] = useState({});
+  const [editorContent, setEditorContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
+
+  const toggleDiseaseSelection = (area, disease) => {
+    setSelectedDiseases((prev) => {
+      const areaDiseases = prev[area] || [];
+      return {
+        ...prev,
+        [area]: areaDiseases.includes(disease)
+          ? areaDiseases.filter((d) => d !== disease)
+          : [...areaDiseases, disease],
+      };
+    });
+  };
+
+  const handleEditorChange = (content) => {
+    setEditorContent(content);
+  };
+
+  const handleCopyText = () => {
+    const strippedText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(strippedText);
+    toast.success('Copied to clipboard!');
+  };
+
+  const toggleEditMode = () => {
+    setIsEditing((prev) => !prev);
+  };
+
+  const generateAnamnesisText = () => {
+    let text = '';
+    Object.keys(selectedDiseases).forEach((area) => {
+      const diseases = selectedDiseases[area];
+      if (diseases.length > 0) {
+        text += `<strong>${area}:</strong><ul>`;
+        diseases.forEach((disease) => {
+          text += `<li>${disease}</li>`;
+        });
+        text += '</ul>';
+      }
+    });
+    setEditorContent(text);
+  };
+
+  const handleSubmit = async () => {
+    const payload = {
+      previousDisease: {
+        areas: Object.keys(selectedDiseases).map((area) => ({
+          areaName: area,
+          diseases: selectedDiseases[area],
+        })),
+      },
+      note: editorContent,
+    };
+
+    try {
+      const response = await apiPOST(
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        payload,
+      );
+
+      if (response.status === 200) {
+        toast.success('Previous diseases information saved successfully');
+        setStep(6);
+      } else {
+        toast.error('Failed to save previous diseases information');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to save previous diseases information');
+    }
+  };
+
+  React.useEffect(() => {
+    generateAnamnesisText();
+  }, [selectedDiseases]);
+
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
+  return (
+    <Transition appear show={open} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-black bg-opacity-25" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                {/* Header with View Patient Info Button */}
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    {/* <div className="w-5"></div> */}
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-xl font-bold leading-6 text-gray-900"
+                    >
+                      Anamnesis Process (Previous Diseases)
+                    </Dialog.Title>
+
+                    {/* View Patient Info Button */}
+
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Main Content */}
+                <div className="overflow-y-auto flex-grow px-6 py-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Disease Selection Area */}
+                    <div className="md:col-span-2 p-4 rounded-lg">
+                      <h2 className="text-md font-bold text-start text-black mb-4">
+                        Select Previous Diseases
+                      </h2>
+                      <div className="flex flex-wrap gap-4">
+                        {bodyAreas.map((area) => (
+                          <div key={area.title} className="w-[150px]">
+                            <h3 className="font-semibold text-xs text-center mb-2 bg-gray-200 p-1 rounded">
+                              {area.title}
+                            </h3>
+                            <div className="flex flex-col gap-1">
+                              {area.diseases.map((disease) => (
+                                <button
+                                  key={disease}
+                                  className={`p-1 text-xs border rounded text-left ${
+                                    selectedDiseases[area.title]?.includes(
+                                      disease,
+                                    )
+                                      ? 'bg-[#0BD7EC] text-white'
+                                      : 'bg-white text-black border-[#0BD7EC]'
+                                  }`}
+                                  onClick={() =>
+                                    toggleDiseaseSelection(area.title, disease)
+                                  }
+                                >
+                                  {disease}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Summary Area */}
+                    <div className="p-4">
+                      {showPatientInfo ? (
+                        <div className="bg-white rounded-lg shadow-lg p-6 h-[100%] overflow-y-auto">
+                          <div className="flex justify-between items-center mb-4">
+                            <h1 className="text-black text-xl font-semibold">
+                              Base Info
+                            </h1>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="h-5 w-5" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-6">
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Clinic Pet ID: {hospitalId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez Pet ID: {petId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez User ID: {ownerId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Appointments
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Patient Info History
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center mb-2">
+                            <h2 className="text-md font-bold text-black">
+                              Anamnesis Text
+                            </h2>
+                            <div className="flex space-x-2">
+                              <button
+                                onClick={handleCopyText}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Copy to clipboard"
+                              >
+                                <FaCopy className="h-3 w-3 mr-1" />
+                                Copy
+                              </button>
+                              <button
+                                onClick={toggleEditMode}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Edit"
+                              >
+                                <FaPen className="h-3 w-3 mr-1" />
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                          <div className="h-[400px]">
+                            <ReactQuill
+                              value={editorContent}
+                              onChange={handleEditorChange}
+                              modules={{
+                                toolbar: [
+                                  [{ header: [2, 3, false] }],
+                                  ['bold', 'italic', 'underline'],
+                                  [{ list: 'ordered' }, { list: 'bullet' }],
+                                  ['clean'],
+                                ],
+                              }}
+                              formats={[
+                                'header',
+                                'bold',
+                                'italic',
+                                'underline',
+                                'list',
+                                'bullet',
+                              ]}
+                              className={`h-full rounded-md ${
+                                isEditing
+                                  ? 'border-white'
+                                  : 'border-gray-300 bg-gray-100'
+                              }`}
+                              readOnly={!isEditing}
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(4)}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
+                    >
+                      Save and Next
+                    </button>
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+};
+
+export default PrevDisease;

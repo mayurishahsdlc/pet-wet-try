@@ -1,0 +1,505 @@
+import React, { useState, Fragment, useEffect } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import {
+  FaTimes,
+  FaCopy,
+  FaPen,
+  FaCalendarAlt,
+  FaUserAlt,
+} from 'react-icons/fa';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import symptomsData from './symptoms.json';
+import { apiPOST } from '../../../utils/apiHelper';
+import { toast } from 'react-toastify';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+
+const Symptoms = ({
+  open,
+  onClose,
+  setStep,
+  appointmentId,
+  petId,
+  ownerId,
+  hospitalId,
+}) => {
+  const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
+    .filter((area) => area && area !== 'Reminder, any')
+    .map((area, index) => ({
+      id: index + 1,
+      title: area,
+      symptoms: [
+        ...new Set(
+          symptomsData
+            .filter((item) => item.body_area === area)
+            .map((item) => item.symptom)
+            .filter((symptom) => symptom && symptom !== 'any'),
+        ),
+      ],
+    }));
+
+  const [selectedAreas, setSelectedAreas] = useState([]);
+  const [selectedSymptoms, setSelectedSymptoms] = useState({});
+  const [expandedArea, setExpandedArea] = useState(null);
+  const [frequency, setFrequency] = useState({
+    value: '',
+    unit: 'day',
+  });
+  const [symptomDateTime, setSymptomDateTime] = useState(null);
+  const [editorContent, setEditorContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
+
+  const toggleAreaSelection = (area) => {
+    setExpandedArea(expandedArea === area.id ? null : area.id);
+    if (!selectedAreas.some((a) => a.id === area.id)) {
+      setSelectedAreas((prev) => [...prev, area]);
+    }
+  };
+
+  const toggleSymptomSelection = (areaTitle, symptom) => {
+    setSelectedSymptoms((prev) => {
+      const areaSymptoms = prev[areaTitle] || [];
+      return {
+        ...prev,
+        [areaTitle]: areaSymptoms.includes(symptom)
+          ? areaSymptoms.filter((s) => s !== symptom)
+          : [...areaSymptoms, symptom],
+      };
+    });
+  };
+
+  const handleFrequencyChange = (e) => {
+    setFrequency({
+      ...frequency,
+      value: e.target.value,
+    });
+  };
+
+  const handleUnitChange = (unit) => {
+    setFrequency({
+      ...frequency,
+      unit,
+    });
+  };
+
+  const handleDateTimeChange = (date) => {
+    setSymptomDateTime(date);
+  };
+
+  const handleEditorChange = (content) => {
+    setEditorContent(content);
+  };
+
+  const handleCopyText = () => {
+    const strippedText = editorContent.replace(/<[^>]*>/g, '');
+    navigator.clipboard.writeText(strippedText);
+    toast.success('Copied to clipboard!');
+  };
+
+  const toggleEditMode = () => {
+    setIsEditing((prev) => !prev);
+  };
+
+  const updateEditorContent = () => {
+    let htmlContent = '';
+
+    // Add symptoms by area
+    Object.keys(selectedSymptoms).forEach((area) => {
+      if (selectedSymptoms[area].length > 0) {
+        htmlContent += `<strong>${area}:</strong><ul>`;
+        selectedSymptoms[area].forEach((symptom) => {
+          htmlContent += `<li>${symptom}</li>`;
+        });
+        htmlContent += '</ul>';
+      }
+    });
+
+    // Add frequency if specified
+    if (frequency.value) {
+      htmlContent += `<p><strong>Frequency:</strong> ${frequency.value} time${
+        frequency.value !== '1' ? 's' : ''
+      } per ${frequency.unit}</p>`;
+    }
+
+    // Add date and time if specified
+    if (symptomDateTime) {
+      const dateString = symptomDateTime.toLocaleDateString();
+      const timeString = symptomDateTime.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      htmlContent += `<p><strong>First Noticed:</strong> ${dateString} at ${timeString}</p>`;
+    }
+
+    setEditorContent(htmlContent);
+  };
+
+  const handleSubmit = async () => {
+    const payload = {
+      Symptoms: {
+        areas: Object.keys(selectedSymptoms).map((area) => ({
+          areaName: area,
+          symptoms: selectedSymptoms[area],
+        })),
+        frequency: {
+          value: frequency.value,
+          unit: frequency.unit,
+        },
+        firstNoticed: symptomDateTime?.toISOString(),
+        note: editorContent,
+      },
+    };
+
+    try {
+      const response = await apiPOST(
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        payload,
+      );
+
+      if (response.status === 200) {
+        toast.success('Symptoms information saved successfully');
+        setStep(5);
+      } else {
+        toast.error('Failed to save symptoms information');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Failed to save symptoms information');
+    }
+  };
+
+  useEffect(() => {
+    updateEditorContent();
+  }, [selectedSymptoms, frequency, symptomDateTime]);
+
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
+
+  return (
+    <Transition appear show={open} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-black bg-opacity-25" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                {/* Header with View Patient Info Button */}
+                <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    <button
+                      onClick={togglePatientInfo}
+                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                    >
+                      <FaUserAlt className="mr-2" />
+                      {showPatientInfo
+                        ? 'Hide Patient Info'
+                        : 'View Patient Info'}
+                    </button>
+                    <Dialog.Title
+                      as="h3"
+                      className="text-xl font-bold leading-6 text-gray-900"
+                    >
+                      Anamnesis Process (Symptoms)
+                    </Dialog.Title>
+                    <button
+                      onClick={onClose}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                    >
+                      <FaTimes className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Main Content */}
+                <div className="overflow-y-auto flex-grow px-6 py-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Left Column (2/3 width) */}
+                    <div className="md:col-span-2 p-4 rounded-lg">
+                      {/* Body Areas */}
+                      <div className="mb-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          Body Areas
+                        </h3>
+                        <div className="grid grid-cols-4 gap-4">
+                          {bodyAreas.map((area) => (
+                            <div key={area.id} className="relative">
+                              <button
+                                className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${
+                                  selectedSymptoms[area.title]?.length > 0
+                                    ? 'bg-[#0BD7EC] text-white'
+                                    : 'bg-white text-black border-[#0BD7EC]'
+                                }`}
+                                onClick={() => toggleAreaSelection(area)}
+                              >
+                                {area.title}
+                                {selectedSymptoms[area.title]?.length > 0 && (
+                                  <span className="ml-1">
+                                    ({selectedSymptoms[area.title].length})
+                                  </span>
+                                )}
+                              </button>
+
+                              {expandedArea === area.id && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg left-0">
+                                  <div className="p-2 max-h-60 overflow-auto">
+                                    {area.symptoms.map((symptom) => (
+                                      <div
+                                        key={symptom}
+                                        className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
+                                          selectedSymptoms[
+                                            area.title
+                                          ]?.includes(symptom)
+                                            ? 'bg-blue-50'
+                                            : ''
+                                        }`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          toggleSymptomSelection(
+                                            area.title,
+                                            symptom,
+                                          );
+                                        }}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={
+                                            selectedSymptoms[
+                                              area.title
+                                            ]?.includes(symptom) || false
+                                          }
+                                          readOnly
+                                          className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                        />
+                                        <span className="text-sm text-start">
+                                          {symptom}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Frequency */}
+                      <div className="mt-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          Frequency
+                        </h3>
+                        <div className="flex items-center space-x-4">
+                          <input
+                            type="number"
+                            min="0"
+                            value={frequency.value}
+                            onChange={handleFrequencyChange}
+                            className="p-2 border border-gray-300 rounded-md w-20 focus:border-blue-500 focus:ring-blue-500"
+                          />
+                          <div className="flex space-x-2">
+                            {['day', 'week', 'month'].map((unit) => (
+                              <button
+                                key={unit}
+                                className={`p-2 border rounded-md text-sm ${
+                                  frequency.unit === unit
+                                    ? 'bg-[#0BD7EC] text-white'
+                                    : 'border-gray-300'
+                                }`}
+                                onClick={() => handleUnitChange(unit)}
+                              >
+                                Times per {unit}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-6">
+                        <h3 className="font-semibold text-start text-md mb-2">
+                          First Noticed
+                        </h3>
+                        <div className="relative ">
+                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <FaCalendarAlt className="text-gray-400" />
+                          </div>
+                          <DatePicker
+                            selected={symptomDateTime}
+                            onChange={handleDateTimeChange}
+                            showTimeSelect
+                            timeFormat="HH:mm"
+                            timeIntervals={15}
+                            dateFormat="MMMM d, yyyy h:mm aa"
+                            className="mr-95 p-2 border border-gray-300 rounded-md w-50 focus:border-blue-500 focus:ring-blue-500"
+                            placeholderText="Select date and time"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4">
+                      {showPatientInfo ? (
+                        <div className="bg-white rounded-lg shadow-lg p-6 h-[100%] overflow-y-auto">
+                          <div className="flex justify-between items-center mb-4">
+                            <h1 className="text-black text-xl font-semibold">
+                              Base Info
+                            </h1>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="h-5 w-5" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-6">
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Clinic Pet ID: {hospitalId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez Pet ID: {petId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                FitPez User ID: {ownerId}
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Appointments
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+
+                            <div>
+                              <h2 className="text-black text-center text-lg font-medium mb-2">
+                                Patient Info History
+                              </h2>
+                              <textarea
+                                value={''}
+                                onChange={() => {}}
+                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center mb-2">
+                            <h2 className="text-md font-bold text-black">
+                              Anamnesis Text
+                            </h2>
+                            <div className="flex space-x-2">
+                              <button
+                                onClick={handleCopyText}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Copy to clipboard"
+                              >
+                                <FaCopy className="h-3 w-3 mr-1" />
+                                Copy
+                              </button>
+                              <button
+                                onClick={toggleEditMode}
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                title="Edit"
+                              >
+                                <FaPen className="h-3 w-3 mr-1" />
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                          <div className="h-[400px]">
+                            <ReactQuill
+                              value={editorContent}
+                              onChange={handleEditorChange}
+                              modules={{
+                                toolbar: [
+                                  [{ header: [2, 3, false] }],
+                                  ['bold', 'italic', 'underline'],
+                                  [{ list: 'ordered' }, { list: 'bullet' }],
+                                  ['clean'],
+                                ],
+                              }}
+                              formats={[
+                                'header',
+                                'bold',
+                                'italic',
+                                'underline',
+                                'list',
+                                'bullet',
+                              ]}
+                              className={`h-full rounded-md ${
+                                isEditing
+                                  ? 'border-white'
+                                  : 'border-gray-300 bg-gray-100'
+                              }`}
+                              readOnly={!isEditing}
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
+                  <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                      onClick={() => setStep(3)}
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                      onClick={handleSubmit}
+                    >
+                      Save and Next
+                    </button>
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+};
+
+export default Symptoms;

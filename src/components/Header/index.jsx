@@ -12,7 +12,7 @@ const pageTitles = {
   '/appointments': 'Appointments',
   '/appointments/add': 'Appointments / Add Appointment',
   '/pet-patients/add': 'Pet List / Add Patient',
-  '/vets/add': 'Vets / Add Vet',
+  '/vets/add': 'Vets / Create Vets',
   '/vets/update/:id': 'Vets / Update Vet',
   '/nurse/add': 'Nurse / Add Nurse',
   '/patients': 'Patients',

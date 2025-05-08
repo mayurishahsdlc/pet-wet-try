@@ -64,11 +64,18 @@ const sidebarConfig = {
       label: 'Clinic Profile',
     },
     {
+      to: '/post',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Posts',
+    },
+    {
       to: '/settings',
       iconWhite: settingsWhite,
       iconDark: settingsDark,
       label: 'Settings',
     },
+  
   ],
   vet: [
     {
@@ -88,6 +95,18 @@ const sidebarConfig = {
       iconWhite: clinicProfileWhite,
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
+    },
+    {
+      to: (vetId) => `/vets/vet-profile/${vetId}`,
+      iconWhite: scheduleWhite,
+      iconDark: scheduleDark,
+      label: 'Vet Profile',
+    },
+    {
+      to: '/post',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Posts',
     },
   ],
   nurse: [
@@ -139,8 +158,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-12 min-w-70' : 'px-[15px]'
-          }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${
+          sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'
+        }`}
       >
         {/* Sidebar Header */}
         <div
@@ -175,7 +195,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                   {typeof iconWhite === 'string' ? (
                     <img
                       src={isActive || hovered === to ? iconWhite : iconDark}
-                      className={`${label === 'Home' ? 'w-6' : 'w-7'}`}
+                      className={`${label === 'Home' ? 'w-7' : 'w-7'}`}
                       alt="icon"
                     />
                   ) : (
