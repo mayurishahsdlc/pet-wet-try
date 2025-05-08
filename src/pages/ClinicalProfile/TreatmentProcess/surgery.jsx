@@ -289,14 +289,17 @@ const Surgery = ({
             <ul>
               <li><strong>Time:</strong> ${row.time || ''}</li>
               <li><strong>ECG/Pulse:</strong> ${row.ecgPulse || ''} bpm</li>
-              <li><strong>Respiratory Rate:</strong> ${row.respiratoryRate || ''
-            } rpm</li>
-              <li><strong>Oxygen Saturation:</strong> ${row.oxygenSaturation || ''
-            }%</li>
+              <li><strong>Respiratory Rate:</strong> ${
+                row.respiratoryRate || ''
+              } rpm</li>
+              <li><strong>Oxygen Saturation:</strong> ${
+                row.oxygenSaturation || ''
+              }%</li>
               <li><strong>Capnography:</strong> ${row.capnography || ''}%</li>
               <li><strong>Temperature:</strong> ${row.temperature || ''}°C</li>
-              <li><strong>Anaesthesia level:</strong> ${row.anaesthesia || ''
-            }%</li>
+              <li><strong>Anaesthesia level:</strong> ${
+                row.anaesthesia || ''
+              }%</li>
             </ul>
           `;
         }
@@ -325,10 +328,11 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
+                      selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                      }`}
+                    }`}
                   >
                     {tooth}
                   </button>
@@ -342,10 +346,11 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
+                      selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                      }`}
+                    }`}
                   >
                     {tooth}
                   </button>
@@ -363,10 +368,11 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
+                      selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                      }`}
+                    }`}
                   >
                     {tooth}
                   </button>
@@ -380,10 +386,11 @@ const Surgery = ({
                   <button
                     key={`${type}-${tooth}`}
                     onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
+                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${
+                      selectedTeeth[type].includes(tooth)
                         ? 'bg-secondary text-white'
                         : 'bg-white hover:bg-gray-100'
-                      }`}
+                    }`}
                   >
                     {tooth}
                   </button>
@@ -405,43 +412,43 @@ const Surgery = ({
       surgery: {
         preConsultation: sections.preConsultation
           ? {
-            informedExams: subOptions.informedExams,
-            informedRisks: subOptions.informedRisks,
-            informedPricing: subOptions.informedPricing,
-            informedSober: subOptions.informedSober,
-            petAggressive: subOptions.petAggressive,
-          }
+              informedExams: subOptions.informedExams,
+              informedRisks: subOptions.informedRisks,
+              informedPricing: subOptions.informedPricing,
+              informedSober: subOptions.informedSober,
+              petAggressive: subOptions.petAggressive,
+            }
           : null,
 
         surgeryDetails: sections.surgery
           ? {
-            softTissue: subOptions.softTissue,
-            orthopaedic: subOptions.orthopaedic,
-            tumorSurgery: subOptions.tumorSurgery,
-            dentalSurgery: subOptions.dentalSurgery,
-            dentalXRay: subOptions.dentalXRay,
-            missingTeeth: subOptions.missingTeeth
-              ? selectedTeeth.missingTeeth
-              : [],
-            teethExtracted: subOptions.teethExtracted
-              ? selectedTeeth.teethExtracted
-              : [],
-          }
+              softTissue: subOptions.softTissue,
+              orthopaedic: subOptions.orthopaedic,
+              tumorSurgery: subOptions.tumorSurgery,
+              dentalSurgery: subOptions.dentalSurgery,
+              dentalXRay: subOptions.dentalXRay,
+              missingTeeth: subOptions.missingTeeth
+                ? selectedTeeth.missingTeeth
+                : [],
+              teethExtracted: subOptions.teethExtracted
+                ? selectedTeeth.teethExtracted
+                : [],
+            }
           : null,
 
         protocol: sections.protocol
           ? {
-            records: protocolRows.filter(
-              (row) =>
-                row.time ||
-                row.ecgPulse ||
-                row.respiratoryRate ||
-                row.oxygenSaturation ||
-                row.capnography ||
-                row.temperature ||
-                row.anaesthesia,
-            ),
-          }
+              records: protocolRows.filter(
+                (row) =>
+                  row.time ||
+                  row.ecgPulse ||
+                  row.respiratoryRate ||
+                  row.oxygenSaturation ||
+                  row.capnography ||
+                  row.temperature ||
+                  row.anaesthesia,
+              ),
+            }
           : null,
         note: editableTreatmentText,
       },
@@ -512,7 +519,7 @@ const Surgery = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto transform rounded-lg bg-white text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] transform rounded-lg bg-white text-left align-middle shadow-xl transition-all flex flex-col">
                 <div className="relative bg-gray-100">
                   <div className="flex justify-between items-center px-6 py-4 border-b">
                     <button
@@ -539,7 +546,7 @@ const Surgery = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col lg:flex-row gap-6 p-6 h-full">
+                <div className="flex flex-col lg:flex-row gap-6 p-6 flex-grow overflow-auto">
                   <div className="w-full mt-5 mx-5 lg:w-2/3">
                     <div className="space-y-4 mb-6">
                       <label className="flex items-center space-x-2">
@@ -748,7 +755,10 @@ const Surgery = ({
                             </thead>
                             <tbody>
                               {protocolRows.map((row, index) => (
-                                <tr key={index} className="border-b hover:bg-gray-50">
+                                <tr
+                                  key={index}
+                                  className="border-b hover:bg-gray-50"
+                                >
                                   {Object.keys(row).map((field) => (
                                     <td key={field} className="p-1">
                                       {field === 'time' ? (
@@ -756,7 +766,11 @@ const Surgery = ({
                                           type="datetime-local"
                                           value={row[field]}
                                           onChange={(e) =>
-                                            handleProtocolRowChange(index, field, e.target.value)
+                                            handleProtocolRowChange(
+                                              index,
+                                              field,
+                                              e.target.value,
+                                            )
                                           }
                                           className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
                                         />
@@ -765,7 +779,11 @@ const Surgery = ({
                                           type="text"
                                           value={row[field]}
                                           onChange={(e) =>
-                                            handleProtocolRowChange(index, field, e.target.value)
+                                            handleProtocolRowChange(
+                                              index,
+                                              field,
+                                              e.target.value,
+                                            )
                                           }
                                           className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
                                         />
@@ -827,7 +845,7 @@ const Surgery = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => { }}
+                              onChange={() => {}}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -838,7 +856,7 @@ const Surgery = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => { }}
+                              onChange={() => {}}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -878,8 +896,9 @@ const Surgery = ({
                               modules={modules}
                               formats={formats}
                               readOnly={!isEditing}
-                              className={`h-[100%] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
-                                }`}
+                              className={`h-[100%] border-0 ${
+                                isEditing ? 'bg-white' : 'bg-gray-100'
+                              }`}
                               theme="snow"
                             />
                           </div>
@@ -889,19 +908,21 @@ const Surgery = ({
                   </div>
                 </div>
 
-                <div className="flex w-full border-t justify-end bg-gray-100 p-6 space-x-4">
-                  <button
-                    onClick={() => setStep('regularAppointment')}
-                    className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                  >
-                    Back
-                  </button>
-                  <button
-                    onClick={handleSubmit}
-                    className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                  >
-                    Save and Next
-                  </button>
+                <div className="w-full border-t bg-gray-100 p-6 mt-auto">
+                  <div className="flex justify-end space-x-4">
+                    <button
+                      onClick={() => setStep('regularAppointment')}
+                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                    >
+                      Back
+                    </button>
+                    <button
+                      onClick={handleSubmit}
+                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                    >
+                      Save and Next
+                    </button>
+                  </div>
                 </div>
               </Dialog.Panel>
             </Transition.Child>
