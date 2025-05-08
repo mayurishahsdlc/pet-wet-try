@@ -115,6 +115,7 @@ const RegularAppointments = ({
           endDate: appt.endDate || null,
           isContinuous: !appt.endDate,
         })),
+        note: editorContent,
       },
     };
 

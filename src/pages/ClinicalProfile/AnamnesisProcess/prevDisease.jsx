@@ -139,6 +139,7 @@ const PrevDisease = ({
           diseases: selectedDiseases[area],
         })),
       },
+      note: editorContent,
     };
 
     try {

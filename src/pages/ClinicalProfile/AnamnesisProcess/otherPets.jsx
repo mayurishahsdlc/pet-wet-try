@@ -56,7 +56,7 @@ const OtherPets = ({
     const payload = {
       otherPets: {
         effected: otherPetsEffected === 'yes',
-        note: note,
+        note: editorContent,
       },
     };
 

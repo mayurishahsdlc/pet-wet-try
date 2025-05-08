@@ -99,7 +99,8 @@ const DiagnosisFurtherExamination = ({
 
   const copyToClipboard = () => {
     const text = generateDiagnosisTextString();
-    navigator.clipboard.writeText(text)
+    navigator.clipboard
+      .writeText(text)
       .then(() => toast.success('Diagnosis text copied to clipboard!'))
       .catch(() => toast.error('Failed to copy text.'));
   };
@@ -124,6 +125,7 @@ const DiagnosisFurtherExamination = ({
             doctorNurse: entry.doctor || '',
           },
         })),
+        note: generateDiagnosisTextString(),
       },
     };
 
@@ -163,10 +165,11 @@ const DiagnosisFurtherExamination = ({
                     <button
                       key={idx}
                       onClick={() => handleButtonClick(title, btn)}
-                      className={`border rounded-md h-12 text-xs px-1 ${selectedItems[title]?.includes(btn)
-                        ? 'bg-cyan-900 text-white'
-                        : 'bg-gray-200'
-                        }`}
+                      className={`border rounded-md h-12 text-xs px-1 ${
+                        selectedItems[title]?.includes(btn)
+                          ? 'bg-cyan-900 text-white'
+                          : 'bg-gray-200'
+                      }`}
                     >
                       {btn}
                     </button>
@@ -192,7 +195,10 @@ const DiagnosisFurtherExamination = ({
                         'Faeces',
                         'Doctor/Nurse',
                       ].map((head, index) => (
-                        <th key={index} className="border border-cyan-400 px-2 py-1">
+                        <th
+                          key={index}
+                          className="border border-cyan-400 px-2 py-1"
+                        >
                           {head}
                         </th>
                       ))}
@@ -255,13 +261,9 @@ const DiagnosisFurtherExamination = ({
           {/* RIGHT PANEL */}
           <div className="flex flex-col w-1/3 border rounded-xl border-gray-300 p-4 relative">
             <div className="absolute top-2 right-2 flex gap-2">
-              <button
-                className="text-gray-500"
-                onClick={copyToClipboard}
-              >
+              <button className="text-gray-500" onClick={copyToClipboard}>
                 <FaCopy />
               </button>
-
             </div>
             <h3 className="text-lg font-semibold mb-2">Diagnosis Text</h3>
             <div className="text-sm space-y-2">

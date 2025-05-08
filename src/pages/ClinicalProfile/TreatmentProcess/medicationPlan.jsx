@@ -195,6 +195,7 @@ const MedicationPlan = ({
             afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
             amount: med.amount || '',
           })),
+        note: editorContent,
       },
     };
 

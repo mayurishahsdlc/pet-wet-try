@@ -148,6 +148,7 @@ const Symptoms = ({
           unit: frequency.unit,
         },
         firstNoticed: symptomDateTime?.toISOString(),
+        note: editorContent,
       },
     };
 

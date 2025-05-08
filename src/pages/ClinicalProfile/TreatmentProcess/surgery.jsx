@@ -443,6 +443,7 @@ const Surgery = ({
             ),
           }
           : null,
+        note: editableTreatmentText,
       },
     };
 
