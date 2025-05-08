@@ -66,7 +66,7 @@ const TreatmentPop = ({
       setNoteData(treatmentData?.Prophylaxis?.notes || 'No Summary found');
       console.log('note data', noteData);
     } else if (type === 'Feeding') {
-      setNoteData(treatmentData?.Feeding?.notes || 'No Summary found');
+      setNoteData(treatmentData?.Feeding?.[0]?.notes || 'No Summary found');
     } else if (type === 'Symptoms') {
       setNoteData(treatmentData?.Symptoms?.note || 'No Summary found');
     } else if (type === 'PreviousDisease') {
@@ -82,7 +82,7 @@ const TreatmentPop = ({
         treatmentData?.furtherExamination?.note || 'No Summary found',
       );
     } else if (type === 'Diagnosis') {
-      setNoteData(treatmentData?.diagnosis?.note || 'No Summary found');
+      setNoteData(treatmentData?.diagnosis?.notes || 'No Summary found');
     } else if (type === 'MedicationPlan') {
       setNoteData(treatmentData?.medicationPlan?.note || 'No Summary found');
     } else if (type === 'RegularAppointments') {

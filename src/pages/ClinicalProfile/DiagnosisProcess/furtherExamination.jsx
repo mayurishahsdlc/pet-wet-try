@@ -18,7 +18,7 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [inputs, setInputs] = useState({});
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);  // New state for edit mode
+  const [isEditing, setIsEditing] = useState(false); // New state for edit mode
 
   const generateDiagnosisTextString = () => {
     return `Diagnosis string generated based on your inputs`;
@@ -36,9 +36,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   const updateEditorText = (formData) => {
     const text = [
       formData.suspectedDiagnosis &&
-      `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
+        `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
       formData.differentialDiagnosis &&
-      `Differential Diagnosis: ${formData.differentialDiagnosis}`,
+        `Differential Diagnosis: ${formData.differentialDiagnosis}`,
       formData.finalDiagnosis && `Final Diagnosis: ${formData.finalDiagnosis}`,
     ]
       .filter(Boolean)
@@ -57,13 +57,13 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
     const payload = {
       // appointmentId: appointmentId,
-      generalExamination: {
-        prophylaxisInputs: { ...checked },
-        vitalParameters: { ...inputs },
-        abnormalities: showAbnormalities ? abnormalities : '',
-        diagnosisText: generateDiagnosisTextString(),
-      },
-      diagnosisData: {
+      // generalExamination: {
+      //   prophylaxisInputs: { ...checked },
+      //   vitalParameters: { ...inputs },
+      //   abnormalities: showAbnormalities ? abnormalities : '',
+      //   diagnosisText: generateDiagnosisTextString(),
+      // },
+      diagnosis: {
         suspectedDiagnosis: form.suspectedDiagnosis,
         differentialDiagnosis: form.differentialDiagnosis,
         finalDiagnosis: form.finalDiagnosis,
@@ -72,7 +72,7 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
           differential: `The Differential Diagnosis: ${form.differentialDiagnosis}`,
           final: `The Final Diagnosis is: ${form.finalDiagnosis}`,
         },
-        freeText: editorText,
+        notes: editorText,
       },
     };
 
@@ -110,7 +110,11 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
             Final/Suspected Diagnosis
           </h2>
 
-          {[{ label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' }, { label: 'Differential Diagnosis', name: 'differentialDiagnosis' }, { label: 'Final Diagnosis', name: 'finalDiagnosis' }].map((field) => (
+          {[
+            { label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
+            { label: 'Differential Diagnosis', name: 'differentialDiagnosis' },
+            { label: 'Final Diagnosis', name: 'finalDiagnosis' },
+          ].map((field) => (
             <div key={field.name} className="mb-6 flex justify-center">
               <label className="block text-sm font-medium mr-2 w-40">
                 {field.label}:
@@ -145,7 +149,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
                   className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
                 />
               ) : (
-                <p className="break-words ml-2">{form.suspectedDiagnosis || '...'}</p>
+                <p className="break-words ml-2">
+                  {form.suspectedDiagnosis || '...'}
+                </p>
               )}
             </div>
             <div className="text-sm mb-2">
@@ -159,7 +165,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
                   className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
                 />
               ) : (
-                <p className="break-words ml-2">{form.differentialDiagnosis || '...'}</p>
+                <p className="break-words ml-2">
+                  {form.differentialDiagnosis || '...'}
+                </p>
               )}
             </div>
             <div className="text-sm">
@@ -173,7 +181,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
                   className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
                 />
               ) : (
-                <p className="break-words ml-2">{form.finalDiagnosis || '...'}</p>
+                <p className="break-words ml-2">
+                  {form.finalDiagnosis || '...'}
+                </p>
               )}
             </div>
 
@@ -183,7 +193,9 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
                 onClick={() => {
                   const fullText = `
                       Suspected Diagnosis: ${form.suspectedDiagnosis || '...'}
-                      Differential Diagnosis: ${form.differentialDiagnosis || '...'}
+                      Differential Diagnosis: ${
+                        form.differentialDiagnosis || '...'
+                      }
                       Final Diagnosis: ${form.finalDiagnosis || '...'}
                   
                      Additional Notes: ${editorText || ''}
@@ -215,7 +227,11 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
             onChange={handleEditorChange}
             className="border rounded-md p-3 text-sm"
             placeholder="Additional vet notes or further diagnostic tests..."
-            style={{ minHeight: '150px', maxHeight: '200px', overflowY: 'auto' }} // Adjust height and make scrollable
+            style={{
+              minHeight: '150px',
+              maxHeight: '200px',
+              overflowY: 'auto',
+            }} // Adjust height and make scrollable
           />
 
           {/* Buttons */}

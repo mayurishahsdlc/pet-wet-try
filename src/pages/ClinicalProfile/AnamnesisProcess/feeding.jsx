@@ -154,34 +154,33 @@ const AnamnesisProcessTab = ({
 
   const handleSubmit = async () => {
     const payload = {
-      feeding: {
-        dryfood: {
-          checked: formData['Dry Food'].checked,
+      Feeding: [
+        {
+          dryFood: formData['Dry Food'].checked,
           with: formData['Dry Food'].details,
+          notes: editorContent, // Include notes in the first item
         },
-        wetfood: {
-          checked: formData['Wet Food'].checked,
+        {
+          wetFood: formData['Wet Food'].checked,
           with: formData['Wet Food'].details,
         },
-        barf: {
-          checked: formData['BARF'].checked,
+        {
+          barf: formData['BARF'].checked,
           with: formData['BARF'].details,
         },
-        'treats/snacks': {
-          checked: formData['Treats/Snacks'].checked,
+        {
+          treatsSnacks: formData['Treats/Snacks'].checked,
           with: formData['Treats/Snacks'].details,
         },
-        individualfood: {
-          checked: formData['Individual Food'].checked,
+        {
+          individualFood: formData['Individual Food'].checked,
           with: formData['Individual Food'].details,
         },
-      },
-      note: editorContent,
+      ],
     };
 
-    console.log('Payload:', payload); // Log the payload to ensure 'note' is included
+    console.log('Payload:', payload);
 
-    console.log(payload);
     try {
       const response = await apiPOST(
         '/treatment/update-treatment/6815c54757fe097f7bac25b1',

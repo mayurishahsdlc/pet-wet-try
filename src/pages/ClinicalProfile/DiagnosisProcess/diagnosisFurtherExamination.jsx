@@ -108,7 +108,7 @@ const DiagnosisFurtherExamination = ({
   const handleSubmit = async () => {
     setIsLoading(true);
     const payload = {
-      diagnosisFurtherExamination: {
+      furtherExamination: {
         imagingDiagnostics: selectedItems['Imaging diagnostics'] || [],
         laboratory: selectedItems['Laboratory'] || [],
         specialExamination: selectedItems['Special examination'] || [],

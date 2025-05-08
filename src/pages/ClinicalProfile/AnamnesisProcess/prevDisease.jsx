@@ -138,8 +138,8 @@ const PrevDisease = ({
           areaName: area,
           diseases: selectedDiseases[area],
         })),
+        note: editorContent,
       },
-      note: editorContent,
     };
 
     try {
