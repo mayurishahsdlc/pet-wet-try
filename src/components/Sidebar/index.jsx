@@ -108,6 +108,12 @@ const sidebarConfig = {
       iconDark: settingsDark,
       label: 'Posts',
     },
+    {
+      to: '/requiest',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Request',
+    },
   ],
   nurse: [
     {
@@ -140,6 +146,7 @@ const sidebarConfig = {
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
     },
+    
   ],
 };
 
