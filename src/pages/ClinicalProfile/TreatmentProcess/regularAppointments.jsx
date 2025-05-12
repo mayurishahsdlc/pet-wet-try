@@ -5,9 +5,9 @@ import { apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Transition, Dialog } from '@headlessui/react';
+import { subtypeOptions } from '../../../common/subtypes';
 
-const treatmentOptions = ['vaccination', 'nail clipping'];
-const subtypeOptions = ['RCP', 'Subtype A', 'Subtype B'];
+const treatmentOptions = ['vaccination', 'nail clipping','Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup','Dental Examination','Nail Clipping','Emptying Anal Glands','Urine Test','Ultrasound Checkup','X-Ray Checkup','Cardial Checkup','Orthopedical Checkup'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
 const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
