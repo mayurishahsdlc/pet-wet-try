@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { logoutAction } from '../../reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -12,13 +12,26 @@ const ManageProfile = () => {
     const dispatch = useDispatch();
     const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     const { user } = useSelector(state => state.auth)
+    const dropdownRef = useRef(null);
 
     const toggleOptions = () => {
         setIsOptionsOpen(prev => !prev);
     }
 
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsOptionsOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
     return (
-        <div>
+        <div className='relative'ref={dropdownRef}>
             <div className='flex gap-2'>
                 {/* <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
                     <img src={bellIcon} alt="bellIcon" className='w-4' />

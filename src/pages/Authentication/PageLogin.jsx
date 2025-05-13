@@ -121,10 +121,10 @@ const PageLogin = () => {
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
         <div className="text-start sm:text-center">
           <h1 className="text-[32px] font-semibold font-poppins text-textcolor tracking-[0.64px]">
-            Welcome to Fitpiz
+            Welcome to FitPez
           </h1>
           <p className="text-[16px] font-medium mb-[29px] text-textgray tracking-[0.32px]">
-            We are happy to see you again, Enter your Email and Password
+            We are happy to see you again
           </p>
           {role !== 'admin' ? (
             <>
@@ -175,7 +175,7 @@ const PageLogin = () => {
               minLength={5}
               value={userDetails.email}
               onChange={handleChange}
-              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email.hasError ? 'border border-red-700' : ''
+              className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-4 rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email.hasError ? 'border border-red-700' : ''
                 }`}
             />
             {errorState.email.hasError && (
@@ -214,7 +214,7 @@ const PageLogin = () => {
               </p>
             )}
           </div>
-          <div className="flex items-center justify-between text-gray-400 mb-[32px]">
+          <div className="flex items-center justify-between text-gray-400 mb-[32px] mt-4">
             <label className="flex items-center space-x-2">
               <input
                 type="checkbox"
@@ -246,17 +246,17 @@ const PageLogin = () => {
         </form>
         <div className="mt-[31px] flex flex-col items-center">
           {role === 'admin' && (
-            <div className="text-lg underline font-medium text-textgray">
-              Login as an{' '}
+            <div className="text-lg font-medium text-textgray">
+              Login as {' '}
               <a
                 href="#"
-                className="text-secondary"
+                className="text-secondary underline"
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('/login/vet');
                 }}
               >
-                Employee
+                Staff
               </a>
             </div>
           )}
@@ -265,7 +265,7 @@ const PageLogin = () => {
               Login as an{' '}
               <a
                 href="#"
-                className="text-secondary"
+                className="text-secondary underline"
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('/login/admin');
@@ -280,7 +280,7 @@ const PageLogin = () => {
               Login as an{' '}
               <a
                 href="#"
-                className="text-secondary"
+                className="text-secondary underline"
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('/login/admin');
@@ -301,7 +301,7 @@ const PageLogin = () => {
                   navigate('/signup');
                 }}
               >
-                Create an account
+                Create one
               </a>
             </div>
           )}

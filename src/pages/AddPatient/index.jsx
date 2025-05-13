@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import uploadIcon from '../../images/icon/upload.svg';
 import arrowDown from '../../images/icon/arrow_down.svg';
 import { apiPOST } from '../../utils/apiHelper';
@@ -34,7 +34,7 @@ const formFieldsUser = [
   {
     name: 'mobileNumber',
     label: 'Mobile Number',
-    type: 'text',
+    type: 'number',
     required: true,
   },
   { name: 'address', label: 'Address', type: 'text', required: true },
@@ -79,8 +79,8 @@ const formFieldsPet = [
 ];
 
 const options = [
-  { value: 'mr', label: 'Mr' },
-  { value: 'mrs', label: 'Mrs' },
+  { value: 'mr', label: 'Mr.' },
+  { value: 'mrs', label: 'Mrs.' },
 ];
 
 const AddPatient = () => {
@@ -232,6 +232,27 @@ const AddPatient = () => {
     }
   };
 
+  const dropdownRef = useRef(null);
+
+  const handleOptionClick = (option) => {
+    setSelected(option);
+    setIsOpen(false);
+    // Optional: setFormData({ ...formData, title: option.value });
+  };
+
+  // 🔹 CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      console.log(dropdownRef.current,"abc", event.target, "check data")
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        console.log("click outside the dropdown")
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <div className="p-6 bg-primary pt-0 pb-[22px]">
       <form onSubmit={handleSubmit}>
@@ -239,7 +260,7 @@ const AddPatient = () => {
           <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           <div className="">
             <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
-              <div className="w-full relative">
+              <div className="w-full relative " ref={dropdownRef}>
                 <label
                   htmlFor="salutation"
                   className="text-sm text-black font-medium"

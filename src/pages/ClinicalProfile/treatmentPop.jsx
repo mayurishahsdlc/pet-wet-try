@@ -1,0 +1,443 @@
+import React, { useEffect, useState } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import { Fragment } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { apiGET } from '../../utils/apiHelper';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
+
+const TreatmentPop = ({
+  open,
+  onClose,
+  appointmentId,
+  petId,
+  hospitalId,
+  ownerId,
+  vetId,
+  setStep = { setStep },
+}) => {
+  const [treatmentData, setTreatmentData] = useState(null);
+  const [noteData, setNoteData] = useState('');
+  const [showNoteSection, setShowNoteSection] = useState(false);
+  const [showRightPanel, setShowRightPanel] = useState(true);
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(
+          '/treatment/get-treatment/6815c54757fe097f7bac25b1',
+        );
+
+        if (response.status) {
+          setTreatmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, []);
+
+  const isStepCompleted = (step) => {
+    if (!treatmentData) return false;
+
+    switch (step) {
+      case 'anamnesis':
+        return treatmentData.otherPets !== undefined;
+      case 'diagnosis':
+        return treatmentData.generalExamination !== undefined;
+      case 'treatment':
+        return treatmentData.surgery !== undefined;
+      default:
+        return false;
+    }
+  };
+
+  const isDiagnosisItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'GeneralExamination':
+        return treatmentData?.generalExamination?.diagnosisText?.trim()?.length > 0;
+      case 'FurtherExamination':
+        return treatmentData?.furtherExamination?.note?.trim()?.length > 0;
+      case 'Diagnosis':
+        return treatmentData?.diagnosis?.notes?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const isTreatmentItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'MedicationPlan':
+        return treatmentData?.medicationPlan?.note?.trim()?.length > 0;
+      case 'RegularAppointments':
+        return treatmentData?.regularAppointments?.note?.trim()?.length > 0;
+      case 'Surgery':
+        return treatmentData?.surgery?.note?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const isAnamnesisItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'Prophylaxis':
+        return treatmentData?.Prophylaxis?.notes?.trim()?.length > 0;
+      case 'Feeding':
+        return treatmentData?.Feeding?.[0]?.notes?.trim()?.length > 0;
+      case 'Symptoms':
+        return treatmentData?.Symptoms?.note?.trim()?.length > 0;
+      case 'PreviousDisease':
+        return treatmentData?.previousDisease?.note?.trim()?.length > 0;
+      case 'OtherPets':
+        return treatmentData?.otherPets?.note?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const getStepStyle = (step) => {
+    return 'bg-white text-black p-4';
+  };
+
+  const handleNoteClick = (type) => {
+    if (type === 'Prophylaxis') {
+      setNoteData(treatmentData?.Prophylaxis?.notes || 'No Summary found');
+    } else if (type === 'Feeding') {
+      setNoteData(treatmentData?.Feeding?.[0]?.notes || 'No Summary found');
+    } else if (type === 'Symptoms') {
+      setNoteData(treatmentData?.Symptoms?.note || 'No Summary found');
+    } else if (type === 'PreviousDisease') {
+      setNoteData(treatmentData?.previousDisease?.note || 'No Summary found');
+    } else if (type === 'OtherPets') {
+      setNoteData(treatmentData?.otherPets?.note || 'No Summary found');
+    } else if (type === 'GeneralExamination') {
+      setNoteData(
+        treatmentData?.generalExamination?.diagnosisText || 'No Summary found',
+      );
+    } else if (type === 'FurtherExamination') {
+      setNoteData(
+        treatmentData?.furtherExamination?.note || 'No Summary found',
+      );
+    } else if (type === 'Diagnosis') {
+      setNoteData(treatmentData?.diagnosis?.notes || 'No Summary found');
+    } else if (type === 'MedicationPlan') {
+      setNoteData(treatmentData?.medicationPlan?.note || 'No Summary found');
+    } else if (type === 'RegularAppointments') {
+      setNoteData(
+        treatmentData?.regularAppointments?.note || 'No Summary found',
+      );
+    } else if (type === 'Surgery') {
+      setNoteData(treatmentData?.surgery?.note || 'No Summary found');
+    }
+    setShowNoteSection(true);
+  };
+
+  const handleCancel = () => {
+    setShowNoteSection(false);
+  };
+
+  return (
+    <Transition appear show={open} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-black bg-opacity-25" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4 text-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="w-full max-w-6xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                <div className="relative mb-4">
+                  <Dialog.Title
+                    as="h3"
+                    className="text-xl font-semibold leading-6 text-gray-900 text-center"
+                  >
+                    Appointment Details
+                  </Dialog.Title>
+                  <button
+                    type="button"
+                    className="absolute top-0 right-0 rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none"
+                    onClick={onClose}
+                  >
+                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                </div>
+
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left Panel */}
+                  <div className="bg-white rounded-lg p-6">
+                    <h1 className="text-center text-black text-xl font-semibold mb-6">
+                      Treatment
+                    </h1>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Process Sections */}
+                      <div>
+                        {/* Anamnesis Process */}
+                        <div
+                          className="mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500"
+                          onClick={() => setStep(2)}
+                        >
+                          <h2 className="text-lg font-medium mb-3">Anamnesis Process</h2>
+                          <ul className="list-decimal pl-5 space-y-3">
+                            <li>Prophylaxis</li>
+                            <li>Feeding</li>
+                            <li>Symptoms</li>
+                            <li>Previous Disease</li>
+                            <li>Other Pets</li>
+                          </ul>
+                        </div>
+
+                        {/* Diagnosis Process */}
+                        <div
+                          className={`mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500 ${getStepStyle('diagnosis')}`}
+                          onClick={() => setStep('generalExamination')}
+                        >
+                          <h2 className="text-black text-lg font-medium mb-2">
+                            Diagnosis Process
+                          </h2>
+                          <ul className="list-decimal pl-5 space-y-3">
+                            <li>General Examination</li>
+                            <li>Further Examination</li>
+                            <li>Diagnosis</li>
+                          </ul>
+                        </div>
+
+                        {/* Treatment Process */}
+                        <div
+                          className={`mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500 ${getStepStyle('treatment')}`}
+                          onClick={() => setStep('medicationPlan')}
+                        >
+                          <h2 className="text-black text-lg font-medium mb-2">
+                            Treatment Process
+                          </h2>
+                          <ul className="list-decimal pl-5 space-y-3">
+                            <li>Medication Plan</li>
+                            <li>Regular Appointments</li>
+                            <li>Surgery</li>
+                          </ul>
+                        </div>
+                      </div>
+
+                      {/* Text Sections */}
+                      <div>
+                        {/* Anamnesis Text */}
+                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
+                          <h2 className="text-lg font-medium mb-2">Anamnesis Text</h2>
+                          <ul className="space-y-0">
+                            {['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].map((item) => (
+                              <li key={item} className="flex items-center space-x-2">
+                                <input
+                                  type="checkbox"
+                                  readOnly
+                                  checked={isAnamnesisItemCompleted(item)}
+                                  className="form-checkbox h-4 w-4 text-teal-500"
+                                />
+                                <button
+                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                  onClick={() => handleNoteClick(item)}
+                                >
+                                  {item === 'PreviousDisease' ? 'Previous Disease' :
+                                    item === 'OtherPets' ? 'Other Pets' : item}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Diagnosis Text */}
+                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
+                          <h2 className="text-black text-lg font-medium mb-2">Diagnosis Text</h2>
+                          <ul className="space-y-0">
+                            {['GeneralExamination', 'FurtherExamination', 'Diagnosis'].map((item) => (
+                              <li key={item} className="flex items-center space-x-2">
+                                <input
+                                  type="checkbox"
+                                  readOnly
+                                  checked={isDiagnosisItemCompleted(item)}
+                                  className="form-checkbox h-4 w-4 text-teal-500"
+                                />
+                                <button
+                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                  onClick={() => handleNoteClick(item)}
+                                >
+                                  {item === 'GeneralExamination'
+                                    ? 'General Examination'
+                                    : item === 'FurtherExamination'
+                                      ? 'Further Examination'
+                                      : 'Diagnosis'}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Treatment Text */}
+                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
+                          <h2 className="text-black text-lg font-medium mb-2">Treatment Text</h2>
+                          <ul className="space-y-0">
+                            {['MedicationPlan', 'RegularAppointments', 'Surgery'].map((item) => (
+                              <li key={item} className="flex items-center space-x-2">
+                                <input
+                                  type="checkbox"
+                                  readOnly
+                                  checked={isTreatmentItemCompleted(item)}
+                                  className="form-checkbox h-4 w-4 text-teal-500"
+                                />
+                                <button
+                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                  onClick={() => handleNoteClick(item)}
+                                >
+                                  {item === 'MedicationPlan'
+                                    ? 'Medication Plan'
+                                    : item === 'RegularAppointments'
+                                      ? 'Regular Appointments'
+                                      : 'Surgery'}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Toggle Button for Right Panel - Displayed when panel is closed */}
+                  {!showRightPanel && (
+                    <div className="absolute top-1/2 left-1/2 transform -translate-y-1/2">
+                      <button
+                        onClick={() => setShowRightPanel(true)}
+                        className="bg-teal-500 text-white p-2 rounded-full shadow hover:bg-teal-600 transition"
+                        aria-label="Show right panel"
+                      >
+                        <ChevronLeftIcon className="h-5 w-5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Right Panel */}
+                  <div className={`relative pl-6 ${showRightPanel ? 'block' : 'hidden'}`}>
+                    <div className="absolute -left-4 top-1/2 transform -translate-y-1/2">
+                      <button
+                        onClick={() => setShowRightPanel(false)}
+                        className="bg-teal-500 text-white p-2 rounded-full shadow hover:bg-teal-600 transition"
+                        aria-label="Hide right panel"
+                      >
+                        <ChevronRightIcon className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    {showNoteSection ? (
+                      <div className="bg-white rounded-lg p-6">
+                        <h1 className="text-center text-black text-xl font-semibold mb-6">
+                          Summary
+                        </h1>
+                        <div className="border rounded-md">
+                          <ReactQuill
+                            value={noteData}
+                            onChange={(content) => setNoteData(content)}
+                            readOnly={true}
+                            modules={{ toolbar: false }}
+                            className="h-96"
+                          />
+                        </div>
+                        <div className="flex justify-center mt-6">
+                          <button
+                            className="bg-teal-500 text-white rounded-md py-2 px-6 hover:bg-teal-600 transition"
+                            onClick={handleCancel}
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-white rounded-lg p-6">
+                        <h1 className="text-center text-black text-xl font-semibold mb-6">
+                          Base Info
+                        </h1>
+
+                        <div className="space-y-6">
+                          <div className='mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500'>
+                            <div>
+                              <h2 className="mb-2">
+                                <span className="text-teal-500 text-lg font-medium">Clinic Pet ID: </span>
+                                <span className="font-normal">{hospitalId || '67ee4ec3e17806cb17e4591f'}</span>
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="mb-2">
+                                <span className="text-teal-500 text-lg font-medium">FitPez Pet ID: </span>
+                                <span className="font-normal">{petId || '678b7b192a22f70980965d9'}</span>
+                              </h2>
+                            </div>
+
+                            <div>
+                              <h2 className="mb-2">
+                                <span className="text-teal-500 text-lg font-medium">FitPez User ID: </span>
+                                <span className="font-normal">{ownerId || '67c9269c192cb5f341d02dcd'}</span>
+                              </h2>
+                            </div>
+                          </div>
+
+                          <div className="mt-8">
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Appointments
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => { }}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            />
+                          </div>
+
+                          <div>
+                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                              Patient Info History
+                            </h2>
+                            <textarea
+                              value={''}
+                              onChange={() => { }}
+                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+};
+
+export default TreatmentPop;

@@ -38,6 +38,8 @@ import QrScannedProfile from '../pages/QrSannedProfile';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
 import TreatmentInfo from '../components/TreatmentInfo';
 import VetSchedule from '../pages/VetSchedule';
+import Post from '../pages/Post';
+import Request from '../pages/Request';
 
 function MainRouter() {
   const location = useLocation();
@@ -160,6 +162,18 @@ function MainRouter() {
                 </AuthRequired>
               }
             />
+
+            <Route
+              path="/post"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Post | Fit Pez" />
+                  <Post />
+                </AuthRequired>
+              }
+            />
+
+
             <Route
               path="/vets/vet-profile/:id"
               element={
@@ -316,6 +330,24 @@ function MainRouter() {
                 <AuthRequired>
                   <PageTitle title="Vet Profile" />
                   <VetProfile />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/post"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Post | Fit Pez" />
+                  <Post />
+                </AuthRequired>
+              }
+            />
+            <Route
+              path="/requiest"
+              element={
+                <AuthRequired>
+                  <PageTitle title="Requiest" />
+                  <Request/>
                 </AuthRequired>
               }
             />

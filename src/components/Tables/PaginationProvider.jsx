@@ -1,8 +1,62 @@
+// import React from 'react';
+
+// const PaginationProvider = ({
+//   currentPage,
+//   totalPages,
+//   onPageChange,
+//   showingText,
+// }) => {
+//   const goToPrevious = () => {
+//     if (currentPage > 1) {
+//       onPageChange(currentPage - 1);
+//     }
+//   };
+
+//   const goToNext = () => {
+//     if (currentPage < totalPages) {
+//       onPageChange(currentPage + 1);
+//     }
+//   };
+
+//   return (
+//     <div className="flex justify-between items-center mt-4">
+//       <div className="text-gray-600 text-sm">
+//         {showingText}
+//       </div>
+
+//       <div className="flex items-center space-x-2">
+//         <button
+//           onClick={goToPrevious}
+//           disabled={currentPage === 1}
+//           className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+//         >
+//           Previous
+//         </button>
+
+//         <span className="text-sm">
+//           Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+//         </span>
+
+//         <button
+//           onClick={goToNext}
+//           disabled={currentPage === totalPages}
+//           className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+//         >
+//           Next
+//         </button>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default PaginationProvider;
+
+
 import React from "react";
 import arrowLeft from "../../images/icon/arrow_left.svg"
 import arrowRight from "../../images/icon/arrow_right.svg"
 
-const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName = "" }) => {
+const PaginationProvider = ({ currentPage, totalPages, totalItems, itemsPerPage, onPageChange, tableName = "" }) => {
   const getPageNumbers = () => {
     const pages = [];
     if (totalPages <= 5) {
@@ -23,14 +77,16 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName =
   return (
     <div className="flex justify-between items-center mt-4">
       <div>
-        <span className="text-textsecondary text-sm">Showing 10 entries</span>
+        <span className="text-textsecondary text-sm">
+          Showing {Math.min(itemsPerPage, totalItems - (currentPage - 1) * itemsPerPage)} of {totalItems} entries
+        </span>
       </div>
       <div className={`flex justify-end items-center space-x-2 ${tableName === "connectionRequests" ? "right-100" : "right-6"}`}>
         {/* Previous button */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="px-[0.7rem]  py-[0.6rem] bg-secondary3 rounded disabled:opacity-50"
+          className="px-[0.7rem]  py-[0.6rem] bg-secondary2 rounded disabled:opacity-50"
         >
           <img src={arrowLeft} alt="arrowLeft" className="w-[0.6rem]" />
         </button>
@@ -40,7 +96,7 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName =
           num === "..." ? (
             <span key={index} className="px-3 py-1 rounded bg-white border border-borderColor">
               ...
-            </span> 
+            </span>
           ) : (
             <button
               key={num}
@@ -57,7 +113,7 @@ const PaginationProvider = ({ currentPage, totalPages, onPageChange, tableName =
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="px-[0.7rem] py-[0.6rem] bg-secondary3 text-white rounded disabled:opacity-50"
+          className="px-[0.7rem] py-[0.6rem] bg-secondary2 text-white rounded disabled:opacity-50"
         >
           <img src={arrowRight} alt="arrowRight" className="w-[0.6rem]" />
         </button>

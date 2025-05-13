@@ -34,7 +34,7 @@ const EmployeeBarChart = () => {
   return (
     <div className="bg-white w-full py-3 px-4">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg text-[#4C4D51] font-semibold">Employee Appointments</h2>
+        <h2 className="text-lg text-[#4C4D51] font-semibold">Employee's Appointment's</h2>
       </div>
 
       <div className="flex items-center justify-between mb-1">

@@ -1,7 +1,7 @@
 // AuthLayout.js
 import React from 'react';
 import authBanner from '../images/authentication/authBanner.png';
-import logo from '../images/icon/petvet_logo.png';
+import FitPez from "../images/icon/fitPezLogo.svg"
 const AuthBaseLayout = ({ children }) => {
   return (
     <div className="flex min-h-screen bg-gray-900 overflow-hidden">
@@ -9,8 +9,9 @@ const AuthBaseLayout = ({ children }) => {
         className="hidden md:block md:w-1/2 bg-cover bg-top"
         style={{ backgroundImage: `url(${authBanner})` }}
       >
-        <div className="p-10">
-          <img src={logo} alt="Pet-Vet logo" />
+        <div className="p-8 flex items-center gap-2">
+          <img src={FitPez} alt="Pet-Vet logo" />
+          <p className='font-semibold text-base'>FitPez</p>
         </div>
       </div>
       <div className="flex w-full md:w-1/2 bg-white">

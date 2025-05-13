@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
+import arrowDownOpen from '../../images/icon/arrow_down_open.svg';
+import arrowDownComplete from '../../images/icon/arrow_down_complete.svg';
 import arrowDownSuccess from '../../images/icon/arrow_down_success.svg';
 import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
 import editIcon from '../../images/icon/edit_icon.svg';
@@ -19,28 +21,33 @@ const TableProvider = ({
   onDelete,
   onViewClick,
   onStatusChange,
+  children,
 }) => {
   const navigate = useNavigate();
   const dropdownRefs = useRef([]);
   const [openDropdownIndex, setOpenDropdownIndex] = useState(null);
 
-  const capitalize = (str) =>
-    str?.charAt(0)?.toUpperCase() + str?.slice(1)?.toLowerCase();
+  const capitalize = (str) => {
+    if (typeof str !== 'string') return '';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
 
   const [statuses, setStatuses] = useState(
-    tableData.map((row) => capitalize(row?.status)),
+    tableData.map((row) => row?.status && capitalize(row?.status)),
   );
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const appointmentStatusOptions = ['Pending', 'Completed', 'Not Attempted'];
+  const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
 
   const handleStatusChange = async (rowIndex, newStatus) => {
     try {
       const apiStatusMap = {
-        Pending: 'pending',
-        Completed: 'complete',
-        'Not Attempted': 'notAttempt',
+        'Open': 'Open',
+        'Check-in': 'Check-in',
+        'In-treatment': 'In-treatment',
+        'Completed': 'Completed',
+        'Cancelled': 'Cancelled',
       };
 
       const apiStatus = apiStatusMap[newStatus];
@@ -50,13 +57,23 @@ const TableProvider = ({
       }
 
       const appointmentId = tableData[rowIndex].fitpezId;
+      console.log('Sending status to API:', apiStatus);
+      console.log('Appointment ID:', appointmentId);
+
       await onStatusChange(appointmentId, apiStatus);
+
+      setStatuses((prevStatuses) => {
+        const updatedStatuses = [...prevStatuses];
+        updatedStatuses[rowIndex] = newStatus;
+        return updatedStatuses;
+      });
 
       setOpenDropdownIndex(null);
     } catch (error) {
       console.error('Error updating status:', error);
     }
   };
+
 
   const toggleDropdown = (rowIndex, e) => {
     e.stopPropagation();
@@ -90,7 +107,19 @@ const TableProvider = ({
 
   return (
     <div className="overflow-x-auto rounded-lg min-h-[70vh] max-h-[70vh] bg-white border border-[#E6E6E6]">
+      {children && <div className="mb-2">{children}</div>}
       <table className="min-w-full">
+        <thead className="sticky top-0 bg-white z-20 rounded shadow">
+          <tr>
+            {columnNames.map((column, index) => (
+              <th key={index} className={`px-6 py-4 text-xs font-medium text-gray-700 ${column.indexCol ? "text-left" : "text-center"}`}>
+                {column.key === "username" && tableName === "connectionRequests" ?
+                  <div className="flex justify-left ">{column.name}</div>
+                  : column.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
           {tableData && tableData.length > 0 ? (
             tableData.map((tableRow, rowIndex) => (
@@ -98,12 +127,11 @@ const TableProvider = ({
                 {columnNames.map((column, colIndex) => (
                   <td
                     key={colIndex}
-                    className={`${
-                      tableName === 'appointments' ||
+                    className={`${tableName === 'appointments' ||
                       tableName === 'connectionRequests'
-                        ? 'py-3'
-                        : 'py-5'
-                    } px-6 text-xs text-gray-700 text-center relative`}
+                      ? 'py-3'
+                      : 'py-5'
+                      } px-6 text-xs text-gray-700 text-center relative`}
                   >
                     {column.key === 'status' && tableName === 'appointments' ? (
                       <div
@@ -112,24 +140,40 @@ const TableProvider = ({
                       >
                         <button
                           onClick={(e) => toggleDropdown(rowIndex, e)}
-                          className={`rounded-xl flex items-center gap-2
-                            ${
-                              statuses[rowIndex] === 'Pending'
-                                ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
-                                : statuses[rowIndex] === 'Completed'
-                                ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
-                                : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
+                          className={`rounded-xl flex justify-between items-center gap-2 ${(() => {
+                            const status = statuses[rowIndex];
+
+                            if (status === 'Open') {
+                              return 'px-4 py-2 bg-blue-100 w-36 text-blue-500 border border-blue-500';
+                            }
+                            else if (status === 'Check-in') {
+                              return 'px-4 py-2 bg-green-100 w-36 text-green-500 border border-green-500';
+                            }
+                            else if (status === 'In-treatment') {
+                              return 'px-4 py-2 bg-orange-100 w-36 text-orange-500 border border-orange-500';
+                            }
+                            else if (status === 'Completed') {
+                              return 'px-4 py-2 bg-purple-100 w-36 text-purple-500 border border-purple-500';
+                            }
+                            else if (status === 'Cancelled') {
+                              return 'px-4 py-2 bg-red-100 w-36 text-red-500 border border-red-500';
+                            }
+                          })()
                             }`}
                         >
-                          {statuses[rowIndex]}
+                          {tableRow[column.key]}
                           <span className="ml-2">
                             <img
                               src={
                                 statuses[rowIndex] === 'Pending'
                                   ? arrowDownPending
-                                  : statuses[rowIndex] === 'Completed'
-                                  ? arrowDownSuccess
-                                  : arrowDownFailure
+                                  : statuses[rowIndex] === 'Check-in'
+                                    ? arrowDownSuccess
+                                    : statuses[rowIndex] === 'Open'
+                                      ? arrowDownOpen
+                                      : statuses[rowIndex] === 'Completed'
+                                        ? arrowDownComplete
+                                        : arrowDownFailure
                               }
                               alt="status indicator"
                               className="max-w-8"
@@ -258,7 +302,7 @@ const TableProvider = ({
                     ) : null}
                   </td>
                 ))}
-                {tableName === 'appointments' && (
+                {/*  {tableName === 'appointments' && (
                   <td className="px-4 py-3 text-center ">
                     <img
                       src={viewIcon}
@@ -266,16 +310,14 @@ const TableProvider = ({
                       className="cursor-pointer w-6 h-6"
                       onClick={() => handleViewClick(tableRow)}
                     />
-                    {/* <svg
+                   <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="currentColor"
                     >
                       <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
-                    </svg> */}
-                    {/* abc */}
-                  </td>
-                )}
+                    </svg> 
+                  </td> */}
               </tr>
             ))
           ) : (
