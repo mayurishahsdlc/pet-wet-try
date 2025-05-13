@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { apiPOST } from '../../../utils/apiHelper';
+import { FaUserAlt, FaTimes } from 'react-icons/fa';
 
 const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [form, setForm] = useState({
@@ -33,12 +34,15 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
     });
   };
 
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const togglePatientInfo = () => setShowPatientInfo((prev) => !prev);
+
   const updateEditorText = (formData) => {
     const text = [
       formData.suspectedDiagnosis &&
-        `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
+      `Suspected Diagnosis: ${formData.suspectedDiagnosis}`,
       formData.differentialDiagnosis &&
-        `Differential Diagnosis: ${formData.differentialDiagnosis}`,
+      `Differential Diagnosis: ${formData.differentialDiagnosis}`,
       formData.finalDiagnosis && `Final Diagnosis: ${formData.finalDiagnosis}`,
     ]
       .filter(Boolean)
@@ -94,9 +98,14 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
     }
   };
 
+  const handleSkip = () => { 
+    setStep('treatmentPopup');
+   }
+
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-4xl rounded-xl shadow-xl relative flex flex-col md:flex-row">
+
         <button
           onClick={onClose}
           className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
@@ -193,12 +202,10 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
                 onClick={() => {
                   const fullText = `
                       Suspected Diagnosis: ${form.suspectedDiagnosis || '...'}
-                      Differential Diagnosis: ${
-                        form.differentialDiagnosis || '...'
-                      }
+                      Differential Diagnosis: ${form.differentialDiagnosis || '...'
+                    }
                       Final Diagnosis: ${form.finalDiagnosis || '...'}
-                  
-                     Additional Notes: ${editorText || ''}
+                      Additional Notes: ${editorText || ''}
                       `;
                   navigator.clipboard.writeText(fullText);
                   toast.success('Diagnosis text copied to clipboard!');
@@ -236,6 +243,13 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
           {/* Buttons */}
           <div className="flex justify-end gap-4 mt-6">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+              onClick={handleSkip}
+            >
+              Skip
+            </button>
             <button
               className="inline-flex justify-center rounded-md border text-white border-gray-300 bg-gray-500 px-4 py-2 text-sm font-medium hover:bg-gray-700"
               onClick={() => setStep('diagnosisFurtherExamination')}

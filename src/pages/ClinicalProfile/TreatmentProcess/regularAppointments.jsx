@@ -7,7 +7,7 @@ import 'react-quill/dist/quill.snow.css';
 import { Transition, Dialog } from '@headlessui/react';
 import { subtypeOptions } from '../../../common/subtypes';
 
-const treatmentOptions = ['vaccination', 'nail clipping','Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup','Dental Examination','Nail Clipping','Emptying Anal Glands','Urine Test','Ultrasound Checkup','X-Ray Checkup','Cardial Checkup','Orthopedical Checkup'];
+const treatmentOptions = ['vaccination', 'nail clipping', 'Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup', 'Dental Examination', 'Nail Clipping', 'Emptying Anal Glands', 'Urine Test', 'Ultrasound Checkup', 'X-Ray Checkup', 'Cardial Checkup', 'Orthopedical Checkup'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
 const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -136,6 +136,10 @@ const RegularAppointments = ({
       toast.error('Failed to save regular appointments');
     }
   };
+
+  const handleSkip = () => {
+    setStep('surgery');
+  }
 
   // Toggle Patient Info visibility
   const togglePatientInfo = () => {
@@ -393,7 +397,7 @@ const RegularAppointments = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -404,7 +408,7 @@ const RegularAppointments = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -454,9 +458,8 @@ const RegularAppointments = ({
                               'list',
                               'bullet',
                             ]}
-                            className={`h-[300px] border-0 ${
-                              isEditing ? 'bg-white' : 'bg-gray-100'
-                            }`}
+                            className={`h-[300px] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
+                              }`}
                             readOnly={!isEditing}
                           />
                         </div>
@@ -468,6 +471,13 @@ const RegularAppointments = ({
                 {/* Footer Section */}
                 <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                      onClick={handleSkip}
+                    >
+                      Skip
+                    </button>
                     <button
                       type="button"
                       className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"

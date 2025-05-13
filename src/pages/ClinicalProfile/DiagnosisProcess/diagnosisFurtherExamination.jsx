@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
 import { FaCopy } from 'react-icons/fa';
+import { FaUserAlt, FaTimes } from 'react-icons/fa';
 
 const DiagnosisFurtherExamination = ({
   open,
@@ -18,6 +19,9 @@ const DiagnosisFurtherExamination = ({
     Laboratory: [],
     'Special examination': [],
   });
+
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const togglePatientInfo = () => setShowPatientInfo((prev) => !prev);
 
   const [tableData, setTableData] = useState([
     {
@@ -148,13 +152,32 @@ const DiagnosisFurtherExamination = ({
     }
   };
 
+  const handleSkip = () => { 
+    setStep('furtherExam');
+   }
+
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col p-4">
-        <h2 className="text-center text-xl font-bold mb-4">
-          Diagnosis Process (Further Examination)
-        </h2>
-        <div className="flex flex-1 gap-6 overflow-y-auto">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-100 rounded-t">
+          {/* <button
+            onClick={togglePatientInfo}
+            className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+          >
+            <FaUserAlt className="mr-2" />
+            {showPatientInfo ? 'Hide Patient Info' : 'View Patient Info'}
+          </button> */}
+          <h3 className="text-xl font-bold leading-6 text-gray-900">
+            Diagnosis Process (Further Examination)
+          </h3>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+          >
+            <FaTimes className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="flex flex-1 gap-6 overflow-y-auto p-4">
           {/* LEFT PANEL */}
           <div className="flex flex-col w-2/3 space-y-4">
             {Object.entries(buttonGroups).map(([title, buttons]) => (
@@ -165,11 +188,10 @@ const DiagnosisFurtherExamination = ({
                     <button
                       key={idx}
                       onClick={() => handleButtonClick(title, btn)}
-                      className={`border rounded-md h-12 text-xs px-1 ${
-                        selectedItems[title]?.includes(btn)
+                      className={`border rounded-md h-12 text-xs px-1 ${selectedItems[title]?.includes(btn)
                           ? 'bg-cyan-900 text-white'
                           : 'bg-gray-200'
-                      }`}
+                        }`}
                     >
                       {btn}
                     </button>
@@ -297,7 +319,14 @@ const DiagnosisFurtherExamination = ({
         </div>
 
         {/* FOOTER BUTTONS */}
-        <div className="flex justify-end gap-4 mt-6">
+        <div className="flex justify-end gap-4 mt-6 p-4">
+          <button
+            type="button"
+            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+            onClick={handleSkip}
+          >
+            Skip
+          </button>
           <button
             className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-6 py-2 text-sm font-medium text-white hover:bg-gray-700"
             onClick={() => setStep('generalExamination')}

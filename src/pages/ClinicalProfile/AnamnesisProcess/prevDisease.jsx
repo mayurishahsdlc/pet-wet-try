@@ -160,6 +160,10 @@ const PrevDisease = ({
     }
   };
 
+  const handleSkip = () => { 
+    setStep(6);
+   }
+
   React.useEffect(() => {
     generateAnamnesisText();
   }, [selectedDiseases]);
@@ -384,6 +388,13 @@ const PrevDisease = ({
                 {/* Footer */}
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
                   <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                      onClick={handleSkip}
+                    >
+                      Skip
+                    </button>
                     <button
                       type="button"
                       className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"

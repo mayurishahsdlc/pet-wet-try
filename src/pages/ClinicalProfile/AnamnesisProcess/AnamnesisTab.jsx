@@ -98,9 +98,8 @@ const AnamnesisTab = ({
     const bulletPoints = [];
 
     if (formData.Vaccination.check) {
-      let point = `Vaccination (with ${
-        formData.Vaccination.product || 'buddy'
-      }) "necessary"`;
+      let point = `Vaccination (with ${formData.Vaccination.product || 'buddy'
+        }) "necessary"`;
       if (formData.Vaccination.date) {
         point += ` Next vaccination should take place on ${formData.Vaccination.date.toLocaleDateString()}.`;
       }
@@ -130,20 +129,17 @@ const AnamnesisTab = ({
     }
 
     bulletPoints.push(
-      `Nail clipping ${
-        formData['Nail Clipping'].check ? '"necessary"' : '"not necessary"'
+      `Nail clipping ${formData['Nail Clipping'].check ? '"necessary"' : '"not necessary"'
       } today.`,
     );
 
     bulletPoints.push(
-      `Anal glands treatment ${
-        formData['Anal Glands'].check ? '"necessary"' : '"not necessary"'
+      `Anal glands treatment ${formData['Anal Glands'].check ? '"necessary"' : '"not necessary"'
       } today.`,
     );
 
     bulletPoints.push(
-      `Patient is ${
-        formData['Outdoor Cat'].check ? 'an outdoor ' : 'not an outdoor'
+      `Patient is ${formData['Outdoor Cat'].check ? 'an outdoor ' : 'not an outdoor'
       }`,
     );
 
@@ -266,6 +262,10 @@ const AnamnesisTab = ({
       toast.error('Failed to save treatment');
     }
   };
+
+  const handleSkip = () => { 
+    setStep(3);
+   }
 
   return (
     <Transition appear show={open} as={Fragment}>
@@ -452,7 +452,7 @@ const AnamnesisTab = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -463,7 +463,7 @@ const AnamnesisTab = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -514,11 +514,10 @@ const AnamnesisTab = ({
                               'list',
                               'bullet',
                             ]}
-                            className={`h-[300px] rounded-md ${
-                              isEditing
-                                ? 'border-white'
-                                : 'border-gray-300 bg-gray-100'
-                            }`}
+                            className={`h-[300px] rounded-md ${isEditing
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
+                              }`}
                             readOnly={!isEditing}
                           />
                         </div>
@@ -529,6 +528,13 @@ const AnamnesisTab = ({
 
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-end gap-4">
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                      onClick={handleSkip}
+                    >
+                      Skip
+                    </button>
                     <button
                       type="button"
                       className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"

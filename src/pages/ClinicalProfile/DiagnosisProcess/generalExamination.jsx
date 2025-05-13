@@ -4,6 +4,8 @@ import { apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { FaCopy } from 'react-icons/fa';
+import { FaUserAlt, FaTimes } from 'react-icons/fa';
+
 
 const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [inputs, setInputs] = useState({
@@ -16,6 +18,11 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   const [abnormalities, setAbnormalities] = useState('');
   const [showAbnormalities, setShowAbnormalities] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
+
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
+  };
 
   const [checked, setChecked] = useState({
     deworming: false,
@@ -156,6 +163,10 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
     }
   };
 
+  const handleSkip = () => { 
+    setStep('diagnosisFurtherExamination');
+   }
+
   const copyToClipboard = () => {
     const diagnosisText = generateDiagnosisTextString();
     navigator.clipboard.writeText(diagnosisText).then(() => {
@@ -170,12 +181,26 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg w-[90%] shadow-lg relative overflow-y-auto h-[90vh]">
-        <div className='p-4'>
-          <h2 className="text-center text-xl font-bold mb-4">
+        <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-100 rounded-t">
+          {/* <button
+            onClick={togglePatientInfo}
+            className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+          >
+            <FaUserAlt className="mr-2" />
+            {showPatientInfo ? 'Hide Patient Info' : 'View Patient Info'}
+          </button> */}
+
+          <h3 className="text-xl font-bold leading-6 text-gray-900">
             Diagnosis Process (General Examination)
-          </h2>
+          </h3>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+          >
+            <FaTimes className="h-5 w-5" />
+          </button>
         </div>
-        <div className='border-b'></div>
+
         <div className='p-6'>
           <div className="grid grid-cols-2 gap-6">
             {/* Left Column */}
@@ -266,6 +291,13 @@ const GeneralExamination = ({ open, onClose, setStep, appointmentId }) => {
 
           {/* Buttons */}
           <div className="flex justify-end mt-6 space-x-4">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+              onClick={handleSkip}
+            >
+              Skip
+            </button>
             <button
               onClick={() => setStep('treatmentPopup')}
               className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
