@@ -71,7 +71,7 @@ const PetListSortFilterSearchAdd = ({
               className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
-              {selectedStatus || 'All Treatments'}
+              {selectedStatus}
               <img src={arrowDown} alt="arrowDown" />
             </button>
             {statusDropdownOpen && (
