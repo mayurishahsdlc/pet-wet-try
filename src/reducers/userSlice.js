@@ -15,124 +15,89 @@ export const loginUser = createAsyncThunk(
       if (result?.code === 200) {
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
-        console.log(result.data.user);
-
-        return { ...result.data.user, status: 'success' };
+        localStorage.setItem('role', role);
+        return { ...result.data.user, role };
       } else if (result?.code === 201) {
-        const token = result?.data?.otpResult?.data?.token;
         return {
           status: 'otp_required',
-          token,
+          token: result?.data?.otpResult?.data?.token,
           email: userDetails.email,
           hospitalId: userDetails.hospitalId,
         };
       } else {
-        toast.error(
-          result?.data ||
-            'Sign in failed. Please verify your credentials and try again.',
-        );
+        toast.error(result?.data || 'Login failed');
         return rejectWithValue(result?.message);
       }
     } catch (error) {
-      console.error('error', error);
       return rejectWithValue('An error occurred. Please try again.');
     }
-  },
+  }
 );
 
 export const loginThroughVerification = createAsyncThunk(
   'user/loginThroughVerification',
   async (userDetails, { rejectWithValue }) => {
     try {
-      const response = await apiPOST(
-        '/admin/verfy-otp-registration',
-        userDetails,
-      );
+      const response = await apiPOST('/admin/verfy-otp-registration', userDetails);
       const result = response?.data;
       if (result?.code === 200) {
         localStorage.setItem('accesstoken', result.data.tokens.access.token);
         localStorage.setItem('refreshToken', result.data.tokens.refresh.token);
+        localStorage.setItem('role', 'admin');
         return result.data.admin;
       } else {
-        console.log(result);
         toast.error(result?.data || 'Something went wrong');
         return rejectWithValue(result?.message);
       }
     } catch (error) {
-      console.error('error', error);
       return rejectWithValue('An error occurred. Please try again.');
     }
-  },
+  }
 );
 
-export const addAdminAction = createAsyncThunk(
-  'user/addUser',
-  async (token, { rejectWithValue }) => {
+export const fetchCurrentUser = createAsyncThunk(
+  'user/fetchCurrentUser',
+  async (_, { rejectWithValue }) => {
+    const token = localStorage.getItem('accesstoken');
+    const role = localStorage.getItem('role');
+
+    if (!token || !role) return rejectWithValue('No token or role found');
+
     try {
-      const response = await axiosApi.get('/auth/get-current-admin', {
+      const endpoint = role === 'admin' ? '/auth/get-current-admin' : '/auth/get-current-vet';
+      const response = await axiosApi.get(endpoint, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
       });
 
-      if (response?.data.data) {
-        let userData = response.data.data;
-        console.log('userData', userData);
-        return userData;
-      }
+      return { ...response.data.data, role };
     } catch (error) {
-      console.log(error);
+      return rejectWithValue('Failed to fetch user');
     }
-  },
+  }
 );
 
-export const addVetAction = createAsyncThunk(
-  'user/addUser',
-  async (token, { rejectWithValue }) => {
-    try {
-      const response = await axiosApi.get('/auth/get-current-vet', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response?.data.data) {
-        let userData = response.data.data;
-        console.log('userData', userData);
-        return userData;
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  },
-);
-
-export const userSlice = createSlice({
+const userSlice = createSlice({
   name: 'user',
   initialState: {
-    user: {},
+    user: undefined,
     loading: false,
     error: null,
   },
   reducers: {
     logoutAction: (state) => {
-      state.user = {};
+      state.user = undefined;
       localStorage.removeItem('accesstoken');
       localStorage.removeItem('refreshToken');
-    },
-    addAdminAction: (state) => {
-      console.log('action', action);
-
-      state.user = action.payload;
+      localStorage.removeItem('role');
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
-        state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
@@ -142,29 +107,19 @@ export const userSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(loginThroughVerification.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
       .addCase(loginThroughVerification.fulfilled, (state, action) => {
-        state.loading = false;
         state.user = action.payload;
       })
-      .addCase(loginThroughVerification.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      .addCase(addAdminAction.pending, (state) => {
+      .addCase(fetchCurrentUser.pending, (state) => {
         state.loading = true;
-        state.error = null;
       })
-      .addCase(addAdminAction.fulfilled, (state, action) => {
+      .addCase(fetchCurrentUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
       })
-      .addCase(addAdminAction.rejected, (state, action) => {
+      .addCase(fetchCurrentUser.rejected, (state) => {
         state.loading = false;
-        state.error = action.payload;
+        state.user = null;
       });
   },
 });

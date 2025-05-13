@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
 import arrowDownSuccess from '../../images/icon/arrow_down_success.svg';
 import arrowDownFailure from '../../images/icon/arrow_down_failure.svg';
