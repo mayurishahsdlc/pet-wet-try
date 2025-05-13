@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 function Permissionlayout({ children, role }) {
   const user = useSelector((state) => state.auth?.user);
-  console.log(user, "user")
+  console.log(user, 'user');
   if (!user?.role) {
     return 'Loading...';
   }

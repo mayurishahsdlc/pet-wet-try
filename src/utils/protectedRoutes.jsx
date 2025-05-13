@@ -32,6 +32,11 @@ function ProtectedRoutes({ children }) {
         '/login/vet',
         '/login/nurse',
         '/signup',
+        '/forget-password',
+        '/verify-email-registration/:token',
+        '/verify-code/:token',
+        '/reset-password/:token',
+        '/users_profile_page/username',
       ].includes(location.pathname);
       if (!user && !isAuthRoute) {
         navigate('/login');

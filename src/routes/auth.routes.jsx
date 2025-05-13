@@ -1,7 +1,12 @@
 import AuthBaseLayout from '../layout/AuthBaseLayout.jsx';
 import PageLogin from '../pages/Authentication/PageLogin.jsx';
 import PageSignUp from '../pages/Authentication/PageSignUp.jsx';
+import VerifyEmailRegistration from '../pages/Authentication/VerifyEmailRegistration';
+import PageForgetPasswordEmail from '../pages/Authentication/PageForgetPasswordEmail';
+import PageForgetPasswordOTP from '../pages/Authentication/PageForgetPasswordOTP';
+import PageResetPassword from '../pages/Authentication/PageResetPassword';
 import LandingPage from '../pages/LandingPage';
+import QrScannedProfile from '../pages/QrSannedProfile';
 
 const authRoutes = {
   path: '/',
@@ -28,6 +33,26 @@ const authRoutes = {
     {
       path: 'signup',
       element: <PageSignUp />,
+    },
+    {
+      path: 'forget-password',
+      element: <PageForgetPasswordEmail />,
+    },
+    {
+      path: 'verify-email-registration/:token',
+      element: <VerifyEmailRegistration />,
+    },
+    {
+      path: 'verify-code/:token',
+      element: <PageForgetPasswordOTP />,
+    },
+    {
+      path: 'reset-password/:token',
+      element: <PageResetPassword />,
+    },
+    {
+      path: 'users_profile_page/username',
+      element: <QrScannedProfile />,
     },
   ],
 };

@@ -85,7 +85,7 @@ const PageForgetPasswordEmail = () => {
   }, [navigate]);
 
   return (
-    <AuthBaseLayout>
+    // <AuthBaseLayout>
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
         <div className="text-start sm:text-center mb-[65px]">
           <div className="flex justify-center mb-8">
@@ -128,7 +128,7 @@ const PageForgetPasswordEmail = () => {
           <BackToLogin text="Back to" />
         </div>
       </div>
-    </AuthBaseLayout>
+    // </AuthBaseLayout>
   );
 };
 

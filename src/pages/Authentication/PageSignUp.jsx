@@ -158,7 +158,7 @@ const PageSignUp = () => {
   }, [navigate]);
 
   return (
-    <AuthBaseLayout>
+    // <AuthBaseLayout>
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
         <div className="text-start sm:text-center mb-[37px]">
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
@@ -292,7 +292,7 @@ const PageSignUp = () => {
         </form>
         <BackToLogin />
       </div>
-    </AuthBaseLayout>
+    // </AuthBaseLayout>
   );
 };
 
