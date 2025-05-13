@@ -31,6 +31,7 @@ const TableProvider = ({
     if (typeof str !== 'string') return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
+console.log(tableData);
 
   const [statuses, setStatuses] = useState(
     tableData.map((row) => row?.status && capitalize(row?.status)),
@@ -211,6 +212,17 @@ const TableProvider = ({
                           </span>
                         )}
                       </>
+                     ) : column.key === 'history' && tableName === 'petlist' ? (
+                      <div className="flex justify-center gap-3">
+                        <img
+                          onClick={() =>
+                            navigate(`/pet-patients/${tableRow.id}`)
+                          }
+                          src={eyeIcon}
+                          alt="eyeIcon"
+                          className="cursor-pointer"
+                        />
+                      </div>
                     ) : column.key === 'status' && tableName === 'vetlist' ? (
                       <>
                         {tableRow[column.key] === 'active' ? (

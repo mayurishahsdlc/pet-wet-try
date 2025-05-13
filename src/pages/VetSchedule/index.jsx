@@ -71,6 +71,10 @@ const VetSchedule = () => {
 
     fetchData();
   }, []);
+
+  useEffect(() => {
+    console.log('Table Data:');
+  }, [])
   return (
     <>
       <div className="px-[20px]">
