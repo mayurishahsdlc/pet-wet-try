@@ -51,13 +51,12 @@ const VetProfile = () => {
   };
 
   console.log(id);
-  
 
   useEffect(() => {
-    if (id) {      
+    if (id) {
       getVetById(id);
     }
-  }, [])
+  }, []);
 
   return (
     <div className="bg-white p-[30px]">
@@ -70,21 +69,33 @@ const VetProfile = () => {
                 { label: 'Email Address:', value: vetDetails?.email },
                 { label: 'Contact Number:', value: vetDetails?.contactNumber },
                 { label: 'Address:', value: vetDetails?.address },
-                { label: 'Licence Number:', value: vetDetails?.licensureDetails },
+                {
+                  label: 'Licence Number:',
+                  value: vetDetails?.licensureDetails,
+                },
                 { label: 'Specialization:', value: vetDetails?.specialization },
                 { label: 'Contract Base:', value: vetDetails?.contractBase },
-                { label: 'Birthday:', value: moment(vetDetails?.birthDate).format("MM/DD/YYYY") },
+                {
+                  label: 'Birthday:',
+                  value: moment(vetDetails?.birthDate).format('MM/DD/YYYY'),
+                },
                 { label: 'Language:', value: vetDetails?.language },
-                { label: 'Health Insurance:', value: vetDetails?.healthInsurance },
-                { label: 'General Working Days/Hours:', value: '40 Hours a Week' },
-                { label: 'Calendar Resource:', value: vetDetails?.calenderResource },
+                {
+                  label: 'Health Insurance:',
+                  value: vetDetails?.healthInsurance,
+                },
+                {
+                  label: 'General Working Days/Hours:',
+                  value: '40 Hours a Week',
+                },
+                {
+                  label: 'Calendar Resource:',
+                  value: vetDetails?.calenderResource,
+                },
                 { label: 'Division:', value: vetDetails?.divisions },
                 { label: 'Note:', value: vetDetails?.notes },
               ].map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center py-2 space-x-2"
-                >
+                <div key={index} className="flex items-center py-2 space-x-2">
                   <p className="text-texttertiary font-semibold">
                     {item.label}
                   </p>

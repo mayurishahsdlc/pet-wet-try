@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import TableProvider from '../components/Tables/TableProvider';
 import PaginationProvider from '../components/Tables/PaginationProvider';
 import AppointmentsFilterSearchAdd from '../components/Tables/AppointmentsFilterSearchAdd';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);

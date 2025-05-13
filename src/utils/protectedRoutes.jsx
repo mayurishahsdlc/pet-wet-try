@@ -41,7 +41,11 @@ function ProtectedRoutes({ children }) {
       if (!user && !isAuthRoute) {
         navigate('/login');
       } else if (user && isAuthRoute) {
-        navigate('/');
+        user.role == 'admin' || user.role == 'nurse'
+          ? navigate('/dashboard')
+          : user.role == 'vet'
+          ? navigate('/vet-schedule')
+          : navigate('/');
       }
     }
   }, [initCheckDone, user, location.pathname]);

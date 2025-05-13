@@ -603,9 +603,17 @@
 import { useRoutes } from 'react-router-dom';
 import authRoutes from './auth.routes';
 import mainRoutes from './main.routes';
+import NotFound from "../pages/PageNotFound"
 
 function Routes() {
-  return useRoutes([mainRoutes, authRoutes]);
+  return useRoutes([
+    mainRoutes,
+    authRoutes,
+    {
+      path: '*',
+      element: <NotFound />,
+    },
+  ]);
 }
 
 export default Routes;

@@ -2,6 +2,21 @@ import DefaultLayout from '../layout/DefaultLayout.jsx';
 import Permissionlayout from '../layout/Permissionlayout.jsx';
 import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
 import Dashboard from '../pages/Dashboard/Dashboard';
+
+import React, { useEffect, useState } from 'react';
+import Appointments from '../pages/Appointments';
+import Post from '../pages/Post';
+// import searchIcon from "../images/icon/search-icon.svg";
+
+import ComingSoon from '../pages/ComingSoon';
+import PetList from '../pages/PetList';
+import AddAppointment from '../pages/AddAppointment/index.jsx';
+import AddPatient from '../pages/AddPatient/index.jsx';
+import AddVets from '../pages/AddVets/index.jsx';
+import AddNurse from '../pages/addNurse';
+import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
+import VetProfile from '../pages/VetProfile/index.jsx';
+
 const mainRoutes = {
   path: '/',
   element: <DefaultLayout />,
@@ -17,7 +32,7 @@ const mainRoutes = {
     {
       path: '/clinic-profile',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <ClinicalProfile />
         </Permissionlayout>
       ),
@@ -46,18 +61,18 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
-    {
-      path: '/treatment-info',
-      element: (
-        <Permissionlayout role={['admin']}>
-          <TreatmentInfo />
-        </Permissionlayout>
-      ),
-    },
+    // {
+    //   path: '/treatment-info',
+    //   element: (
+    //     <Permissionlayout role={['admin']}>
+    //       <TreatmentInfo />
+    //     </Permissionlayout>
+    //   ),
+    // },
     {
       path: '/pet-patients',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <PetList />
         </Permissionlayout>
       ),
@@ -110,6 +125,14 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
+    // {
+    //   path: '/pet-list',
+    //   element: (
+    //     <Permissionlayout role={['vet']}>
+    //       <PetList />
+    //     </Permissionlayout>
+    //   ),
+    // },
     {
       path: '/settings',
       element: (

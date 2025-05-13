@@ -85,10 +85,10 @@ const sidebarConfig = {
       label: 'Schedule',
     },
     {
-      to: '/pet-list',
+      to: '/pet-patients',
       iconWhite: petPatientsWhite,
       iconDark: petPateintsDark,
-      label: 'Pet List',
+      label: 'Pet Patients',
     },
     {
       to: '/clinic-profile',
@@ -102,12 +102,12 @@ const sidebarConfig = {
       iconDark: scheduleDark,
       label: 'Vet Profile',
     },
-    {
-      to: '/post',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Posts',
-    },
+    // {
+    //   to: '/post',
+    //   iconWhite: settingsWhite,
+    //   iconDark: settingsDark,
+    //   label: 'Posts',
+    // },
   ],
   nurse: [
     {
