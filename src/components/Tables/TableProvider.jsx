@@ -11,6 +11,9 @@ import viewIcon from '../../images/icon/viewIcon.svg';
 import { useNavigate } from 'react-router-dom';
 import prescription from '../../images/prescription.svg';
 import PropTypes from 'prop-types';
+import { MdOutlineEdit } from "react-icons/md";
+import { MdDeleteOutline } from "react-icons/md";
+import { IoEyeOutline } from "react-icons/io5";
 
 const TableProvider = ({
   tableName = '',
@@ -31,6 +34,7 @@ const TableProvider = ({
     if (typeof str !== 'string') return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
+console.log(tableData);
 
   const [statuses, setStatuses] = useState(
     tableData.map((row) => row?.status && capitalize(row?.status)),
@@ -211,6 +215,17 @@ const TableProvider = ({
                           </span>
                         )}
                       </>
+                     ) : column.key === 'history' && tableName === 'petlist' ? (
+                      <div className="flex justify-center gap-3">
+                        <img
+                          onClick={() =>
+                            navigate(`/pet-patients/${tableRow.id}`)
+                          }
+                          src={eyeIcon}
+                          alt="eyeIcon"
+                          className="cursor-pointer"
+                        />
+                      </div>
                     ) : column.key === 'status' && tableName === 'vetlist' ? (
                       <>
                         {tableRow[column.key] === 'active' ? (
@@ -238,28 +253,21 @@ const TableProvider = ({
                         />
                       </div>
                     ) : column.key === 'action' && tableName === 'vetlist' ? (
-                      <div className="flex justify-center gap-3">
-                        <img
-                          onClick={() =>
-                            navigate(`/vets/update/${tableRow.id}`)
-                          }
-                          src={editIcon}
-                          alt="editIcon"
+                      <div className="flex justify-center gap-3 text-xl">
+                        <MdOutlineEdit
+                          onClick={() => navigate(`/vets/update/${tableRow.id}`)}
                           className="cursor-pointer"
+                          title="Edit"
                         />
-                        <img
-                          src={deleteIcon}
-                          alt="deleteIcon"
-                          className="cursor-pointer"
+                        <MdDeleteOutline
                           onClick={() => onDelete(tableRow.id)}
+                          className="cursor-pointer text-red-500"
+                          title="Delete"
                         />
-                        <img
-                          onClick={() =>
-                            navigate(`/vets/vet-profile/${tableRow.id}`)
-                          }
-                          src={eyeIcon}
-                          alt="eyeIcon"
+                        <IoEyeOutline
+                          onClick={() => navigate(`/vets/vet-profile/${tableRow.id}`)}
                           className="cursor-pointer"
+                          title="View"
                         />
                       </div>
                     ) : column.key === 'username' &&

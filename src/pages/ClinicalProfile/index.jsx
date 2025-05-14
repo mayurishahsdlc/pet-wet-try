@@ -92,6 +92,11 @@ const ClinicalProfile = () => {
       if (response.status === 200) {
         toast.success('Hospital details updated successfully');
         getHospitalProfile();
+        setVetLocation({
+          address: hospitalDetails?.location?.address || '',
+          lat: hospitalDetails?.location?.lat || '',
+          lng: hospitalDetails?.location?.lng || '',
+        });
         setEditMode(false);
       } else {
         toast.error(response?.data?.data || 'Failed to update details');
@@ -195,10 +200,9 @@ const ClinicalProfile = () => {
           <span className="text-[#838383] text-sm">
             <textarea
               className={`w-full border-2 rounded-xl p-2 outline-none  
-                ${
-                  !editMode
-                    ? 'bg-gray-100 hover:bg-gray-200'
-                    : 'hover:border-secondary2'
+                ${!editMode
+                  ? 'bg-gray-100 hover:bg-gray-200'
+                  : 'hover:border-secondary2'
                 }`}
               value={news}
               onChange={(e) => setNews(e.target.value)}

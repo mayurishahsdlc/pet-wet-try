@@ -40,6 +40,7 @@ import TreatmentInfo from '../components/TreatmentInfo';
 import VetSchedule from '../pages/VetSchedule';
 import Post from '../pages/Post';
 import Request from '../pages/Request';
+import ViewPetTreatmentHistory from '../pages/ViewPetTreatmentHistory';
 
 function MainRouter() {
   const location = useLocation();
@@ -291,6 +292,15 @@ function MainRouter() {
                 </AuthRequired>
               }
             />
+            <Route
+              path="/pet-patients/:id"
+              element={
+                <AuthRequired>
+                  <PageTitle title="treatmentHistory" />
+                  <ViewPetTreatmentHistory />
+                </AuthRequired>
+              }
+            />
           </>
         )}
 
@@ -347,7 +357,17 @@ function MainRouter() {
               element={
                 <AuthRequired>
                   <PageTitle title="Requiest" />
-                  <Request/>
+                  <Request />
+                </AuthRequired>
+              }
+            />
+
+            <Route
+              path="/pet-patients/:id"
+              element={
+                <AuthRequired>
+                  <PageTitle title="treatmentHistory"/>
+                  <ViewPetTreatmentHistory />
                 </AuthRequired>
               }
             />
