@@ -416,7 +416,7 @@ const AddVets = () => {
                 <div key={name}>
                   <label htmlFor={name} className={labelStyle}>
                     {label}
-                    {required && <span className="text-red-500 ml-1">*</span>}:
+                    {required && <span className="text-red-500 ml-1">*</span>}
                   </label>
                   <input
                     type={type || 'text'}
@@ -457,7 +457,7 @@ const AddVets = () => {
                   className="block font-medium text-sm mb-2"
                 >
                   General Working Days
-                  <span className="text-red-500 ml-1">*</span>:
+                  <span className="text-red-500 ml-1">*</span>
                 </label>
                 <Select
                   id="workingDays"
@@ -513,7 +513,7 @@ const AddVets = () => {
               </div>
               <div className="col-span-8">
                 <label htmlFor="address" className={labelStyle}>
-                  Address <span className="text-red-500 ml-1">*</span>:
+                  Address <span className="text-red-500 ml-1">*</span>
                 </label>
                 <input
                   type="text"
@@ -533,7 +533,7 @@ const AddVets = () => {
             <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-4">
               <div className="col-span-8">
                 <label htmlFor="notes" className={labelStyle}>
-                  Notes:
+                  Notes
                 </label>
                 <textarea
                   type="textarea"
