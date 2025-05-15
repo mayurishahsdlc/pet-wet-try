@@ -59,7 +59,7 @@ const VetSchedule = () => {
         } else {
           console.log('Response: in else', response.data.status);
 
-          toast.info(response?.data?.data || 'No data available');
+          // toast.info(response?.data?.data || 'No data available');
         }
       } catch (error) {
         console.log('Response: in catch', response.data.status);
