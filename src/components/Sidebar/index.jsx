@@ -75,7 +75,7 @@ const sidebarConfig = {
       iconDark: settingsDark,
       label: 'Settings',
     },
-  
+
   ],
   vet: [
     {
@@ -146,7 +146,7 @@ const sidebarConfig = {
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
     },
-    
+
   ],
 };
 
@@ -169,15 +169,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${
-          sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'
-        }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'
+          }`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${
-            sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
-          }`}
+          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
+            }`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -196,8 +194,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
               key={label}
               to={typeof to === 'function' ? to(vetId) : to}
               className={({ isActive }) =>
-                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${
-                  isActive ? 'bg-secondary2 text-white' : 'text-black'
+                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
                 }`
               }
               onMouseEnter={() => setHovered(label)}
@@ -207,8 +204,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 <>
                   {typeof iconWhite === 'string' ? (
                     <img
-                      src={isActive || hovered === to ? iconWhite : iconDark}
-                      className={`${label === 'Home' ? 'w-7' : 'w-7'}`}
+                      src={isActive || hovered === label ? iconWhite : iconDark}
+                      className="w-7"
                       alt="icon"
                     />
                   ) : (
@@ -216,6 +213,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                       isActive || hovered === label ? iconWhite : iconDark,
                     )
                   )}
+
                   {sidebarOpen && <span>{label}</span>}
                 </>
               )}
