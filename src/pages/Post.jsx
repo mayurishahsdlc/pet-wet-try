@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Webcam from 'react-webcam';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg } from '../utils/cropImage';
@@ -168,6 +168,34 @@ function Post() {
     console.log('Post Data:', postData);
   };
 
+  const statusRef = useRef(null);
+  const postTypeRef = useRef(null);
+
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        statusRef.current &&
+        !statusRef.current.contains(event.target)
+      ) {
+        setStatusDropdownOpen(false);
+      }
+
+      if (
+        postTypeRef.current &&
+        !postTypeRef.current.contains(event.target)
+      ) {
+        setPostTypeDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+
   return (
     <div className="m-4 p-4 bg-white rounded-xl shadow-md space-y-4">
       {originalImages.length > 0 && (
@@ -213,7 +241,7 @@ function Post() {
         </label>
 
         {/* Post types */}
-        <div className="relative">
+        <div className="relative" ref={postTypeRef}>
           <button
             onClick={() => setPostTypeDropdownOpen(!postTypeDropdownOpen)}
             className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
@@ -246,7 +274,7 @@ function Post() {
         {/* new */}
 
         {/* post Previcess */}
-        <div className="relative">
+        <div className="relative" ref={statusRef}>
           <button
             onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
             className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
@@ -290,10 +318,9 @@ function Post() {
       <p className="text-[#838383] text-sm font-normal mb-6">
         <textarea
           className={`w-full border-2 rounded-xl p-2 outline-none  
-            ${
-              !true
-                ? 'bg-gray-100 hover:bg-gray-200'
-                : 'hover:border-secondary2'
+            ${!true
+              ? 'bg-gray-100 hover:bg-gray-200'
+              : 'hover:border-secondary2'
             }`}
           placeholder="What's on your mind?"
           rows={3}
@@ -310,9 +337,8 @@ function Post() {
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           className={`w-full border-2 rounded-xl p-2 outline-none  
-          ${
-            !true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-          }`}
+          ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
+            }`}
         />
       </p>
 
@@ -323,9 +349,8 @@ function Post() {
           value={tags}
           onChange={(e) => setTags(e.target.value)}
           className={`w-full border-2 rounded-xl p-2 outline-none  
-          ${
-            !true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-          }`}
+          ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
+            }`}
         />
       </p>
 

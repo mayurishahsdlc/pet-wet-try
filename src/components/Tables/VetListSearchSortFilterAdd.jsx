@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import calendarIcon from '../../images/icon/calendar_icon.svg';
 import filterIcon from '../../images/icon/filter_icon.svg';
 import searchIcon from '../../images/icon/search_icon.svg';
@@ -55,11 +55,36 @@ const VetListSearchSortFilterAdd = ({
     }
   };
 
+  const calendarRef = useRef(null);
+  const roleRef = useRef(null);
+  const addOptionsRef = useRef(null);
+
+  useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (calendarRef.current && !calendarRef.current.contains(event.target)) {
+      setShowCalendar(false);
+    }
+    if (roleRef.current && !roleRef.current.contains(event.target)) {
+      setShowRoleDropdown(false);
+    }
+    if (addOptionsRef.current && !addOptionsRef.current.contains(event.target)) {
+      setShowAddOptions(false);
+    }
+  };
+
+  document.addEventListener('mousedown', handleClickOutside);
+  return () => {
+    document.removeEventListener('mousedown', handleClickOutside);
+  };
+}, []);
+
+
+
   return (
     <div className="flex justify-between items-center  gap-3 my-4">
       <div className="flex gap-3">
         {/* Birthday Search */}
-        <div className="relative">
+        <div className="relative" ref={calendarRef}>
           <button
             className="flex items-center text-xs  gap-2 px-4 py-2 rounded-xl text-textsecondary bg-white "
             onClick={() => setShowCalendar(!showCalendar)}
@@ -81,7 +106,7 @@ const VetListSearchSortFilterAdd = ({
         </div>
 
         {/* Role Filter */}
-        <div className="relative">
+        <div className="relative" ref={roleRef}>
           <button
             className="flex items-center gap-2 text-xs  px-4 py-2 border rounded-xl text-textsecondary bg-white "
             onClick={() => setShowRoleDropdown(!showRoleDropdown)}
@@ -106,7 +131,7 @@ const VetListSearchSortFilterAdd = ({
         </div>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex gap-3" ref={addOptionsRef}>
         {/* Search Input */}
         <div className="relative flex items-center bg-white rounded-xl w-60">
           <img src={searchIcon} alt="Search Icon" className="pl-3 w-7" />

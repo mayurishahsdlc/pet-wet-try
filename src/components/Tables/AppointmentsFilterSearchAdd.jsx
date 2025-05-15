@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import searchIcon from "../../images/icon/search_icon.svg"
 import calendar_icon from "../../images/icon/calendar_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
@@ -13,6 +13,7 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
     const [selectedPeriod, setSelectedPeriod] = useState('All');
     const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
     const filterOptions = ['All', 'Today', 'This Week', 'This Month'];
+    const filterRef = useRef(null);
 
     // const filters = [
     //     { label: "All", count: 128 },
@@ -41,6 +42,16 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
         }
     }, [selectedPeriod]);
 
+     useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (filterRef.current && !filterRef.current.contains(event.target)) {
+        setFilterDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
 
     return (
         <div className="flex justify-between items-center py-3 rounded-lg">
@@ -57,7 +68,7 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
                         className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-xs"
                     />
                 </div>
-                <div className="relative w-36">
+                <div className="relative w-36" ref={filterRef}>
                     <div
                         onClick={() => setFilterDropdownOpen(!filterDropdownOpen)}
                         className="flex justify-between items-center gap-2 px-3 py-2 rounded-xl text-xs bg-white cursor-pointer"
