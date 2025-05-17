@@ -206,9 +206,16 @@ const VetProfile = () => {
                 { label: 'Email Address:', value: vetDetails?.email },
                 { label: 'Contact Number:', value: vetDetails?.contactNumber },
                 { label: 'Address:', value: vetDetails?.address },
-                { label: 'Licence Number:', value: vetDetails?.licensureDetails },
+                {
+                  label: 'Licence Number:',
+                  value: vetDetails?.licensureDetails,
+                },
                 { label: 'Specialization:', value: vetDetails?.specialization },
                 { label: 'Contract Base:', value: vetDetails?.contractBase },
+                {
+                  label: 'Birthday:',
+                  value: moment(vetDetails?.birthDate).format('MM/DD/YYYY'),
+                },
                 {
                   label: 'Birthday:',
                   value: moment(vetDetails?.birthDate).format('MM/DD/YYYY'),

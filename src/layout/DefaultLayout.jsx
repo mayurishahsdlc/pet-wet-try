@@ -1,30 +1,50 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar/index';
 import Header from '../components/Header/index.jsx';
 import { useSelector } from 'react-redux';
 
 const EXCLUDED_PATHS = [
-  "/", "/login", "/login/admin", "/login/vet", "/login/nurse", "/signup", "/admin-login", "/forget-password",
-  "/forget-password-email", "/forget-password-otp", "/reset-password"
+  '/',
+  '/login',
+  '/login/admin',
+  '/login/vet',
+  '/login/nurse',
+  '/signup',
+  '/admin-login',
+  '/forget-password',
+  '/forget-password-email',
+  '/forget-password-otp',
+  '/reset-password',
 ];
 
-const DefaultLayout = ({ children }) => {
-  const { user } = useSelector(state => state.auth)
+const DefaultLayout = () => {
+  // const { user } = useSelector(state => state.auth)
+  // console.log(user, "user")
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const location = useLocation();
-  const isExcluded = EXCLUDED_PATHS.includes(location.pathname) ||
-    location.pathname.startsWith("/verify-code/") ||
-    location.pathname.startsWith("/verify-email-registration/") ||
-    location.pathname.startsWith("/reset-password/");
+  // const location = useLocation();
+  // const isExcluded = EXCLUDED_PATHS.includes(location.pathname) ||
+  //   location.pathname.startsWith("/verify-code/") ||
+  //   location.pathname.startsWith("/verify-email-registration/") ||
+  //   location.pathname.startsWith("/reset-password/");
 
   return (
     <div className="bg-primary font-poppins">
       <div className="flex h-screen overflow-hidden">
-        {!isExcluded && user && <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />}
+        <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+        {/* {!isExcluded && user && (
+          <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+        )} */}
         <div className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden h-screen">
-          {!isExcluded && user && <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />}
-          <main>{children}</main>
+          {/* {!isExcluded && user && (
+            <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+          )}
+          <main>{children}</main> */}
+
+          <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+          <main>
+            <Outlet />
+          </main>
         </div>
       </div>
     </div>

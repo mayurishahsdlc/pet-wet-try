@@ -2,10 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import TableProvider from '../components/Tables/TableProvider';
 import PaginationProvider from '../components/Tables/PaginationProvider';
 import AppointmentsFilterSearchAdd from '../components/Tables/AppointmentsFilterSearchAdd';
-import { apiGET, apiPOST } from '../utils/apiHelper';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
+import { apiGET } from '../utils/apiHelper';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);

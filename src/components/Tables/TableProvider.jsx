@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
 import arrowDownOpen from '../../images/icon/arrow_down_open.svg';
 import arrowDownComplete from '../../images/icon/arrow_down_complete.svg';
@@ -14,7 +14,6 @@ import PropTypes from 'prop-types';
 import { MdOutlineEdit } from "react-icons/md";
 import { MdDeleteOutline } from "react-icons/md";
 import { IoEyeOutline } from "react-icons/io5";
-
 const TableProvider = ({
   tableName = '',
   columnNames = [],
@@ -27,8 +26,6 @@ const TableProvider = ({
   children,
 }) => {
   const navigate = useNavigate();
-  const dropdownRefs = useRef([]);
-  const [openDropdownIndex, setOpenDropdownIndex] = useState(null);
 
   const capitalize = (str) => {
     if (typeof str !== 'string') return '';
@@ -40,7 +37,7 @@ console.log(tableData);
     tableData.map((row) => row?.status && capitalize(row?.status)),
   );
 
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(null);
 
   const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
 
@@ -138,10 +135,7 @@ console.log(tableData);
                       } px-6 text-xs text-gray-700 text-center relative`}
                   >
                     {column.key === 'status' && tableName === 'appointments' ? (
-                      <div
-                        className="relative inline-block"
-                        ref={(el) => (dropdownRefs.current[rowIndex] = el)}
-                      >
+                      <div className="relative inline-block">
                         <button
                           onClick={(e) => toggleDropdown(rowIndex, e)}
                           className={`rounded-xl flex justify-between items-center gap-2 ${(() => {
@@ -179,16 +173,13 @@ console.log(tableData);
                                         ? arrowDownComplete
                                         : arrowDownFailure
                               }
-                              alt="status indicator"
+                              alt="arrowDownSuccess"
                               className="max-w-8"
                             />
                           </span>
                         </button>
-                        {openDropdownIndex === rowIndex && (
-                          <div
-                            className="absolute z-50 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg"
-                            onClick={(e) => e.stopPropagation()}
-                          >
+                        {dropdownOpen === rowIndex && (
+                          <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
                             {appointmentStatusOptions.map((status) => (
                               <div
                                 key={status}
@@ -216,14 +207,11 @@ console.log(tableData);
                         )}
                       </>
                      ) : column.key === 'history' && tableName === 'petlist' ? (
-                      <div className="flex justify-center gap-3">
-                        <img
-                          onClick={() =>
-                            navigate(`/pet-patients/${tableRow.id}`)
-                          }
-                          src={eyeIcon}
-                          alt="eyeIcon"
+                     <div className="flex justify-center gap-3 text-xl">
+                         <IoEyeOutline
+                          onClick={() => navigate(`/pet-patients/${tableRow.id}`)}
                           className="cursor-pointer"
+                          title="View"
                         />
                       </div>
                     ) : column.key === 'status' && tableName === 'vetlist' ? (
@@ -315,8 +303,8 @@ console.log(tableData);
                     <img
                       src={viewIcon}
                       alt="View"
-                      className="cursor-pointer w-6 h-6"
-                      onClick={() => handleViewClick(tableRow)}
+                      className="cursor-pointer inline-block"
+                      onClick={() => navigate('/treatment-info')}
                     />
                    <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -356,8 +344,6 @@ TableProvider.propTypes = {
   acceptRequest: PropTypes.func,
   rejectRequest: PropTypes.func,
   onDelete: PropTypes.func,
-  onViewClick: PropTypes.func,
-  onStatusChange: PropTypes.func,
 };
 
 export default TableProvider;

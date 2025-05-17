@@ -2,12 +2,12 @@ import { useState } from 'react';
 import FileUpload from '../../components/FileUpload';
 import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
-import Select from 'react-select';
+import Select from "react-select";
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import { LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { TextField } from '@mui/material';
+import { TextField } from "@mui/material";
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 
@@ -91,24 +91,6 @@ const validationRules = {
     error: 'Enter valid languages separated by commas',
     required: false,
   },
-  birthDate: {
-    validate: (value) => {
-      if (!value) return 'Birth date is required';
-      const birthDate = new Date(value);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (
-        monthDiff < 0 ||
-        (monthDiff === 0 && today.getDate() < birthDate.getDate())
-      ) {
-        age--;
-      }
-      return age >= 18 || 'Must be at least 18 years old';
-    },
-    required: true,
-    error: 'Must be at least 18 years old',
-  },
 };
 
 const AddNurse = () => {
@@ -131,10 +113,6 @@ const AddNurse = () => {
       if (rule.required && !value?.trim()) return 'This field is required';
       if (rule.regex && !rule.regex.test(value)) return rule.error;
       if (rule.minLength && value.length < rule.minLength) return rule.error;
-      if (rule.validate) {
-        const validationResult = rule.validate(value);
-        if (validationResult !== true) return validationResult;
-      }
     }
 
     return '';
@@ -157,6 +135,7 @@ const AddNurse = () => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
 
+    // Validate on change
     const errorMsg = validateInput(name, value);
     setErrors((prev) => ({ ...prev, [name]: errorMsg }));
   };

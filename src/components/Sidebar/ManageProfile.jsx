@@ -33,9 +33,9 @@ const ManageProfile = () => {
     return (
         <div className='relative'ref={dropdownRef}>
             <div className='flex gap-2'>
-                {/* <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
+                <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
                     <img src={bellIcon} alt="bellIcon" className='w-4' />
-                </div> */}
+                </div>
                 <div className='min-w-[200px]'>
                     <div
                         onClick={toggleOptions}
@@ -50,7 +50,7 @@ const ManageProfile = () => {
             {
                 isOptionsOpen &&
                 <div
-                    className="absolute mt-2 mx-18 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
+                    className="absolute mt-2 mx-24 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
                 >
                     {/* <button
                         className="font-medium w-full text-left  py-2 text-sm hover:bg-secondary   hover:text-white  cursor-pointer  rounded-lg"
