@@ -22,6 +22,8 @@ const ClinicalProfile = () => {
   });
   const [editMode, setEditMode] = useState(false);
   const [initialHospitalDetails, setInitialHospitalDetails] = useState(null);
+  const [profileImage, setProfileImage] = useState("");
+  const [backgroundImage, setBackgroundImage] = useState("");
 
   useEffect(() => {
     if (hospitalDetails) {
@@ -35,6 +37,8 @@ const ClinicalProfile = () => {
       });
       setSelectedServiceIds(hospitalDetails.services || []);
       setInitialHospitalDetails(hospitalDetails);
+      setProfileImage(hospitalDetails.profileImage);
+      setBackgroundImage(hospitalDetails.coverImage);
     }
   }, [hospitalDetails]);
 
@@ -84,6 +88,8 @@ const ClinicalProfile = () => {
         location: vetLocation,
         services: selectedServiceIds,
         news,
+        profileImage,
+        coverImage: backgroundImage
       };
       const response = await apiPUT(
         `/hospital/update-hospital/${hospitalId}`,
@@ -125,6 +131,8 @@ const ClinicalProfile = () => {
       hospitalName !== initialHospitalDetails.hospitalName ||
       aboutClinic !== initialHospitalDetails.about ||
       news !== initialHospitalDetails.news ||
+      profileImage !== initialHospitalDetails.profileImage ||
+      backgroundImage !== initialHospitalDetails.coverImage ||
       vetLocation.address !== initialHospitalDetails?.location?.address ||
       vetLocation.lat !== initialHospitalDetails?.location?.lat ||
       vetLocation.lng !== initialHospitalDetails?.location?.lng ||
@@ -138,7 +146,12 @@ const ClinicalProfile = () => {
     <div className="bg-white p-[30px] pb-[90px]">
       <ProfileBanner
         hospitalName={hospitalName}
+        editMode={editMode}
         setHospitalName={setHospitalName}
+        profileImage={profileImage}
+        setProfileImage={setProfileImage}
+        backgroundImage={backgroundImage}
+        setBackgroundImage={setBackgroundImage}
       />
       <div className="px-4">
         <div className="mb-3 flex justify-between items-center">

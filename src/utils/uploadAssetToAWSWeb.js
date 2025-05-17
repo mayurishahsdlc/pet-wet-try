@@ -2,20 +2,23 @@ import { uploadPost } from '../utils/apiHelper';
 
 export const uploadAssetToAWSWeb = async (file) => {
   try {
-    const fileType = file.name.split('.').pop();
-    const isVideo = ['mp4', 'mov', 'avi'].includes(fileType.toLowerCase());
-    const isText = ['txt', 'json'].includes(fileType.toLowerCase());
+    const fileType = file.name.split('.').pop().toLowerCase();
 
-    const contentType = isVideo
-      ? `video/${fileType}`
-      : isText
-      ? 'text/plain'
-      : `image/${fileType}`;
+    let contentType = 'application/octet-stream';
+
+    if (['mp4', 'mov', 'avi'].includes(fileType)) {
+      contentType = `video/${fileType}`;
+    } else if (['txt', 'json'].includes(fileType)) {
+      contentType = 'text/plain';
+    } else if (fileType === 'svg') {
+      contentType = 'image/svg+xml';
+    } else if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileType)) {
+      contentType = `image/${fileType === 'jpg' ? 'jpeg' : fileType}`;
+    }
 
     const key = `uploads/${Date.now()}_${file.name}`;
-
     const payload = { key, content: contentType };
-    
+
     const response = await uploadPost(payload);
 
     let signedUrl = '';
@@ -27,7 +30,6 @@ export const uploadAssetToAWSWeb = async (file) => {
       throw new Error('Invalid signed URL response');
     }
 
-    // Actual upload to S3
     const res = await fetch(signedUrl, {
       method: 'PUT',
       headers: {

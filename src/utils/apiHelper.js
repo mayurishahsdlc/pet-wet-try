@@ -14,6 +14,13 @@ export async function apiPOST(url, data, config = {}) {
     .catch((error) => error.response);
 }
 
+export async function apiPATCH(url, data, config = {}) {
+  return privateAxios
+    .patch(url, { ...data }, { ...config })
+    .then((response) => response)
+    .catch((error) => error.response);
+}
+
 export async function apiPUT(url, data, config = {}) {
   return privateAxios
     .put(url, { ...data }, { ...config })

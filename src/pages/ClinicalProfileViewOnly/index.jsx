@@ -1,27 +1,48 @@
-import ProfileBanner from '../../components/ProfileBanner/index.jsx';
 import UpdateProfileViewOnly from '../../components/ClinicalProfileViewOnly/index.jsx';
 import AboutClinicViewOnly from '../../components/AboutClinicViewOnly/index.jsx';
 import ClinicServiceViewOnly from '../../components/ClinicServiceViewOnly/index.jsx';
 import VetAddressViewOnly from '../../components/VetAddressViewOnly/index.jsx';
 import Separator from '../../components/Seperator/index.jsx';
 import { useSelector } from 'react-redux';
+import { useEffect, useState } from 'react';
+import { apiGET } from '../../utils/apiHelper.js';
+import ProfileBannerViewOnly from '../../components/ProfileBannerViewOnly/index.jsx';
 
 const ClinicalProfile = () => {
   const { user } = useSelector((state) => state.auth);
-  
+  const [clinicDetails, setClinicDetails] = useState(null);
+
+  const getClinicDetailsById = async (hospitalId) => {
+
+    try {
+      const response = await apiGET(`/vet/get-clinic-details/${hospitalId}`);
+      if (response.status === 200) {
+        setClinicDetails(response.data.data);
+      } else {
+        console.log('Something went wrong');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getClinicDetailsById(user?.hospitalId);
+  }, []);
+
   return (
     <div className="bg-white p-[30px] pb-[90px]">
-      <ProfileBanner name={user?.hospitalDetails?.hospitalName || "Your Hospital"}/>
+      <ProfileBannerViewOnly clinicDetails={clinicDetails} />
       <div className="px-4">
-        <UpdateProfileViewOnly/>
+        <UpdateProfileViewOnly />
         <AboutClinicViewOnly />
-        <VetAddressViewOnly/>
+        <VetAddressViewOnly />
         <ClinicServiceViewOnly />
         <Separator />
         <div className='my-6'>
           <p>News</p>
           <span className='text-[#838383] text-xs'>
-            
+
           </span>
         </div>
       </div>
