@@ -72,13 +72,13 @@ const ClinicServiceViewOnly = () => {
       <div className="flex justify-between mb-4">
         <div>
           <h2 className="font-medium mb-[7px]">Services</h2>
-          <p className="text-textColor2 text-sm">Select your Services</p>
+          {/* <p className="text-textColor2 text-sm">Select your Services</p> */}
         </div>
-        <div>
+        {/* <div>
           <button onClick={handleAddService} className="px-8 py-2 bg-secondary text-white text-sm font-medium rounded-xl">
             Add Services
           </button>
-        </div>
+        </div> */}
 
       </div>
 

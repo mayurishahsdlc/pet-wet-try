@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import calendarIcon from '../../images/icon/calendar_icon.svg';
 import filterIcon from '../../images/icon/filter_icon.svg';
 import searchIcon from '../../images/icon/search_icon.svg';
@@ -21,6 +21,28 @@ const PetListSortFilterSearchAdd = ({
   const [treatmentDropdownOpen, setTreatmentDropdownOpen] = useState(false);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
 
+  const treatmentRef = useRef(null);
+  const statusRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        treatmentRef.current &&
+        !treatmentRef.current.contains(event.target)
+      ) {
+        setTreatmentDropdownOpen(false);
+      }
+      if (
+        statusRef.current &&
+        !statusRef.current.contains(event.target)
+      ) {
+        setStatusDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const treatmentOptions = ['All Treatments', 'Surgery', 'Therapy'];
   const statusOptions = ['All Status', 'Active', 'New Patient'];
 
@@ -29,19 +51,19 @@ const PetListSortFilterSearchAdd = ({
       <div className="flex justify-between my-4">
         <div className="flex items-center gap-4 rounded-2xl">
           {/* Date Range Picker */}
-
           <div className="flex gap-2 py-2 px-4 text-xs  bg-white text-textsecondary rounded-xl">
             <img src={calendarIcon} alt="calendarIcon" />
             <span>1 July - 20 July 2025</span>
           </div>
 
-          <div className="relative">
+          {/* Treatment Filter */}
+          <div className="relative" ref={treatmentRef}>
             <button
               onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
               className="w-42 bg-white text-xs text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
-              {selectedTreatment || 'All Treatments'}
+              {selectedTreatment}
               <img src={arrowDown} alt="arrowDown" />
             </button>
             {treatmentDropdownOpen && (
@@ -65,10 +87,10 @@ const PetListSortFilterSearchAdd = ({
           </div>
 
           {/* Status Filter */}
-          <div className="relative">
+          <div className="relative" ref={statusRef}>
             <button
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
+              className="w-36 bg-white text-xs text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
               {selectedStatus}
@@ -94,6 +116,7 @@ const PetListSortFilterSearchAdd = ({
             )}
           </div>
         </div>
+
         <div className="flex gap-3">
           {/* Search Input */}
           <div className="relative">
@@ -113,17 +136,15 @@ const PetListSortFilterSearchAdd = ({
           </div>
 
           {/* Add Patient Button */}
-          <div>
-            {isSearchButtonDisable && (
-              <button
-                className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center px-4 py-2 rounded-xl text-xs transition"
-                onClick={onAdd}
-              >
-                <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
-                <span>Add Patient</span>
-              </button>
-            )}
-          </div>
+          {isSearchButtonDisable && (
+            <button
+              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center px-4 py-2 rounded-xl text-xs transition"
+              onClick={onAdd}
+            >
+              <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
+              <span>Add Patient</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

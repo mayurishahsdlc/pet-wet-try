@@ -2,6 +2,8 @@ import React from 'react';
 import Separator from '../Seperator/index.jsx';
 
 const ProfileSection = ({ title, subtitle, children }) => {
+  console.log(children);
+  
   return (
     <>
       <div className="mb-3 flex justify-between items-center">
