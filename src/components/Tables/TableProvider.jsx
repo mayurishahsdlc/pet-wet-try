@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
 import arrowDownOpen from '../../images/icon/arrow_down_open.svg';
 import arrowDownComplete from '../../images/icon/arrow_down_complete.svg';
@@ -14,7 +14,6 @@ import PropTypes from 'prop-types';
 import { MdOutlineEdit } from "react-icons/md";
 import { MdDeleteOutline } from "react-icons/md";
 import { IoEyeOutline } from "react-icons/io5";
-
 const TableProvider = ({
   tableName = '',
   columnNames = [],
@@ -27,8 +26,6 @@ const TableProvider = ({
   children,
 }) => {
   const navigate = useNavigate();
-  const dropdownRefs = useRef([]);
-  const [openDropdownIndex, setOpenDropdownIndex] = useState(null);
 
   const capitalize = (str) => {
     if (typeof str !== 'string') return '';
@@ -40,7 +37,7 @@ console.log(tableData);
     tableData.map((row) => row?.status && capitalize(row?.status)),
   );
 
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(null);
 
   const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
 
@@ -124,6 +121,28 @@ console.log(tableData);
             ))}
           </tr>
         </thead>
+        <thead className="sticky top-0 bg-white z-20 rounded shadow">
+          <tr>
+            {columnNames.map((column, index) => (
+              <th
+                key={index}
+                className={`px-6 py-4 text-xs font-medium text-gray-700 ${
+                  column.indexCol ? 'text-left' : 'text-center'
+                }`}
+              >
+                {column.key === 'username' &&
+                tableName === 'connectionRequests' ? (
+                  <div className="flex justify-left ">{column.name}</div>
+                ) : (
+                  column.name
+                )}
+              </th>
+            ))}
+            {tableName === 'appointments' && (
+              <th className="px-6 py-4 text-xs font-medium text-gray-700 text-center"></th>
+            )}
+          </tr>
+        </thead>
         <tbody>
           {tableData && tableData.length > 0 ? (
             tableData.map((tableRow, rowIndex) => (
@@ -138,32 +157,23 @@ console.log(tableData);
                       } px-6 text-xs text-gray-700 text-center relative`}
                   >
                     {column.key === 'status' && tableName === 'appointments' ? (
-                      <div
-                        className="relative inline-block"
-                        ref={(el) => (dropdownRefs.current[rowIndex] = el)}
-                      >
+                      <div className="relative inline-block">
                         <button
-                          onClick={(e) => toggleDropdown(rowIndex, e)}
-                          className={`rounded-xl flex justify-between items-center gap-2 ${(() => {
-                            const status = statuses[rowIndex];
-
-                            if (status === 'Open') {
-                              return 'px-4 py-2 bg-blue-100 w-36 text-blue-500 border border-blue-500';
-                            }
-                            else if (status === 'Check-in') {
-                              return 'px-4 py-2 bg-green-100 w-36 text-green-500 border border-green-500';
-                            }
-                            else if (status === 'In-treatment') {
-                              return 'px-4 py-2 bg-orange-100 w-36 text-orange-500 border border-orange-500';
-                            }
-                            else if (status === 'Completed') {
-                              return 'px-4 py-2 bg-purple-100 w-36 text-purple-500 border border-purple-500';
-                            }
-                            else if (status === 'Cancelled') {
-                              return 'px-4 py-2 bg-red-100 w-36 text-red-500 border border-red-500';
-                            }
-                          })()
-                            }`}
+                          onClick={() =>
+                            setDropdownOpen(
+                              dropdownOpen === rowIndex ? null : rowIndex,
+                            )
+                          }
+                          className={`rounded-xl flex items-center gap-2
+                                                    ${
+                                                      statuses[rowIndex] ===
+                                                      'Pending'
+                                                        ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
+                                                        : statuses[rowIndex] ===
+                                                          'Confirmed'
+                                                        ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
+                                                        : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
+                                                    }`}
                         >
                           {tableRow[column.key]}
                           <span className="ml-2">
@@ -175,20 +185,17 @@ console.log(tableData);
                                     ? arrowDownSuccess
                                     : statuses[rowIndex] === 'Open'
                                       ? arrowDownOpen
-                                      : statuses[rowIndex] === 'Completed'
+                                      : statuses[rowIndex] === 'Confirmed'
                                         ? arrowDownComplete
                                         : arrowDownFailure
                               }
-                              alt="status indicator"
+                              alt="arrowDownSuccess"
                               className="max-w-8"
                             />
                           </span>
                         </button>
-                        {openDropdownIndex === rowIndex && (
-                          <div
-                            className="absolute z-50 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg"
-                            onClick={(e) => e.stopPropagation()}
-                          >
+                        {dropdownOpen === rowIndex && (
+                          <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
                             {appointmentStatusOptions.map((status) => (
                               <div
                                 key={status}
@@ -311,21 +318,15 @@ console.log(tableData);
                   </td>
                 ))}
                 {/*  {tableName === 'appointments' && (
-                  <td className="px-4 py-3 text-center ">
+                  <td className="w-5 mx-5 p-3 h-auto">
                     <img
                       src={viewIcon}
                       alt="View"
-                      className="cursor-pointer w-6 h-6"
-                      onClick={() => handleViewClick(tableRow)}
+                      className="cursor-pointer inline-block"
+                      onClick={() => navigate('/treatment-info')}
                     />
-                   <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
-                    </svg> 
-                  </td> */}
+                  </td>
+                )}
               </tr>
             ))
           ) : (
@@ -356,8 +357,6 @@ TableProvider.propTypes = {
   acceptRequest: PropTypes.func,
   rejectRequest: PropTypes.func,
   onDelete: PropTypes.func,
-  onViewClick: PropTypes.func,
-  onStatusChange: PropTypes.func,
 };
 
 export default TableProvider;

@@ -1,8 +1,9 @@
 // AuthLayout.js
 import React from 'react';
 import authBanner from '../images/authentication/authBanner.png';
-import FitPez from "../images/icon/fitPezLogo.svg"
-const AuthBaseLayout = ({ children }) => {
+import FitPez from '../images/icon/fitPezLogo.svg';
+import { Outlet } from 'react-router-dom';
+const AuthBaseLayout = () => {
   return (
     <div className="flex min-h-screen bg-gray-900 overflow-hidden">
       <div
@@ -11,12 +12,12 @@ const AuthBaseLayout = ({ children }) => {
       >
         <div className="p-8 flex items-center gap-2">
           <img src={FitPez} alt="Pet-Vet logo" />
-          <p className='font-semibold text-base'>FitPez</p>
+          <p className="font-semibold text-base">FitPez</p>
         </div>
       </div>
       <div className="flex w-full md:w-1/2 bg-white">
         <div className="w-full max-w-full max-h-screen overflow-auto">
-          {children}
+          <Outlet />
         </div>
       </div>
     </div>

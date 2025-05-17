@@ -1,0 +1,155 @@
+import DefaultLayout from '../layout/DefaultLayout.jsx';
+import Permissionlayout from '../layout/Permissionlayout.jsx';
+import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
+import Dashboard from '../pages/Dashboard/Dashboard';
+
+import React, { useEffect, useState } from 'react';
+import Appointments from '../pages/Appointments';
+import Post from '../pages/Post';
+// import searchIcon from "../images/icon/search-icon.svg";
+
+import ComingSoon from '../pages/ComingSoon';
+import PetList from '../pages/PetList';
+import AddAppointment from '../pages/AddAppointment/index.jsx';
+import AddPatient from '../pages/AddPatient/index.jsx';
+import AddVets from '../pages/AddVets/index.jsx';
+import AddNurse from '../pages/addNurse';
+import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
+import VetProfile from '../pages/VetProfile/index.jsx';
+
+const mainRoutes = {
+  path: '/',
+  element: <DefaultLayout />,
+  children: [
+    {
+      path: '/dashboard',
+      element: (
+        <Permissionlayout role={['admin', 'nurse']}>
+          <Dashboard />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/clinic-profile',
+      element: (
+        <Permissionlayout role={['admin', 'vet']}>
+          <ClinicalProfile />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/post',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <Post />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/vets/vet-profile/:id',
+      element: (
+        <Permissionlayout role={['admin', 'vet']}>
+          <VetProfile />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/appointments',
+      element: (
+        <Permissionlayout role={['admin', 'nurse']}>
+          <Appointments />
+        </Permissionlayout>
+      ),
+    },
+    // {
+    //   path: '/treatment-info',
+    //   element: (
+    //     <Permissionlayout role={['admin']}>
+    //       <TreatmentInfo />
+    //     </Permissionlayout>
+    //   ),
+    // },
+    {
+      path: '/pet-patients',
+      element: (
+        <Permissionlayout role={['admin', 'vet']}>
+          <PetList />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/appointments/add',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddAppointment />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/pet-patients/add',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddPatient />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/vets/add',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddVets />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/vets/update/:id',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddVets />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/nurse/add',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddNurse />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/vet-schedule',
+      element: (
+        <Permissionlayout role={['vet']}>
+          <ClinicSchedule />
+        </Permissionlayout>
+      ),
+    },
+    // {
+    //   path: '/pet-list',
+    //   element: (
+    //     <Permissionlayout role={['vet']}>
+    //       <PetList />
+    //     </Permissionlayout>
+    //   ),
+    // },
+    {
+      path: '/settings',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <ComingSoon />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/request',
+      element: (
+        <Permissionlayout role={['vet']}>
+          <Request />
+        </Permissionlayout>
+      ),
+    },
+  ],
+};
+
+export default mainRoutes;

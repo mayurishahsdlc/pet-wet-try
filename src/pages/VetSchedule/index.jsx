@@ -1,31 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PetListSortFilterSearchAdd from '../../components/Tables/PetListSortFilterSearchAdd';
 import TableProvider from '../../components/Tables/TableProvider';
 import PaginationProvider from '../../components/Tables/PaginationProvider';
-import { apiGET } from '../../utils/apiHelper';
-import { toast } from 'react-toastify';
 // import prescription from '../../images/prescription.svg';
 
 const VetSchedule = () => {
-  const [tableData, setTableData] = useState([]);
-  // const tableData = [
-  //   {
-  //     name: 'John Doe',
-  //     id: '12345',
-  //     age: 5,
-  //     treatment: 'Surgery',
-  //     prescription: 'Prescription details here',
-  //     status: 'Active',
-  //   },
-  //   {
-  //     name: 'Jane Smith',
-  //     id: '67890',
-  //     age: 3,
-  //     treatment: 'Therapy',
-  //     prescription: 'Prescription details here',
-  //     status: 'Active',
-  //   },
-  // ];
+  const tableData = [
+    {
+      name: 'John Doe',
+      id: '12345',
+      age: 5,
+      treatment: 'Surgery',
+      prescription: 'Prescription details here',
+      status: 'Active',
+    },
+    {
+      name: 'Jane Smith',
+      id: '67890',
+      age: 3,
+      treatment: 'Therapy',
+      prescription: 'Prescription details here',
+      status: 'Active',
+    },
+  ];
   const columnNames = [
     { key: 'name', name: 'Name' },
     { key: 'id', name: 'ID' },
@@ -93,9 +90,9 @@ const VetSchedule = () => {
         </div>
         <div>
           <PaginationProvider
-            currentPage={1}
-            totalPages={Math.ceil(tableData.length / 10)}
-            onPageChange={(page) => console.log('Page changed', page)}
+            currentPage={3}
+            totalPages={13}
+            // onPageChange = {}
           />
         </div>
       </div>

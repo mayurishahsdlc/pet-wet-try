@@ -85,7 +85,7 @@ const PageForgetPasswordEmail = () => {
   }, [navigate]);
 
   return (
-    <AuthBaseLayout>
+    // <AuthBaseLayout>
       <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
         <div className="text-start sm:text-center mb-[65px]">
           <div className="flex justify-center mb-8">
@@ -123,12 +123,12 @@ const PageForgetPasswordEmail = () => {
             <p className="text-red-500 text-center mt-4">{errorMessage}</p>
           )}
         </form>
-        <div className="flex items-center gap-2 ">
+        <div className="flex items-center gap-5 ">
           <img src={backArrow} alt="Back Arrow" className="w-5 h-4 mt-8" />
           <BackToLogin text="Back to" />
         </div>
       </div>
-    </AuthBaseLayout>
+    // </AuthBaseLayout>
   );
 };
 

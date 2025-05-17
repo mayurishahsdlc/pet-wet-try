@@ -85,10 +85,10 @@ const sidebarConfig = {
       label: 'Schedule',
     },
     {
-      to: '/pet-list',
+      to: '/pet-patients',
       iconWhite: petPatientsWhite,
       iconDark: petPateintsDark,
-      label: 'Pet List',
+      label: 'Pet Patients',
     },
     {
       to: '/clinic-profile',
@@ -102,12 +102,12 @@ const sidebarConfig = {
       iconDark: scheduleDark,
       label: 'Vet Profile',
     },
-    {
-      to: '/post',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Posts',
-    },
+    // {
+    //   to: '/post',
+    //   iconWhite: settingsWhite,
+    //   iconDark: settingsDark,
+    //   label: 'Posts',
+    // },
     {
       to: '/requiest',
       iconWhite: settingsWhite,
@@ -157,10 +157,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const [hovered, setHovered] = useState(null);
   const { role } = useSelector((state) => state.auth?.user || {});
   const sidebarLinks = sidebarConfig[role] || [];
-  const user = useSelector((state) => state.auth?.user || {});
-  const vetId = user?._id;
-  console.log('user', user);
-  console.log('vetId', vetId);
 
   return (
     <motion.div
@@ -191,13 +187,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         <nav className="flex flex-col gap-1">
           {sidebarLinks.map(({ to, iconWhite, iconDark, label }) => (
             <NavLink
-              key={label}
-              to={typeof to === 'function' ? to(vetId) : to}
+              key={to}
+              to={to}
               className={({ isActive }) =>
                 `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
                 }`
               }
-              onMouseEnter={() => setHovered(label)}
+              onMouseEnter={() => setHovered(to)}
               onMouseLeave={() => setHovered(null)}
             >
               {({ isActive }) => (
@@ -210,7 +206,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                     />
                   ) : (
                     React.cloneElement(
-                      isActive || hovered === label ? iconWhite : iconDark,
+                      isActive || hovered === to ? iconWhite : iconDark,
                     )
                   )}
 
