@@ -317,7 +317,7 @@ console.log(tableData);
                     ) : null}
                   </td>
                 ))}
-                {/*  {tableName === 'appointments' && (
+                  {tableName === 'appointments' && (
                   <td className="w-5 mx-5 p-3 h-auto">
                     <img
                       src={viewIcon}
