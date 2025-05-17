@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import TableProvider from '../components/Tables/TableProvider';
 import PaginationProvider from '../components/Tables/PaginationProvider';
 import AppointmentsFilterSearchAdd from '../components/Tables/AppointmentsFilterSearchAdd';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { apiGET } from '../utils/apiHelper';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);
@@ -27,9 +28,7 @@ const Appointments = () => {
     { key: 'petname', name: 'Pet Name' },
     { key: 'date', name: 'Date' },
     { key: 'time', name: 'Time' },
-    { key: 'doctor', name: 'Doctor' },
-    { key: 'treatment', name: 'Treatment' },
-    { key: 'clinicId', name: 'Clinic ID' },
+    { key: 'doctor', name: "Doctor Assigned" },
     { key: 'status', name: 'Status', actionColumn: true },
   ];
 

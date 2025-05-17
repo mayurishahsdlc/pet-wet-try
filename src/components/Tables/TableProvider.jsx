@@ -121,28 +121,6 @@ console.log(tableData);
             ))}
           </tr>
         </thead>
-        <thead className="sticky top-0 bg-white z-20 rounded shadow">
-          <tr>
-            {columnNames.map((column, index) => (
-              <th
-                key={index}
-                className={`px-6 py-4 text-xs font-medium text-gray-700 ${
-                  column.indexCol ? 'text-left' : 'text-center'
-                }`}
-              >
-                {column.key === 'username' &&
-                tableName === 'connectionRequests' ? (
-                  <div className="flex justify-left ">{column.name}</div>
-                ) : (
-                  column.name
-                )}
-              </th>
-            ))}
-            {tableName === 'appointments' && (
-              <th className="px-6 py-4 text-xs font-medium text-gray-700 text-center"></th>
-            )}
-          </tr>
-        </thead>
         <tbody>
           {tableData && tableData.length > 0 ? (
             tableData.map((tableRow, rowIndex) => (
@@ -159,21 +137,27 @@ console.log(tableData);
                     {column.key === 'status' && tableName === 'appointments' ? (
                       <div className="relative inline-block">
                         <button
-                          onClick={() =>
-                            setDropdownOpen(
-                              dropdownOpen === rowIndex ? null : rowIndex,
-                            )
-                          }
-                          className={`rounded-xl flex items-center gap-2
-                                                    ${
-                                                      statuses[rowIndex] ===
-                                                      'Pending'
-                                                        ? 'px-4 py-2 bg-yellow-100 text-yellow-500 border border-yellow-500'
-                                                        : statuses[rowIndex] ===
-                                                          'Confirmed'
-                                                        ? 'px-4 py-2 bg-green-100 text-green-500 border border-green-500'
-                                                        : 'px-4 py-2 bg-red-100 text-red-500 border border-red-500'
-                                                    }`}
+                          onClick={(e) => toggleDropdown(rowIndex, e)}
+                          className={`rounded-xl flex justify-between items-center gap-2 ${(() => {
+                            const status = statuses[rowIndex];
+
+                            if (status === 'Open') {
+                              return 'px-4 py-2 bg-blue-100 w-36 text-blue-500 border border-blue-500';
+                            }
+                            else if (status === 'Check-in') {
+                              return 'px-4 py-2 bg-green-100 w-36 text-green-500 border border-green-500';
+                            }
+                            else if (status === 'In-treatment') {
+                              return 'px-4 py-2 bg-orange-100 w-36 text-orange-500 border border-orange-500';
+                            }
+                            else if (status === 'Completed') {
+                              return 'px-4 py-2 bg-purple-100 w-36 text-purple-500 border border-purple-500';
+                            }
+                            else if (status === 'Cancelled') {
+                              return 'px-4 py-2 bg-red-100 w-36 text-red-500 border border-red-500';
+                            }
+                          })()
+                            }`}
                         >
                           {tableRow[column.key]}
                           <span className="ml-2">
@@ -185,7 +169,7 @@ console.log(tableData);
                                     ? arrowDownSuccess
                                     : statuses[rowIndex] === 'Open'
                                       ? arrowDownOpen
-                                      : statuses[rowIndex] === 'Confirmed'
+                                      : statuses[rowIndex] === 'Completed'
                                         ? arrowDownComplete
                                         : arrowDownFailure
                               }
@@ -223,14 +207,11 @@ console.log(tableData);
                         )}
                       </>
                      ) : column.key === 'history' && tableName === 'petlist' ? (
-                      <div className="flex justify-center gap-3">
-                        <img
-                          onClick={() =>
-                            navigate(`/pet-patients/${tableRow.id}`)
-                          }
-                          src={eyeIcon}
-                          alt="eyeIcon"
+                     <div className="flex justify-center gap-3 text-xl">
+                         <IoEyeOutline
+                          onClick={() => navigate(`/pet-patients/${tableRow.id}`)}
                           className="cursor-pointer"
+                          title="View"
                         />
                       </div>
                     ) : column.key === 'status' && tableName === 'vetlist' ? (
@@ -317,16 +298,22 @@ console.log(tableData);
                     ) : null}
                   </td>
                 ))}
-                  {tableName === 'appointments' && (
-                  <td className="w-5 mx-5 p-3 h-auto">
+                {/*  {tableName === 'appointments' && (
+                  <td className="px-4 py-3 text-center ">
                     <img
                       src={viewIcon}
                       alt="View"
                       className="cursor-pointer inline-block"
                       onClick={() => navigate('/treatment-info')}
                     />
-                  </td>
-                )}
+                   <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                    </svg> 
+                  </td> */}
               </tr>
             ))
           ) : (

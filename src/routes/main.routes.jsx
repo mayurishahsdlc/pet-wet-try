@@ -16,6 +16,7 @@ import AddVets from '../pages/AddVets/index.jsx';
 import AddNurse from '../pages/addNurse';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
 import VetProfile from '../pages/VetProfile/index.jsx';
+import VetsList from '../pages/VetsList.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -78,6 +79,14 @@ const mainRoutes = {
       ),
     },
     {
+      path: '/employees',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <VetsList />
+        </Permissionlayout>
+      ),
+    },
+    {
       path: '/appointments/add',
       element: (
         <Permissionlayout role={['admin']}>
@@ -86,7 +95,7 @@ const mainRoutes = {
       ),
     },
     {
-      path: '/pet-patients/add',
+      path: '/pet-patients/:id',
       element: (
         <Permissionlayout role={['admin']}>
           <AddPatient />
