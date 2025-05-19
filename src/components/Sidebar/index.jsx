@@ -17,12 +17,6 @@ import clinicProfileWhite from '../../images/sidebarIcons/clinicProfile_white.sv
 import clinicProfileDark from '../../images/sidebarIcons/clinicProfile_dark.svg';
 import settingsWhite from '../../images/sidebarIcons/settings_white.svg';
 import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
-// import White from '../../images/sidebarIcons/_white.svg';
-// import Dark from '../../images/sidebarIcons/_dark.svg';
-import { IoPawOutline, IoSettingsOutline } from 'react-icons/io5';
-import { FaHandHoldingMedical, FaUserDoctor } from 'react-icons/fa6';
-import { CiCalendar } from 'react-icons/ci';
-import { BiClinic } from 'react-icons/bi';
 import { useSelector } from 'react-redux';
 
 const sidebarConfig = {
@@ -51,12 +45,6 @@ const sidebarConfig = {
       iconDark: vetsDark,
       label: 'Employees',
     },
-    // {
-    //   to: '/schedule',
-    //   iconWhite: scheduleWhite,
-    //   iconDark: scheduleDark,
-    //   label: 'Schedule',
-    // },
     {
       to: '/clinic-profile',
       iconWhite: clinicProfileWhite,
@@ -75,7 +63,6 @@ const sidebarConfig = {
       iconDark: settingsDark,
       label: 'Settings',
     },
-
   ],
   vet: [
     {
@@ -146,7 +133,6 @@ const sidebarConfig = {
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
     },
-
   ],
 };
 
@@ -155,8 +141,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const { pathname } = location;
   const sidebarRef = useRef(null);
   const [hovered, setHovered] = useState(null);
-  const { role } = useSelector((state) => state.auth?.user || {});
-  const sidebarLinks = sidebarConfig[role] || [];
+  const user = useSelector((state) => state.auth?.user);
+  const role = user?.role;
+
+  // Resolve dynamic `to` paths for vet role
+  const sidebarLinks = (sidebarConfig[role] || []).map((link) => ({
+    ...link,
+    to: typeof link.to === 'function' ? link.to(user?.id) : link.to,
+  }));
 
   return (
     <motion.div
@@ -165,13 +157,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'
-          }`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'}`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'
-            }`}
+          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'}`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -184,32 +174,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         {/* Sidebar Links */}
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1 mt-8">
           {sidebarLinks.map(({ to, iconWhite, iconDark, label }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl hover:bg-secondary2 hover:text-white transition-all ${isActive ? 'bg-secondary2 text-white' : 'text-black'
-                }`
+                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl transition-all 
+                ${isActive ? 'bg-secondary2 text-white' : 'text-black hover:bg-secondary2 hover:text-white'}`
               }
               onMouseEnter={() => setHovered(to)}
               onMouseLeave={() => setHovered(null)}
             >
               {({ isActive }) => (
                 <>
-                  {typeof iconWhite === 'string' ? (
-                    <img
-                      src={isActive || hovered === label ? iconWhite : iconDark}
-                      className="w-7"
-                      alt="icon"
-                    />
-                  ) : (
-                    React.cloneElement(
-                      isActive || hovered === to ? iconWhite : iconDark,
-                    )
-                  )}
-
+                  <img
+                    src={(isActive || hovered === to) ? iconWhite : iconDark}
+                    className="w-7"
+                    alt="icon"
+                  />
                   {sidebarOpen && <span>{label}</span>}
                 </>
               )}
