@@ -23,6 +23,10 @@ const Dashboard = () => {
   ];
 
   const [connectionRequestsList, setConnectionRequestsList] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [sortOrder, setSortOrder] = useState(1);
+  const [totalPages, setTotalPages] = useState(1); 
 
   const tableData = connectionRequestsList?.map((connectionRequest) => {
     return {
@@ -33,56 +37,55 @@ const Dashboard = () => {
     };
   });
 
-  const getPetConnectionRequests = async () => {
+  const getPetConnectionRequests = async (page = currentPage) => {
     try {
       const response = await apiGET(
-        `/hospital-request/get-hospital-requests/?page=${1}&limit=${3}&sort[createdAt]=${1}`,
+        `/hospital-request/get-hospital-requests/?page=${page}&limit=${limit}&sort[createdAt]=${sortOrder}` 
       );
-      console.log(response);
 
-      if (response.status == 200) {
+      if (response.status === 200) {
         setConnectionRequestsList(response.data.data.data);
+        const totalItems = response.data.data.total || 0; 
+        setTotalPages(Math.ceil(totalItems / limit));
       }
     } catch (error) {
-      console.error('Error fetching file details:', error.message);
+      console.error('Error fetching connection requests:', error.message);
     }
   };
 
   useEffect(() => {
-    getPetConnectionRequests();
-  }, []);
+    getPetConnectionRequests(); 
+  }, [currentPage, limit, sortOrder]); 
 
   const acceptRequest = async (id) => {
     try {
       const response = await apiPOST(
-        `/hospital-request/accept-hospital-request/${id}`,
+        `/hospital-request/accept-hospital-request/${id}`
       );
       if (response?.status === 200) {
         toast.success('Request Approved Successfully');
-        getPetConnectionRequests();
+        getPetConnectionRequests(); 
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
     } catch (error) {
       console.error('Reset password error', error);
-    } finally {
     }
   };
 
   const rejectRequest = async (id) => {
     try {
       const response = await apiPOST(
-        `/hospital-request/reject-hospital-request/${id}`,
+        `/hospital-request/reject-hospital-request/${id}`
       );
       if (response?.status === 200) {
         toast.success('Request Rejected Successfully');
-        getPetConnectionRequests();
+        getPetConnectionRequests(); 
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
     } catch (error) {
       console.error('Reset password error', error);
-    } finally {
     }
   };
 
@@ -90,14 +93,14 @@ const Dashboard = () => {
     <>
       <div className="px-[20px] py-[20px] bg-primary rounded-lg ">
         <div className="grid grid-cols-[70%_30%] gap-[10px]">
-          <div className="">
+          <div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
               <EmpBirth />
               <PetsCard />
               <AppointmentCard />
             </div>
             <PetChart />
-            <div className='mt-4'>
+            <div className="mt-4">
               <TableProvider
                 tableName="connectionRequests"
                 columnNames={columnNames}
@@ -109,12 +112,13 @@ const Dashboard = () => {
                   Connection Requests
                 </div>
               </TableProvider>
-              {connectionRequestsList?.length < 5 && (
+
+              {connectionRequestsList?.length > 0 && totalPages > 1 && (
                 <PaginationProvider
                   tableName="connectionRequests"
-                  currentPage={5}
-                  totalPages={20}
-                // onPageChange = {}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => setCurrentPage(page)}
                 />
               )}
             </div>

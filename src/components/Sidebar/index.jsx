@@ -153,15 +153,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   return (
     <motion.div
       animate={{ width: sidebarOpen ? '' : '7.5rem' }}
-      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static 2xl:w-[358px] xl:w-[300px] lg:w-[250px] w-[300px]"
+      className="absolute left-0 top-0 z-50 h-screen overflow-y-hidden bg-white shadow-lg transition-all duration-300 lg:static 2xl:w-[300px] xl:w-[300px] lg:w-[250px] w-[300px]"
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-8 min-w-70' : 'px-[15px]'}`}
+        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-6 min-w-70' : 'px-[15px]'}`}
       >
         {/* Sidebar Header */}
         <div
-          className={`flex items-center ${sidebarOpen ? 'gap-7.5 justify-end' : 'justify-center'}`}
+          className={`flex items-center ${sidebarOpen ? 'gap-6 justify-end' : 'justify-center'}`}
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
@@ -180,7 +180,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-4 px-7 font-medium py-3 rounded-xl transition-all 
+                `flex items-center gap-4 px-6 font-medium py-3 rounded-xl transition-all 
                 ${isActive ? 'bg-secondary2 text-white' : 'text-black hover:bg-secondary2 hover:text-white'}`
               }
               onMouseEnter={() => setHovered(to)}
