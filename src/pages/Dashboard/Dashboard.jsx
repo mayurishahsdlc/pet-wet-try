@@ -24,38 +24,76 @@ const Dashboard = () => {
 
   const [connectionRequestsList, setConnectionRequestsList] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortOrder, setSortOrder] = useState(1);
-  const [totalPages, setTotalPages] = useState(1); 
+  const [loading, setLoading] = useState(false);
 
-  const tableData = connectionRequestsList?.map((connectionRequest) => {
-    return {
-      username: connectionRequest?.username,
-      date: moment(connectionRequest?.createdAt).format('MM/DD/YYYY'),
-      status: connectionRequest?.status,
-      id: connectionRequest?._id,
-    };
-  });
+  // Check if connectionRequestsList is null or empty before mapping
+  const tableData = connectionRequestsList?.length > 0 
+    ? connectionRequestsList.map((connectionRequest) => {
+        return {
+          username: connectionRequest?.username,
+          date: moment(connectionRequest?.createdAt).format('MM/DD/YYYY'),
+          status: connectionRequest?.status,
+          id: connectionRequest?._id,
+        };
+      })
+    : [];
 
   const getPetConnectionRequests = async (page = currentPage) => {
     try {
+      setLoading(true);
       const response = await apiGET(
-        `/hospital-request/get-hospital-requests/?page=${page}&limit=${limit}&sort[createdAt]=${sortOrder}` 
+        `/hospital-request/get-hospital-requests/?page=${page}&limit=${itemsPerPage}&sort[createdAt]=${sortOrder}`
       );
 
       if (response.status === 200) {
         setConnectionRequestsList(response.data.data.data);
-        const totalItems = response.data.data.total || 0; 
-        setTotalPages(Math.ceil(totalItems / limit));
+        // Check response structure and extract pagination data
+        console.log('API Response:', response.data);
+        
+        // Access pagination data correctly based on your API structure
+        const total = response.data.data.total || 0;
+        setTotalItems(total);
+        
+        // Calculate total pages properly
+        const calculatedTotalPages = Math.ceil(total / itemsPerPage) || 1;
+        setTotalPages(calculatedTotalPages);
+        
+        // Set current page from response or use passed page
+        setCurrentPage(page);
       }
     } catch (error) {
       console.error('Error fetching connection requests:', error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    getPetConnectionRequests(); 
-  }, [currentPage, limit, sortOrder]); 
+    getPetConnectionRequests(currentPage);
+  }, [currentPage, itemsPerPage, sortOrder]);
+  
+  // For debugging
+  useEffect(() => {
+    console.log('Pagination State:', {
+      currentPage,
+      totalPages,
+      totalItems,
+      itemsPerPage
+    });
+  }, [currentPage, totalPages, totalItems, itemsPerPage]);
+
+  // Ensure we're passing currentPage correctly to handlePageChange
+  const handlePageChange = (newPage) => {
+    console.log('Page change requested:', newPage, 'Current page:', currentPage);
+    if (newPage !== currentPage && newPage >= 1 && newPage <= totalPages) {
+      console.log('Setting new page to:', newPage);
+      setCurrentPage(newPage);
+    }
+  };
 
   const acceptRequest = async (id) => {
     try {
@@ -64,7 +102,7 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         toast.success('Request Approved Successfully');
-        getPetConnectionRequests(); 
+        getPetConnectionRequests();
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
@@ -80,11 +118,11 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         toast.success('Request Rejected Successfully');
-        getPetConnectionRequests(); 
+        getPetConnectionRequests();
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
-    } catch (error) {
+    } catch (error) { 
       console.error('Reset password error', error);
     }
   };
@@ -101,25 +139,30 @@ const Dashboard = () => {
             </div>
             <PetChart />
             <div className="mt-4">
-              <TableProvider
-                tableName="connectionRequests"
-                columnNames={columnNames}
-                tableData={tableData}
-                acceptRequest={acceptRequest}
-                rejectRequest={rejectRequest}
-              >
-                <div className="font-semibold mt-4 mb-2 ml-5 text-black">
-                  Connection Requests
-                </div>
-              </TableProvider>
-
-              {connectionRequestsList?.length > 0 && totalPages > 1 && (
-                <PaginationProvider
-                  tableName="connectionRequests"
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={(page) => setCurrentPage(page)}
-                />
+              {loading ? (
+                <div>Loading connection requests...</div>
+              ) : (
+                <>
+                  <TableProvider
+                    tableName="connectionRequests"
+                    columnNames={columnNames}
+                    tableData={tableData}
+                    acceptRequest={acceptRequest}
+                    rejectRequest={rejectRequest}
+                  >
+                    <div className="font-semibold mt-4 mb-2 ml-5 text-black">
+                      Connection Requests
+                    </div>
+                  </TableProvider>
+                  <PaginationProvider
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={totalItems}
+                    itemsPerPage={itemsPerPage}
+                    onPageChange={handlePageChange}
+                    tableName="connectionRequests"
+                  />
+                </>
               )}
             </div>
           </div>
