@@ -78,13 +78,13 @@ const sidebarConfig = {
       label: 'Pet Patients',
     },
     {
-      to: '/clinic-profile',
+      to: '/clinic-profile-vet',
       iconWhite: clinicProfileWhite,
       iconDark: clinicProfileDark,
       label: 'Clinic Profile',
     },
     {
-      to: (vetId) => `/vets/vet-profile/${vetId}`,
+      to: '/vet-profile',
       iconWhite: scheduleWhite,
       iconDark: scheduleDark,
       label: 'Vet Profile',

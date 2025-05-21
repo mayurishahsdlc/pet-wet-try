@@ -5,6 +5,22 @@ import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from '@heroicons/react/2
 import { apiGET } from '../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { IoIosCopy } from "react-icons/io";
+import { MdCheckCircle } from "react-icons/md";
+import { GoDotFill } from "react-icons/go";
+import CustomCheckbox from '../../components/CustomCheckbox';
+
+import { formatProphylaxis } from "../../utils/subprocessFormatters/formatProphylaxis";
+import { formatFeeding } from "../../utils/subprocessFormatters/formatFeeding";
+import { formatSymptoms } from "../../utils/subprocessFormatters/formatSymptoms";
+import { formatPreviousDisease } from "../../utils/subprocessFormatters/formatPreviousDisease";
+import { formatOtherPets } from "../../utils/subprocessFormatters/formatOtherPets";
+import { formatGeneralExamination } from "../../utils/subprocessFormatters/formatGeneralExamination";
+import { formatFurtherExamination } from "../../utils/subprocessFormatters/formatFurtherExamination";
+import { formatDiagnosis } from "../../utils/subprocessFormatters/formatDiagnosis";
+import { formatMedicationPlan } from "../../utils/subprocessFormatters/formatMedicationPlan";
+import { formatRegularAppointments } from "../../utils/subprocessFormatters/formatRegularAppointments";
+import { formatSurgery } from "../../utils/subprocessFormatters/formatSurgery";
 
 const TreatmentPop = ({
   open,
@@ -20,6 +36,77 @@ const TreatmentPop = ({
   const [noteData, setNoteData] = useState('');
   const [showNoteSection, setShowNoteSection] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(true);
+  const [selectedSubProcesses, setSelectedSubProcesses] = useState([]);
+
+  const subprocessFormatters = {
+    Prophylaxis: formatProphylaxis,
+    Feeding: formatFeeding,
+    Symptoms: formatSymptoms,
+    PreviousDisease: formatPreviousDisease,
+    OtherPets: formatOtherPets,
+    GeneralExamination: formatGeneralExamination,
+    FurtherExamination: formatFurtherExamination,
+    Diagnosis: formatDiagnosis,
+    MedicationPlan: formatMedicationPlan,
+    RegularAppointments: formatRegularAppointments,
+    Surgery: formatSurgery
+  };
+
+  const apiToFormatterKeyMap = {
+    prophylaxis: "Prophylaxis",
+    feeding: "Feeding",
+    symptoms: "Symptoms",
+    previousDisease: "PreviousDisease",
+    otherPets: "OtherPets",
+    generalExamination: "GeneralExamination",
+    furtherExamination: "FurtherExamination",
+    diagnosis: "Diagnosis",
+    medicationPlan: "MedicationPlan",
+    regularAppointments: "RegularAppointments",
+    surgery: "Surgery"
+  };
+
+
+  const fetchTreatmentDataToCopy = async (subProcesses = []) => {
+    try {
+      const query = subProcesses.length ? `subProcesses=${subProcesses.join(",")}` : "";
+      const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
+
+      if (!response.status) return;
+
+      const data = response.data.data;
+      const formattedChunks = [];
+
+      for (const key of Object.keys(data)) {
+        const formatterKey = apiToFormatterKeyMap[key];
+        const formatter = subprocessFormatters[formatterKey];
+
+        if (!formatter) {
+          console.warn(`No formatter found for subprocess key: ${key}`);
+          continue;
+        }
+
+        const subprocessData = data[key];
+        if (!subprocessData) {
+          console.warn(`No data available for subprocess: ${key}`);
+          continue;
+        }
+
+        const formattedText = formatter(subprocessData);
+        if (formattedText && formattedText.trim()) {
+          formattedChunks.push(formattedText.trim());
+        }
+      }
+
+      const dataToCopy = formattedChunks.join("\n\n");
+      if (dataToCopy) {
+        await navigator.clipboard.writeText(dataToCopy);
+        alert("Data copied to clipboard!");
+      }
+    } catch (error) {
+      console.error("Error fetching treatment data", error);
+    }
+  };
 
   useEffect(() => {
     const fetchTreatmentData = async () => {
@@ -170,7 +257,7 @@ const TreatmentPop = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-6xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel className="w-full max-w-7xl transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
                 <div className="relative mb-4">
                   <Dialog.Title
                     as="h3"
@@ -247,81 +334,155 @@ const TreatmentPop = ({
                       {/* Text Sections */}
                       <div>
                         {/* Anamnesis Text */}
-                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
-                          <h2 className="text-lg font-medium mb-2">Anamnesis Text</h2>
-                          <ul className="space-y-0">
-                            {['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].map((item) => (
-                              <li key={item} className="flex items-center space-x-2">
-                                <input
-                                  type="checkbox"
-                                  readOnly
-                                  checked={isAnamnesisItemCompleted(item)}
-                                  className="form-checkbox h-4 w-4 text-teal-500"
+                        <div className="mb-6 border-2 p-4 rounded-md border-teal-500">
+                          <div>
+                            <div className='flex justify-between items-center mb-2'>
+                              <h2 className="text-lg font-medium">Anamnesis Text</h2>
+                              <div className='text-xl cursor-pointer'>
+                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
+                                  onClick={() => fetchTreatmentDataToCopy(
+                                    selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
                                 />
-                                <button
-                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                  onClick={() => handleNoteClick(item)}
-                                >
-                                  {item === 'PreviousDisease' ? 'Previous Disease' :
-                                    item === 'OtherPets' ? 'Other Pets' : item}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
+                              </div>
+                            </div>
+                            <ul className="space-y-0">
+                              {['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].map((item) => (
+                                <li key={item} className="flex justify-center items-center">
+                                  {
+                                    isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                  }
+                                  <button
+                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                    onClick={() => handleNoteClick(item)}
+                                  >
+                                    <div className='flex justify-between items-center'>
+                                      {item === 'PreviousDisease' ? 'Previous Disease' :
+                                        item === 'OtherPets' ? 'Other Pets' : item}
+                                    </div>
+                                  </button>
+                                  <div className='ml-2 mr-1'>
+                                    {isAnamnesisItemCompleted(item) ? <input
+                                      type="checkbox"
+                                      checked={selectedSubProcesses.includes(item)}
+                                      onChange={() => {
+                                        setSelectedSubProcesses((prev) =>
+                                          prev.includes(item)
+                                            ? prev.filter((p) => p !== item)
+                                            : [...prev, item]
+                                        );
+                                      }}
+                                      className="form-checkbox h-4 w-4 text-teal-500"
+                                    />
+                                      : ""}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         </div>
 
                         {/* Diagnosis Text */}
-                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
-                          <h2 className="text-black text-lg font-medium mb-2">Diagnosis Text</h2>
-                          <ul className="space-y-0">
-                            {['GeneralExamination', 'FurtherExamination', 'Diagnosis'].map((item) => (
-                              <li key={item} className="flex items-center space-x-2">
-                                <input
-                                  type="checkbox"
-                                  readOnly
-                                  checked={isDiagnosisItemCompleted(item)}
-                                  className="form-checkbox h-4 w-4 text-teal-500"
-                                />
-                                <button
-                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                  onClick={() => handleNoteClick(item)}
-                                >
-                                  {item === 'GeneralExamination'
-                                    ? 'General Examination'
-                                    : item === 'FurtherExamination'
-                                      ? 'Further Examination'
-                                      : 'Diagnosis'}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
+                        <div className="mb-6 border-2 p-3 cursor-pointer rounded-md border-teal-500">
+                          <div>
+                            <div className='flex justify-between items-center mb-2'>
+                              <h2 className="text-black text-lg font-medium">Diagnosis Text</h2>
+                              <div className='text-xl cursor-pointer'>
+                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
+                                  onClick={() => fetchTreatmentDataToCopy(
+                                    selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))} />
+                              </div>
+                            </div>
+                            <ul className="space-y-0">
+                              {['GeneralExamination', 'FurtherExamination', 'Diagnosis'].map((item) => (
+                                <li key={item} className="flex justify-center items-center">
+                                  {
+                                    isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                  }
+                                  <button
+                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                    onClick={() => handleNoteClick(item)}
+                                  >
+                                    <div className='flex justify-between'>
+                                      {item === 'GeneralExamination'
+                                        ? 'General Examination'
+                                        : item === 'FurtherExamination'
+                                          ? 'Further Examination'
+                                          : 'Diagnosis'}
+                                    </div>
+                                  </button>
+                                  <div className='ml-2 mr-1'>
+                                    {isDiagnosisItemCompleted(item) ?
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedSubProcesses.includes(item)}
+                                        onChange={() => {
+                                          setSelectedSubProcesses((prev) =>
+                                            prev.includes(item)
+                                              ? prev.filter((p) => p !== item)
+                                              : [...prev, item]
+                                          );
+                                        }}
+                                        className="form-checkbox h-4 w-4 text-teal-500"
+                                      />
+                                      : ""}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
                         </div>
 
                         {/* Treatment Text */}
-                        <div className="mb-6 border-2 p-4 cursor-pointer rounded-md border-teal-500">
-                          <h2 className="text-black text-lg font-medium mb-2">Treatment Text</h2>
-                          <ul className="space-y-0">
-                            {['MedicationPlan', 'RegularAppointments', 'Surgery'].map((item) => (
-                              <li key={item} className="flex items-center space-x-2">
-                                <input
-                                  type="checkbox"
-                                  readOnly
-                                  checked={isTreatmentItemCompleted(item)}
-                                  className="form-checkbox h-4 w-4 text-teal-500"
-                                />
-                                <button
-                                  className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                  onClick={() => handleNoteClick(item)}
-                                >
-                                  {item === 'MedicationPlan'
-                                    ? 'Medication Plan'
-                                    : item === 'RegularAppointments'
-                                      ? 'Regular Appointments'
-                                      : 'Surgery'}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
+                        <div className="mb-6 border-2 p-3 cursor-pointer rounded-md border-teal-500">
+                          <div>
+                            <div className='flex items-center justify-between mb-2'>
+                              <h2 className="text-black text-lg font-medium">Treatment Text</h2>
+                              <div className='text-xl cursor-pointer'>
+                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
+                                  onClick={() => fetchTreatmentDataToCopy(
+                                    selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))} />
+                              </div>
+                            </div>
+                            <ul className="space-y-0">
+                              {['MedicationPlan', 'RegularAppointments', 'Surgery'].map((item) => (
+                                <li key={item} className="flex justify-center items-center">
+                                  {
+                                    isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                  }
+                                  <button
+                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                    onClick={() => handleNoteClick(item)}
+                                  >
+                                    <div className='flex justify-between'>
+
+                                      {item === 'MedicationPlan'
+                                        ? 'Medication Plan'
+                                        : item === 'RegularAppointments'
+                                          ? 'Regular Appointments'
+                                          : 'Surgery'}
+                                    </div>
+                                  </button>
+                                  <div className='ml-2 mr-1'>
+                                    {
+                                      isTreatmentItemCompleted(item) ? <input
+                                        type="checkbox"
+                                        checked={selectedSubProcesses.includes(item)}
+                                        onChange={() => {
+                                          setSelectedSubProcesses((prev) =>
+                                            prev.includes(item)
+                                              ? prev.filter((p) => p !== item)
+                                              : [...prev, item]
+                                          );
+                                        }}
+                                        className="form-checkbox h-4 w-4 text-teal-500"
+                                      />
+                                        : ""}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         </div>
                       </div>
                     </div>

@@ -8,8 +8,8 @@ import { useEffect, useState } from 'react';
 import { apiGET } from '../../utils/apiHelper.js';
 import ProfileBannerViewOnly from '../../components/ProfileBannerViewOnly/index.jsx';
 
-const ClinicalProfile = () => {
-  const { user } = useSelector((state) => state.auth);
+const ClinicalProfileViewOnly = () => {
+  const { user } = useSelector((state) => state.auth);  
   const [clinicDetails, setClinicDetails] = useState(null);
 
   const getClinicDetailsById = async (hospitalId) => {
@@ -51,4 +51,4 @@ const ClinicalProfile = () => {
 }
 
 
-export default ClinicalProfile;
+export default ClinicalProfileViewOnly;

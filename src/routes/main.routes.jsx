@@ -1,6 +1,7 @@
 import DefaultLayout from '../layout/DefaultLayout.jsx';
 import Permissionlayout from '../layout/Permissionlayout.jsx';
 import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
+import ClinicalProfileViewOnly from '../pages/ClinicalProfileViewOnly/index.jsx';
 import Dashboard from '../pages/Dashboard/Dashboard';
 
 import React, { useEffect, useState } from 'react';
@@ -33,8 +34,24 @@ const mainRoutes = {
     {
       path: '/clinic-profile',
       element: (
-        <Permissionlayout role={['admin', 'vet']}>
+        <Permissionlayout role={['admin']}>
           <ClinicalProfile />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/clinic-profile-vet',
+      element: (
+        <Permissionlayout role={['vet']}>
+          <ClinicalProfileViewOnly />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/vet-profile',
+      element: (
+        <Permissionlayout role={['vet']}>
+          <VetProfile />
         </Permissionlayout>
       ),
     },
