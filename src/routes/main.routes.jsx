@@ -16,6 +16,7 @@ import AddPatient from '../pages/AddPatient/index.jsx';
 import AddVets from '../pages/AddVets/index.jsx';
 import AddNurse from '../pages/addNurse';
 import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
+import ViewPetTreatmentHistory from '../pages/ViewPetTreatmentHistory.jsx';
 import VetProfile from '../pages/VetProfile/index.jsx';
 import VetsList from '../pages/VetsList.jsx';
 
@@ -115,7 +116,7 @@ const mainRoutes = {
       path: '/pet-patients/:id',
       element: (
         <Permissionlayout role={['admin']}>
-          <AddPatient />
+          <ViewPetTreatmentHistory />
         </Permissionlayout>
       ),
     },

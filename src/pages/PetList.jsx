@@ -14,7 +14,6 @@ const PetList = () => {
 
   const columnNames = [
     { key: "name", name: "Name", },
-    { key: "petId", name: "Pet Id" },
     { key: "owner", name: "Owner" },
     { key: "status", name: "Status" },
     { key: "history", name: "History" }
