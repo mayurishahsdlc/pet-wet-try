@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { apiGET } from '../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../utils/apiHelper';
+import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { IoIosCopy } from "react-icons/io";
+import { FaShare } from "react-icons/fa";
 import { MdCheckCircle } from "react-icons/md";
 import { GoDotFill } from "react-icons/go";
 import CustomCheckbox from '../../components/CustomCheckbox';
@@ -66,7 +68,6 @@ const TreatmentPop = ({
     surgery: "Surgery"
   };
 
-
   const fetchTreatmentDataToCopy = async (subProcesses = []) => {
     try {
       const query = subProcesses.length ? `subProcesses=${subProcesses.join(",")}` : "";
@@ -105,6 +106,24 @@ const TreatmentPop = ({
       }
     } catch (error) {
       console.error("Error fetching treatment data", error);
+    }
+  };
+
+  const shareSelectedProcesses = async (subProcesses = []) => {
+    try {
+      if (!subProcesses.length) return;
+
+      for (const subProcess of subProcesses) {
+        const payload = { value: subProcess };
+        const response = await apiPOST(`/treatment/share-treatment-details/6815c54757fe097f7bac25b1`, payload);
+
+        if (response?.data?.status && response?.data?.code === 200) {
+          toast.success(response.data.data);
+        }
+      }
+    } catch (error) {
+      console.error("Error sharing treatment data:", error);
+      toast.error("Failed to share treatment data.");
     }
   };
 
@@ -344,6 +363,12 @@ const TreatmentPop = ({
                                     selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
                                 />
                               </div>
+                              <div className='text-xl cursor-pointer'>
+                                <FaShare className="cursor-pointer" title="Check items to share"
+                                  onClick={() => shareSelectedProcesses(
+                                    selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
+                                />
+                              </div>
                             </div>
                             <ul className="space-y-0">
                               {['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].map((item) => (
@@ -390,6 +415,12 @@ const TreatmentPop = ({
                                 <IoIosCopy className="cursor-pointer" title="Check items to copy"
                                   onClick={() => fetchTreatmentDataToCopy(
                                     selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))} />
+                              </div>
+                              <div className='text-xl cursor-pointer'>
+                                <FaShare className="cursor-pointer" title="Check items to share"
+                                  onClick={() => shareSelectedProcesses(
+                                    selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))}
+                                />
                               </div>
                             </div>
                             <ul className="space-y-0">
@@ -442,6 +473,12 @@ const TreatmentPop = ({
                                 <IoIosCopy className="cursor-pointer" title="Check items to copy"
                                   onClick={() => fetchTreatmentDataToCopy(
                                     selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))} />
+                              </div>
+                              <div className='text-xl cursor-pointer'>
+                                <FaShare className="cursor-pointer" title="Check items to share"
+                                  onClick={() => shareSelectedProcesses(
+                                    selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
+                                />
                               </div>
                             </div>
                             <ul className="space-y-0">
