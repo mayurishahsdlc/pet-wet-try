@@ -31,7 +31,6 @@ const TableProvider = ({
     if (typeof str !== 'string') return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
-console.log(tableData);
 
   const [statuses, setStatuses] = useState(
     tableData.map((row) => row?.status && capitalize(row?.status)),
@@ -206,10 +205,10 @@ console.log(tableData);
                           </span>
                         )}
                       </>
-                     ) : column.key === 'history' && tableName === 'petlist' ? (
-                     <div className="flex justify-center gap-3 text-xl">
-                         <IoEyeOutline
-                          onClick={() => navigate(`/pet-patients/${tableRow.id}`)}
+                    ) : column.key === 'history' && tableName === 'petlist' ? (
+                      <div className="flex justify-center gap-3 text-xl">
+                        <IoEyeOutline
+                          onClick={() => navigate(`/pet-patients/${tableRow.petId}`)}
                           className="cursor-pointer"
                           title="View"
                         />
@@ -328,7 +327,7 @@ console.log(tableData);
           )}
         </tbody>
       </table>
-    </div>
+    </div >
   );
 };
 TableProvider.propTypes = {
