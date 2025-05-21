@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import userPic from "../../images/duser.png";
-import bellIcon from "../../images/icon/bell_icon.svg"
+import Notification from "../../images/icon/Notification_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
 
 const ManageProfile = () => {
@@ -34,7 +34,7 @@ const ManageProfile = () => {
         <div className='relative'ref={dropdownRef}>
             <div className='flex gap-2'>
                 <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
-                    <img src={bellIcon} alt="bellIcon" className='w-4' />
+                    <img src={Notification} alt="bellIcon" className='w-4' />
                 </div>
                 <div className='min-w-[200px]'>
                     <div
