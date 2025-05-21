@@ -21,6 +21,7 @@
     "dayjs": "^1.11.13",
     "flatpickr": "^4.6.13",
     "headlessui": "^0.0.0",
+    "jspdf": "^3.0.1",
     "leaflet": "^1.9.4",
     "legacy": "^0.0.3",
     "match-sorter": "^6.3.1",

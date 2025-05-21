@@ -9,8 +9,11 @@ import 'react-quill/dist/quill.snow.css';
 import { IoIosCopy } from "react-icons/io";
 import { FaShare } from "react-icons/fa";
 import { MdCheckCircle } from "react-icons/md";
+import { MdLocalPrintshop } from "react-icons/md";
 import { GoDotFill } from "react-icons/go";
 import CustomCheckbox from '../../components/CustomCheckbox';
+import { jsPDF } from "jspdf";
+import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
 
 import { formatProphylaxis } from "../../utils/subprocessFormatters/formatProphylaxis";
 import { formatFeeding } from "../../utils/subprocessFormatters/formatFeeding";
@@ -39,6 +42,7 @@ const TreatmentPop = ({
   const [showNoteSection, setShowNoteSection] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [selectedSubProcesses, setSelectedSubProcesses] = useState([]);
+  const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['MedicationPlan', 'RegularAppointments']);
 
   const subprocessFormatters = {
     Prophylaxis: formatProphylaxis,
@@ -108,6 +112,231 @@ const TreatmentPop = ({
       console.error("Error fetching treatment data", error);
     }
   };
+
+  const fetchAndPrintTreatmentData = async (subProcesses = []) => {
+    try {
+      const query = subProcesses.length
+        ? `subProcesses=${subProcesses.join(",")}`
+        : "";
+      const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
+
+      if (!response.status) return;
+
+      const data = response.data.data;
+      const formattedChunks = [];
+
+      for (const key of Object.keys(data)) {
+        const formatterKey = apiToFormatterKeyMap[key];
+        const formatter = subprocessFormatters[formatterKey];
+
+        if (!formatter) {
+          console.warn(`No formatter found for subprocess key: ${key}`);
+          continue;
+        }
+
+        const subprocessData = data[key];
+        if (!subprocessData) {
+          console.warn(`No data available for subprocess: ${key}`);
+          continue;
+        }
+
+        let formattedText = formatter(subprocessData);
+        if (formattedText && formattedText.trim()) {
+          formattedText = formattedText
+            .replace(/💊/g, "")
+            .replace(/📅/g, "")
+            .replace(/🏥/g, "");
+          formattedChunks.push(formattedText.trim());
+        }
+      }
+
+      const dataToPrint = formattedChunks.join("\n\n");
+
+      // Create PDF
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "pt",
+        format: "a4",
+      });
+
+      doc.setFontSize(10);
+
+      const margin = 40;
+      const pageHeight = doc.internal.pageSize.height;
+      const lineHeight = 16;
+      let y = margin;
+
+      const lines = doc.splitTextToSize(dataToPrint, 500);
+
+      lines.forEach((line) => {
+        if (y + lineHeight > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.text(line, margin, y);
+        y += lineHeight;
+      });
+
+      // Convert to blob and file
+      const pdfBlob = doc.output("blob");
+      const file = new File([pdfBlob], "treatment-report.pdf", { type: "application/pdf" });
+
+      // Upload to AWS
+      const uploadedUrl = await uploadAssetToAWSWeb(file);
+
+      // Save to backend
+      await updateTreatment(uploadedUrl);
+
+      // Optionally download
+      doc.save("treatment-report.pdf");
+
+      console.log("PDF uploaded to:", uploadedUrl);
+      return uploadedUrl;
+
+    } catch (error) {
+      console.error("Error generating/uploading treatment PDF", error);
+    }
+  };
+
+
+  const updateTreatment = async (treatmentPDFUrl) => {
+    const payload = {
+      treatmentPDFUrl,
+    };
+
+    try {
+      const response = await apiPOST(
+        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        payload
+      );
+
+      if (response.status === 200) {
+        toast.success('PDF uploaded and treatment updated successfully');
+      } else {
+        toast.error('Treatment update failed');
+      }
+    } catch (error) {
+      console.error('Error updating treatment with PDF URL', error);
+      toast.error('Failed to update treatment');
+    }
+  };
+
+
+  // const fetchAndPrintTreatmentData = async (subProcesses = []) => {
+  //   try {
+  //     const query = subProcesses.length ? `subProcesses=${subProcesses.join(",")}` : "";
+  //     const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
+
+  //     if (!response.status) return;
+
+  //     const data = response.data.data;
+  //     const formattedChunks = [];
+
+  //     for (const key of Object.keys(data)) {
+  //       const formatterKey = apiToFormatterKeyMap[key];
+  //       const formatter = subprocessFormatters[formatterKey];
+
+  //       if (!formatter) {
+  //         console.warn(`No formatter found for subprocess key: ${key}`);
+  //         continue;
+  //       }
+
+  //       const subprocessData = data[key];
+  //       if (!subprocessData) {
+  //         console.warn(`No data available for subprocess: ${key}`);
+  //         continue;
+  //       }
+
+  //       let formattedText = formatter(subprocessData);
+  //       if (formattedText && formattedText.trim()) {
+  //         // Replace emojis with compatible tags
+  //         formattedText = formattedText
+  //           .replace(/💊/g, "[Medication]")
+  //           .replace(/📅/g, "[Appointments]")
+  //           .replace(/🏥/g, "[Surgery]");
+  //         formattedChunks.push(formattedText.trim());
+  //       }
+  //     }
+
+  //     const dataToPrint = formattedChunks.join("\n\n");
+
+  //     const doc = new jsPDF({
+  //       orientation: "portrait",
+  //       unit: "pt",
+  //       format: "a4"
+  //     });
+
+  //     doc.setFontSize(10);
+
+  //     const margin = 40;
+  //     const pageHeight = doc.internal.pageSize.height;
+  //     const lineHeight = 16;
+  //     let y = margin;
+
+  //     const lines = doc.splitTextToSize(dataToPrint, 500);
+
+  //     lines.forEach((line) => {
+  //       if (y + lineHeight > pageHeight - margin) {
+  //         doc.addPage();
+  //         y = margin;
+  //       }
+  //       doc.text(line, margin, y);
+  //       y += lineHeight;
+  //     });
+
+  //     // Convert to Blob
+  //     const pdfBlob = doc.output("blob");
+
+  //     // Create a File from Blob
+  //     const file = new File([pdfBlob], "treatment-report.pdf", { type: "application/pdf" });
+
+  //     // Upload to AWS
+  //     const uploadedUrl = await uploadAssetToAWSWeb(file);
+
+  //      updateTreatment(uploadedUrl)
+
+  //     console.log("PDF uploaded to:", uploadedUrl);
+
+  //     // Optional: Download locally
+  //     doc.save("treatment-report.pdf");
+
+  //     // Optional: return uploaded URL
+
+  //     console.log(uploadedUrl);
+
+
+  //     return uploadedUrl;
+
+  //   } catch (error) {
+  //     console.error("Error in PDF generation/upload", error);
+  //   }
+  // };
+
+  // const handleSubmit = async () => {
+  //   const payload = {
+  //     otherPets: {
+  //       effected: otherPetsEffected === 'yes',
+  //       note: editorContent,
+  //     },
+  //   };
+
+  //   try {
+  //     const response = await apiPOST(
+  //       '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+  //       payload,
+  //     );
+
+  //     if (response.status === 200) {
+  //       toast.success('Other pets information saved successfully');
+  //       setStep(7);
+  //     } else {
+  //       toast.error('Failed to save other pets information');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error:', error);
+  //     toast.error('Failed to save other pets information');
+  //   }
+  // };
 
   const shareSelectedProcesses = async (subProcesses = []) => {
     try {
@@ -357,17 +586,19 @@ const TreatmentPop = ({
                           <div>
                             <div className='flex justify-between items-center mb-2'>
                               <h2 className="text-lg font-medium">Anamnesis Text</h2>
-                              <div className='text-xl cursor-pointer'>
-                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
-                                  onClick={() => fetchTreatmentDataToCopy(
-                                    selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
-                                />
-                              </div>
-                              <div className='text-xl cursor-pointer'>
-                                <FaShare className="cursor-pointer" title="Check items to share"
-                                  onClick={() => shareSelectedProcesses(
-                                    selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
-                                />
+                              <div className='flex gap-2'>
+                                <div className='text-xl cursor-pointer'>
+                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                    onClick={() => fetchTreatmentDataToCopy(
+                                      selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
+                                  />
+                                </div>
+                                <div className='text-xl cursor-pointer'>
+                                  <FaShare className="cursor-pointer" title="Check items to Share"
+                                    onClick={() => shareSelectedProcesses(
+                                      selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
+                                  />
+                                </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
@@ -407,20 +638,22 @@ const TreatmentPop = ({
                         </div>
 
                         {/* Diagnosis Text */}
-                        <div className="mb-6 border-2 p-3 cursor-pointer rounded-md border-teal-500">
+                        <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
                           <div>
                             <div className='flex justify-between items-center mb-2'>
                               <h2 className="text-black text-lg font-medium">Diagnosis Text</h2>
-                              <div className='text-xl cursor-pointer'>
-                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
-                                  onClick={() => fetchTreatmentDataToCopy(
-                                    selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))} />
-                              </div>
-                              <div className='text-xl cursor-pointer'>
-                                <FaShare className="cursor-pointer" title="Check items to share"
-                                  onClick={() => shareSelectedProcesses(
-                                    selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))}
-                                />
+                              <div className='flex gap-2'>
+                                <div className='text-xl cursor-pointer'>
+                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                    onClick={() => fetchTreatmentDataToCopy(
+                                      selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))} />
+                                </div>
+                                <div className='text-xl cursor-pointer'>
+                                  <FaShare className="cursor-pointer" title="Check items to Share"
+                                    onClick={() => shareSelectedProcesses(
+                                      selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))}
+                                  />
+                                </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
@@ -465,20 +698,28 @@ const TreatmentPop = ({
                         </div>
 
                         {/* Treatment Text */}
-                        <div className="mb-6 border-2 p-3 cursor-pointer rounded-md border-teal-500">
+                        <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
                           <div>
                             <div className='flex items-center justify-between mb-2'>
                               <h2 className="text-black text-lg font-medium">Treatment Text</h2>
-                              <div className='text-xl cursor-pointer'>
-                                <IoIosCopy className="cursor-pointer" title="Check items to copy"
-                                  onClick={() => fetchTreatmentDataToCopy(
-                                    selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))} />
-                              </div>
-                              <div className='text-xl cursor-pointer'>
-                                <FaShare className="cursor-pointer" title="Check items to share"
-                                  onClick={() => shareSelectedProcesses(
-                                    selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
-                                />
+                              <div className='flex gap-2'>
+                                <div className='text-xl cursor-pointer'>
+                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                    onClick={() => fetchTreatmentDataToCopy(
+                                      selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))} />
+                                </div>
+                                <div className='text-xl cursor-pointer'>
+                                  <FaShare className="cursor-pointer" title="Check items to Share"
+                                    onClick={() => shareSelectedProcesses(
+                                      selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
+                                  />
+                                </div>
+                                <div className='text-xl cursor-pointer'>
+                                  <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
+                                    onClick={() => fetchAndPrintTreatmentData(
+                                      selectedSubProcessesToPrint.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
+                                  />
+                                </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
@@ -515,6 +756,24 @@ const TreatmentPop = ({
                                         className="form-checkbox h-4 w-4 text-teal-500"
                                       />
                                         : ""}
+                                  </div>
+                                  <div className='ml-2 mr-1'>
+                                    {isTreatmentItemCompleted(item) && (
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedSubProcessesToPrint.includes(item)}
+                                        className="form-checkbox h-4 w-4 text-teal-500"
+                                        onChange={() => {
+                                          if (item === 'Surgery') {
+                                            setSelectedSubProcessesToPrint((prev) =>
+                                              prev.includes(item)
+                                                ? prev.filter((p) => p !== item)
+                                                : [...prev, item]
+                                            );
+                                          }
+                                        }}
+                                      />
+                                    )}
                                   </div>
                                 </li>
                               ))}
