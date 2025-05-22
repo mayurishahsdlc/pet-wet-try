@@ -6,7 +6,7 @@ function AuthRequired({ children }) {
   let location = useLocation();
 
   if (!accessToken) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   } else if(children)  {
       return children;
   }else{

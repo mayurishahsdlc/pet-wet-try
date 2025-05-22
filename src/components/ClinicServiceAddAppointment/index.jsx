@@ -70,7 +70,7 @@ export const ServiceCard = ({
 
 
 const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds }) => {
-
+  console.log("Selected Service IDs:", selectedServiceIds ,); 
   const selectService = (id) => {
     setSelectedServiceIds(prev =>
       prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]

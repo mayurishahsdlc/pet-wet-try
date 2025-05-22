@@ -9,8 +9,10 @@ import { apiGET } from '../../utils/apiHelper.js';
 import ProfileBannerViewOnly from '../../components/ProfileBannerViewOnly/index.jsx';
 
 const ClinicalProfileViewOnly = () => {
-  const { user } = useSelector((state) => state.auth);  
+  const { user } = useSelector((state) => state.auth);
   const [clinicDetails, setClinicDetails] = useState(null);
+  const [services, setServices] = useState(null);
+  const [selectedServiceIds, setSelectedServiceIds] = useState([]);
 
   const getClinicDetailsById = async (hospitalId) => {
 
@@ -26,8 +28,28 @@ const ClinicalProfileViewOnly = () => {
     }
   };
 
+  const getAllServices = async () => {
+    try {
+      const response = await apiGET('/services/get-all-services');
+      if (response.status === 200) {
+        setServices(response.data.data);
+      } else {
+        console.log('Something went wrong');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    if (clinicDetails) {
+      setSelectedServiceIds(clinicDetails.services || []);
+    }
+  }, [clinicDetails]);
+
   useEffect(() => {
     getClinicDetailsById(user?.hospitalId);
+    getAllServices()
   }, []);
 
   return (
@@ -35,9 +57,11 @@ const ClinicalProfileViewOnly = () => {
       <ProfileBannerViewOnly clinicDetails={clinicDetails} />
       <div className="px-4">
         <UpdateProfileViewOnly />
-        <AboutClinicViewOnly />
+        <AboutClinicViewOnly clinicDetails={clinicDetails} />
         <VetAddressViewOnly />
-        <ClinicServiceViewOnly />
+        <ClinicServiceViewOnly
+          services={services}
+          selectedServiceIds={selectedServiceIds} />
         <Separator />
         <div className='my-6'>
           <p>News</p>

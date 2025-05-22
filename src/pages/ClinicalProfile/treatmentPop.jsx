@@ -14,6 +14,8 @@ import { GoDotFill } from "react-icons/go";
 import CustomCheckbox from '../../components/CustomCheckbox';
 import { jsPDF } from "jspdf";
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
+import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
 
 import { formatProphylaxis } from "../../utils/subprocessFormatters/formatProphylaxis";
 import { formatFeeding } from "../../utils/subprocessFormatters/formatFeeding";
@@ -42,40 +44,27 @@ const TreatmentPop = ({
   const [showNoteSection, setShowNoteSection] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [selectedSubProcesses, setSelectedSubProcesses] = useState([]);
-  const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['MedicationPlan', 'RegularAppointments']);
+  const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['medicationPlan', 'regularAppointments']);
+  const [shareLoadingGroup, setShareLoadingGroup] = useState(null); // can be 'anamnesis', 'diagnosis', 'treatment', or null
 
   const subprocessFormatters = {
-    Prophylaxis: formatProphylaxis,
-    Feeding: formatFeeding,
-    Symptoms: formatSymptoms,
-    PreviousDisease: formatPreviousDisease,
-    OtherPets: formatOtherPets,
-    GeneralExamination: formatGeneralExamination,
-    FurtherExamination: formatFurtherExamination,
-    Diagnosis: formatDiagnosis,
-    MedicationPlan: formatMedicationPlan,
-    RegularAppointments: formatRegularAppointments,
-    Surgery: formatSurgery
-  };
-
-  const apiToFormatterKeyMap = {
-    prophylaxis: "Prophylaxis",
-    feeding: "Feeding",
-    symptoms: "Symptoms",
-    previousDisease: "PreviousDisease",
-    otherPets: "OtherPets",
-    generalExamination: "GeneralExamination",
-    furtherExamination: "FurtherExamination",
-    diagnosis: "Diagnosis",
-    medicationPlan: "MedicationPlan",
-    regularAppointments: "RegularAppointments",
-    surgery: "Surgery"
+    prophylaxis: formatProphylaxis,
+    feeding: formatFeeding,
+    symptoms: formatSymptoms,
+    previousDisease: formatPreviousDisease,
+    otherPets: formatOtherPets,
+    generalExamination: formatGeneralExamination,
+    furtherExamination: formatFurtherExamination,
+    diagnosis: formatDiagnosis,
+    medicationPlan: formatMedicationPlan,
+    regularAppointments: formatRegularAppointments,
+    surgery: formatSurgery
   };
 
   const fetchTreatmentDataToCopy = async (subProcesses = []) => {
     try {
       const query = subProcesses.length ? `subProcesses=${subProcesses.join(",")}` : "";
-      const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
+      const response = await apiGET(`/treatment/get-treatment/${appointmentId}?${query}`);
 
       if (!response.status) return;
 
@@ -83,8 +72,7 @@ const TreatmentPop = ({
       const formattedChunks = [];
 
       for (const key of Object.keys(data)) {
-        const formatterKey = apiToFormatterKeyMap[key];
-        const formatter = subprocessFormatters[formatterKey];
+        const formatter = subprocessFormatters[key];
 
         if (!formatter) {
           console.warn(`No formatter found for subprocess key: ${key}`);
@@ -118,7 +106,7 @@ const TreatmentPop = ({
       const query = subProcesses.length
         ? `subProcesses=${subProcesses.join(",")}`
         : "";
-      const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
+      const response = await apiGET(`/treatment/get-treatment/${appointmentId}?${query}`);
 
       if (!response.status) return;
 
@@ -126,8 +114,7 @@ const TreatmentPop = ({
       const formattedChunks = [];
 
       for (const key of Object.keys(data)) {
-        const formatterKey = apiToFormatterKeyMap[key];
-        const formatter = subprocessFormatters[formatterKey];
+        const formatter = subprocessFormatters[key];
 
         if (!formatter) {
           console.warn(`No formatter found for subprocess key: ${key}`);
@@ -206,7 +193,7 @@ const TreatmentPop = ({
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        `/treatment/update-treatment/${appointmentId}`,
         payload
       );
 
@@ -221,138 +208,68 @@ const TreatmentPop = ({
     }
   };
 
-
-  // const fetchAndPrintTreatmentData = async (subProcesses = []) => {
-  //   try {
-  //     const query = subProcesses.length ? `subProcesses=${subProcesses.join(",")}` : "";
-  //     const response = await apiGET(`/treatment/get-treatment/6815c54757fe097f7bac25b1?${query}`);
-
-  //     if (!response.status) return;
-
-  //     const data = response.data.data;
-  //     const formattedChunks = [];
-
-  //     for (const key of Object.keys(data)) {
-  //       const formatterKey = apiToFormatterKeyMap[key];
-  //       const formatter = subprocessFormatters[formatterKey];
-
-  //       if (!formatter) {
-  //         console.warn(`No formatter found for subprocess key: ${key}`);
-  //         continue;
-  //       }
-
-  //       const subprocessData = data[key];
-  //       if (!subprocessData) {
-  //         console.warn(`No data available for subprocess: ${key}`);
-  //         continue;
-  //       }
-
-  //       let formattedText = formatter(subprocessData);
-  //       if (formattedText && formattedText.trim()) {
-  //         // Replace emojis with compatible tags
-  //         formattedText = formattedText
-  //           .replace(/💊/g, "[Medication]")
-  //           .replace(/📅/g, "[Appointments]")
-  //           .replace(/🏥/g, "[Surgery]");
-  //         formattedChunks.push(formattedText.trim());
-  //       }
-  //     }
-
-  //     const dataToPrint = formattedChunks.join("\n\n");
-
-  //     const doc = new jsPDF({
-  //       orientation: "portrait",
-  //       unit: "pt",
-  //       format: "a4"
-  //     });
-
-  //     doc.setFontSize(10);
-
-  //     const margin = 40;
-  //     const pageHeight = doc.internal.pageSize.height;
-  //     const lineHeight = 16;
-  //     let y = margin;
-
-  //     const lines = doc.splitTextToSize(dataToPrint, 500);
-
-  //     lines.forEach((line) => {
-  //       if (y + lineHeight > pageHeight - margin) {
-  //         doc.addPage();
-  //         y = margin;
-  //       }
-  //       doc.text(line, margin, y);
-  //       y += lineHeight;
-  //     });
-
-  //     // Convert to Blob
-  //     const pdfBlob = doc.output("blob");
-
-  //     // Create a File from Blob
-  //     const file = new File([pdfBlob], "treatment-report.pdf", { type: "application/pdf" });
-
-  //     // Upload to AWS
-  //     const uploadedUrl = await uploadAssetToAWSWeb(file);
-
-  //      updateTreatment(uploadedUrl)
-
-  //     console.log("PDF uploaded to:", uploadedUrl);
-
-  //     // Optional: Download locally
-  //     doc.save("treatment-report.pdf");
-
-  //     // Optional: return uploaded URL
-
-  //     console.log(uploadedUrl);
-
-
-  //     return uploadedUrl;
-
-  //   } catch (error) {
-  //     console.error("Error in PDF generation/upload", error);
-  //   }
-  // };
-
-  // const handleSubmit = async () => {
-  //   const payload = {
-  //     otherPets: {
-  //       effected: otherPetsEffected === 'yes',
-  //       note: editorContent,
-  //     },
-  //   };
-
-  //   try {
-  //     const response = await apiPOST(
-  //       '/treatment/update-treatment/6815c54757fe097f7bac25b1',
-  //       payload,
-  //     );
-
-  //     if (response.status === 200) {
-  //       toast.success('Other pets information saved successfully');
-  //       setStep(7);
-  //     } else {
-  //       toast.error('Failed to save other pets information');
-  //     }
-  //   } catch (error) {
-  //     console.error('Error:', error);
-  //     toast.error('Failed to save other pets information');
-  //   }
-  // };
-
-  const shareSelectedProcesses = async (subProcesses = []) => {
+  const shareSelectedProcesses = async (subProcesses = [], groupKey) => {
     try {
+      setShareLoadingGroup(groupKey);
+
       if (!subProcesses.length) return;
 
-      for (const subProcess of subProcesses) {
-        const payload = { value: subProcess };
-        const response = await apiPOST(`/treatment/share-treatment-details/6815c54757fe097f7bac25b1`, payload);
+      const query = `subProcesses=${subProcesses.join(",")}`;
+      const response = await apiGET(`/treatment/get-treatment/${appointmentId}?${query}`);
 
-        if (response?.data?.status && response?.data?.code === 200) {
-          toast.success(response.data.data);
+      if (!response?.status || !response?.data?.data) {
+        toast.error("Failed to fetch treatment data.");
+        return;
+      }
+
+      const data = response.data.data;
+      const formattedChunks = [];
+
+      for (const key of Object.keys(data)) {
+        const formatter = subprocessFormatters[key];
+
+        if (!formatter) {
+          console.warn(`No formatter for subprocess key: ${key}`);
+          continue;
+        }
+
+        const subprocessData = data[key];
+        if (!subprocessData) {
+          console.warn(`No data available for subprocess: ${key}`);
+          continue;
+        }
+
+        const formattedText = formatter(subprocessData);
+        if (formattedText && formattedText.trim()) {
+          formattedChunks.push(formattedText.trim());
         }
       }
+
+      const formattedText = formattedChunks.join("\n\n");
+
+      if (!formattedText) {
+        toast.warning("No data to share after formatting.");
+        return;
+      }
+
+      const postPayload = {
+        values: subProcesses,
+        formattedText,
+      };
+
+      const shareResponse = await apiPOST(`/treatment/share-treatment-details/${appointmentId}`, postPayload);
+
+      if (shareResponse?.data?.status && shareResponse?.data?.code === 200) {
+        toast.success(shareResponse.data.msg || "Shared successfully.");
+      } else {
+        toast.error(shareResponse?.data?.msg || "Failed to share treatment.");
+      }
+
     } catch (error) {
       console.error("Error sharing treatment data:", error);
       toast.error("Failed to share treatment data.");
+    } finally {
+      setShareLoadingGroup(null);
     }
   };
 
@@ -360,7 +277,7 @@ const TreatmentPop = ({
     const fetchTreatmentData = async () => {
       try {
         const response = await apiGET(
-          '/treatment/get-treatment/6815c54757fe097f7bac25b1',
+          `/treatment/get-treatment/${appointmentId}`,
         );
 
         if (response.status) {
@@ -393,11 +310,11 @@ const TreatmentPop = ({
     if (!treatmentData) return false;
 
     switch (type) {
-      case 'GeneralExamination':
+      case 'generalExamination':
         return treatmentData?.generalExamination?.diagnosisText?.trim()?.length > 0;
-      case 'FurtherExamination':
+      case 'furtherExamination':
         return treatmentData?.furtherExamination?.note?.trim()?.length > 0;
-      case 'Diagnosis':
+      case 'diagnosis':
         return treatmentData?.diagnosis?.notes?.trim()?.length > 0;
       default:
         return false;
@@ -408,11 +325,11 @@ const TreatmentPop = ({
     if (!treatmentData) return false;
 
     switch (type) {
-      case 'MedicationPlan':
+      case 'medicationPlan':
         return treatmentData?.medicationPlan?.note?.trim()?.length > 0;
-      case 'RegularAppointments':
+      case 'regularAppointments':
         return treatmentData?.regularAppointments?.note?.trim()?.length > 0;
-      case 'Surgery':
+      case 'surgery':
         return treatmentData?.surgery?.note?.trim()?.length > 0;
       default:
         return false;
@@ -423,15 +340,15 @@ const TreatmentPop = ({
     if (!treatmentData) return false;
 
     switch (type) {
-      case 'Prophylaxis':
-        return treatmentData?.Prophylaxis?.notes?.trim()?.length > 0;
-      case 'Feeding':
-        return treatmentData?.Feeding?.[0]?.notes?.trim()?.length > 0;
-      case 'Symptoms':
-        return treatmentData?.Symptoms?.note?.trim()?.length > 0;
-      case 'PreviousDisease':
+      case 'prophylaxis':
+        return treatmentData?.prophylaxis?.notes?.trim()?.length > 0;
+      case 'feeding':
+        return treatmentData?.feeding?.[0]?.notes?.trim()?.length > 0;
+      case 'symptoms':
+        return treatmentData?.symptoms?.note?.trim()?.length > 0;
+      case 'previousDisease':
         return treatmentData?.previousDisease?.note?.trim()?.length > 0;
-      case 'OtherPets':
+      case 'otherPets':
         return treatmentData?.otherPets?.note?.trim()?.length > 0;
       default:
         return false;
@@ -443,33 +360,33 @@ const TreatmentPop = ({
   };
 
   const handleNoteClick = (type) => {
-    if (type === 'Prophylaxis') {
-      setNoteData(treatmentData?.Prophylaxis?.notes || 'No Summary found');
-    } else if (type === 'Feeding') {
-      setNoteData(treatmentData?.Feeding?.[0]?.notes || 'No Summary found');
-    } else if (type === 'Symptoms') {
-      setNoteData(treatmentData?.Symptoms?.note || 'No Summary found');
-    } else if (type === 'PreviousDisease') {
+    if (type === 'prophylaxis') {
+      setNoteData(treatmentData?.prophylaxis?.notes || 'No Summary found');
+    } else if (type === 'feeding') {
+      setNoteData(treatmentData?.feeding?.[0]?.notes || 'No Summary found');
+    } else if (type === 'symptoms') {
+      setNoteData(treatmentData?.symptoms?.note || 'No Summary found');
+    } else if (type === 'previousDisease') {
       setNoteData(treatmentData?.previousDisease?.note || 'No Summary found');
-    } else if (type === 'OtherPets') {
+    } else if (type === 'otherPets') {
       setNoteData(treatmentData?.otherPets?.note || 'No Summary found');
-    } else if (type === 'GeneralExamination') {
+    } else if (type === 'generalExamination') {
       setNoteData(
         treatmentData?.generalExamination?.diagnosisText || 'No Summary found',
       );
-    } else if (type === 'FurtherExamination') {
+    } else if (type === 'furtherExamination') {
       setNoteData(
         treatmentData?.furtherExamination?.note || 'No Summary found',
       );
-    } else if (type === 'Diagnosis') {
+    } else if (type === 'diagnosis') {
       setNoteData(treatmentData?.diagnosis?.notes || 'No Summary found');
-    } else if (type === 'MedicationPlan') {
+    } else if (type === 'medicationPlan') {
       setNoteData(treatmentData?.medicationPlan?.note || 'No Summary found');
-    } else if (type === 'RegularAppointments') {
+    } else if (type === 'regularAppointments') {
       setNoteData(
         treatmentData?.regularAppointments?.note || 'No Summary found',
       );
-    } else if (type === 'Surgery') {
+    } else if (type === 'surgery') {
       setNoteData(treatmentData?.surgery?.note || 'No Summary found');
     }
     setShowNoteSection(true);
@@ -590,19 +507,24 @@ const TreatmentPop = ({
                                 <div className='text-xl cursor-pointer'>
                                   <IoIosCopy className="cursor-pointer" title="Check items to Copy"
                                     onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
+                                      selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
                                   />
                                 </div>
                                 <div className='text-xl cursor-pointer'>
                                   <FaShare className="cursor-pointer" title="Check items to Share"
                                     onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].includes(item)))}
+                                      selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
                                   />
+                                  {shareLoadingGroup === 'anamnesis' && (
+                                    <Box sx={{ display: 'flex' }}>
+                                      <CircularProgress color="white" size={22} />
+                                    </Box>
+                                  )}
                                 </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
-                              {['Prophylaxis', 'Feeding', 'Symptoms', 'PreviousDisease', 'OtherPets'].map((item) => (
+                              {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
                                 <li key={item} className="flex justify-center items-center">
                                   {
                                     isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
@@ -612,8 +534,13 @@ const TreatmentPop = ({
                                     onClick={() => handleNoteClick(item)}
                                   >
                                     <div className='flex justify-between items-center'>
-                                      {item === 'PreviousDisease' ? 'Previous Disease' :
-                                        item === 'OtherPets' ? 'Other Pets' : item}
+                                      {
+                                        item === 'prophylaxis' ? 'Prophylaxis' :
+                                          item === 'feeding' ? 'Feeding' :
+                                            item === 'symptoms' ? 'Symptoms' :
+                                              item === 'previousDisease' ? 'Previous Disease' :
+                                                item === 'otherPets' ? 'Other Pets' : ""
+                                      }
                                     </div>
                                   </button>
                                   <div className='ml-2 mr-1'>
@@ -646,18 +573,23 @@ const TreatmentPop = ({
                                 <div className='text-xl cursor-pointer'>
                                   <IoIosCopy className="cursor-pointer" title="Check items to Copy"
                                     onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))} />
+                                      selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
                                 </div>
                                 <div className='text-xl cursor-pointer'>
                                   <FaShare className="cursor-pointer" title="Check items to Share"
                                     onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['GeneralExamination', 'FurtherExamination', 'Diagnosis'].includes(item)))}
+                                      selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
                                   />
+                                  {shareLoadingGroup === 'diagnosis' && (
+                                    <Box sx={{ display: 'flex' }}>
+                                      <CircularProgress color="white" size={22} />
+                                    </Box>
+                                  )}
                                 </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
-                              {['GeneralExamination', 'FurtherExamination', 'Diagnosis'].map((item) => (
+                              {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
                                 <li key={item} className="flex justify-center items-center">
                                   {
                                     isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
@@ -667,11 +599,10 @@ const TreatmentPop = ({
                                     onClick={() => handleNoteClick(item)}
                                   >
                                     <div className='flex justify-between'>
-                                      {item === 'GeneralExamination'
-                                        ? 'General Examination'
-                                        : item === 'FurtherExamination'
-                                          ? 'Further Examination'
-                                          : 'Diagnosis'}
+                                      {
+                                        item === 'generalExamination' ? 'General Examination'
+                                          : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'
+                                      }
                                     </div>
                                   </button>
                                   <div className='ml-2 mr-1'>
@@ -706,24 +637,29 @@ const TreatmentPop = ({
                                 <div className='text-xl cursor-pointer'>
                                   <IoIosCopy className="cursor-pointer" title="Check items to Copy"
                                     onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))} />
+                                      selectedSubProcesses.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))} />
                                 </div>
                                 <div className='text-xl cursor-pointer'>
                                   <FaShare className="cursor-pointer" title="Check items to Share"
                                     onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
+                                      selectedSubProcesses.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)), 'treatment')}
                                   />
+                                  {shareLoadingGroup === 'treatment' && (
+                                    <Box sx={{ display: 'flex' }}>
+                                      <CircularProgress color="white" size={22} />
+                                    </Box>
+                                  )}
                                 </div>
                                 <div className='text-xl cursor-pointer'>
                                   <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
                                     onClick={() => fetchAndPrintTreatmentData(
-                                      selectedSubProcessesToPrint.filter(item => ['MedicationPlan', 'RegularAppointments', 'Surgery'].includes(item)))}
+                                      selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
                                   />
                                 </div>
                               </div>
                             </div>
                             <ul className="space-y-0">
-                              {['MedicationPlan', 'RegularAppointments', 'Surgery'].map((item) => (
+                              {['medicationPlan', 'regularAppointments', 'surgery'].map((item) => (
                                 <li key={item} className="flex justify-center items-center">
                                   {
                                     isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
@@ -733,12 +669,10 @@ const TreatmentPop = ({
                                     onClick={() => handleNoteClick(item)}
                                   >
                                     <div className='flex justify-between'>
-
-                                      {item === 'MedicationPlan'
-                                        ? 'Medication Plan'
-                                        : item === 'RegularAppointments'
-                                          ? 'Regular Appointments'
-                                          : 'Surgery'}
+                                      {
+                                        item === 'medicationPlan' ? 'Medication Plan'
+                                          : item === 'regularAppointments' ? 'Regular Appointments' : 'Surgery'
+                                      }
                                     </div>
                                   </button>
                                   <div className='ml-2 mr-1'>
@@ -764,7 +698,7 @@ const TreatmentPop = ({
                                         checked={selectedSubProcessesToPrint.includes(item)}
                                         className="form-checkbox h-4 w-4 text-teal-500"
                                         onChange={() => {
-                                          if (item === 'Surgery') {
+                                          if (item === 'surgery') {
                                             setSelectedSubProcessesToPrint((prev) =>
                                               prev.includes(item)
                                                 ? prev.filter((p) => p !== item)

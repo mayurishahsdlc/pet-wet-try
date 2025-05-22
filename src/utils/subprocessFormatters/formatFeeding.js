@@ -1,6 +1,10 @@
 import { stripHtml } from "./stripHtml";
 
 export const formatFeeding = (feedingArray) => {
+  if (!Array.isArray(feedingArray) || feedingArray.length === 0) {
+    return "🍽 Feeding: No data available.";
+  }
+
   let text = "🍽 Feeding:\n";
 
   feedingArray.forEach((item) => {

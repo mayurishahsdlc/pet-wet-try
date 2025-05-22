@@ -62,7 +62,7 @@ const OtherPets = ({
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        `/treatment/update-treatment/${appointmentId}`,
         payload,
       );
 

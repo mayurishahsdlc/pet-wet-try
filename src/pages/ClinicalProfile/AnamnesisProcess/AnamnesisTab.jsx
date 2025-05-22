@@ -10,7 +10,7 @@ import {
 } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
@@ -40,6 +40,7 @@ const AnamnesisTab = ({
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const [treatmentData, setTreatmentData] = useState(null);
 
   const list = [
     {
@@ -177,14 +178,15 @@ const AnamnesisTab = ({
     setShowPatientInfo((prev) => !prev);
   };
 
-  const id = '6815c54757fe097f7bac25b1';
+  const treatmentExists = treatmentData?._id;
+
   const handleSubmit = async () => {
     const payload = {
       appointmentId,
       petId,
       ownerId,
       vetId,
-      Prophylaxis: {
+      prophylaxis: {
         vaccination: {
           performed: formData.Vaccination.check,
           nextDate: formData.Vaccination.date
@@ -212,7 +214,7 @@ const AnamnesisTab = ({
       },
     };
     const updatepayload = {
-      Prophylaxis: {
+      prophylaxis: {
         vaccination: {
           performed: formData.Vaccination.check,
           nextDate: formData.Vaccination.date
@@ -241,9 +243,9 @@ const AnamnesisTab = ({
     };
     try {
       let response;
-      if (id) {
+      if (treatmentExists) {
         response = await apiPOST(
-          '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+          `/treatment/update-treatment/${appointmentId}`,
           updatepayload,
         );
         if (response.status === 200) {
@@ -252,7 +254,7 @@ const AnamnesisTab = ({
         }
       } else {
         response = await apiPOST('/treatment/create-treatment', payload);
-        if (response.status === 200) {
+        if (response.status === 201) {
           toast.success('Treatment saved successfully');
           setStep(3);
         }
@@ -263,9 +265,28 @@ const AnamnesisTab = ({
     }
   };
 
-  const handleSkip = () => { 
+  const handleSkip = () => {
     setStep(3);
-   }
+  }
+  console.log(treatmentData);
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(
+          `/treatment/get-treatment/${appointmentId}`,
+        );
+
+        if (response.status) {
+          setTreatmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, []);
 
   return (
     <Transition appear show={open} as={Fragment}>

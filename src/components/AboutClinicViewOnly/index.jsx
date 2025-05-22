@@ -1,11 +1,12 @@
 import Separator from '../Seperator/index.jsx';
 
-const AboutClinicViewOnly = () => {
+const AboutClinicViewOnly = ({ clinicDetails }) => {
   return (
     <div className="mt-4">
       <h2 className="font-medium text-black mb-[13px]">About</h2>
       <p className="text-[#838383] text-sm font-normal mb-6">
-        </p>
+        {clinicDetails?.about}
+      </p>
       <Separator />
     </div>
   )

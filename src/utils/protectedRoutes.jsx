@@ -39,7 +39,7 @@ function ProtectedRoutes({ children }) {
         '/users_profile_page/username',
       ].includes(location.pathname);
       if (!user && !isAuthRoute) {
-        navigate('/login');
+        navigate('/');
       } else if (user && isAuthRoute) {
         user.role == 'admin' || user.role == 'nurse'
           ? navigate('/dashboard')

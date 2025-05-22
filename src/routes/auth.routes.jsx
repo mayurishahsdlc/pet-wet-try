@@ -7,11 +7,16 @@ import PageForgetPasswordOTP from '../pages/Authentication/PageForgetPasswordOTP
 import PageResetPassword from '../pages/Authentication/PageResetPassword';
 import LandingPage from '../pages/LandingPage';
 import QrScannedProfile from '../pages/QrSannedProfile';
+import MainLandingPage from '../pages/MainLandingPage.jsx';
 
 const authRoutes = {
   path: '/',
   element: <AuthBaseLayout />,
   children: [
+   {
+      index: true, 
+      element: <MainLandingPage />,
+    },
     {
       path: 'login',
       element: <LandingPage />, // This handles /login
