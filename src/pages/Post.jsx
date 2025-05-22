@@ -149,8 +149,8 @@ function Post() {
     };
 
     try {
-      const response = await apiPOST('/posts/create-post', postData);
-      console.log(response);
+      const response = await apiPOST('/posts/create-post-admin', postData);
+      console.log(response, postData);
       if (response.status === 201) {
         toast.success('Post uploaded successfully');
         setCaption('');
