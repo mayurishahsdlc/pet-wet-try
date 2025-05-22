@@ -82,10 +82,10 @@ const ViewPetTreatmentHistory = () => {
           <div>
             <h4 className="text-lg font-medium mb-2">Prophylaxis</h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <p>Vaccination: {treatment?.Prophylaxis?.vaccination?.performed ? '✔️' : '❌'}</p>
-              <p>Next: {treatment?.Prophylaxis?.vaccination?.nextDate && new Date(treatment.Prophylaxis.vaccination.nextDate).toLocaleDateString()}</p>
-              <p>Deworming: {treatment?.Prophylaxis?.deworming?.performed ? `${treatment.Prophylaxis.deworming.type} (${treatment.Prophylaxis.deworming.monthsAgo}m ago)` : '❌'}</p>
-              <p>Ectoparasites: {treatment?.Prophylaxis?.ectoparasites?.performed ? treatment.Prophylaxis.ectoparasites.type : '❌'}</p>
+              <p>Vaccination: {treatment?.prophylaxis?.vaccination?.performed ? '✔️' : '❌'}</p>
+              <p>Next: {treatment?.prophylaxis?.vaccination?.nextDate && new Date(treatment.prophylaxis.vaccination.nextDate).toLocaleDateString()}</p>
+              <p>Deworming: {treatment?.prophylaxis?.deworming?.performed ? `${treatment.prophylaxis.deworming.type} (${treatment.prophylaxis.deworming.monthsAgo}m ago)` : '❌'}</p>
+              <p>Ectoparasites: {treatment?.prophylaxis?.ectoparasites?.performed ? treatment.prophylaxis.ectoparasites.type : '❌'}</p>
             </div>
           </div>
 

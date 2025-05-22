@@ -154,7 +154,7 @@ const AnamnesisProcessTab = ({
 
   const handleSubmit = async () => {
     const payload = {
-      Feeding: [
+      feeding: [
         {
           dryFood: formData['Dry Food'].checked,
           with: formData['Dry Food'].details,
@@ -183,7 +183,7 @@ const AnamnesisProcessTab = ({
 
     try {
       const response = await apiPOST(
-        '/treatment/update-treatment/6815c54757fe097f7bac25b1',
+        `/treatment/update-treatment/${appointmentId}`,
         payload,
       );
 
