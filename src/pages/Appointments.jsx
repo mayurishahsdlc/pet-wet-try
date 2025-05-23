@@ -25,7 +25,9 @@ const Appointments = () => {
 
   const columnNames = [
     { key: 'ownername', name: 'Owner Name' },
+    { key: "clinicPetId", name: "Clinic Pet ID" },
     { key: 'petname', name: 'Pet Name' },
+    { key: "species", name: "Species", },
     { key: 'date', name: 'Date' },
     { key: 'time', name: 'Time' },
     { key: 'doctor', name: "Doctor Assigned" },
@@ -94,11 +96,21 @@ const Appointments = () => {
 
         return {
           fitpezId: item._id || 'N/A',
-          ownername: item.userDetails?.userName || '-',
+          ownername: (() => {
+            const fullName = item?.userDetails?.userName || '-';
+            const nameParts = fullName.trim().split(' ');
+            if (nameParts.length >= 2) {
+              return `${nameParts.slice(1).join(' ')} ${nameParts[0]}`; 
+            }
+            return fullName;
+          })(),
+
           date: formattedDate,
           time: formattedTime,
           doctor: item.vetDetails?.fullname || '-',
+          clinicPetId: petPatient?.petDetail?.clinicPetId || "N/A",
           petname: petDetails.petName || 'Unknown',
+          species: petPatient?.petDetail?.species || "N/A",
           gender: petDetails.gender || 'Unknown',
           age: petDetails.age || 'N/A',
           breed: petDetails.petBreed || 'Unknown',

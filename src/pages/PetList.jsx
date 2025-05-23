@@ -13,7 +13,10 @@ const PetList = () => {
   const navigate = useNavigate();
 
   const columnNames = [
-    { key: "name", name: "Name", },
+    { key: "clinicPetId", name: "Clinic Pet ID" },
+    { key: "fitpezPetId", name: "Fitpez Pet ID" },
+    { key: "name", name: "Pet Name", },
+    { key: "species", name: "Species", },
     { key: "owner", name: "Owner" },
     { key: "status", name: "Status" },
     { key: "history", name: "History" }
@@ -28,9 +31,20 @@ const PetList = () => {
     dayjs.extend(duration);
 
     return {
+      clinicPetId: petPatient?.petDetail?.clinicPetId || "N/A",
+      fitpezPetId: petPatient?.petId,
       name: petPatient?.petDetail?.petName,
+      species: petPatient?.petDetail?.species || "N/A",
       petId: petPatient?.petId,
-      owner: petPatient?.petOwner?.username,
+      owner: (() => {
+        const fullName = petPatient?.petOwner?.username || '';
+        const nameParts = fullName.trim().split(' ');
+        if (nameParts.length >= 2) {
+          return `${nameParts.slice(1).join(' ')} ${nameParts[0]}`; 
+        }
+        return fullName;
+      })(),
+
       status: petPatient?.isActive === true ? "active" : false,
       history: (
         <div className='flex gap-2'>
@@ -46,7 +60,7 @@ const PetList = () => {
   })
 
   console.log(tableData);
-  
+
 
   const getPetPatientList = async () => {
     try {
