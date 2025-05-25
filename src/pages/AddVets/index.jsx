@@ -21,7 +21,21 @@ const initialFormData = {
   contactNumber: '',
   address: '',
   specialization: '',
-  workingDaysHours: {
+  genWorkingDaysHours: {
+    days: [],
+    hours: {
+      start: dayjs(new Date(Date.now()).getTime()),
+      end: dayjs(new Date(Date.now()).getTime()),
+    },
+  },
+  regWorkingDaysHours: {
+    days: [],
+    hours: {
+      start: dayjs(new Date(Date.now()).getTime()),
+      end: dayjs(new Date(Date.now()).getTime()),
+    },
+  },
+  specWorkingDaysHours: {
     days: [],
     hours: {
       start: dayjs(new Date(Date.now()).getTime()),
@@ -120,11 +134,25 @@ const AddVets = () => {
           contactNumber: data.contactNumber || '',
           address: data.address || '',
           specialization: data.specialization || '',
-          workingDaysHours: {
-            days: data.workingDaysHours?.days || [],
+          genWorkingDaysHours: {
+            days: data.genWorkingDaysHours?.days || [],
             hours: {
-              start: dayjs(data.workingDaysHours?.hours?.start || new Date()),
-              end: dayjs(data.workingDaysHours?.hours?.end || new Date()),
+              start: dayjs(data.genWorkingDaysHours?.hours?.start || new Date()),
+              end: dayjs(data.genWkingDaysHours?.hours?.end || new Date()),
+            },
+          },
+          regWorkingDaysHours: {
+            days: data.regWorkingDaysHours?.days || [],
+            hours: {
+              start: dayjs(data.regWorkingDaysHours?.hours?.start || new Date()),
+              end: dayjs(data.regWorkingDaysHours?.hours?.end || new Date()),
+            },
+          },
+          specWorkingDaysHours: {
+            days: data.specWorkingDaysHours?.days || [],
+            hours: {
+              start: dayjs(data.specWorkingDaysHours?.hours?.start || new Date()),
+              end: dayjs(data.specWorkingDaysHours?.hours?.end || new Date()),
             },
           },
           calenderResource: data.calenderResource || false,
@@ -229,7 +257,27 @@ const AddVets = () => {
 
   const [value, setValue] = useState(dayjs());
 
-  const weekDays = [
+  const generalWeekDays = [
+    { value: 'Monday', label: 'Monday' },
+    { value: 'Tuesday', label: 'Tuesday' },
+    { value: 'Wednesday', label: 'Wednesday' },
+    { value: 'Thursday', label: 'Thursday' },
+    { value: 'Friday', label: 'Friday' },
+    { value: 'Saturday', label: 'Saturday' },
+    { value: 'Sunday', label: 'Sunday' },
+  ];
+
+  const regularWeekDays = [
+    { value: 'Monday', label: 'Monday' },
+    { value: 'Tuesday', label: 'Tuesday' },
+    { value: 'Wednesday', label: 'Wednesday' },
+    { value: 'Thursday', label: 'Thursday' },
+    { value: 'Friday', label: 'Friday' },
+    { value: 'Saturday', label: 'Saturday' },
+    { value: 'Sunday', label: 'Sunday' },
+  ];
+
+  const specificWeekDays = [
     { value: 'Monday', label: 'Monday' },
     { value: 'Tuesday', label: 'Tuesday' },
     { value: 'Wednesday', label: 'Wednesday' },
@@ -240,24 +288,72 @@ const AddVets = () => {
   ];
 
   // Handle weekday selection change
-  const handleWeekdayChange = (selectedOptions) => {
+  const handleGenWeekdayChange = (selectedOptions) => {
     setFormData((prev) => ({
       ...prev,
-      workingDaysHours: {
-        ...prev.workingDaysHours,
+      genWorkingDaysHours: {
+        ...prev.genWorkingDaysHours,
         days: selectedOptions.map((option) => option.value),
       },
     }));
   };
 
-  const handleTimeChange = (field, newValue) => {
+  const handleRegWeekdayChange = (selectedOptions) => {
+    setFormData((prev) => ({
+      ...prev,
+      regWorkingDaysHours: {
+        ...prev.regWorkingDaysHours,
+        days: selectedOptions.map((option) => option.value),
+      },
+    }));
+  };
+
+  const handleSpecWeekdayChange = (selectedOptions) => {
+    setFormData((prev) => ({
+      ...prev,
+      specWorkingDaysHours: {
+        ...prev.specWorkingDaysHours,
+        days: selectedOptions.map((option) => option.value),
+      },
+    }));
+  };
+
+  const handleGenTimeChange = (field, newValue) => {
     if (newValue) {
       setFormData((prev) => ({
         ...prev,
-        workingDaysHours: {
-          ...prev.workingDaysHours,
+        genWorkingDaysHours: {
+          ...prev.genWorkingDaysHours,
           hours: {
-            ...prev.workingDaysHours.hours,
+            ...prev.genWorkingDaysHours.hours,
+            [field]: newValue.toISOString(), // Convert to ISO 8601 format
+          },
+        },
+      }));
+    }
+  };
+  const handleRegTimeChange = (field, newValue) => {
+    if (newValue) {
+      setFormData((prev) => ({
+        ...prev,
+        regWorkingDaysHours: {
+          ...prev.regWorkingDaysHours,
+          hours: {
+            ...prev.regWorkingDaysHours.hours,
+            [field]: newValue.toISOString(), // Convert to ISO 8601 format
+          },
+        },
+      }));
+    }
+  };
+  const handleSpecTimeChange = (field, newValue) => {
+    if (newValue) {
+      setFormData((prev) => ({
+        ...prev,
+        specWorkingDaysHours: {
+          ...prev.specWorkingDaysHours,
+          hours: {
+            ...prev.specWorkingDaysHours.hours,
             [field]: newValue.toISOString(), // Convert to ISO 8601 format
           },
         },
@@ -279,7 +375,7 @@ const AddVets = () => {
     <>
       <div className="p-6 bg-primary pt-0 pb-[22px]">
         <form onSubmit={handleSubmit}>
-          <div className="bg-white p-[22px] rounded-[12px]">
+          <div className="bg-white p-[22px] rounded-[12px] mt-6">
             <div className="grid grid-cols-12 gap-x-8 gap-y-7">
               <div className="col-span-4">
                 <FileUpload
@@ -292,6 +388,13 @@ const AddVets = () => {
               </div>
               <div className="col-span-8 grid grid-cols-2 gap-x-6">
                 {[
+                  {
+                    name: 'title',
+                    label: 'Title',
+                    type: 'select',
+                    required: false,
+                    options: ['Dr.', 'Dr. Med.', 'Vet.', 'PhD', 'Dipl. ACVS', 'Dipl. ECVS'],
+                  },
                   {
                     name: 'fullname',
                     label: 'Full Name',
@@ -323,11 +426,18 @@ const AddVets = () => {
                     required: true,
                   },
                   {
+                    name: 'gender',
+                    label: 'Gender',
+                    type: 'select',
+                    required: true,
+                    options: ['Male', 'Female', 'Diverse'],
+                  },
+                  {
                     name: 'calenderResource',
                     label: 'Calendar Resource (y/n)',
                     type: 'checkbox',
                   }, // Added checkbox
-                ].map(({ name, label, type, required }) => (
+                ].map(({ name, label, type, required, options }) => (
                   <div key={name}>
                     <label htmlFor={name} className={labelStyle}>
                       {label}
@@ -344,18 +454,37 @@ const AddVets = () => {
                           setFormData({ ...formData, [name]: e.target.checked })
                         }
                       />
-                    ) : (
-                      <input
-                        type={type}
+                    ) : type === 'select' ? (
+                      <select
                         name={name}
                         id={name}
                         required={required || false}
                         className={styles}
-                        placeholder={label}
-                        value={formData[name]}
+                        value={formData[name] || ""}
                         onChange={handleChange}
-                      />
-                    )}
+                      >
+                        <option value="" disabled>
+                          {label === 'Gender' ? 'Select Gender' : `Select ${label}`}
+                        </option>
+                        {(options || []).map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    )
+                      : (
+                        <input
+                          type={type}
+                          name={name}
+                          id={name}
+                          required={required || false}
+                          className={styles}
+                          placeholder={label}
+                          value={formData[name]}
+                          onChange={handleChange}
+                        />
+                      )}
                     {errors[name] && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors[name]}
@@ -368,16 +497,11 @@ const AddVets = () => {
 
             <div className="grid grid-cols-3 gap-x-6 gap-y-4 mt-[22px]">
               {[
-                {
-                  name: 'contractBase',
-                  label: 'Contract Base',
-                  required: true,
-                },
+
                 {
                   name: 'individualVetService',
                   label: 'Individual Vet Services',
                 },
-                { name: 'healthInsurance', label: 'Health Insurance' },
                 {
                   name: 'birthDate',
                   label: 'Birthday',
@@ -389,7 +513,78 @@ const AddVets = () => {
                   label: 'Licensure (State/Country & License Number)',
                   required: true,
                 },
+                {
+                  name: 'contractBase',
+                  label: 'Contract Base',
+                  required: true,
+                },
+                {
+                  name: 'contractStartDate',
+                  label: 'Contract Start Date',
+                  type: 'date',
+                  required: false,
+                },
+                {
+                  name: 'contractEndDate',
+                  label: 'Contract End Date',
+                  type: 'date',
+                  required: false,
+                },
+                {
+                  name: 'healthInsurance',
+                  label: 'Health Insurance Provider',
+                  type: 'text',
+                },
+                {
+                  name: 'taxNumber',
+                  label: 'Tax Number',
+                  type: 'text',
+                },
+                {
+                  name: 'socialSecurityNumber',
+                  label: 'Social Security Number',
+                  type: 'text',
+                },
+
+                {
+                  name: 'bankDetails',
+                  label: 'Bank Details (IBAN/BIC)',
+                  type: 'text',
+                  required: false,
+                },
+                { name: 'assignedLocation', label: 'Assigned Practice Location / Branch' },
                 { name: 'divisions', label: 'Divisions' },
+                {
+                  name: 'workingHoursPerWeek',
+                  label: 'Working Hours per Week',
+                  type: 'text',
+                  required: false,
+                },
+                {
+                  name: 'salaryOrHourlyRate',
+                  label: 'Salary / Hourly Rate (Gross/Net)',
+                  type: 'text',
+                  required: false,
+                  note: 'Please indicate whether the amount is gross or net.',
+                },
+                {
+                  name: 'vacationEntitlement',
+                  label: 'Vacation Entitlement (Annual Vacation Days)',
+                  type: 'text',
+                  required: false,
+                },
+                {
+                  name: 'pensionScheme',
+                  label: 'Pension Scheme',
+                  type: 'text',
+                  required: false,
+                },
+                {
+                  name: 'trialPeriodEnd',
+                  label: 'End of Trial Period',
+                  type: 'date',
+                  required: false,
+                }
               ].map(({ name, label, type, required }) => (
                 <div key={name}>
                   <label htmlFor={name} className={labelStyle}>
@@ -406,6 +601,12 @@ const AddVets = () => {
                     value={formData[name]}
                     onChange={handleChange}
                   />
+                  {type === 'text' && name === 'salaryOrHourlyRate' && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Please indicate whether the amount is gross or net.
+                    </p>
+                  )}
+
                   {errors[name] && (
                     <p className="text-red-500 text-xs mt-1">{errors[name]}</p>
                   )}
@@ -413,7 +614,7 @@ const AddVets = () => {
               ))}
             </div>
             <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
-              <div className="col-span-8 grid grid-cols-2 gap-x-8">
+              <div className="col-span-8 grid grid-cols-2 gap-x-8 relative z-0">
                 <FileUpload
                   title="Upload Certification"
                   onFileSelect={(file) =>
@@ -429,26 +630,82 @@ const AddVets = () => {
                   error={errors.documents}
                 />
               </div>
-              <div className="col-span-4">
+              <div className="col-span-4 relative z-0 -mt-24">
                 <label
-                  htmlFor="workingDays"
+                  htmlFor="generalWorkingDays"
                   className="block font-medium text-sm mb-2"
                 >
                   General Working Days
                   <span className="text-red-500 ml-1">*</span>
                 </label>
                 <Select
-                  id="workingDays"
-                  options={weekDays}
+                  id="generalWorkingDays"
+                  options={generalWeekDays}
+                  isMulti
+                  required={true}
+                  className="w-full z-30 text-sm"
+                  classNamePrefix="react-select"
+                  value={generalWeekDays.filter((day) =>
+                    formData.genWorkingDaysHours.days.includes(day.value),
+                  )}
+                  onChange={handleGenWeekdayChange}
+                />
+                <label
+                  htmlFor="regularWorkingDays"
+                  className="block font-medium text-sm my-2"
+                >
+                  Regular Working Days
+                  <span className="text-red-500 ml-1">*</span>
+                </label>
+                <Select
+                  id="regularWorkingDays"
+                  options={regularWeekDays}
+                  isMulti
+                  required={true}
+                  className="w-full z-20 text-sm"
+                  classNamePrefix="react-select"
+                  value={regularWeekDays.filter((day) =>
+                    formData.regWorkingDaysHours.days.includes(day.value),
+                  )}
+                  onChange={handleRegWeekdayChange}
+                />
+                <label
+                  htmlFor="specificWorkingDays"
+                  className="block font-medium text-sm my-2"
+                >
+                  Specific Working Days
+                  <span className="text-red-500 ml-1">*</span>
+                </label>
+                 <Select
+                  id="regularWorkingDays"
+                  options={specificWeekDays}
                   isMulti
                   required={true}
                   className="w-full z-10 text-sm"
+                  classNamePrefix="react-select"
+                  value={specificWeekDays.filter((day) =>
+                    formData.specWorkingDaysHours.days.includes(day.value),
+                  )}
+                  onChange={handleSpecWeekdayChange}
+                />
+                {/* <Select
+                  id="specificWorkingDays"
+                  options={weekDays}
+                  isMulti
+                  required={true}
+                  className="w-full text-sm"
                   classNamePrefix="react-select"
                   value={weekDays.filter((day) =>
                     formData.workingDaysHours.days.includes(day.value),
                   )}
                   onChange={handleWeekdayChange}
-                />
+                  menuPortalTarget={document.body}
+                  styles={{
+                    menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                    menu: (base) => ({ ...base, zIndex: 9999 }),
+                  }}
+                /> */}
+
                 <label className="block font-medium text-sm mt-4">
                   Working Hours:
                 </label>
@@ -458,12 +715,12 @@ const AddVets = () => {
                       label="Start Time"
                       className="text-sm"
                       value={
-                        formData.workingDaysHours.hours.start
-                          ? dayjs(formData.workingDaysHours.hours.start)
+                        formData.genWorkingDaysHours.hours.start
+                          ? dayjs(formData.genWorkingDaysHours.hours.start)
                           : null
                       }
                       onChange={(newValue) =>
-                        handleTimeChange('start', newValue)
+                        handleGenTimeChange('start', newValue)
                       }
                       ampm={
                         new Intl.DateTimeFormat().resolvedOptions()
@@ -475,11 +732,11 @@ const AddVets = () => {
                       label="End Time"
                       className="text-sm"
                       value={
-                        formData.workingDaysHours.hours.end
-                          ? dayjs(formData.workingDaysHours.hours.end)
+                        formData.genWorkingDaysHours.hours.end
+                          ? dayjs(formData.genWorkingDaysHours.hours.end)
                           : null
                       }
-                      onChange={(newValue) => handleTimeChange('end', newValue)}
+                      onChange={(newValue) => handleGenTimeChange('end', newValue)}
                       ampm={
                         new Intl.DateTimeFormat().resolvedOptions()
                           .hourCycle === 'h12'
@@ -531,9 +788,8 @@ const AddVets = () => {
               <button
                 type="submit"
                 disabled={buttonDisabled}
-                className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${
-                  loading ? 'opacity-80' : ''
-                }`}
+                className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? 'opacity-80' : ''
+                  }`}
               >
                 <span>{id ? 'Update' : 'Add'}</span>
                 {loading && (

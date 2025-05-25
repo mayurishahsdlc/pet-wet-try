@@ -51,7 +51,7 @@ const Header = () => {
 
   return (
     <header
-      className={`flex items-center justify-between py-3 px-5 bg-white`}
+      className={`flex items-center justify-between py-2 px-5 bg-white`}
     >
       <div className="relative">
         {isDashboard ? (
