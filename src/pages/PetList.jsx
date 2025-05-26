@@ -19,7 +19,7 @@ const PetList = () => {
     { key: "species", name: "Species", },
     { key: "owner", name: "Owner" },
     { key: "status", name: "Status" },
-    { key: "history", name: "History" }
+    { key: "history", name: "Details/History" }
   ]
   const { user } = useSelector((state) => state.auth);
   console.log(user?.hospitalDetails?._id);

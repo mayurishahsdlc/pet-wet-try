@@ -12,17 +12,24 @@ const PetListSortFilterSearchAdd = ({
   onSort,
   onAdd,
   isSearchButtonDisable,
+  petData = [], // Add petData prop to receive the full dataset
 }) => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateRange, setDateRange] = useState({ start: null, end: null });
+  const [dateRange, setDateRange] = useState({
+    start: '2025-07-01',
+    end: '2025-07-20',
+    displayText: '1 July - 20 July 2025'
+  });
   const [selectedTreatment, setSelectedTreatment] = useState('All Treatments');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
   const [treatmentDropdownOpen, setTreatmentDropdownOpen] = useState(false);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const treatmentRef = useRef(null);
   const statusRef = useRef(null);
+  const datePickerRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -38,29 +45,196 @@ const PetListSortFilterSearchAdd = ({
       ) {
         setStatusDropdownOpen(false);
       }
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target)
+      ) {
+        setDatePickerOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const treatmentOptions = ['All Treatments', 'Surgery', 'Therapy'];
-  const statusOptions = ['All Status', 'Active', 'New Patient'];
+  // Apply filters whenever any filter changes
+  useEffect(() => {
+    applyFilters();
+  }, [searchQuery, dateRange, selectedTreatment, selectedStatus, petData]);
+
+  const treatmentOptions = ['All Treatments', 'Surgery', 'Therapy', 'Vaccination', 'Check-up'];
+  const statusOptions = ['All Status', 'Active', 'New Patient', 'Inactive'];
+
+  const applyFilters = () => {
+    if (!petData || petData.length === 0) return;
+
+    let filteredData = [...petData];
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      filteredData = filteredData.filter(pet =>
+        pet.petName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        pet.ownerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        pet.species?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        pet.fitpezPetId?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    // Apply treatment filter
+    if (selectedTreatment !== 'All Treatments') {
+      filteredData = filteredData.filter(pet =>
+        pet.treatmentType?.toLowerCase() === selectedTreatment.toLowerCase()
+      );
+    }
+
+    // Apply status filter
+    if (selectedStatus !== 'All Status') {
+      filteredData = filteredData.filter(pet =>
+        pet.status?.toLowerCase() === selectedStatus.toLowerCase()
+      );
+    }
+
+    // Apply date range filter
+    if (dateRange.start && dateRange.end) {
+      const startDate = new Date(dateRange.start);
+      const endDate = new Date(dateRange.end);
+
+      filteredData = filteredData.filter(pet => {
+        if (!pet.createdDate && !pet.lastVisitDate) return true;
+
+        const petDate = new Date(pet.createdDate || pet.lastVisitDate);
+        return petDate >= startDate && petDate <= endDate;
+      });
+    }
+
+    // Call the parent's onFilter callback with filtered data
+    if (onFilter) {
+      onFilter(filteredData);
+    }
+  };
+
+  const handleDateRangeChange = (start, end) => {
+    const startFormatted = formatDateForDisplay(start);
+    const endFormatted = formatDateForDisplay(end);
+
+    setDateRange({
+      start,
+      end,
+      displayText: `${startFormatted} - ${endFormatted}`
+    });
+    setDatePickerOpen(false);
+  };
+
+  const formatDateForDisplay = (dateStr) => {
+    const date = new Date(dateStr);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+  };
+
+  const handleTreatmentChange = (treatment) => {
+    setSelectedTreatment(treatment);
+    setTreatmentDropdownOpen(false);
+  };
+
+  const handleStatusChange = (status) => {
+    setSelectedStatus(status);
+    setStatusDropdownOpen(false);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    // Also call the parent's onSearch if provided
+    if (onSearch) {
+      onSearch(value);
+    }
+  };
+
+  const clearAllFilters = () => {
+    setSearchQuery('');
+    setSelectedTreatment('All Treatments');
+    setSelectedStatus('All Status');
+    setDateRange({
+      start: '2025-07-01',
+      end: '2025-07-20',
+      displayText: '1 July - 20 July 2025'
+    });
+  };
+
+  // Get active filter count for display
+  const getActiveFilterCount = () => {
+    let count = 0;
+    if (searchQuery.trim()) count++;
+    if (selectedTreatment !== 'All Treatments') count++;
+    if (selectedStatus !== 'All Status') count++;
+    return count;
+  };
 
   return (
     <div>
       <div className="flex justify-between my-4">
-        <div className="flex items-center gap-4 rounded-2xl">
+        <div className="flex items-center gap-4 rounded-2xl relative">
           {/* Date Range Picker */}
-          <div className="flex gap-2 py-2 px-4 text-xs  bg-white text-textsecondary rounded-xl">
-            <img src={calendarIcon} alt="calendarIcon" />
-            <span>1 July - 20 July 2025</span>
+          <div className="relative" ref={datePickerRef}>
+            <button
+              onClick={() => setDatePickerOpen(!datePickerOpen)}
+              className="flex gap-2 py-2 px-4 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 transition-colors"
+            >
+              <img src={calendarIcon} alt="calendarIcon" />
+              <span>{dateRange.displayText}</span>
+            </button>
+
+            {datePickerOpen && (
+              <div className="absolute z-40 left-0 mt-2 p-4 bg-white border rounded-lg shadow-lg min-w-[300px]">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Start Date
+                    </label>
+                    <input
+                      type="date"
+                      value={dateRange.start}
+                      onChange={(e) => handleDateRangeChange(e.target.value, dateRange.end)}
+                      className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      value={dateRange.end}
+                      onChange={(e) => handleDateRangeChange(dateRange.start, e.target.value)}
+                      className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end mt-3 gap-2">
+                  <button
+                    onClick={() => setDatePickerOpen(false)}
+                    className="px-3 py-1 text-xs text-gray-600 hover:text-gray-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => setDatePickerOpen(false)}
+                    className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Treatment Filter */}
           <div className="relative" ref={treatmentRef}>
             <button
               onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
-              className="w-42 bg-white text-xs text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
+              className={`w-42 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors ${selectedTreatment !== 'All Treatments'
+                  ? 'text-blue-600 border-blue-300 bg-blue-50'
+                  : 'text-textsecondary hover:bg-gray-50'
+                }`}
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
               {selectedTreatment}
@@ -72,13 +246,14 @@ const PetListSortFilterSearchAdd = ({
                   {treatmentOptions.map((treatment) => (
                     <li
                       key={treatment}
-                      className="px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer"
-                      onClick={() => {
-                        setSelectedTreatment(treatment);
-                        setTreatmentDropdownOpen(false);
-                      }}
+                      className={`px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer ${selectedTreatment === treatment ? 'bg-blue-50 text-blue-600' : ''
+                        }`}
+                      onClick={() => handleTreatmentChange(treatment)}
                     >
                       {treatment}
+                      {selectedTreatment === treatment && (
+                        <span className="float-right text-blue-600">✓</span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -90,7 +265,10 @@ const PetListSortFilterSearchAdd = ({
           <div className="relative" ref={statusRef}>
             <button
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className="w-36 bg-white text-xs text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
+              className={`w-36 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors ${selectedStatus !== 'All Status'
+                  ? 'text-blue-600 border-blue-300 bg-blue-50'
+                  : 'text-textsecondary hover:bg-gray-50'
+                }`}
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
               {selectedStatus}
@@ -102,19 +280,30 @@ const PetListSortFilterSearchAdd = ({
                   {statusOptions.map((status) => (
                     <li
                       key={status}
-                      className="px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer"
-                      onClick={() => {
-                        setSelectedStatus(status);
-                        setStatusDropdownOpen(false);
-                      }}
+                      className={`px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer ${selectedStatus === status ? 'bg-blue-50 text-blue-600' : ''
+                        }`}
+                      onClick={() => handleStatusChange(status)}
                     >
                       {status}
+                      {selectedStatus === status && (
+                        <span className="float-right text-blue-600">✓</span>
+                      )}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
           </div>
+
+          {/* Clear Filters Button - only show if filters are active */}
+          {getActiveFilterCount() > 0 && (
+            <button
+              onClick={clearAllFilters}
+              className="text-xs text-red-600 hover:text-red-800 px-2 py-1 hover:bg-red-50 rounded transition-colors"
+            >
+              Clear All ({getActiveFilterCount()})
+            </button>
+          )}
         </div>
 
         <div className="flex gap-3">
@@ -125,14 +314,19 @@ const PetListSortFilterSearchAdd = ({
             </span>
             <input
               type="text"
-              placeholder="Search Anything"
+              placeholder="Search pets, owners, or ID..."
               value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                onSearch && onSearch(e.target.value);
-              }}
-              className="pl-10 pr-4 py-2 rounded-xl focus:outline-none text-xs"
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="pl-10 pr-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs border"
             />
+            {searchQuery && (
+              <button
+                onClick={() => handleSearchChange('')}
+                className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           {/* Add Patient Button */}
