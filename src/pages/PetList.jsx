@@ -13,7 +13,6 @@ const PetList = () => {
   const navigate = useNavigate();
 
   const columnNames = [
-    { key: "clinicPetId", name: "Clinic Pet ID" },
     { key: "fitpezPetId", name: "Fitpez Pet ID" },
     { key: "name", name: "Pet Name", },
     { key: "species", name: "Species", },
@@ -31,7 +30,6 @@ const PetList = () => {
     dayjs.extend(duration);
 
     return {
-      clinicPetId: petPatient?.petDetail?.clinicPetId || "N/A",
       fitpezPetId: petPatient?.petId,
       name: petPatient?.petDetail?.petName,
       species: petPatient?.petDetail?.species || "N/A",

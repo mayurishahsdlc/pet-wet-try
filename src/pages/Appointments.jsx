@@ -25,7 +25,7 @@ const Appointments = () => {
 
   const columnNames = [
     { key: 'ownername', name: 'Owner Name' },
-    { key: "clinicPetId", name: "Clinic Pet ID" },
+    { key: "fitpezPetId", name: "Fitpez Pet ID" },
     { key: 'petname', name: 'Pet Name' },
     { key: "species", name: "Species", },
     { key: 'date', name: 'Date' },
@@ -108,7 +108,7 @@ const Appointments = () => {
           date: formattedDate,
           time: formattedTime,
           doctor: item.vetDetails?.fullname || '-',
-          clinicPetId: petPatient?.petDetail?.clinicPetId || "N/A",
+          fitpezPetId: petPatient?.petDetail?.fitpezPetId || "N/A",
           petname: petDetails.petName || 'Unknown',
           species: petPatient?.petDetail?.species || "N/A",
           gender: petDetails.gender || 'Unknown',
