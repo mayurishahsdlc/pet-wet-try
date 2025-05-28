@@ -33,7 +33,7 @@ const ManageProfile = () => {
     return (
         <div className='relative'ref={dropdownRef}>
             <div className='flex gap-2'>
-                <div className='bg-[#F0F0F0] flex justify-center px-[0.6rem] cursor-pointer rounded-xl'>
+                <div className='bg-[#F0F0F0] flex justify-center px-[1.1rem] cursor-pointer rounded-xl'>
                     <img src={Notification} alt="bellIcon" className='w-4' />
                 </div>
                 <div className='min-w-[200px]'>
@@ -41,7 +41,7 @@ const ManageProfile = () => {
                         onClick={toggleOptions}
                         className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
                     >
-                        <img src={userPic} alt="userPic" className="w-6" />
+                        <img src={userPic} alt="userPic" className="w-10" />
                         <span className='text-textsecondary whitespace-nowrap text-xs   '>{user?.clinicname || user?.fullname}</span>
                         <img src={arrowDown} alt="arrowDown" />
                     </div>

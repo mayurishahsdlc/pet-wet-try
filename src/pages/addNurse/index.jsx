@@ -213,7 +213,7 @@ const AddNurse = () => {
     <>
       <div className="p-6 bg-primary pt-0 pb-[22px]">
         <form onSubmit={handleSubmit}>
-          <div className="bg-white p-[22px] rounded-[12px]">
+          <div className="bg-white p-[22px] rounded-[12px] mt-6">
             <div className="grid grid-cols-12 gap-x-8 gap-y-7">
               <div className="col-span-4">
                 <FileUpload

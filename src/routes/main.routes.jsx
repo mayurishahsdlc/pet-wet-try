@@ -9,7 +9,7 @@ import Appointments from '../pages/Appointments';
 import Post from '../pages/Post';
 // import searchIcon from "../images/icon/search-icon.svg";
 
-import ComingSoon from '../pages/ComingSoon';
+
 import PetList from '../pages/PetList';
 import AddAppointment from '../pages/AddAppointment/index.jsx';
 import AddPatient from '../pages/AddPatient/index.jsx';
@@ -19,6 +19,7 @@ import ClinicSchedule from '../pages/ClinicalProfile/clinicSchedule';
 import ViewPetTreatmentHistory from '../pages/ViewPetTreatmentHistory.jsx';
 import VetProfile from '../pages/VetProfile/index.jsx';
 import VetsList from '../pages/VetsList.jsx';
+import SettingPage from '../pages/SettingPage.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -164,7 +165,7 @@ const mainRoutes = {
       path: '/settings',
       element: (
         <Permissionlayout role={['admin']}>
-          <ComingSoon />
+          <SettingPage />
         </Permissionlayout>
       ),
     },
