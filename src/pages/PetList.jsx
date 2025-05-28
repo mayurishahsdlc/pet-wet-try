@@ -66,7 +66,7 @@ const PetList = () => {
       console.log(response?.data?.data);
 
       if (response.status == 200) {
-        setPetPatientsList(response.data.data);
+        setPetPatientsList(response.data.data.patients);
       }
     } catch (error) {
       console.error("Error fetching file details:", error.message);
