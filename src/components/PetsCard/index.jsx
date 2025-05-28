@@ -3,9 +3,16 @@ import marginIcon from "../../images/icon/margin.svg";
 import pawAppointment from "../../images/icon/pawappoint.svg";
 import optionsVertical from "../../images/icon/options_vertical.svg";
 import { apiGET } from "../../utils/apiHelper";
+import { useSelector } from "react-redux";
 
 const PetsCard = () => {
+
+  const { user } = useSelector((state) => state.auth);
+  
   const [totalPets, setTotalPets] = useState(0);
+  const [totalDifference, setTotalDifference] = useState(0);
+  const [summaryText, setSummaryText] = useState("Same as Yesterday");
+  const [totalPercentageChange, setTotalPercentageChange] = useState("0%");
 
   useEffect(() => {
     getPetConnectionRequests()
@@ -14,15 +21,19 @@ const PetsCard = () => {
 
   const getPetConnectionRequests = async () => {
     try {
-      const response = await apiGET(`/pet-details/get-total-pets`);
+      const hospitalId = user?.hospitalDetails?._id;
+      const response = await apiGET(`/pet-details/get-total-pets/${hospitalId}`);
       console.log("API response:", response);
 
       if (response.status === 200) {
-        const total =
-          response.data.totalPets ??
-          response.data?.data?.totalPets ??
-          0;
+        const total = response.data?.data?.totalPets || 0;
+        const difference = response.data?.data?.difference || 0;
+        const percentageChange = response.data?.data?.percentageChange || "0%";
+        const summaryText = response.data?.data?.summaryText || "Same as Yesterday";
         setTotalPets(total);
+        setTotalDifference(difference);
+        setSummaryText(summaryText);
+        setTotalPercentageChange(percentageChange);
       }
     } catch (error) {
       console.error("Error fetching total pets:", error);
@@ -45,11 +56,11 @@ const PetsCard = () => {
       <div className="flex flex-col">
         <div className="flex justify-between items-center">
           <p className="text-2xl font-medium mt-2 mb-2">{totalPets}</p>
-          <div className="bg-[#30D5C899] text-black text-xs pl-[8px] pr-3 py-1 rounded-md flex gap-2 font-semibold">
-            <img src={marginIcon} alt="margin icon" className="w-4 text-opacity-65" /> +2.14%
+          <div className={`${totalDifference >= 0 ? "bg-[#30D5C899]" : "bg-[#EF444433]"} text-black text-xs pl-[8px] pr-3 py-1 rounded-md flex gap-2 font-semibold`}>
+            <img src={marginIcon} alt="margin icon" className="w-4 text-opacity-65" /> {totalPercentageChange}
           </div>
         </div>
-        <p className="text-[#969799] text-xs">56 More than Yesterday</p>
+        <p className="text-[#969799] text-xs">{summaryText}</p>
       </div>
     </div>
   );
