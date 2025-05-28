@@ -75,7 +75,6 @@ const Appointments = () => {
         const { startDate, endDate } = getDateRange(period);
         url += `&startDate=${startDate}&endDate=${endDate}`;
       }
-      console.log(url);
 
       const response = await apiGET(url);
 

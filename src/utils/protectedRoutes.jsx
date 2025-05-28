@@ -29,6 +29,7 @@ function ProtectedRoutes({ children }) {
       const isAuthRoute = [
         '/login',
         '/login/admin',
+        '/login/superadmin',
         '/login/vet',
         '/login/nurse',
         '/signup',

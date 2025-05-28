@@ -46,7 +46,6 @@ const ClinicalProfileViewOnly = () => {
       setSelectedServiceIds(clinicDetails.services || []);
     }
   }, [clinicDetails]);
-
   useEffect(() => {
     getClinicDetailsById(user?.hospitalId);
     getAllServices()

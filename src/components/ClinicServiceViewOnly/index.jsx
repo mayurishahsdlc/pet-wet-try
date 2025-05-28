@@ -93,7 +93,6 @@ const ClinicServiceViewOnly = ({ services, selectedServiceIds, setSelectedServic
             key={index}
             {...service}
             isSelected={selectedServiceIds.includes(service._id)}
-            selectService={selectService}
           />
         ))}
       </div>

@@ -20,6 +20,32 @@ import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
 import { useSelector } from 'react-redux';
 
 const sidebarConfig = {
+  superadmin: [
+    {
+      to: '/superadmin-dashboard',
+      iconWhite: dashboardWhite,
+      iconDark: dashboardDark,
+      label: 'Dashboard',
+    },
+    {
+      to: '/superadmin-all-hospital',
+      iconWhite: clinicProfileWhite,
+      iconDark: clinicProfileDark,
+      label: 'Hospital list',
+    },
+    {
+      to: '/superadmin-all-appuser',
+      iconWhite: petPatientsWhite,
+      iconDark: petPateintsDark,
+      label: 'App Users',
+    },
+    {
+      to: '/superadmin-post',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Posts',
+    },
+  ],
   admin: [
     {
       to: '/dashboard',

@@ -3,6 +3,7 @@ import Permissionlayout from '../layout/Permissionlayout.jsx';
 import ClinicalProfile from '../pages/ClinicalProfile/index.jsx';
 import ClinicalProfileViewOnly from '../pages/ClinicalProfileViewOnly/index.jsx';
 import Dashboard from '../pages/Dashboard/Dashboard';
+import SuperAdminDashboard from '../pages/SuperAdminDashboard/SuperAdminDashboard.jsx';
 
 import React, { useEffect, useState } from 'react';
 import Appointments from '../pages/Appointments';
@@ -20,6 +21,10 @@ import ViewPetTreatmentHistory from '../pages/ViewPetTreatmentHistory.jsx';
 import VetProfile from '../pages/VetProfile/index.jsx';
 import VetsList from '../pages/VetsList.jsx';
 import SettingPage from '../pages/SettingPage.jsx';
+import AllHospitalPageSuperAdmin from '../pages/AllHospitalPageSuperAdmin/AllHospitalPageSuperAdmin.jsx';
+import AllAppUserlistPage from '../pages/AllAppUserPage/AllAppUserlistPage.jsx';
+import MapPost from '../pages/MapPost.jsx';
+import PostForSuperAdmin from '../pages/PostForSuperAdmin/PostForSuperAdmin.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -30,6 +35,38 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['admin', 'nurse']}>
           <Dashboard />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-dashboard',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <SuperAdminDashboard />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-all-hospital',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AllHospitalPageSuperAdmin />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-post',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <PostForSuperAdmin />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-all-appuser',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AllAppUserlistPage />
         </Permissionlayout>
       ),
     },
@@ -60,7 +97,7 @@ const mainRoutes = {
     {
       path: '/post',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['superadmin', 'admin']}>
           <Post />
         </Permissionlayout>
       ),

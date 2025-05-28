@@ -4,31 +4,20 @@ import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import { loginUser } from '../../reducers/userSlice';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
-import AuthBaseLayout from '../../layout/AuthBaseLayout';
 import adminIcon from '../../images/authentication/adminIcon.svg';
 
 const PageLogin = () => {
   const { pathname } = useLocation();
-  const validRoles = ['admin', 'vet', 'nurse'];
+  const validRoles = ['admin', 'superadmin', 'vet', 'nurse'];
 
   const extractedRole = pathname.split('/login/')[1] || '';
   const [role, setRole] = useState(
-    validRoles.includes(extractedRole) ? extractedRole : '',
+    validRoles.includes(extractedRole) ? extractedRole : ''
   );
-
-  useEffect(() => {
-    const updatedRole = pathname.split('/login/')[1] || '';
-    if (validRoles.includes(updatedRole)) {
-      setRole(updatedRole);
-      setUserDetails((prevDetails) => ({
-        ...prevDetails,
-        role: updatedRole,
-      }));
-    }
-  }, [pathname]);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showPassword, setShowPassword] = useState(true);
@@ -43,6 +32,17 @@ const PageLogin = () => {
     email: { hasError: false, message: '' },
     password: { hasError: false, message: '' },
   });
+
+  useEffect(() => {
+    const updatedRole = pathname.split('/login/')[1] || '';
+    if (validRoles.includes(updatedRole)) {
+      setRole(updatedRole);
+      setUserDetails((prevDetails) => ({
+        ...prevDetails,
+        role: updatedRole,
+      }));
+    }
+  }, [pathname]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,12 +87,13 @@ const PageLogin = () => {
 
     if (validated) {
       try {
+        setLoading(true);
         const response = await dispatch(loginUser({ userDetails })).unwrap();
-        console.log(response);
-
-        if (response.status === 'success') {
-          if (response?.role === 'admin') navigate('/dashboard');
-          if (response?.role === 'vet') navigate('/vet-Schedule');
+        if (response.status === "success") {
+          
+          if (response?.role === 'superadmin') navigate('/superadmin-dashboard');
+          else if (response?.role === 'admin') navigate('/dashboard');
+          else if (response?.role === 'vet') navigate('/vet-Schedule');
           toast.success('Sign In Successful');
         } else if (response.status === 'otp_required') {
           navigate(`/verify-email-registration/${response.token}`, {
@@ -102,22 +103,13 @@ const PageLogin = () => {
       } catch (errorMessage) {
         console.error(errorMessage);
         toast.error(errorMessage || 'Failed to Sign In');
+      } finally {
+        setLoading(false);
       }
     }
-    // } else {
-    //   toast.error('Invalid Role');
-    // }
   };
 
-  // useEffect(() => {
-  //   const accessToken = localStorage.getItem('accesstoken');
-  //   if (accessToken) {
-  //     navigate('/dashboard');
-  //   }
-  // }, [navigate]);
-
   return (
-    // <AuthBaseLayout>
     <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
       <div className="text-start sm:text-center">
         <h1 className="text-[32px] font-semibold font-poppins text-textcolor tracking-[0.64px]">
@@ -126,46 +118,44 @@ const PageLogin = () => {
         <p className="text-[16px] font-medium mb-[29px] text-textgray tracking-[0.32px]">
           We are happy to see you again
         </p>
-        {role !== 'admin' ? (
-          <>
-            <div className="relative flex items-center justify-center w-full pb-[45px] pt-[35px]">
-              <button
-                className={`absolute left-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
-                  role === 'vet'
-                    ? 'bg-secondary text-white z-10'
-                    : 'text-textTertiary z-0 bg-primary'
-                }`}
-                onClick={() => {
-                  setRole('vet');
-                  navigate('/login/vet');
-                }}
-              >
-                Veterinarian
-              </button>
-              <button
-                className={`absolute right-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${
-                  role === 'nurse'
-                    ? 'bg-secondary text-white z-10'
-                    : 'text-textTertiary z-0 bg-primary'
-                }`}
-                onClick={() => {
-                  setRole('nurse');
-                  navigate('/login/nurse');
-                }}
-              >
-                Nurse
-              </button>
-            </div>
-          </>
-        ) : (
+
+        {['admin', 'superadmin'].includes(role) ? (
           <div className="flex items-center justify-center w-full mb-[45px]">
             <img src={adminIcon} alt="icon" className="mr-3" />
             <span className="uppercase text-[18px] font-semibold text-textcolor">
-              Administrator
+              {role === 'superadmin' ? 'SuperAdmin' : 'Administrator'}
             </span>
+          </div>
+        ) : (
+          <div className="relative flex items-center justify-center w-full pb-[45px] pt-[35px]">
+            <button
+              className={`absolute left-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${role === 'vet'
+                  ? 'bg-secondary text-white z-10'
+                  : 'text-textTertiary z-0 bg-primary'
+                }`}
+              onClick={() => {
+                setRole('vet');
+                navigate('/login/vet');
+              }}
+            >
+              Veterinarian
+            </button>
+            <button
+              className={`absolute right-[15px] w-1/2 py-[10px] text-center text-[14px] font-medium rounded-full transition-all duration-300 ${role === 'nurse'
+                  ? 'bg-secondary text-white z-10'
+                  : 'text-textTertiary z-0 bg-primary'
+                }`}
+              onClick={() => {
+                setRole('nurse');
+                navigate('/login/nurse');
+              }}
+            >
+              Nurse
+            </button>
           </div>
         )}
       </div>
+
       <form onSubmit={handleSubmit} className="w-full">
         <div>
           <label className="sr-only">Email</label>
@@ -177,9 +167,8 @@ const PageLogin = () => {
             minLength={5}
             value={userDetails.email}
             onChange={handleChange}
-            className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-4 rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-              errorState.email.hasError ? 'border border-red-700' : ''
-            }`}
+            className={`w-full px-[16px] py-[10px] text-[14px] font-medium mb-4 rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.email.hasError ? 'border border-red-700' : ''
+              }`}
           />
           {errorState.email.hasError && (
             <p className="text-red-600 text-sm mb-[16px]">
@@ -187,6 +176,7 @@ const PageLogin = () => {
             </p>
           )}
         </div>
+
         <div className="relative">
           <input
             type={showPassword ? 'password' : 'text'}
@@ -196,9 +186,8 @@ const PageLogin = () => {
             maxLength={30}
             minLength={5}
             onChange={handleChange}
-            className={`w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${
-              errorState.password.hasError ? 'border border-red-700' : ''
-            }`}
+            className={`w-full pr-[40px] px-[16px] py-[10px] text-[14px] font-medium mb-[4px] rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary ${errorState.password.hasError ? 'border border-red-700' : ''
+              }`}
           />
           <button
             type="button"
@@ -218,6 +207,7 @@ const PageLogin = () => {
             </p>
           )}
         </div>
+
         <div className="flex items-center justify-between text-gray-400 mb-[32px] mt-4">
           <label className="flex items-center space-x-2">
             <input
@@ -237,49 +227,22 @@ const PageLogin = () => {
             Forget Password?
           </span>
         </div>
+
         <button
           type="submit"
-          className="w-full py-[10px] rounded-3xl bg-secondary text-white text-[16px] font-semibold "
+          className="w-full py-[10px] rounded-3xl bg-secondary text-white text-[16px] font-semibold"
           disabled={loading}
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
+
         {errorMessage && (
           <p className="text-red-500 text-center mt-4">{errorMessage}</p>
         )}
       </form>
+
       <div className="mt-[31px] flex flex-col items-center">
-        {role === 'admin' && (
-          <div className="text-lg font-medium text-textgray">
-            Login as{' '}
-            <a
-              href="#"
-              className="text-secondary underline"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/login/vet');
-              }}
-            >
-              Staff
-            </a>
-          </div>
-        )}
-        {role === 'vet' && (
-          <div className="text-lg font-medium text-textgray">
-            Login as an{' '}
-            <a
-              href="#"
-              className="text-secondary underline"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/login/admin');
-              }}
-            >
-              Admin
-            </a>
-          </div>
-        )}
-        {role === 'nurse' && (
+        {role === 'superadmin' && (
           <div className="text-lg font-medium text-textgray">
             Login as an{' '}
             <a
@@ -295,6 +258,37 @@ const PageLogin = () => {
           </div>
         )}
         {role === 'admin' && (
+          <div className="text-lg font-medium text-textgray">
+            Login as a{' '}
+            <a
+              href="#"
+              className="text-secondary underline"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/login/superadmin');
+              }}
+            >
+              SuperAdmin
+            </a>
+          </div>
+        )}
+        {['vet', 'nurse'].includes(role) && (
+          <div className="text-lg font-medium text-textgray">
+            Login as an{' '}
+            <a
+              href="#"
+              className="text-secondary underline"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/login/admin');
+              }}
+            >
+              Admin
+            </a>
+          </div>
+        )}
+
+        {['admin', 'superadmin'].includes(role) && (
           <div className="mt-4 font-medium text-textgray">
             Don't have an account ?{' '}
             <a
@@ -311,7 +305,6 @@ const PageLogin = () => {
         )}
       </div>
     </div>
-    // </AuthBaseLayout>
   );
 };
 

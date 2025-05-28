@@ -9,12 +9,14 @@ import { apiGET, apiPUT } from '../../utils/apiHelper.js';
 import { toast } from 'react-toastify';
 import { FiUpload, FiX, FiImage } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
+import GenerateQR from '../../components/GenerateQR/index.jsx';
 
 const ClinicalProfile = () => {
   const [hospitalDetails, setHospitalDetails] = useState(null);
   const [services, setServices] = useState(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [hospitalName, setHospitalName] = useState('');
+  const [openScanModal, setOpenScanModal] = useState(false);
   const [aboutClinic, setAboutClinic] = useState('');
   const [news, setNews] = useState('');
   const [newsImages, setNewsImages] = useState([]);
@@ -234,35 +236,43 @@ const ClinicalProfile = () => {
               Update your clinic photo and profile
             </p>
           </div>
-          <div>
-            {!editMode ? (
-              <button
-                onClick={() => setEditMode(true)}
-                className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium"
-              >
-                Edit
-              </button>
-            ) : (
-              <div className="flex gap-2">
+          <div className='flex gap-2'>
+            <div>
+              {!editMode ? (
                 <button
-                  onClick={handleCancel}
-                  className="px-5 py-2 bg-white rounded-xl border cursor-pointer border-bordergray text-texttertiary text-xs font-medium"
+                  onClick={() => setEditMode(true)}
+                  className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium"
                 >
-                  Cancel
+                  Edit
                 </button>
-                <button
-                  onClick={updateHospitalDetails}
-                  className="px-5 py-2 bg-secondary rounded-xl cursor-pointer text-white text-xs font-medium"
-                  disabled={!hasChanges()}
-                >
-                  Save Changes
-                </button>
-              </div>
-            )}
+              ) : (
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleCancel}
+                    className="px-5 py-2 bg-white rounded-xl border cursor-pointer border-bordergray text-texttertiary text-xs font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={updateHospitalDetails}
+                    className="px-5 py-2 bg-secondary rounded-xl cursor-pointer text-white text-xs font-medium"
+                    disabled={!hasChanges()}
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div
+              onClick={() => setOpenScanModal(true)}
+              className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium cursor-pointer">
+              Generate QR Code
+            </div>
           </div>
         </div>
         <Separator />
-
+        <GenerateQR openScanModal={openScanModal} setOpenScanModal={setOpenScanModal} />
         <AboutClinic
           aboutClinic={aboutClinic}
           setAboutClinic={setAboutClinic}
