@@ -128,10 +128,12 @@ const AddVets = () => {
         const data = response.data.data;
         setFormData({
           profilePic: data.profilePic || null,
+          title: data.title || '',
           fullname: data.fullname || '',
           email: data.email || '',
           role: data.role || 'vet',
           contactNumber: data.contactNumber || '',
+          gender: data.gender || '',
           address: data.address || '',
           specialization: data.specialization || '',
           genWorkingDaysHours: {
@@ -156,12 +158,24 @@ const AddVets = () => {
             },
           },
           calenderResource: data.calenderResource || false,
+          onlineVisible: data.onlineVisible || false,
           contractBase: data.contractBase || '',
           individualVetService: data.individualVetService || '',
           healthInsurance: data.healthInsurance || '',
           birthDate: data.birthDate || '',
           licensureDetails: data.licensureDetails || '',
           divisions: data.divisions || '',
+          taxNumber: data.taxNumber || '',
+          socialSecurityNumber: data.socialSecurityNumber || '',
+          bankDetails: data.bankDetails || '',
+          assignedLocation: data.assignedLocation || '',
+          workingHoursPerWeek: data.workingHoursPerWeek || '',
+          salaryOrHourlyRate: data.salaryOrHourlyRate || '',
+          vacationEntitlement: data.vacationEntitlement || '',
+          trialPeriodEnd: data.trialPeriodEnd || '',
+          contractStartDate: data.contractStartDate || '',
+          contractEndDate: data.contractEndDate || '',
+          pensionScheme: data.pensionScheme || '',
           language: data.language || '',
           certificationDocument: data.certificationDocument || null,
           documents: data.documents || null,
@@ -237,6 +251,7 @@ const AddVets = () => {
         }
       } else {
         const response = await apiPOST('/vet/add-vetDetails', formData);
+        console.log(response);
 
         if (response.status === 201) {
           toast.success('Vet added successfully');
@@ -444,16 +459,33 @@ const AddVets = () => {
                       {required && <span className="text-red-500 ml-1">*</span>}
                     </label>
                     {type === 'checkbox' ? (
-                      <input
-                        type="checkbox"
-                        name={name}
-                        id={name}
-                        className="mt-9 ml-4"
-                        checked={formData[name] || false}
-                        onChange={(e) =>
-                          setFormData({ ...formData, [name]: e.target.checked })
-                        }
-                      />
+                      <>
+                        <input
+                          type="checkbox"
+                          name={name}
+                          id={name}
+                          className="mt-7 ml-4"
+                          checked={formData[name] || false}
+                          onChange={(e) =>
+                            setFormData({ ...formData, [name]: e.target.checked })
+                          }
+                        />
+                        {formData[name] && (
+                          <div className="mt-1">
+                            <label htmlFor="onlineVisible" className={labelStyle}>Online Visible (y/n)</label>
+                            <input
+                              type="checkbox"
+                              id="onlineVisible"
+                              className='ml-14'
+                              name="onlineVisible"
+                              checked={formData.onlineVisible || false}
+                              onChange={(e) =>
+                                setFormData({ ...formData, onlineVisible: e.target.checked })
+                              }
+                            />
+                          </div>
+                        )}
+                      </>
                     ) : type === 'select' ? (
                       <select
                         name={name}
@@ -598,7 +630,12 @@ const AddVets = () => {
                     required={required || false}
                     className={styles}
                     placeholder={label}
-                    value={formData[name]}
+                    value={
+                      type === 'date' && formData[name]
+                        ? new Date(formData[name]).toISOString().split('T')[0]
+                        : formData[name] || ''
+                    }
+
                     onChange={handleChange}
                   />
                   {type === 'text' && name === 'salaryOrHourlyRate' && (
@@ -676,7 +713,7 @@ const AddVets = () => {
                   Specific Working Days
                   <span className="text-red-500 ml-1">*</span>
                 </label>
-                 <Select
+                <Select
                   id="regularWorkingDays"
                   options={specificWeekDays}
                   isMulti
