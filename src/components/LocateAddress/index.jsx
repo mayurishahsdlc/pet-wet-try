@@ -75,7 +75,7 @@ class ErrorBoundary extends Component {
   componentDidCatch(error, errorInfo) {
     console.error("Error details:", errorInfo);
   }
-
+              
   render() {
     if (this.state.hasError) {
       return <h2 style={{ color: "red" }}>Something went wrong. Please try again.</h2>;
@@ -99,7 +99,7 @@ export default SafeLocateAddress;
 // import { useState, useEffect } from "react";
 
 // const mapContainerStyle = {
-//   width: "100%",
+//   width: "100%", 
 //   height: "100%",
 //   borderRadius: "10px",
 // };

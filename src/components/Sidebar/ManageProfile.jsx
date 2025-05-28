@@ -38,12 +38,12 @@ const ManageProfile = () => {
                 </div>
                 <div className='min-w-[200px]'>
                     <div
-                        onClick={toggleOptions}
+                        onClick={() => navigate('/clinic-profile')}
                         className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
                     >
                         <img src={userPic} alt="userPic" className="w-10" />
                         <span className='text-textsecondary whitespace-nowrap text-xs   '>{user?.clinicname || user?.fullname}</span>
-                        <img src={arrowDown} alt="arrowDown" />
+                        <img src={arrowDown} onClick={toggleOptions} alt="arrowDown" />
                     </div>
                 </div>
             </div>

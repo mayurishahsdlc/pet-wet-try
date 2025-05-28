@@ -8,10 +8,8 @@ import dayjs from 'dayjs';
 import relativeTime from "dayjs/plugin/relativeTime";
 import duration from "dayjs/plugin/duration";
 import { useSelector } from 'react-redux';
-
 const PetList = () => {
   const navigate = useNavigate();
-
   const columnNames = [
     { key: "fitpezPetId", name: "Fitpez Pet ID" },
     { key: "name", name: "Pet Name", },
@@ -23,12 +21,10 @@ const PetList = () => {
   const { user } = useSelector((state) => state.auth);
   console.log(user?.hospitalDetails?._id);
   const [petPatientsList, setPetPatientsList] = useState(null);
-
   const tableData = petPatientsList?.map((petPatient) => {
     console.log(petPatient);
     dayjs.extend(relativeTime);
     dayjs.extend(duration);
-
     return {
       fitpezPetId: petPatient?.petId,
       name: petPatient?.petDetail?.petName,
@@ -42,7 +38,6 @@ const PetList = () => {
         }
         return fullName;
       })(),
-
       status: petPatient?.isActive === true ? "active" : false,
       history: (
         <div className='flex gap-2'>
@@ -56,15 +51,11 @@ const PetList = () => {
       ),
     }
   })
-
   console.log(tableData);
-
-
   const getPetPatientList = async () => {
     try {
       const response = await apiGET(`/doctor-appointment/get-all-patient-by-hospital/${user?.hospitalDetails?._id}`);
       console.log(response?.data?.data);
-
       if (response.status == 200) {
         setPetPatientsList(response.data.data.patients);
       }
@@ -72,13 +63,10 @@ const PetList = () => {
       console.error("Error fetching file details:", error.message);
     }
   };
-
   useEffect(() => {
     getPetPatientList();
   }, []);
-
   console.log(tableData)
-
   return (
     <div className='px-[20px]'>
       <div>
@@ -103,5 +91,17 @@ const PetList = () => {
     </div>
   )
 }
-
 export default PetList
+
+
+
+
+
+
+
+
+
+
+
+
+

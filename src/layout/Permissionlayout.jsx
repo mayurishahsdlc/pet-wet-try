@@ -4,6 +4,7 @@ import PageNotFound from '../pages/PageNotFound';
 
 function Permissionlayout({ children, role }) {
   const user = useSelector((state) => state.auth?.user);
+  console.log(user)
   if (!user?.role) {
     return 'Loading...';
   }

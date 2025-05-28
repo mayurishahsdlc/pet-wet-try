@@ -229,7 +229,7 @@ function Post() {
             type="file"
             accept="image/*"
             onChange={handleImageUpload}
-            className="hidden"
+            className="hidden"x
           />
         </label>
 
@@ -353,6 +353,8 @@ function Post() {
             }`}
         />
       </p>
+
+      
 
       {image && (
         <div className="relative inline-block">

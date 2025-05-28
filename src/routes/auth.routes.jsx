@@ -33,6 +33,10 @@ const authRoutes = {
           path: 'nurse',
           element: <PageLogin role="nurse" />,
         },
+         {
+          path: 'superadmin',
+          element: <PageLogin role="nurse" />,
+        },
       ],
     },
     {

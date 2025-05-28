@@ -50,7 +50,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
                 }`}
               disabled={!editMode}
               rows={4}
-              value={vetLocation.address}
+              value={vetLocation?.address}
               onChange={handleAddressChange}
               placeholder="Enter clinic address here"
             />
@@ -59,7 +59,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
 
         <div className="col-span-8 flex items-center justify-center h-[196px]">
           <LocateAddress
-            coordinates={{ lat: vetLocation.lat, lng: vetLocation.lng }}
+            coordinates={{ lat: vetLocation?.lat, lng: vetLocation?.lng }}
           />
         </div>
       </div>

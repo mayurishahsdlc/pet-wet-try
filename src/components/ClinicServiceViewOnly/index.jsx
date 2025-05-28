@@ -69,7 +69,12 @@ export const ServiceCard = ({
 };
 
 
-const ClinicServiceViewOnly = ({ services, selectedServiceIds }) => {
+const ClinicServiceViewOnly = ({ services, selectedServiceIds, setSelectedServiceIds}) => {
+  const selectService = (id) => {
+    setSelectedServiceIds(prev =>
+      prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]
+    );
+  };
 
   
 
@@ -88,7 +93,6 @@ const ClinicServiceViewOnly = ({ services, selectedServiceIds }) => {
             key={index}
             {...service}
             isSelected={selectedServiceIds.includes(service._id)}
-            selectService={selectService}
           />
         ))}
       </div>
