@@ -62,6 +62,37 @@ const SettingPage = () => {
       lg: 'h-5 w-5'
     };
 
+    // const getAllServices = async () => {
+    //   try {
+    //     const response = await apiGET('/services/get-all-services');
+    //     if (response.status === 200) {
+    //       setServices(response.data.data);
+    //     } else {
+    //       console.log('Something went wrong');
+    //     }
+    //   } catch (error) {
+    //     console.error(error);
+    //   }
+    // };
+
+    // const getHospitalProfile = async () => {
+    //   try {
+    //     const response = await apiGET('/hospital/get-hospital-profile');
+    //     if (response.status === 200) {
+    //       setHospitalDetails(response.data.data);
+    //     } else {
+    //       console.log('Something went wrong');
+    //     }
+    //   } catch (error) {
+    //     console.error(error);
+    //   }
+    // };
+
+    // useEffect(() => {
+    //   getAllServices();
+    //   getHospitalProfile();
+    // }, []);
+
     return (
       <button
         onClick={onChange}
@@ -85,8 +116,6 @@ const SettingPage = () => {
     <div className="bg-gradient-to-br from-slate-50 via-white to-cyan-50 my-3 mx-6 rounded-2xl h-[85vh] overflow-hidden relative">
       {/* Background decoration */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-cyan-100/40 to-transparent rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-teal-100/30 to-transparent rounded-full blur-3xl"></div>
-
       <div className="relative z-10 h-full flex">
         {/* Sidebar Navigation */}
         <div className="w-64 bg-white/70 backdrop-blur-sm border-r border-gray-200/50 p-6">
@@ -114,21 +143,16 @@ const SettingPage = () => {
             })}
           </nav>
 
-          {/* Profile Summary */}
-          <div className="mt-8 p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200/50">
+          {/* <div className="mt-8 p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200/50">
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 bg-secondary2  rounded-full flex items-center justify-center">
                 <FiUser className="w-6 h-6 text-white" />
               </div>
-              <div>
-                <p className="font-semibold text-gray-800 text-sm">Dr. Smith</p>
-                <p className="text-gray-500 text-xs">Administrator</p>
-              </div>
+
             </div>
-          </div>
+          </div> */}
         </div>
 
-        {/* Main Content */}
         <div className="flex-1 p-8 overflow-y-auto">
           {/* Profile Tab */}
           {activeTab === 'profile' && (
@@ -179,8 +203,8 @@ const SettingPage = () => {
                     )}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-800">Clinic Logo</h3>
-                    <p className="text-sm text-gray-500">Upload a professional logo</p>
+                    <p className="font-semibold text-gray-800 text-sm">Dr. Smith</p>
+                    <p className="text-gray-500 text-xs">Administrator</p>
                   </div>
                 </div>
 
@@ -196,7 +220,6 @@ const SettingPage = () => {
                           onChange={(e) => setProfileData({ ...profileData, clinicName: e.target.value })}
                           className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
                         />
-                        <FiEdit3 className="absolute right-3 top-3 w-4 h-4 text-gray-400" />
                       </div>
                     </div>
 
@@ -246,42 +269,6 @@ const SettingPage = () => {
             </div>
           )}
 
-          {/* Appearance Tab */}
-          {/* {activeTab === 'appearance' && (
-            <div className="max-w-2xl">
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-gray-800 mb-2">Appearance SettingPage</h2>
-                <p className="text-gray-600">Customize the look and feel of your workspace</p>
-              </div>
-
-              <div className="space-y-6">
-
-                <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20">
-                  <div className="flex items-center space-x-4 mb-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-400 rounded-xl flex items-center justify-center">
-                      <FiGlobe className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800">Language</h3>
-                      <p className="text-sm text-gray-500">Choose your preferred language</p>
-                    </div>
-                  </div>
-
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
-                  >
-                    <option value="English">🇺🇸 English</option>
-                    <option value="Spanish">🇪🇸 Español</option>
-                    <option value="French">🇫🇷 Français</option>
-                    <option value="German">🇩🇪 Deutsch</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )} */}
-
           {/* Security Tab */}
           {activeTab === 'security' && (
             <div className="max-w-2xl">
@@ -300,13 +287,6 @@ const SettingPage = () => {
                     status: 'Last changed 2 weeks ago',
                     onClick: handleChangePassword
                   },
-                  // {
-                  //   title: 'Two-Factor Authentication',
-                  //   description: 'Add an extra layer of security',
-                  //   icon: FiShield,
-                  //   action: 'Enable',
-                  //   status: 'Not configured'
-                  // }
                 ].map((item, index) => {
                   const Icon = item.icon;
                   return (
