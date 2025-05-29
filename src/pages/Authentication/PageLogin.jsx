@@ -268,7 +268,7 @@ const PageLogin = () => {
                 navigate('/login/superadmin');
               }}
             >
-              SuperAdmin
+              Executive Admin
             </a>
           </div>
         )}
