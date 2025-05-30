@@ -123,7 +123,7 @@ const PageLogin = () => {
           <div className="flex items-center justify-center w-full mb-[45px]">
             <img src={adminIcon} alt="icon" className="mr-3" />
             <span className="uppercase text-[18px] font-semibold text-textcolor">
-              {role === 'superadmin' ? 'SuperAdmin' : 'Administrator'}
+              {role === 'superadmin' ? 'Executive Admin' : 'Administrator'}
             </span>
           </div>
         ) : (
@@ -268,7 +268,7 @@ const PageLogin = () => {
                 navigate('/login/superadmin');
               }}
             >
-              SuperAdmin
+              Executive Admin
             </a>
           </div>
         )}
