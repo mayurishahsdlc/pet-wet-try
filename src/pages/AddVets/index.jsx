@@ -12,43 +12,58 @@ import { TextField } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import { useParams } from 'react-router-dom';
+import FileUploadToAWS from '../../components/FileUploadToAWS/index.jsx';
 
 const initialFormData = {
   profilePic: null,
+  title: '',
   fullname: '',
   email: '',
   role: 'vet',
   contactNumber: '',
+  gender: '',
   address: '',
   specialization: '',
   genWorkingDaysHours: {
     days: [],
     hours: {
-      start: dayjs(new Date(Date.now()).getTime()),
-      end: dayjs(new Date(Date.now()).getTime()),
+      start: dayjs(new Date()),
+      end: dayjs(new Date()),
     },
   },
   regWorkingDaysHours: {
     days: [],
     hours: {
-      start: dayjs(new Date(Date.now()).getTime()),
-      end: dayjs(new Date(Date.now()).getTime()),
+      start: dayjs(new Date()),
+      end: dayjs(new Date()),
     },
   },
   specWorkingDaysHours: {
     days: [],
     hours: {
-      start: dayjs(new Date(Date.now()).getTime()),
-      end: dayjs(new Date(Date.now()).getTime()),
+      start: dayjs(new Date()),
+      end: dayjs(new Date()),
     },
   },
   calenderResource: false,
+  onlineVisible: false,
   contractBase: '',
   individualVetService: '',
   healthInsurance: '',
   birthDate: '',
   licensureDetails: '',
   divisions: '',
+  taxNumber: '',
+  socialSecurityNumber: '',
+  bankDetails: '',
+  assignedLocation: '',
+  workingHoursPerWeek: '',
+  salaryOrHourlyRate: '',
+  vacationEntitlement: '',
+  trialPeriodEnd: '',
+  contractStartDate: null,
+  contractEndDate: null,
+  pensionScheme: '',
   language: '',
   certificationDocument: null,
   documents: null,
@@ -173,8 +188,8 @@ const AddVets = () => {
           salaryOrHourlyRate: data.salaryOrHourlyRate || '',
           vacationEntitlement: data.vacationEntitlement || '',
           trialPeriodEnd: data.trialPeriodEnd || '',
-          contractStartDate: data.contractStartDate || '',
-          contractEndDate: data.contractEndDate || '',
+          contractStartDate: data.contractStartDate || null,
+          contractEndDate: data.contractEndDate || null,
           pensionScheme: data.pensionScheme || '',
           language: data.language || '',
           certificationDocument: data.certificationDocument || null,
@@ -393,11 +408,13 @@ const AddVets = () => {
           <div className="bg-white p-[22px] rounded-[12px] mt-6">
             <div className="grid grid-cols-12 gap-x-8 gap-y-7">
               <div className="col-span-4">
-                <FileUpload
+                <FileUploadToAWS
                   title="Profile Picture"
-                  onFileSelect={(file) =>
-                    setFormData({ ...formData, profilePic: file })
-                  }
+                  initialUrl={formData.profilePic}
+                  type={["image"]}
+                  isProfilePic={true}
+                  multiple={false}
+                  onFileSelect={(url) => setFormData({ ...formData, profilePic: url })}
                   error={errors.profilePic}
                 />
               </div>
@@ -652,17 +669,23 @@ const AddVets = () => {
             </div>
             <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
               <div className="col-span-8 grid grid-cols-2 gap-x-8 relative z-0">
-                <FileUpload
+                <FileUploadToAWS
                   title="Upload Certification"
-                  onFileSelect={(file) =>
-                    setFormData({ ...formData, certificationDocument: file })
+                  initialUrl={formData.certificationDocument}
+                  type={["image", "document"]}
+                  multiple={true}
+                  onFileSelect={(urls) =>
+                    setFormData({ ...formData, certificationDocument: urls })
                   }
                   error={errors.certificationDocument}
                 />
-                <FileUpload
+                <FileUploadToAWS
                   title="Upload Documents"
-                  onFileSelect={(file) =>
-                    setFormData({ ...formData, documents: file })
+                  initialUrl={formData.documents}
+                  type={["image", "document"]}
+                  multiple={true}
+                  onFileSelect={(urls) =>
+                    setFormData({ ...formData, documents: urls })
                   }
                   error={errors.documents}
                 />

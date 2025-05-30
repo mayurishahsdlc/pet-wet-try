@@ -114,7 +114,7 @@ const VerifyEmailRegistration = () => {
     }, [navigate]);
 
     return (
-        <AuthBaseLayout>
+        // <AuthBaseLayout>
             <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
                 <div className="text-center mb-[37px]">
                     <div className="flex justify-center mb-8">
@@ -167,7 +167,7 @@ const VerifyEmailRegistration = () => {
                 </form>
                 <BackToLogin />
             </div>
-        </AuthBaseLayout>
+        // </AuthBaseLayout>
     );
 };
 
