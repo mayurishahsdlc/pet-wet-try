@@ -17,16 +17,22 @@ import {
   FiStar
 } from 'react-icons/fi';
 import PasswordModal from '../components/Modals/PasswordModal';
+import { apiPOST } from '../utils/apiHelper';
+import { toast } from 'react-toastify';
 
 const SettingPage = () => {
   const [activeTab, setActiveTab] = useState('profile');
 
   const [profileData, setProfileData] = useState({
-    clinicName: 'FitPez Veterinary Clinic',
-    email: 'contact@fitpez.com',
-    phone: '+1 (555) 123-4567',
-    address: '123 Pet Street, Animal City, AC 12345'
+    clinicname: '',
+    email: '',
+    zipCode:'',
+    phone: '',
+    address: ''
   });
+
+  console.log(profileData);
+
 
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -40,9 +46,31 @@ const SettingPage = () => {
     setIsPasswordModalOpen(false);
   };
 
-  const handleSave = () => {
-    alert('SettingPage saved successfully!');
-  };
+  // const handleSave = () => {
+  //   alert('SettingPage saved successfully!');
+  // };
+
+
+  const handleSave = async () => {
+  const payload = profileData;
+
+  try {
+    const response = await apiPOST(`/admin/update-admin-profile`, payload);
+
+    console.log('API Response:', response);
+
+    if (response?.status >= 200 && response?.status < 300) {
+      toast.success('Profile details saved successfully');
+    } else {
+      toast.error('Failed to save profile details');
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    toast.error('An unexpected error occurred');
+  }
+};
+
+
 
   const tabs = [
     { id: 'profile', label: 'Profile', icon: FiUser },
@@ -61,37 +89,6 @@ const SettingPage = () => {
       md: 'h-4 w-4',
       lg: 'h-5 w-5'
     };
-
-    // const getAllServices = async () => {
-    //   try {
-    //     const response = await apiGET('/services/get-all-services');
-    //     if (response.status === 200) {
-    //       setServices(response.data.data);
-    //     } else {
-    //       console.log('Something went wrong');
-    //     }
-    //   } catch (error) {
-    //     console.error(error);
-    //   }
-    // };
-
-    // const getHospitalProfile = async () => {
-    //   try {
-    //     const response = await apiGET('/hospital/get-hospital-profile');
-    //     if (response.status === 200) {
-    //       setHospitalDetails(response.data.data);
-    //     } else {
-    //       console.log('Something went wrong');
-    //     }
-    //   } catch (error) {
-    //     console.error(error);
-    //   }
-    // };
-
-    // useEffect(() => {
-    //   getAllServices();
-    //   getHospitalProfile();
-    // }, []);
 
     return (
       <button
@@ -142,15 +139,6 @@ const SettingPage = () => {
               );
             })}
           </nav>
-
-          {/* <div className="mt-8 p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200/50">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-secondary2  rounded-full flex items-center justify-center">
-                <FiUser className="w-6 h-6 text-white" />
-              </div>
-
-            </div>
-          </div> */}
         </div>
 
         <div className="flex-1 p-8 overflow-y-auto">
@@ -216,8 +204,8 @@ const SettingPage = () => {
                       <div className="relative">
                         <input
                           type="text"
-                          value={profileData.clinicName}
-                          onChange={(e) => setProfileData({ ...profileData, clinicName: e.target.value })}
+                          value={profileData.clinicname}
+                          onChange={(e) => setProfileData({ ...profileData, clinicname: e.target.value })}
                           className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
                         />
                       </div>
@@ -235,6 +223,18 @@ const SettingPage = () => {
                         />
                       </div>
                     </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Zip Code</label>
+                      <div className="relative">
+                        <input
+                          type="emailzipCode"
+                          value={profileData.zipCode}
+                          onChange={(e) => setProfileData({ ...profileData, zipCode: e.target.value })}
+                          className="w-full px-4  pr-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="space-y-6">
@@ -243,7 +243,7 @@ const SettingPage = () => {
                       <div className="relative">
                         <FiPhone className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
                         <input
-                          type="tel"
+                          type="number"
                           value={profileData.phone}
                           onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                           className="w-full pl-10 pr-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300"
