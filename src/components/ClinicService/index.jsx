@@ -52,12 +52,13 @@ export const ServiceCard = ({
         title === "Examination Treatment" ? physiotherapistIcon
           : title === "Surgical consultation" ? surgeryIcon
           : title === "Others" ? othersIcon
+          : title === "Surger" ? othersIcon
           : title === "Annual vaccination" ? cardiologistIcon
           : title === "Initial Vaccination/ Consultation" ? dentistIcon
           : title === "Geriatric examination" ? neurologicIcon
             : ""
 
-      } alt=""  className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9" } object-contain`} />
+      } alt=""  className={`${title === "Others" || title === "Surger"  ? "w-6 h-6" : "w-9 h-9" } object-contain`} />
 
       <div>
         <h3 className="text-sm font-medium text-gray-900">{title}</h3>

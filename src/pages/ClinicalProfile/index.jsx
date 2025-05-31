@@ -82,32 +82,32 @@ const ClinicalProfile = () => {
   // Handle multiple image upload (simplified without compression)
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
-    
+
     if (files.length === 0) return;
-    
+
     // Validate file types
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
     const invalidFiles = files.filter(file => !validTypes.includes(file.type));
-    
+
     if (invalidFiles.length > 0) {
       toast.error('Please upload only image files (JPEG, PNG, GIF)');
       return;
     }
-    
+
     // Check file sizes (limit to 5MB per file)
     const oversizedFiles = files.filter(file => file.size > 5 * 1024 * 1024);
-    
+
     if (oversizedFiles.length > 0) {
       toast.error('Please upload images smaller than 5MB');
       return;
     }
-    
+
     // Convert files to base64 for preview
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = (event) => {
         const newImage = {
-          id: Date.now() + Math.random(), 
+          id: Date.now() + Math.random(),
           file: file,
           preview: event.target.result,
           name: file.name
@@ -132,47 +132,50 @@ const ClinicalProfile = () => {
       if (!aboutClinic) return toast.warn('Please enter about hospital');
 
       const hospitalId = hospitalDetails?._id;
-      
+
       // Create FormData for proper file upload handling
       const formData = new FormData();
-      
+
       // Add text fields
       // formData.append('hospitalName', hospitalName);
       // formData.append('about', aboutClinic);
       // formData.append('news', news);
       // formData.append('location', JSON.stringify(vetLocation));
       // formData.append('services', JSON.stringify(selectedServiceIds));
-      
+
       // Add profile image if it's a file object
       // if (profileImage && typeof profileImage === 'object' && profileImage instanceof File) {
       //   formData.append('profileImage', profileImage);
       // } else if (profileImage && typeof profileImage === 'string') {
       //   formData.append('profileImage', profileImage);
       // }
-      
+
       // Add background image if it's a file object
       // if (backgroundImage && typeof backgroundImage === 'object' && backgroundImage instanceof File) {
       //   formData.append('coverImage', backgroundImage);
       // } else if (backgroundImage && typeof backgroundImage === 'string') {
       //   formData.append('coverImage', backgroundImage);
       // }
-      
+
       // Add news images
-     
-        newsImages.forEach((image, index) => {
-          if (image.file) {
-            formData.append(`newsImages`, image.file);
-          }
-        });
+
+      newsImages.forEach((image, index) => {
+        if (image.file) {
+          formData.append(`newsImages`, image.file);
+        }
+      });
       const response = await apiPUT(
         `/hospital/update-hospital/${hospitalId}`,
         {
-          coverImage : backgroundImage,
+          coverImage: backgroundImage,
           profileImage,
-          location : vetLocation
+          location: vetLocation, services: selectedServiceIds,
+          about: aboutClinic,
+          hospitalName,
+          news,
         },
       );
-      
+
       if (response.status === 200) {
         toast.success('Hospital details updated successfully');
         getHospitalProfile();
@@ -180,8 +183,8 @@ const ClinicalProfile = () => {
       } else {
         toast.error(response?.data?.data || 'Failed to update details');
       }
-    
-  }catch (error) {
+
+    } catch (error) {
       console.error('Error:', error);
       toast.error('Error while saving the details!');
     }
@@ -191,7 +194,7 @@ const ClinicalProfile = () => {
     setHospitalName(initialHospitalDetails?.hospitalName || '');
     setAboutClinic(initialHospitalDetails?.about || '');
     setNews(initialHospitalDetails?.news || '');
-    setNewsImages(initialHospitalDetails?.newsImages || []); 
+    setNewsImages(initialHospitalDetails?.newsImages || []);
     setVetLocation({
       address: initialHospitalDetails?.location?.address || '',
       lat: initialHospitalDetails?.location?.lat || '',
@@ -294,7 +297,7 @@ const ClinicalProfile = () => {
         {/* News Section with Independent Image Upload */}
         <div className="my-6">
           <p className="font-medium mb-3">News</p>
-          
+
           <div className="space-y-4">
             {/* Text Area */}
             <div className="relative">
@@ -309,7 +312,7 @@ const ClinicalProfile = () => {
                 placeholder="Enter news here..."
                 disabled={!editMode}
               />
-              
+
               {/* Image Upload Icon in Textarea */}
               <div className="absolute top-0 right-2">
                 <input
@@ -320,8 +323,8 @@ const ClinicalProfile = () => {
                   className="hidden"
                   id="news-image-upload"
                 />
-                <label 
-                  htmlFor="news-image-upload" 
+                <label
+                  htmlFor="news-image-upload"
                   className="cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
                   title="Upload images"
                 >
@@ -347,7 +350,7 @@ const ClinicalProfile = () => {
                       className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
                       title="Remove image"
                     >
-                       <FaTrash />
+                      <FaTrash />
                     </button>
                     <p className="text-xs text-gray-500 mt-1 truncate flex justify-between" title={image.name}>
                       <span>{image.name}</span>
