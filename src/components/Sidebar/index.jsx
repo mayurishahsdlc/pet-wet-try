@@ -18,6 +18,7 @@ import clinicProfileDark from '../../images/sidebarIcons/clinicProfile_dark.svg'
 import settingsWhite from '../../images/sidebarIcons/settings_white.svg';
 import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
 import { useSelector } from 'react-redux';
+import { FiMessageSquare } from 'react-icons/fi';
 
 const sidebarConfig = {
   superadmin: [
@@ -79,9 +80,8 @@ const sidebarConfig = {
     },
     {
       to: '/post',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Posts',
+      icon: FiMessageSquare,
+      label: 'Petowner community',
     },
     {
       to: '/settings',
@@ -201,7 +201,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
         {/* Sidebar Links */}
         <nav className="flex flex-col gap-1 mt-8">
-          {sidebarLinks.map(({ to, iconWhite, iconDark, label }) => (
+          {sidebarLinks.map(({ to, iconWhite, icon: Icon, iconDark, label }) => (
             <NavLink
               key={to}
               to={to}
@@ -214,14 +214,24 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
             >
               {({ isActive }) => (
                 <>
-                  <img
-                    src={(isActive || hovered === to) ? iconWhite : iconDark}
-                    className="w-7"
-                    alt="icon"
-                  />
+                  {Icon ? (
+                    // ✅ Render React Icon component
+                    <Icon
+                      className="w-6 h-6"
+                      color={(isActive || hovered === to) ? '#ffffff' : '#000000'}
+                    />
+                  ) : (
+                    // ✅ Fallback to image icons
+                    <img
+                      src={(isActive || hovered === to) ? iconWhite : iconDark}
+                      className="w-7"
+                      alt="icon"
+                    />
+                  )}
                   {sidebarOpen && <span>{label}</span>}
                 </>
               )}
+
             </NavLink>
           ))}
         </nav>

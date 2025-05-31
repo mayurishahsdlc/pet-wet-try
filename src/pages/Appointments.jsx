@@ -31,7 +31,7 @@ const Appointments = () => {
     { key: 'date', name: 'Date' },
     { key: 'time', name: 'Time' },
     { key: 'doctor', name: "Doctor Assigned" },
-    { key: 'status', name: 'Status', actionColumn: true },
+    // { key: 'status', name: 'Status', actionColumn: true },
   ];
 
   const getDateRange = (period) => {

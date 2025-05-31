@@ -242,14 +242,14 @@ function Post() {
 
         {/* Post types */}
         <div className="relative" ref={postTypeRef}>
-          <button
+          {/* <button
             onClick={() => setPostTypeDropdownOpen(!postTypeDropdownOpen)}
             className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
           >
             <img src={filterIcon} alt="filterIcon" className="w-3" />
             {selectedPostType || 'All Treatments'}
             <img src={arrowDown} alt="arrowDown" />
-          </button>
+          </button> */}
           {postTypeDropdownOpen && (
             <div className="absolute z-30 left-0 mt-2 w-36 bg-white border rounded-lg shadow-lg">
               <ul>
@@ -275,14 +275,14 @@ function Post() {
 
         {/* post Previcess */}
         <div className="relative" ref={statusRef}>
-          <button
+          {/* <button
             onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
             className="w-36 bg-white text-xs  text-textsecondary border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left"
           >
             <img src={filterIcon} alt="filterIcon" className="w-3" />
             {selectedStatus || 'All Treatments'}
             <img src={arrowDown} alt="arrowDown" />
-          </button>
+          </button> */}
           {statusDropdownOpen && (
             <div className="absolute z-30 left-0 mt-2 w-36 bg-white border rounded-lg shadow-lg">
               <ul>
