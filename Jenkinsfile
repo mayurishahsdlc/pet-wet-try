@@ -14,7 +14,7 @@ pipeline {
             }
             steps {
                 
-                sh 'npm install'
+                sh 'npm i --force'
             }
         }
 
