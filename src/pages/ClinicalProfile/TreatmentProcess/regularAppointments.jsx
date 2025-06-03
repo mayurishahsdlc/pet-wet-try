@@ -19,6 +19,10 @@ const RegularAppointments = ({
   hospitalId,
   petId,
   ownerId,
+  age,
+  breed,
+  sex,
+  weight,
   currentStep = 2,
   totalSteps = 3,
 }) => {
@@ -374,7 +378,7 @@ const RegularAppointments = ({
                             </button>
                           </div>
 
-                          <div className="space-y-6">
+                          <div className="space-y-6 text-start">
                             <div>
                               <h2 className="text-black text-lg font-medium mb-2">
                                 Clinic Pet ID: {hospitalId}
@@ -392,6 +396,26 @@ const RegularAppointments = ({
                                 FitPez User ID: {ownerId}
                               </h2>
                             </div>
+                            <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Age: {age}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Breed: {breed}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              sex: {sex}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Weight: {weight}
+                            </h2>
+                          </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">

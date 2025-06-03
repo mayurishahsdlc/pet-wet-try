@@ -7,7 +7,22 @@ import 'react-quill/dist/quill.snow.css';
 import { apiPOST } from '../../../utils/apiHelper';
 import { FaUserAlt, FaTimes } from 'react-icons/fa';
 
-const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
+const FurtherExamination = ({ 
+  open, 
+  onClose, 
+  setStep, 
+  appointmentId,
+  petId,
+  ownerId,
+  age,
+  breed,
+  sex,
+  weight,
+  vetId,
+  hospitalId,
+  currentStep = 2,
+  totalSteps = 3,
+}) => {
   const [form, setForm] = useState({
     suspectedDiagnosis: '',
     differentialDiagnosis: '',
@@ -15,14 +30,10 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
   });
   const [editorText, setEditorText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [checked, setChecked] = useState({});
-  const [inputs, setInputs] = useState({});
-  const [abnormalities, setAbnormalities] = useState('');
-  const [showAbnormalities, setShowAbnormalities] = useState(false);
-  const [isEditing, setIsEditing] = useState(false); // New state for edit mode
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
-  const generateDiagnosisTextString = () => {
-    return `Diagnosis string generated based on your inputs`;
+  const togglePatientInfo = () => {
+    setShowPatientInfo((prev) => !prev);
   };
 
   const handleChange = (e) => {
@@ -33,9 +44,6 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
       return newForm;
     });
   };
-
-  const [showPatientInfo, setShowPatientInfo] = useState(false);
-  const togglePatientInfo = () => setShowPatientInfo((prev) => !prev);
 
   const updateEditorText = (formData) => {
     const text = [
@@ -56,17 +64,59 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
   if (!open) return null;
 
+  const generateDiagnosisText = () => (
+    <div className="space-y-4 text-sm">
+      <div>
+        <p className="mb-2 font-medium">Diagnosis Summary:</p>
+        <div className="space-y-2">
+          <p>
+            <span className="font-medium">Suspected Diagnosis:</span> {form.suspectedDiagnosis || 'Not specified'}
+          </p>
+          <p>
+            <span className="font-medium">Differential Diagnosis:</span> {form.differentialDiagnosis || 'Not specified'}
+          </p>
+          <p>
+            <span className="font-medium">Final Diagnosis:</span> {form.finalDiagnosis || 'Not specified'}
+          </p>
+        </div>
+      </div>
+
+      {editorText && (
+        <div className="mt-4">
+          <p className="mb-2 font-medium">Additional Notes:</p>
+          <div 
+            className="text-sm prose prose-sm max-w-none"
+            dangerouslySetInnerHTML={{ __html: editorText }}
+          />
+        </div>
+      )}
+    </div>
+  );
+
+  const generateDiagnosisTextString = () => {
+    let text = '';
+    
+    if (form.suspectedDiagnosis) {
+      text += `Suspected Diagnosis: ${form.suspectedDiagnosis}\n`;
+    }
+    if (form.differentialDiagnosis) {
+      text += `Differential Diagnosis: ${form.differentialDiagnosis}\n`;
+    }
+    if (form.finalDiagnosis) {
+      text += `Final Diagnosis: ${form.finalDiagnosis}\n`;
+    }
+    
+    if (editorText) {
+      text += `\nAdditional Notes: ${editorText.replace(/<[^>]*>/g, '')}`;
+    }
+
+    return text.trim();
+  };
+
   const handleSubmit = async () => {
     setIsLoading(true);
 
     const payload = {
-      // appointmentId: appointmentId,
-      // generalExamination: {
-      //   prophylaxisInputs: { ...checked },
-      //   vitalParameters: { ...inputs },
-      //   abnormalities: showAbnormalities ? abnormalities : '',
-      //   diagnosisText: generateDiagnosisTextString(),
-      // },
       diagnosis: {
         suspectedDiagnosis: form.suspectedDiagnosis,
         differentialDiagnosis: form.differentialDiagnosis,
@@ -100,169 +150,217 @@ const FurtherExamination = ({ open, onClose, setStep, appointmentId }) => {
 
   const handleSkip = () => { 
     setStep('treatmentPopup');
-   }
+  };
+
+  const copyToClipboard = () => {
+    const diagnosisText = generateDiagnosisTextString();
+    navigator.clipboard.writeText(diagnosisText).then(() => {
+      toast.success('Copied to clipboard!');
+    }).catch((err) => {
+      toast.error('Failed to copy text');
+      console.error(err);
+    });
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-4xl rounded-xl shadow-xl relative flex flex-col md:flex-row">
-
-        <button
-          onClick={onClose}
-          className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
-        >
-          &times;
-        </button>
-
-        {/* Left Side - Diagnosis Inputs */}
-        <div className="p-4 md:w-full border-r flex flex-col">
-          <h2 className="text-lg font-semibold mb-8 text-center">
-            Final/Suspected Diagnosis
-          </h2>
-
-          {[
-            { label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
-            { label: 'Differential Diagnosis', name: 'differentialDiagnosis' },
-            { label: 'Final Diagnosis', name: 'finalDiagnosis' },
-          ].map((field) => (
-            <div key={field.name} className="mb-6 flex justify-center">
-              <label className="block text-sm font-medium mr-2 w-40">
-                {field.label}:
-              </label>
-              <input
-                type="text"
-                name={field.name}
-                value={form[field.name]}
-                onChange={handleChange}
-                className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                placeholder={`Enter ${field.label.toLowerCase()}`}
-              />
-            </div>
-          ))}
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-[90%] shadow-lg relative overflow-hidden h-[90vh] flex flex-col">
+        {/* Header */}
+        <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={togglePatientInfo}
+              className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+            >
+              <FaUserAlt className="mr-2" />
+              {showPatientInfo ? 'Hide Patient Info' : 'View Patient Info'}
+            </button>
+            <h3 className="text-xl font-bold leading-6 text-gray-900">
+              Diagnosis Process (Further Examination)
+            </h3>
+            <button
+              onClick={onClose}
+              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+            >
+              <FaTimes className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Right Side - Diagnosis Summary */}
-        <div className="p-4 w-full flex flex-col border-l border-gray-300 rounded-tr-xl rounded-br-xl">
-          <h3 className="text-lg font-semibold text-center mb-4">
-            Diagnosis Text
-          </h3>
+        {/* Content */}
+        <div className="px-6 py-4 overflow-y-auto flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Left Column */}
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-medium mb-4">Diagnosis Information</h3>
+                <div className="space-y-4">
+                  {[
+                    { label: 'Suspected Diagnosis', name: 'suspectedDiagnosis' },
+                    { label: 'Differential Diagnosis', name: 'differentialDiagnosis' },
+                    { label: 'Final Diagnosis', name: 'finalDiagnosis' },
+                  ].map((field) => (
+                    <div key={field.name} className="mb-4">
+                      <label className="block text-sm font-medium mb-2">
+                        {field.label}:
+                      </label>
+                      <input
+                        type="text"
+                        name={field.name}
+                        value={form[field.name]}
+                        onChange={handleChange}
+                        className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                        placeholder={`Enter ${field.label.toLowerCase()}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          <div className="bg-gray-100 rounded-lg p-4 relative shadow-sm mb-6 break-words">
-            <div className="text-sm mb-2">
-              <p>The Suspected Diagnosis:</p>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="suspectedDiagnosis"
-                  value={form.suspectedDiagnosis}
-                  onChange={handleChange}
-                  className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
+              {/* Additional Notes */}
+              <div>
+                <h3 className="font-medium mb-2">Additional Notes</h3>
+                <ReactQuill
+                  value={editorText}
+                  onChange={handleEditorChange}
+                  className="bg-white"
+                  theme="snow"
+                  placeholder="Additional vet notes or further diagnostic tests..."
                 />
-              ) : (
-                <p className="break-words ml-2">
-                  {form.suspectedDiagnosis || '...'}
-                </p>
-              )}
-            </div>
-            <div className="text-sm mb-2">
-              <p>The Differential Diagnosis:</p>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="differentialDiagnosis"
-                  value={form.differentialDiagnosis}
-                  onChange={handleChange}
-                  className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                />
-              ) : (
-                <p className="break-words ml-2">
-                  {form.differentialDiagnosis || '...'}
-                </p>
-              )}
-            </div>
-            <div className="text-sm">
-              <p>The Final Diagnosis is:</p>
-              {isEditing ? (
-                <input
-                  type="text"
-                  name="finalDiagnosis"
-                  value={form.finalDiagnosis}
-                  onChange={handleChange}
-                  className="border rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                />
-              ) : (
-                <p className="break-words ml-2">
-                  {form.finalDiagnosis || '...'}
-                </p>
-              )}
+              </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="absolute top-2 right-2 flex gap-2">
-              <button
-                onClick={() => {
-                  const fullText = `
-                      Suspected Diagnosis: ${form.suspectedDiagnosis || '...'}
-                      Differential Diagnosis: ${form.differentialDiagnosis || '...'
-                    }
-                      Final Diagnosis: ${form.finalDiagnosis || '...'}
-                      Additional Notes: ${editorText || ''}
-                      `;
-                  navigator.clipboard.writeText(fullText);
-                  toast.success('Diagnosis text copied to clipboard!');
-                }}
-                title="Copy text"
-                className="text-gray-500 hover:text-black"
-              >
-                <FaCopy />
-              </button>
-              <button
-                onClick={() => setIsEditing(!isEditing)}
-                title={isEditing ? 'Save' : 'Edit'}
-                className="text-gray-500 hover:text-black"
-              >
-                {isEditing ? 'Save' : 'Edit'}
-              </button>
-            </div>
+            {/* Right Column: Patient Info or Diagnosis Text */}
+            {showPatientInfo ? (
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h1 className="text-black text-xl font-semibold">
+                    Base Info
+                  </h1>
+                  <button
+                    onClick={togglePatientInfo}
+                    className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                  >
+                    <FaTimes className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-6 text-start">
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      Clinic Pet ID: {hospitalId}
+                    </h2>
+                  </div>
+
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      FitPez Pet ID: {petId}
+                    </h2>
+                  </div>
+
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      FitPez User ID: {ownerId}
+                    </h2>
+                  </div>
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      Age: {age}
+                    </h2>
+                  </div>
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      Breed: {breed}
+                    </h2>
+                  </div>
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      sex: {sex}
+                    </h2>
+                  </div>
+                  <div>
+                    <h2 className="text-black text-lg font-medium mb-2">
+                      Weight: {weight}
+                    </h2>
+                  </div>
+
+                  <div>
+                    <h2 className="text-black text-center text-lg font-medium mb-2">
+                      Appointments
+                    </h2>
+                    <textarea
+                      value={''}
+                      onChange={() => {}}
+                      className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                    />
+                  </div>
+
+                  <div>
+                    <h2 className="text-black text-center text-lg font-medium mb-2">
+                      Patient Info History
+                    </h2>
+                    <textarea
+                      value={''}
+                      onChange={() => {}}
+                      className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4">
+                <div className="flex justify-between items-center mb-2">
+                  <h2 className="text-md font-bold text-black">
+                    Diagnosis Text
+                  </h2>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={copyToClipboard}
+                      className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                      title="Copy to clipboard"
+                    >
+                      <FaCopy className="h-3 w-3 mr-1" />
+                      Copy
+                    </button>
+                  </div>
+                </div>
+                <div className="border p-4 rounded bg-gray-50 whitespace-pre-wrap text-sm overflow-y-auto h-[68vh]">
+                  {generateDiagnosisText()}
+                </div>
+              </div>
+            )}
           </div>
+        </div>
 
-          {/* Free Text Field - React Quill Editor */}
-          <h4 className="text-lg font-semibold mb-2 text-center">
-            Free Text Field
-          </h4>
-          <ReactQuill
-            value={editorText}
-            onChange={handleEditorChange}
-            className="border rounded-md p-3 text-sm"
-            placeholder="Additional vet notes or further diagnostic tests..."
-            style={{
-              minHeight: '150px',
-              maxHeight: '200px',
-              overflowY: 'auto',
-            }} // Adjust height and make scrollable
-          />
-
-          {/* Buttons */}
-          <div className="flex justify-end gap-4 mt-6">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-              onClick={handleSkip}
-            >
-              Skip
-            </button>
-            <button
-              className="inline-flex justify-center rounded-md border text-white border-gray-300 bg-gray-500 px-4 py-2 text-sm font-medium hover:bg-gray-700"
-              onClick={() => setStep('diagnosisFurtherExamination')}
-            >
-              Back
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={isLoading}
-              className="inline-flex items-center justify-center rounded-md border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80 transition-colors disabled:opacity-50"
-            >
-              {isLoading ? 'Saving...' : 'Save and Next'}
-            </button>
+        {/* Footer */}
+        <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
+          <div className="flex justify-between items-center">
+            <div className="text-sm text-gray-600">
+              Step {currentStep} of {totalSteps}
+            </div>
+            <div className="flex gap-4">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                onClick={handleSkip}
+              >
+                Skip
+              </button>
+              <button
+                onClick={() => setStep('diagnosisFurtherExamination')}
+                className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                disabled={isLoading}
+              >
+                Back
+              </button>
+              <button
+                onClick={handleSubmit}
+                className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                disabled={isLoading}
+              >
+                {isLoading ? 'Saving...' : 'Save and Next'}
+              </button>
+            </div>
           </div>
         </div>
       </div>

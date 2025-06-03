@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { addYears } from 'date-fns';
 
 const AnamnesisTab = ({
   open,
@@ -94,7 +95,7 @@ const AnamnesisTab = ({
     {
       id: 6,
       title: 'Outdoor Cat',
-      subText: 'Outdoor cat?',
+      subText: 'Outdoor patient?',
       check: true,
       date: false,
       type: false,
@@ -398,12 +399,30 @@ const AnamnesisTab = ({
 
                                     <DatePicker
                                       selected={formData[item.title]?.date}
-                                      onChange={(date) =>
-                                        handleChange(item.title, 'date', date)
-                                      }
+                                      onChange={(date) => handleChange(item.title, "date", date)}
                                       className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 pl-10 border"
                                       dateFormat="yyyy-MM-dd"
                                       placeholderText="Select date"
+
+                                      customInputRef="manual"
+                                      isClearable
+                                      todayButton="Today"
+                                      showPopperArrow={false}
+                                      popperPlacement="bottom-start"
+
+                                      calendarContainer={({ children }) => (
+                                        <div className="bg-white border border-gray-200 rounded p-2">
+                                          <div
+                                            onClick={() =>
+                                              handleChange(item.title, "date", addYears(new Date(), 1))
+                                            }
+                                            className="text-sm text-secondary2 hover:underline cursor-pointer mb-2"
+                                          >
+                                            Select the same day last year
+                                          </div>
+                                          {children}
+                                        </div>
+                                      )}
                                     />
                                   </div>
                                 </div>
@@ -574,27 +593,27 @@ const AnamnesisTab = ({
                       Step {currentStep} of {totalSteps}
                     </div>
                     <div className='flex gap-4'>
-                    <button
-                      type="button"
-                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                      onClick={handleSkip}
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                      onClick={() => setStep(1)}
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                      onClick={handleSubmit}
-                    >
-                      Save and Next
-                    </button>
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                        onClick={handleSkip}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                        onClick={() => setStep(1)}
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                        onClick={handleSubmit}
+                      >
+                        Save and Next
+                      </button>
                     </div>
                   </div>
                 </div>
