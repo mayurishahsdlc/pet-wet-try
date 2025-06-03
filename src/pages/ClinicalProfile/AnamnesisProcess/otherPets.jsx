@@ -14,13 +14,15 @@ const OtherPets = ({
   petId,
   ownerId,
   hospitalId,
+   currentStep = 5,
+  totalSteps = 5,
 }) => {
   const [otherPetsEffected, setOtherPetsEffected] = useState(null);
   const [editorContent, setEditorContent] = useState(
     'Other pets who are living in the same household "are" / "are not" effected.',
   );
   const [note, setNote] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const handleRadioChange = (e) => {
@@ -291,7 +293,11 @@ const OtherPets = ({
 
                 {/* Footer Section */}
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
-                  <div className="flex justify-end gap-4">
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-600">
+                      Step {currentStep} of {totalSteps}
+                    </div>
+                    <div className='flex gap-4'>
                     <button
                       type="button"
                       className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
@@ -313,6 +319,7 @@ const OtherPets = ({
                     >
                       Save and Next
                     </button>
+                    </div>
                   </div>
                 </div>
               </Dialog.Panel>

@@ -378,12 +378,14 @@ function Post() {
         </div>
       )}
 
-      <button
+      <div className='flex justify-center items-center'>
+        <button
         onClick={handlePost}
-        className="w-full bg-buttonPrimary  text-white py-2 rounded-lg "
+        className="w-70  bg-buttonPrimary  text-white py-2 rounded-lg "
       >
         Post
       </button>
+      </div>
     </div>
   );
 }

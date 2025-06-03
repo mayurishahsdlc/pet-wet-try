@@ -23,6 +23,8 @@ const Symptoms = ({
   petId,
   ownerId,
   hospitalId,
+  currentStep = 3,
+  totalSteps = 5,
 }) => {
   const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
     .filter((area) => area && area !== 'Reminder, any')
@@ -48,7 +50,7 @@ const Symptoms = ({
   });
   const [symptomDateTime, setSymptomDateTime] = useState(null);
   const [editorContent, setEditorContent] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const toggleAreaSelection = (area) => {
@@ -118,9 +120,8 @@ const Symptoms = ({
 
     // Add frequency if specified
     if (frequency.value) {
-      htmlContent += `<p><strong>Frequency:</strong> ${frequency.value} time${
-        frequency.value !== '1' ? 's' : ''
-      } per ${frequency.unit}</p>`;
+      htmlContent += `<p><strong>Frequency:</strong> ${frequency.value} time${frequency.value !== '1' ? 's' : ''
+        } per ${frequency.unit}</p>`;
     }
 
     // Add date and time if specified
@@ -170,9 +171,9 @@ const Symptoms = ({
     }
   };
 
-  const handleSkip = () => { 
+  const handleSkip = () => {
     setStep(5);
-   }
+  }
 
   useEffect(() => {
     updateEditorContent();
@@ -250,11 +251,10 @@ const Symptoms = ({
                           {bodyAreas.map((area) => (
                             <div key={area.id} className="relative">
                               <button
-                                className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${
-                                  selectedSymptoms[area.title]?.length > 0
+                                className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${selectedSymptoms[area.title]?.length > 0
                                     ? 'bg-[#0BD7EC] text-white'
                                     : 'bg-white text-black border-[#0BD7EC]'
-                                }`}
+                                  }`}
                                 onClick={() => toggleAreaSelection(area)}
                               >
                                 {area.title}
@@ -271,13 +271,12 @@ const Symptoms = ({
                                     {area.symptoms.map((symptom) => (
                                       <div
                                         key={symptom}
-                                        className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${
-                                          selectedSymptoms[
+                                        className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${selectedSymptoms[
                                             area.title
                                           ]?.includes(symptom)
                                             ? 'bg-blue-50'
                                             : ''
-                                        }`}
+                                          }`}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           toggleSymptomSelection(
@@ -326,11 +325,10 @@ const Symptoms = ({
                             {['day', 'week', 'month'].map((unit) => (
                               <button
                                 key={unit}
-                                className={`p-2 border rounded-md text-sm ${
-                                  frequency.unit === unit
+                                className={`p-2 border rounded-md text-sm ${frequency.unit === unit
                                     ? 'bg-[#0BD7EC] text-white'
                                     : 'border-gray-300'
-                                }`}
+                                  }`}
                                 onClick={() => handleUnitChange(unit)}
                               >
                                 Times per {unit}
@@ -402,7 +400,7 @@ const Symptoms = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -413,7 +411,7 @@ const Symptoms = ({
                               </h2>
                               <textarea
                                 value={''}
-                                onChange={() => {}}
+                                onChange={() => { }}
                                 className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                               />
                             </div>
@@ -434,14 +432,14 @@ const Symptoms = ({
                                 <FaCopy className="h-3 w-3 mr-1" />
                                 Copy
                               </button>
-                              <button
+                              {/* <button
                                 onClick={toggleEditMode}
                                 className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
                                 title="Edit"
                               >
                                 <FaPen className="h-3 w-3 mr-1" />
                                 Edit
-                              </button>
+                              </button> */}
                             </div>
                           </div>
                           <div className="h-[400px]">
@@ -464,11 +462,10 @@ const Symptoms = ({
                                 'list',
                                 'bullet',
                               ]}
-                              className={`h-full rounded-md ${
-                                isEditing
+                              className={`h-full rounded-md ${isEditing
                                   ? 'border-white'
                                   : 'border-gray-300 bg-gray-100'
-                              }`}
+                                }`}
                               readOnly={!isEditing}
                             />
                           </div>
@@ -480,28 +477,33 @@ const Symptoms = ({
 
                 {/* Footer */}
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
-                  <div className="flex justify-end gap-4">
-                    <button
-                      type="button"
-                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                      onClick={handleSkip}
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                      onClick={() => setStep(3)}
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                      onClick={handleSubmit}
-                    >
-                      Save and Next
-                    </button>
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-600">
+                      Step {currentStep} of {totalSteps}
+                    </div>
+                    <div className='flex gap-4'>
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                        onClick={handleSkip}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                        onClick={() => setStep(3)}
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                        onClick={handleSubmit}
+                      >
+                        Save and Next
+                      </button>
+                    </div>
                   </div>
                 </div>
               </Dialog.Panel>

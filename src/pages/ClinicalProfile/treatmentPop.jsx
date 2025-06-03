@@ -28,6 +28,7 @@ import { formatDiagnosis } from "../../utils/subprocessFormatters/formatDiagnosi
 import { formatMedicationPlan } from "../../utils/subprocessFormatters/formatMedicationPlan";
 import { formatRegularAppointments } from "../../utils/subprocessFormatters/formatRegularAppointments";
 import { formatSurgery } from "../../utils/subprocessFormatters/formatSurgery";
+import { Navigate, useNavigate } from 'react-router-dom';
 
 const TreatmentPop = ({
   open,
@@ -60,6 +61,8 @@ const TreatmentPop = ({
     regularAppointments: formatRegularAppointments,
     surgery: formatSurgery
   };
+
+  const navigate = useNavigate();
 
   const fetchTreatmentDataToCopy = async (subProcesses = []) => {
     try {
@@ -396,6 +399,10 @@ const TreatmentPop = ({
     setShowNoteSection(false);
   };
 
+  const handleEndTreatment = () => {
+  onClose()
+}
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -446,6 +453,9 @@ const TreatmentPop = ({
                     <h1 className="text-center text-black text-xl font-semibold mb-6">
                       Treatment
                     </h1>
+                    <p className="text-center text-gray-400 text-sm font-light mb-6">
+                      Click on the individual process to fill them
+                    </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Process Sections */}
@@ -456,14 +466,17 @@ const TreatmentPop = ({
                           onClick={() => setStep(2)}
                         >
                           <h2 className="text-lg font-medium mb-3">Anamnesis Process</h2>
-                          <ul className="list-decimal pl-5 space-y-3">
-                            <li>Prophylaxis</li>
-                            <li>Feeding</li>
-                            <li>Symptoms</li>
-                            <li>Previous Disease</li>
-                            <li>Other Pets</li>
+                          <ul className="list-decimal pl-5 space-y-3 marker:text-blue-500">
+                            {["Prophylaxis", "Feeding", "Symptoms", "Previous Disease", "Other Pets"].map((item, index) => (
+                              <li key={index}>
+                                <span className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                  {item}
+                                </span>
+                              </li>
+                            ))}
                           </ul>
                         </div>
+
 
                         {/* Diagnosis Process */}
                         <div
@@ -473,11 +486,16 @@ const TreatmentPop = ({
                           <h2 className="text-black text-lg font-medium mb-2">
                             Diagnosis Process
                           </h2>
-                          <ul className="list-decimal pl-5 space-y-3">
-                            <li>General Examination</li>
-                            <li>Further Examination</li>
-                            <li>Diagnosis</li>
+                          <ul className="list-decimal pl-5 space-y-3 marker:text-blue-600">
+                            {["General Examination", "Further Examination", "Diagnosis"].map((item, index) => (
+                              <li key={index}>
+                                <span className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                  {item}
+                                </span>
+                              </li>
+                            ))}
                           </ul>
+
                         </div>
 
                         {/* Treatment Process */}
@@ -488,11 +506,16 @@ const TreatmentPop = ({
                           <h2 className="text-black text-lg font-medium mb-2">
                             Treatment Process
                           </h2>
-                          <ul className="list-decimal pl-5 space-y-3">
-                            <li>Medication Plan</li>
-                            <li>Regular Appointments</li>
-                            <li>Surgery</li>
+                          <ul className="list-decimal pl-5 space-y-3 marker:text-blue-500">
+                            {["Medication Plan", "Regular Appointments", "Surgery"].map((item, index) => (
+                              <li key={index}>
+                                <span className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                  {item}
+                                </span>
+                              </li>
+                            ))}
                           </ul>
+
                         </div>
                       </div>
 
@@ -821,6 +844,14 @@ const TreatmentPop = ({
                       </div>
                     )}
                   </div>
+                </div>
+                <div className='flex justify-center items-center'>
+                  <button
+                    onClick={handleEndTreatment}
+                    className="w-70  bg-buttonPrimary  text-white py-2 rounded-lg "
+                  >
+                    End Treatment
+                  </button>
                 </div>
               </Dialog.Panel>
             </Transition.Child>

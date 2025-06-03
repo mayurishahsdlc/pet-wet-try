@@ -54,14 +54,14 @@
 //     </>
 //   );
 // };
-import React, { useEffect, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
-import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder';
-import Separator from '../components/Seperator/index.jsx';
-import { apiPOST } from '../utils/apiHelper.js';
-import { toast } from 'react-toastify';
+// import React, { useEffect, useRef, useState } from 'react';
+// import maplibregl from 'maplibre-gl';
+// import 'maplibre-gl/dist/maplibre-gl.css';
+// import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
+// import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder';
+// import Separator from '../components/Seperator/index.jsx';
+// import { apiPOST } from '../utils/apiHelper.js';
+// import { toast } from 'react-toastify';
 
 
 const MAPTILER_API_KEY = 'FjGOi0Gxj0MdovgtvZ1T';
