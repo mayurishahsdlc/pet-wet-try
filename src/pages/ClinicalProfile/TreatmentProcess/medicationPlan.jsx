@@ -18,6 +18,8 @@ const MedicationPlan = ({
   petId,
   ownerId,
   hospitalId,
+  currentStep = 1,
+  totalSteps = 3,
 }) => {
   const [medications, setMedications] = useState([
     {
@@ -34,7 +36,7 @@ const MedicationPlan = ({
       amount: '',
     },
   ]);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [editorContent, setEditorContent] = useState('');
   const [showPatientInfo, setShowPatientInfo] = useState(false); // State to toggle patient info visibility
 
@@ -413,7 +415,7 @@ const MedicationPlan = ({
                               Anamnesis Text
                             </h2>
                             <div className="flex gap-2">
-                              <button
+                              {/* <button
                                 onClick={() => setIsEditing(!isEditing)}
                                 className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
                                 title={
@@ -421,7 +423,7 @@ const MedicationPlan = ({
                                 }
                               >
                                 <FaPen size={14} />
-                              </button>
+                              </button> */}
                               <button
                                 onClick={handleCopy}
                                 className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
@@ -448,28 +450,33 @@ const MedicationPlan = ({
 
                 {/* Footer Section */}
                 <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
-                  <div className="flex justify-end gap-4">
-                    <button
-                      type="button"
-                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                      onClick={handleSkip}
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                      onClick={() => setStep('treatmentPopup')}
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                      onClick={handleSubmit}
-                    >
-                      Save and Next
-                    </button>
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-600">
+                      Step {currentStep} of {totalSteps}
+                    </div>
+                    <div className='flex gap-4'>
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                        onClick={handleSkip}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                        onClick={() => setStep('treatmentPopup')}
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                        onClick={handleSubmit}
+                      >
+                        Save and Next
+                      </button>
+                    </div>
                   </div>
                 </div>
               </Dialog.Panel>

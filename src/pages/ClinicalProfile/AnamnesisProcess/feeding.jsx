@@ -22,6 +22,8 @@ const AnamnesisProcessTab = ({
   petId,
   ownerId,
   hospitalId,
+   currentStep = 2,
+  totalSteps = 5,
 }) => {
   const [formData, setFormData] = useState({
     'Dry Food': { checked: false, details: '', date: null },
@@ -32,7 +34,7 @@ const AnamnesisProcessTab = ({
   });
 
   const [editorContent, setEditorContent] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   const list = [
@@ -61,29 +63,24 @@ const AnamnesisProcessTab = ({
           let text = '';
           switch (item.title) {
             case 'Dry Food':
-              text = `Pet is fed with dry food${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              text = `Pet is fed with dry food${data.details ? ` (especially with ${data.details})` : ''
+                }`;
               break;
             case 'Wet Food':
-              text = `Pet is fed with wet food${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              text = `Pet is fed with wet food${data.details ? ` (especially with ${data.details})` : ''
+                }`;
               break;
             case 'BARF':
-              text = `Pet is fed with BARF${
-                data.details ? ` (especially with ${data.details})` : ''
-              }`;
+              text = `Pet is fed with BARF${data.details ? ` (especially with ${data.details})` : ''
+                }`;
               break;
             case 'Treats/Snacks':
-              text = `Pet receives treats/snacks${
-                data.details ? ` (especially ${data.details})` : ''
-              }`;
+              text = `Pet receives treats/snacks${data.details ? ` (especially ${data.details})` : ''
+                }`;
               break;
             case 'Individual Food':
-              text = `Pet has individual dietary requirements${
-                data.details ? ` (${data.details})` : ''
-              }`;
+              text = `Pet has individual dietary requirements${data.details ? ` (${data.details})` : ''
+                }`;
               break;
             default:
               return null;
@@ -199,9 +196,9 @@ const AnamnesisProcessTab = ({
     }
   };
 
-  const handleSkip = () => { 
+  const handleSkip = () => {
     setStep(4);
-   }
+  }
 
   const toggleEditMode = () => {
     setIsEditing((prev) => !prev);
@@ -306,20 +303,19 @@ const AnamnesisProcessTab = ({
 
                                 {(formData[item.title].details ||
                                   formData[item.title].date) && (
-                                  <p className="mt-2 text-sm text-gray-500">
-                                    Pet is fed with {item.title.toLowerCase()}.
-                                    {formData[item.title].details
-                                      ? ` (especially with ${
-                                          formData[item.title].details
+                                    <p className="mt-2 text-sm text-gray-500">
+                                      Pet is fed with {item.title.toLowerCase()}.
+                                      {formData[item.title].details
+                                        ? ` (especially with ${formData[item.title].details
                                         })`
-                                      : ''}
-                                    {formData[item.title].date
-                                      ? ` since ${formData[
+                                        : ''}
+                                      {formData[item.title].date
+                                        ? ` since ${formData[
                                           item.title
                                         ].date.toLocaleDateString()}`
-                                      : ''}
-                                  </p>
-                                )}
+                                        : ''}
+                                    </p>
+                                  )}
                               </div>
                             )}
                           </div>
@@ -366,7 +362,7 @@ const AnamnesisProcessTab = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -377,7 +373,7 @@ const AnamnesisProcessTab = ({
                             </h2>
                             <textarea
                               value={''}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                             />
                           </div>
@@ -398,14 +394,14 @@ const AnamnesisProcessTab = ({
                               <FaCopy className="h-3 w-3 mr-1" />
                               Copy
                             </button>
-                            <button
+                            {/* <button
                               onClick={toggleEditMode}
                               className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
                               title="Edit"
                             >
                               <FaPen className="h-3 w-3 mr-1" />
                               Edit
-                            </button>
+                            </button> */}
                           </div>
                         </div>
                         <div className="h-[300px]">
@@ -428,11 +424,10 @@ const AnamnesisProcessTab = ({
                               'list',
                               'bullet',
                             ]}
-                            className={`h-[100%] rounded-md ${
-                              isEditing
+                            className={`h-[100%] rounded-md ${isEditing
                                 ? 'border-white'
                                 : 'border-gray-300 bg-gray-100'
-                            }`}
+                              }`}
                             readOnly={!isEditing}
                           />
                         </div>
@@ -443,28 +438,33 @@ const AnamnesisProcessTab = ({
 
                 {/* Footer Section */}
                 <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
-                  <div className="flex justify-end gap-4">
-                    <button
-                      type="button"
-                      className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                      onClick={handleSkip}
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                      onClick={() => setStep(2)}
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                      onClick={handleSubmit}
-                    >
-                      Save and Next
-                    </button>
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-600">
+                      Step {currentStep} of {totalSteps}
+                    </div>
+                    <div className='flex gap-4'>
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                        onClick={handleSkip}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                        onClick={() => setStep(2)}
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                        onClick={handleSubmit}
+                      >
+                        Save and Next
+                      </button>
+                    </div>
                   </div>
                 </div>
               </Dialog.Panel>
