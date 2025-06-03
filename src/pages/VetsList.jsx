@@ -33,7 +33,7 @@ const VetsList = () => {
       if (dateString == null) return '00:00';
       return moment.utc(dateString).format('HH:mm');
     };
-    const { start, end } = employee?.workingDaysHours?.hours || {};
+    const { start, end } = employee?.genWorkingDaysHours?.hours || {};
     const extractedTime = `${extractTime(start)} - ${extractTime(end)}`;
 
     return {

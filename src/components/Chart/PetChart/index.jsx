@@ -1,38 +1,60 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, } from "recharts";
 import CustomTooltip from "./Tooltip.jsx";
 import LegendComponent from "./Legend.jsx";
 import ToggleButtons from "./ToggleButtons.jsx";
+import { useSelector } from "react-redux";
+import { apiGET } from "../../../utils/apiHelper.js";
+// /pet-details
 
-const dataSets = {
-  week: [
-    { name: "Sun", dog: 800, cat: 500, rodent: 300, exotic: 200 },
-    { name: "Mon", dog: 850, cat: 550, rodent: 320, exotic: 220 },
-    { name: "Tue", dog: 900, cat: 600, rodent: 310, exotic: 210 },
-    { name: "Wed", dog: 1600, cat: 700, rodent: 350, exotic: 250 },
-    { name: "Thu", dog: 1300, cat: 750, rodent: 340, exotic: 240 },
-    { name: "Fri", dog: 1200, cat: 650, rodent: 330, exotic: 230 },
-    { name: "Sat", dog: 1400, cat: 500, rodent: 300, exotic: 200 },
-    { name: "Sun", dog: 800, cat: 500, rodent: 310, exotic: 210 },
-  ],
-  month: Array.from({ length: 30 }, (_, i) => ({
-    name: `Day ${i + 1}`,
-    dog: Math.floor(Math.random() * 2000),
-    cat: Math.floor(Math.random() * 1000),
-    rodent: Math.floor(Math.random() * 500),
-    exotic: Math.floor(Math.random() * 300),
-  })),
-  year: Array.from({ length: 12 }, (_, i) => ({
-    name: new Date(0, i).toLocaleString("default", { month: "short" }),
-    dog: Math.floor(Math.random() * 2000),
-    cat: Math.floor(Math.random() * 1000),
-    rodent: Math.floor(Math.random() * 500),
-    exotic: Math.floor(Math.random() * 300),
-  })),
-};
+
+
+// const dataSets = {
+//   week: [
+//     { name: "Sun", dog: 800, cat: 500 },
+//     { name: "Mon", dog: 850, cat: 550 },
+//     { name: "Tue", dog: 900, cat: 600 },
+//     { name: "Wed", dog: 1600, cat: 700 },
+//     { name: "Thu", dog: 1300, cat: 750 },
+//     { name: "Fri", dog: 1200, cat: 650 },
+//     { name: "Sat", dog: 1400, cat: 500 },
+//     { name: "Sun", dog: 800, cat: 500 },
+//   ],
+//   month: Array.from({ length: 30 }, (_, i) => ({
+//     name: `Day ${i + 1}`,
+//     dog: Math.floor(Math.random() * 2000),
+//     cat: Math.floor(Math.random() * 1000),
+//   })),
+//   year: Array.from({ length: 12 }, (_, i) => ({
+//     name: new Date(0, i).toLocaleString("default", { month: "short" }),
+//     dog: Math.floor(Math.random() * 2000),
+//     cat: Math.floor(Math.random() * 1000),
+//   })),
+// };
 
 const PetChart = () => {
+  const { user } = useSelector((state) => state.auth);
+
   const [timeframe, setTimeframe] = useState("week");
+  const [dataSets, setDataSets] = useState([]);
+
+  const getChartData = async () => {
+    try {
+      const hospitalId = user?.hospitalDetails?._id;
+      const response = await apiGET(`/pet-details/get-chart-data/${hospitalId}`);
+
+      if (response.status === 200) {
+        const dataset = response.data?.data;
+        setDataSets(dataset)
+      }
+    } catch (error) {
+      console.error("Error fetching total pets:", error);
+    }
+  };
+
+  useEffect(() => {
+    getChartData()
+  }, []);
 
   return (
     <div className="p-5 border rounded-lg bg-white w-full">
