@@ -175,7 +175,7 @@ const SettingPage = () => {
   const tabs = [
     { id: 'profile', label: 'Profile', icon: FiUser },
     { id: 'security', label: 'Security', icon: FiShield },
-    { id: 'offers', label: 'Offers', icon: MdOutlineLocalOffer }
+    // { id: 'offers', label: 'Offers', icon: MdOutlineLocalOffer }
   ];
 
   const ToggleSwitch = ({ enabled, onChange, size = 'md' }) => {

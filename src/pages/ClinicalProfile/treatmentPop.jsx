@@ -453,7 +453,7 @@ const TreatmentPop = ({
                     <h1 className="text-center text-black text-xl font-semibold mb-6">
                       Treatment
                     </h1>
-                    <p className="text-center text-gray-400 text-sm font-light mb-6">
+                    <p className="text-center text-gray-600 text-sm font-light mb-6">
                       Click on the individual process to fill them
                     </p>
 

@@ -13,6 +13,10 @@ const PrevDisease = ({
   appointmentId,
   petId,
   ownerId,
+  age,
+  breed,
+  sex,
+  weight,
   hospitalId,
   currentStep = 4,
   totalSteps = 5,
@@ -285,7 +289,7 @@ const PrevDisease = ({
                             </button>
                           </div>
 
-                          <div className="space-y-6">
+                          <div className="space-y-6 text-start">
                             <div>
                               <h2 className="text-black text-lg font-medium mb-2">
                                 Clinic Pet ID: {hospitalId}
@@ -303,6 +307,26 @@ const PrevDisease = ({
                                 FitPez User ID: {ownerId}
                               </h2>
                             </div>
+                            <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Age: {age}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Breed: {breed}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              sex: {sex}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black text-lg font-medium mb-2">
+                              Weight: {weight}
+                            </h2>
+                          </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">
