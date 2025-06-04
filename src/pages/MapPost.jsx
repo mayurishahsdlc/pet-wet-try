@@ -40,7 +40,9 @@ const MapPost = () => {
       const { lng, lat } = e.lngLat;
       setIsLoading(true);
       try {
-        const res = await fetch(`https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${MAPTILER_API_KEY}`);
+        const res = await fetch(
+          `https://api.maptiler.com/geocoding/${lng},${lat}.json?key=${MAPTILER_API_KEY}`,
+        );
         const data = await res.json();
         const placeName = data.features[0]?.place_name || 'Selected location';
         updateMap([lng, lat], placeName);
@@ -59,7 +61,9 @@ const MapPost = () => {
             const { latitude, longitude } = pos.coords;
             const coords = [longitude, latitude];
             try {
-              const res = await fetch(`https://api.maptiler.com/geocoding/${longitude},${latitude}.json?key=${MAPTILER_API_KEY}`);
+              const res = await fetch(
+                `https://api.maptiler.com/geocoding/${longitude},${latitude}.json?key=${MAPTILER_API_KEY}`,
+              );
               const data = await res.json();
               const placeName = data.features[0]?.place_name || 'Your location';
               updateMap(coords, placeName);
@@ -69,7 +73,7 @@ const MapPost = () => {
           },
           (err) => {
             setError('Geolocation error: ' + err.message);
-          }
+          },
         );
       }
     });
@@ -100,7 +104,9 @@ const MapPost = () => {
     }
 
     try {
-      const res = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(query)}.json?key=${MAPTILER_API_KEY}`);
+      const res = await fetch(
+        `https://api.maptiler.com/geocoding/${encodeURIComponent(query)}.json?key=${MAPTILER_API_KEY}`,
+      );
       const data = await res.json();
       setSearchResults(data.features || []);
     } catch (err) {
@@ -153,98 +159,105 @@ const MapPost = () => {
 
   return (
     <>
-      <div className="grid grid-cols-12 gap-4 mt-7 mb-7">
-        <div className="col-span-8">
-          <div className="relative w-full max-w-xl mb-2">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Search for a location"
-              className="w-full border-2 rounded-xl p-2 outline-none hover:border-orange-500"
-            />
-            {searchResults.length > 0 && (
-              <ul className="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-60 overflow-y-auto shadow-lg">
-                {searchResults.map((feature) => (
-                  <li
-                    key={feature.id}
-                    className="p-2 cursor-pointer hover:bg-orange-100"
-                    onClick={() => handleSearchSelect(feature)}
-                  >
-                    {feature.place_name}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="relative h-[500px] rounded-xl border shadow-md">
-            <div ref={mapContainerRef} className="w-full h-full" />
-            {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 z-10">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500"></div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="col-span-4 flex flex-col justify-center p-4 bg-gray-50 rounded-lg">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800">Location Details</h2>
-          {error && (
-            <div className="mb-4 p-2 bg-red-100 text-red-700 rounded text-sm">{error}</div>
-          )}
-          {lngLat ? (
-            <div className="space-y-3">
-              <div>
-                <h3 className="text-sm font-medium text-gray-500">Address</h3>
-                <p className="text-gray-800">{address}</p>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-gray-500">Coordinates</h3>
-                <p className="text-gray-800">
-                  Latitude: <strong>{lngLat.lat.toFixed(6)}</strong> <br />
-                  Longitude: <strong>{lngLat.lng.toFixed(6)}</strong>
-                </p>
-              </div>
+      <div className="m-4 p-4 bg-white rounded-xl shadow-md space-y-4">
+        <div className="grid grid-cols-12 gap-4 mt-7 mb-7">
+          <div className="col-span-8">
+            <div className="relative w-full max-w-xl mb-2">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                placeholder="Search for a location"
+                className="w-full border-2 rounded-xl p-2 outline-none hover:border-orange-500"
+              />
+              {searchResults.length > 0 && (
+                <ul className="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-60 overflow-y-auto shadow-lg">
+                  {searchResults.map((feature) => (
+                    <li
+                      key={feature.id}
+                      className="p-2 cursor-pointer hover:bg-orange-100"
+                      onClick={() => handleSearchSelect(feature)}
+                    >
+                      {feature.place_name}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          ) : (
-            <p className="text-gray-500 italic">
-              {isLoading ? 'Loading...' : 'Click or search a location'}
-            </p>
-          )}
+            <div className="relative h-[500px] rounded-xl border shadow-md">
+              <div ref={mapContainerRef} className="w-full h-full" />
+              {isLoading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 z-10">
+                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500"></div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="col-span-4 flex flex-col justify-center p-4 bg-gray-50 rounded-lg">
+            <h2 className="text-xl font-semibold mb-4 text-gray-800">
+              Location Details
+            </h2>
+            {error && (
+              <div className="mb-4 p-2 bg-red-100 text-red-700 rounded text-sm">
+                {error}
+              </div>
+            )}
+            {lngLat ? (
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Address</h3>
+                  <p className="text-gray-800">{address}</p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">
+                    Coordinates
+                  </h3>
+                  <p className="text-gray-800">
+                    Latitude: <strong>{lngLat.lat.toFixed(6)}</strong> <br />
+                    Longitude: <strong>{lngLat.lng.toFixed(6)}</strong>
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-gray-500 italic">
+                {isLoading ? 'Loading...' : 'Click or search a location'}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="mx-4 space-y-4">
-        <input
-          type="text"
-          placeholder="Restricted Range in KM"
-          value={distance}
-          onChange={(e) => setDistance(e.target.value)}
-          className="w-full border-2 rounded-xl p-2 outline-none"
-        />
-        <input
-          type="text"
-          placeholder="Caption"
-          value={caption}
-          onChange={(e) => setCaption(e.target.value)}
-          className="w-full border-2 rounded-xl p-2 outline-none"
-        />
-        <input
-          type="text"
-          placeholder="#tags"
-          value={tag}
-          onChange={(e) => setTag(e.target.value)}
-          className="w-full border-2 rounded-xl p-2 outline-none"
-        />
-        <button
-          onClick={handlePost}
-          className="w-full bg-buttonPrimary text-white py-2 rounded-lg"
-        >
-          Post
-        </button>
+        <div className="mx-4 space-y-4">
+          <input
+            type="text"
+            placeholder="Restricted Range in KM"
+            value={distance}
+            onChange={(e) => setDistance(e.target.value)}
+            className="w-full border-2 rounded-xl p-2 outline-none"
+          />
+          <input
+            type="text"
+            placeholder="Caption"
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            className="w-full border-2 rounded-xl p-2 outline-none"
+          />
+          <input
+            type="text"
+            placeholder="#tags"
+            value={tag}
+            onChange={(e) => setTag(e.target.value)}
+            className="w-full border-2 rounded-xl p-2 outline-none"
+          />
+          <button
+            onClick={handlePost}
+            className="w-full bg-buttonPrimary text-white py-2 rounded-lg"
+          >
+            Post
+          </button>
+        </div>
+        {/* <Separator /> */}
       </div>
-
-      <Separator />
     </>
   );
 };
