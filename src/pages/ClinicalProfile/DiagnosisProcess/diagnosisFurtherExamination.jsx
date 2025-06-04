@@ -4,7 +4,7 @@ import { apiPOST } from '../../../utils/apiHelper';
 import { FaCopy } from 'react-icons/fa';
 import { FaUserAlt, FaTimes } from 'react-icons/fa';
 
-const DiagnosisFurtherExamination = ({
+const  DiagnosisFurtherExamination = ({
   open,
   onClose,
   setStep,
@@ -21,109 +21,466 @@ const DiagnosisFurtherExamination = ({
   totalSteps = 3,
 }) => {
   const [selectedItems, setSelectedItems] = useState({
-    'Imaging diagnostics': [],
+    "Imaging diagnostics": [],
     Laboratory: [],
-    'Special examination': [],
-  });
+    "Special examination": [],
+  })
 
-  const [showPatientInfo, setShowPatientInfo] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [showPatientInfo, setShowPatientInfo] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   const togglePatientInfo = () => {
-    setShowPatientInfo((prev) => !prev);
-  };
+    setShowPatientInfo((prev) => !prev)
+  }
 
   const [tableData, setTableData] = useState([
     {
-      time: '18:00 / 02.2025',
-      medicine: '',
-      temp: '',
-      pulse: '',
-      resp: '',
-      feed: '',
-      urine: '',
-      faeces: '',
-      doctor: '',
+      time: "18:00 / 02.2025",
+      medicine: "",
+      temp: "",
+      pulse: "",
+      resp: "",
+      feed: "",
+      urine: "",
+      faeces: "",
+      doctor: "",
     },
     {
-      time: '20:00 / 03.2025',
-      medicine: '',
-      temp: '',
-      pulse: '',
-      resp: '',
-      feed: '',
-      urine: '',
-      faeces: '',
-      doctor: '',
+      time: "20:00 / 03.2025",
+      medicine: "",
+      temp: "",
+      pulse: "",
+      resp: "",
+      feed: "",
+      urine: "",
+      faeces: "",
+      doctor: "",
     },
-  ]);
+  ])
+
+  const [searchTerms, setSearchTerms] = useState({
+    "Imaging diagnostics": "",
+    Laboratory: "",
+    "Special examination": "",
+  })
+
+  const [showOtherInput, setShowOtherInput] = useState({
+    "Imaging diagnostics": false,
+    Laboratory: false,
+    "Special examination": false,
+  })
+
+  const [otherInputValues, setOtherInputValues] = useState({
+    "Imaging diagnostics": "",
+    Laboratory: "",
+    "Special examination": "",
+  })
 
   const buttonGroups = {
-    'Imaging diagnostics': [
-      'X-Ray/Thorax',
-      'X-Ray/other',
-      'Endoscopia',
-      'Cardial Sonography',
-      'CT',
-      'MRT',
-      'Abdominal Sonography',
+    "Imaging diagnostics": [
+      // Endoscopy
+      "Urethroscopy",
+      "Bronchoscopy",
+      "Rhinoscopy",
+      "Colonoscopy",
+      "Arthroscopy",
+      "Gastroscopy",
+      // X-Ray
+      "X-Ray: Thorax",
+      "X-Ray: Abdomen",
+      "X-Ray: Dental",
+      "X-Ray: Spine",
+      "X-Ray: Limbs",
+      "X-Ray: Pelvis & Hip",
+      "X-Ray: Whole Body",
+      // Ultrasound
+      "Cardiac Ultrasound",
+      "Abdominal Ultrasound",
+      "Urogenital Tract Ultrasound",
+      "Musculoskeletal Ultrasound",
+      "Ocular Ultrasound",
+      "Neurology & Other Ultrasound",
+      // Other imaging
+      "CT",
+      "MRT",
     ],
-    Laboratory: ['Blood exam', 'Stool exam', 'Urin exam'],
-    'Special examination': [
-      'Neurology',
-      'Ophtalmology',
-      'Cardiology',
-      'Dermatology',
-      'Onkology',
-      'Orthopedia',
-      'Dental',
-      'Stationary',
+    Laboratory: [
+      "Blood exam",
+      "Stool exam",
+      "Urin exam",
+      "Cytology/ Histology/ Pathology",
+      "Microbiology/ Serology & Immunology",
     ],
-  };
+    "Special examination": [
+      "Neurology",
+      "Ophthalmology",
+      "Cardiology",
+      "Dermatology",
+      "Oncology",
+      "Orthopedics",
+      "Dental",
+      "Stationary",
+    ],
+  }
+
+  const [petDocuments, setPetDocuments] = useState([])
+  const [showBloodExamImport, setShowBloodExamImport] = useState(false)
+
+  const handleBloodExamImport = () => {
+    const bloodExamResult = {
+      id: Date.now(),
+      type: "Blood Exam Result",
+      date: new Date().toLocaleDateString(),
+      content: "Blood exam results imported from diagnosis",
+      timestamp: new Date().toISOString(),
+    }
+
+    setPetDocuments((prev) => [...prev, bloodExamResult])
+    toast.success("Blood exam result imported to Pet Documents!")
+    setShowBloodExamImport(false)
+  }
+
+  const addTableRow = () => {
+    const newRow = {
+      time: new Date().toLocaleString(),
+      medicine: "",
+      temp: "",
+      pulse: "",
+      resp: "",
+      feed: "",
+      urine: "",
+      faeces: "",
+      doctor: "",
+    }
+    setTableData((prev) => [...prev, newRow])
+  }
+
+  const removeTableRow = (index) => {
+    if (tableData.length > 1) {
+      setTableData((prev) => prev.filter((_, i) => i !== index))
+    }
+  }
+
+  const printStationaryDocument = () => {
+    const printWindow = window.open("", "_blank")
+    const printContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Stationary Records - ${petId}</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+        th { background-color: #f0f0f0; font-weight: bold; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .patient-info { margin-bottom: 20px; }
+        @media print { 
+          body { margin: 0; }
+          .no-print { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>Veterinary Stationary Records</h1>
+        <p>Date: ${new Date().toLocaleDateString()}</p>
+      </div>
+      
+      <div class="patient-info">
+        <h3>Patient Information</h3>
+        <p><strong>Pet ID:</strong> ${petId}</p>
+        <p><strong>Hospital ID:</strong> ${hospitalId}</p>
+        <p><strong>Age:</strong> ${age}</p>
+        <p><strong>Breed:</strong> ${breed}</p>
+        <p><strong>Sex:</strong> ${sex}</p>
+        <p><strong>Weight:</strong> ${weight}</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Time / Date</th>
+            <th>Medicine</th>
+            <th>Temperature</th>
+            <th>Pulse</th>
+            <th>Respiratory Rate</th>
+            <th>Feeding</th>
+            <th>Urine</th>
+            <th>Faeces</th>
+            <th>Doctor/Nurse</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableData
+            .map(
+              (row) => `
+            <tr>
+              <td>${row.time}</td>
+              <td>${row.medicine}</td>
+              <td>${row.temp}</td>
+              <td>${row.pulse}</td>
+              <td>${row.resp}</td>
+              <td>${row.feed}</td>
+              <td>${row.urine}</td>
+              <td>${row.faeces}</td>
+              <td>${row.doctor}</td>
+            </tr>
+          `,
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `
+
+    printWindow.document.write(printContent)
+    printWindow.document.close()
+    printWindow.print()
+  }
 
   const handleButtonClick = (group, item) => {
     setSelectedItems((prev) => {
-      const groupItems = prev[group];
-      const isSelected = groupItems.includes(item);
-      return {
+      const groupItems = prev[group]
+      const isSelected = groupItems.includes(item)
+      const newSelection = {
         ...prev,
-        [group]: isSelected
-          ? groupItems.filter((i) => i !== item)
-          : [...groupItems, item],
-      };
-    });
-  };
+        [group]: isSelected ? groupItems.filter((i) => i !== item) : [...groupItems, item],
+      }
 
-  if (!open) return null;
+      // Show blood exam import option when blood exam is selected
+      if (group === "Laboratory" && item === "Blood exam" && !isSelected) {
+        setShowBloodExamImport(true)
+      }
+
+      return newSelection
+    })
+  }
+
+  const handleSearchChange = (category, value) => {
+    setSearchTerms((prev) => ({
+      ...prev,
+      [category]: value,
+    }))
+  }
+
+  const handleOtherToggle = (category) => {
+    setShowOtherInput((prev) => ({
+      ...prev,
+      [category]: !prev[category],
+    }))
+    setOtherInputValues((prev) => ({
+      ...prev,
+      [category]: "",
+    }))
+  }
+
+  const handleOtherInputChange = (category, value) => {
+    setOtherInputValues((prev) => ({
+      ...prev,
+      [category]: value,
+    }))
+  }
+
+  const handleOtherSubmit = (category) => {
+    const value = otherInputValues[category].trim()
+    if (value) {
+      handleButtonClick(category, `Other: ${value}`)
+      setOtherInputValues((prev) => ({
+        ...prev,
+        [category]: "",
+      }))
+      setShowOtherInput((prev) => ({
+        ...prev,
+        [category]: false,
+      }))
+    }
+  }
+
+  const filterButtons = (category, buttons) => {
+    const searchTerm = searchTerms[category].toLowerCase()
+    if (!searchTerm) return buttons
+    return buttons.filter((btn) => btn.toLowerCase().includes(searchTerm))
+  }
+
+  const renderImagingButtons = () => {
+    const imagingButtons = buttonGroups["Imaging diagnostics"]
+    const filteredButtons = filterButtons("Imaging diagnostics", imagingButtons)
+
+    // Group buttons by category
+    const endoscopyButtons = filteredButtons.filter((btn) =>
+      ["Urethroscopy", "Bronchoscopy", "Rhinoscopy", "Colonoscopy", "Arthroscopy", "Gastroscopy"].includes(btn),
+    )
+
+    const xrayButtons = filteredButtons.filter((btn) => btn.startsWith("X-Ray:"))
+
+    const ultrasoundButtons = filteredButtons.filter(
+      (btn) =>
+        btn.includes("Ultrasound") || btn === "Urogenital Tract Ultrasound" || btn === "Neurology & Other Ultrasound",
+    )
+
+    const otherButtons = filteredButtons.filter((btn) => ["CT", "MRT"].includes(btn))
+
+    return (
+      <div className="space-y-4">
+        {/* Search Field */}
+        <div className="mb-4">
+          <input
+            type="text"
+            placeholder="Search imaging diagnostics..."
+            value={searchTerms["Imaging diagnostics"]}
+            onChange={(e) => handleSearchChange("Imaging diagnostics", e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+          />
+        </div>
+
+        {/* Other Option */}
+        <div className="mb-4">
+          <button
+            onClick={() => handleOtherToggle("Imaging diagnostics")}
+            className="w-full border rounded-md py-2 px-3 text-xs transition-colors bg-gray-100 border-gray-400 hover:bg-gray-200"
+          >
+            + Add Other
+          </button>
+          {showOtherInput["Imaging diagnostics"] && (
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                placeholder="Enter custom imaging diagnostic..."
+                value={otherInputValues["Imaging diagnostics"]}
+                onChange={(e) => handleOtherInputChange("Imaging diagnostics", e.target.value)}
+                className="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                onKeyPress={(e) => e.key === "Enter" && handleOtherSubmit("Imaging diagnostics")}
+              />
+              <button
+                onClick={() => handleOtherSubmit("Imaging diagnostics")}
+                className="px-3 py-2 text-xs bg-cyan-500 text-white rounded-md hover:bg-cyan-600"
+              >
+                Add
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Endoscopy Section */}
+        {endoscopyButtons.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-2">Endoscopy</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {endoscopyButtons.map((btn, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleButtonClick("Imaging diagnostics", btn)}
+                  className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                    selectedItems["Imaging diagnostics"]?.includes(btn)
+                      ? "bg-cyan-500 text-white border-cyan-500"
+                      : "bg-white border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  {btn}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* X-Ray Section */}
+        {xrayButtons.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-2">X-Ray</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {xrayButtons.map((btn, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleButtonClick("Imaging diagnostics", btn)}
+                  className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                    selectedItems["Imaging diagnostics"]?.includes(btn)
+                      ? "bg-cyan-500 text-white border-cyan-500"
+                      : "bg-white border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  {btn.replace("X-Ray: ", "")}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Ultrasound Section */}
+        {ultrasoundButtons.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-2">Ultrasound</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {ultrasoundButtons.map((btn, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleButtonClick("Imaging diagnostics", btn)}
+                  className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                    selectedItems["Imaging diagnostics"]?.includes(btn)
+                      ? "bg-cyan-500 text-white border-cyan-500"
+                      : "bg-white border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  {btn.replace(" Ultrasound", "").replace("Neurology & Other Ultrasound", "Neurology & Other")}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Other Imaging Section */}
+        {otherButtons.length > 0 && (
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-2">Other Imaging</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {otherButtons.map((btn, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleButtonClick("Imaging diagnostics", btn)}
+                  className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                    selectedItems["Imaging diagnostics"]?.includes(btn)
+                      ? "bg-cyan-500 text-white border-cyan-500"
+                      : "bg-white border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  {btn}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (!open) return null
 
   const generateDiagnosisText = () => (
     <div className="space-y-2 text-sm">
-      {selectedItems['Imaging diagnostics'].length > 0 && (
+      {selectedItems["Imaging diagnostics"].length > 0 && (
         <div>
           <p className="mb-2">
-            <span className="font-medium">Imaging diagnostics:</span>{' '}
-            {selectedItems['Imaging diagnostics'].join(', ')}
+            <span className="font-medium">Imaging diagnostics:</span> {selectedItems["Imaging diagnostics"].join(", ")}
           </p>
         </div>
       )}
-      {selectedItems['Laboratory'].length > 0 && (
+      {selectedItems["Laboratory"].length > 0 && (
         <div>
           <p className="mb-2">
-            <span className="font-medium">Laboratory:</span>{' '}
-            {selectedItems['Laboratory'].join(', ')}
+            <span className="font-medium">Laboratory:</span> {selectedItems["Laboratory"].join(", ")}
           </p>
         </div>
       )}
-      {selectedItems['Special examination'].length > 0 && (
+      {selectedItems["Special examination"].length > 0 && (
         <div>
           <p className="mb-2">
-            <span className="font-medium">Special examination:</span>{' '}
-            {selectedItems['Special examination'].join(', ')}
+            <span className="font-medium">Special examination:</span> {selectedItems["Special examination"].join(", ")}
           </p>
         </div>
       )}
-      
-      {selectedItems['Special examination'].includes('Stationary') && (
+
+      {selectedItems["Special examination"].includes("Stationary") && (
         <div className="mt-4">
           <p className="font-medium mb-2">Stationary Records:</p>
           <div className="text-xs space-y-1">
@@ -136,83 +493,83 @@ const DiagnosisFurtherExamination = ({
         </div>
       )}
     </div>
-  );
+  )
 
   const generateDiagnosisTextString = () => {
-    let text = '';
+    let text = ""
 
     Object.entries(selectedItems).forEach(([group, items]) => {
       if (items.length > 0) {
-        text += `${group}: ${items.join(', ')}.\n`;
+        text += `${group}: ${items.join(", ")}.\n`
       }
-    });
+    })
 
-    if (selectedItems['Special examination'].includes('Stationary')) {
-      text += '\nStationary Records:\n';
+    if (selectedItems["Special examination"].includes("Stationary")) {
+      text += "\nStationary Records:\n"
       tableData.forEach((row) => {
-        text += `${row.time}, medicine: ${row.medicine}, temperature: ${row.temp}, pulse: ${row.pulse}, respiratory rate: ${row.resp}, feeding: ${row.feed}, urine: ${row.urine}, faeces: ${row.faeces}, doctor/nurse: ${row.doctor}.\n`;
-      });
+        text += `${row.time}, medicine: ${row.medicine}, temperature: ${row.temp}, pulse: ${row.pulse}, respiratory rate: ${row.resp}, feeding: ${row.feed}, urine: ${row.urine}, faeces: ${row.faeces}, doctor/nurse: ${row.doctor}.\n`
+      })
     }
 
-    return text.trim();
-  };
+    return text.trim()
+  }
 
   const copyToClipboard = () => {
-    const diagnosisText = generateDiagnosisTextString();
-    navigator.clipboard.writeText(diagnosisText).then(() => {
-      toast.success('Copied to clipboard!');
-    }).catch((err) => {
-      toast.error('Failed to copy text');
-      console.error(err);
-    });
-  };
+    const diagnosisText = generateDiagnosisTextString()
+    navigator.clipboard
+      .writeText(diagnosisText)
+      .then(() => {
+        toast.success("Copied to clipboard!")
+      })
+      .catch((err) => {
+        toast.error("Failed to copy text")
+        console.error(err)
+      })
+  }
 
   const handleSubmit = async () => {
-    setIsLoading(true);
+    setIsLoading(true)
     const payload = {
       furtherExamination: {
-        imagingDiagnostics: selectedItems['Imaging diagnostics'] || [],
-        laboratory: selectedItems['Laboratory'] || [],
-        specialExamination: selectedItems['Special examination'] || [],
+        imagingDiagnostics: selectedItems["Imaging diagnostics"] || [],
+        laboratory: selectedItems["Laboratory"] || [],
+        specialExamination: selectedItems["Special examination"] || [],
         diagnosisText: tableData.map((entry) => ({
           time: entry.time,
           details: {
-            medicine: entry.medicine || '',
-            temperature: entry.temp || '',
-            pulse: entry.pulse || '',
-            respiratoryRate: entry.resp || '',
-            feeding: entry.feed || '',
-            urine: entry.urine || '',
-            faeces: entry.faeces || '',
-            doctorNurse: entry.doctor || '',
+            medicine: entry.medicine || "",
+            temperature: entry.temp || "",
+            pulse: entry.pulse || "",
+            respiratoryRate: entry.resp || "",
+            feeding: entry.feed || "",
+            urine: entry.urine || "",
+            faeces: entry.faeces || "",
+            doctorNurse: entry.doctor || "",
           },
         })),
         note: generateDiagnosisTextString(),
       },
-    };
+    }
 
     try {
-      const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
-      );
+      const response = await apiPOST(`/treatment/update-treatment/${appointmentId}`, payload)
       if (response.status === 200) {
-        toast.success('Treatment updated successfully');
-        setStep('furtherExam');
+        toast.success("Treatment updated successfully")
+        setStep("furtherExam")
       } else {
-        toast.error('Failed to update treatment');
+        toast.error("Failed to update treatment")
       }
     } catch (error) {
-      console.error('Error:', error);
-      toast.error('Error occurred while updating treatment');
+      console.error("Error:", error)
+      toast.error("Error occurred while updating treatment")
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
 
   const handleSkip = () => {
-    setStep('furtherExam');
-  };
+    setStep("furtherExam")
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -225,15 +582,10 @@ const DiagnosisFurtherExamination = ({
               className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
             >
               <FaUserAlt className="mr-2" />
-              {showPatientInfo ? 'Hide Patient Info' : 'View Patient Info'}
+              {showPatientInfo ? "Hide Patient Info" : "View Patient Info"}
             </button>
-            <h3 className="text-xl font-bold leading-6 text-gray-900">
-              Diagnosis Process (Further Examination)
-            </h3>
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 focus:outline-none"
-            >
+            <h3 className="text-xl font-bold leading-6 text-gray-900">Diagnosis Process (Further Examination)</h3>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 focus:outline-none">
               <FaTimes className="h-5 w-5" />
             </button>
           </div>
@@ -244,51 +596,208 @@ const DiagnosisFurtherExamination = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Column */}
             <div className="space-y-6">
-              {/* Button Groups */}
-              {Object.entries(buttonGroups).map(([title, buttons]) => (
-                <div key={title}>
-                  <h3 className="font-medium mb-2">{title}</h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {buttons.map((btn, idx) => (
+              {/* Imaging Diagnostics */}
+              <div>
+                <h3 className="font-medium mb-3">Imaging diagnostics</h3>
+                {renderImagingButtons()}
+              </div>
+
+              {/* Laboratory */}
+              <div>
+                <h3 className="font-medium mb-2">Laboratory</h3>
+
+                {/* Search Field */}
+                <div className="mb-3">
+                  <input
+                    type="text"
+                    placeholder="Search laboratory tests..."
+                    value={searchTerms["Laboratory"]}
+                    onChange={(e) => handleSearchChange("Laboratory", e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                  />
+                </div>
+
+                {/* Other Option */}
+                <div className="mb-3">
+                  <button
+                    onClick={() => handleOtherToggle("Laboratory")}
+                    className="w-full border rounded-md py-2 px-3 text-xs transition-colors bg-gray-100 border-gray-400 hover:bg-gray-200"
+                  >
+                    + Add Other
+                  </button>
+                  {showOtherInput["Laboratory"] && (
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter custom laboratory test..."
+                        value={otherInputValues["Laboratory"]}
+                        onChange={(e) => handleOtherInputChange("Laboratory", e.target.value)}
+                        className="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                        onKeyPress={(e) => e.key === "Enter" && handleOtherSubmit("Laboratory")}
+                      />
                       <button
-                        key={idx}
-                        onClick={() => handleButtonClick(title, btn)}
-                        className={`border rounded-md py-2 px-3 text-xs transition-colors ${
-                          selectedItems[title]?.includes(btn)
-                            ? 'bg-cyan-500 text-white border-cyan-500'
-                            : 'bg-white border-gray-300 hover:bg-gray-50'
-                        }`}
+                        onClick={() => handleOtherSubmit("Laboratory")}
+                        className="px-3 py-2 text-xs bg-cyan-500 text-white rounded-md hover:bg-cyan-600"
                       >
-                        {btn}
+                        Add
                       </button>
-                    ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {filterButtons("Laboratory", buttonGroups["Laboratory"]).map((btn, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleButtonClick("Laboratory", btn)}
+                      className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                        selectedItems["Laboratory"]?.includes(btn)
+                          ? "bg-cyan-500 text-white border-cyan-500"
+                          : "bg-white border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      {btn}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Blood Exam Import Modal */}
+              {showBloodExamImport && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
+                  <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                    <h3 className="text-lg font-semibold mb-4">Import Blood Exam Result</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Would you like to import the blood exam result into Pet Documents for future reference?
+                    </p>
+                    <div className="flex justify-end gap-3">
+                      <button
+                        onClick={() => setShowBloodExamImport(false)}
+                        className="px-4 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
+                      >
+                        Skip
+                      </button>
+                      <button
+                        onClick={handleBloodExamImport}
+                        className="px-4 py-2 text-sm bg-secondary2 text-white rounded "
+                      >
+                        Import to Pet Documents
+                      </button>
+                    </div>
                   </div>
                 </div>
-              ))}
+              )}
+
+              {/* Special Examination */}
+              <div>
+                <h3 className="font-medium mb-2">Special examination</h3>
+
+                {/* Search Field */}
+                <div className="mb-3">
+                  <input
+                    type="text"
+                    placeholder="Search special examinations..."
+                    value={searchTerms["Special examination"]}
+                    onChange={(e) => handleSearchChange("Special examination", e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                  />
+                </div>
+
+                {/* Other Option */}
+                <div className="mb-3">
+                  <button
+                    onClick={() => handleOtherToggle("Special examination")}
+                    className="w-full border rounded-md py-2 px-3 text-xs transition-colors bg-gray-100 border-gray-400 hover:bg-gray-200"
+                  >
+                    + Add Other
+                  </button>
+                  {showOtherInput["Special examination"] && (
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter custom special examination..."
+                        value={otherInputValues["Special examination"]}
+                        onChange={(e) => handleOtherInputChange("Special examination", e.target.value)}
+                        className="flex-1 px-3 py-2 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                        onKeyPress={(e) => e.key === "Enter" && handleOtherSubmit("Special examination")}
+                      />
+                      <button
+                        onClick={() => handleOtherSubmit("Special examination")}
+                        className="px-3 py-2 text-xs bg-cyan-500 text-white rounded-md hover:bg-cyan-600"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {filterButtons("Special examination", buttonGroups["Special examination"]).map((btn, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleButtonClick("Special examination", btn)}
+                      className={`border rounded-md py-2 px-3 text-xs transition-colors ${
+                        selectedItems["Special examination"]?.includes(btn)
+                          ? "bg-cyan-500 text-white border-cyan-500"
+                          : "bg-white border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      {btn}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {/* Stationary Table */}
-              {selectedItems['Special examination'].includes('Stationary') && (
+              {selectedItems["Special examination"].includes("Stationary") && (
                 <div className="mt-6">
-                  <h3 className="font-medium mb-2">Stationary Records</h3>
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="font-medium">Stationary Records</h3>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={addTableRow}
+                        className="flex items-center px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
+                        title="Add new row"
+                      >
+                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                        Add Row
+                      </button>
+                      <button
+                        onClick={printStationaryDocument}
+                        className="flex items-center px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600"
+                        title="Print stationary document"
+                      >
+                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                          />
+                        </svg>
+                        Print
+                      </button>
+                    </div>
+                  </div>
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse border border-gray-300 text-center text-xs">
                       <thead className="bg-gray-100">
                         <tr>
+                          <th className="border border-gray-300 px-2 py-1 font-medium">Actions</th>
                           {[
-                            'Time / date',
-                            'Medicine',
-                            'Temperature',
-                            'Pulse',
-                            'Respiratory rate',
-                            'Feeding',
-                            'Urine',
-                            'Faeces',
-                            'Doctor/Nurse',
+                            "Time / date",
+                            "Medicine",
+                            "Temperature",
+                            "Pulse",
+                            "Respiratory rate",
+                            "Feeding",
+                            "Urine",
+                            "Faeces",
+                            "Doctor/Nurse",
                           ].map((head, index) => (
-                            <th
-                              key={index}
-                              className="border border-gray-300 px-2 py-1 font-medium"
-                            >
+                            <th key={index} className="border border-gray-300 px-2 py-1 font-medium">
                               {head}
                             </th>
                           ))}
@@ -297,41 +806,51 @@ const DiagnosisFurtherExamination = ({
                       <tbody>
                         {tableData.map((row, rowIndex) => (
                           <tr key={rowIndex} className="bg-white">
+                            <td className="border border-gray-300 p-1">
+                              <button
+                                onClick={() => removeTableRow(rowIndex)}
+                                className="text-red-500 hover:text-red-700 disabled:text-gray-300"
+                                disabled={tableData.length <= 1}
+                                title="Remove row"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                  />
+                                </svg>
+                              </button>
+                            </td>
                             <td className="border border-gray-300 py-1 px-2">
                               <input
                                 type="text"
                                 value={row.time}
                                 onChange={(e) => {
-                                  const newData = [...tableData];
-                                  newData[rowIndex].time = e.target.value;
-                                  setTableData(newData);
+                                  const newData = [...tableData]
+                                  newData[rowIndex].time = e.target.value
+                                  setTableData(newData)
                                 }}
                                 className="w-full text-xs p-1 border rounded focus:outline-none focus:ring-2 focus:ring-cyan-200"
                               />
                             </td>
-                            {[
-                              'medicine',
-                              'temp',
-                              'pulse',
-                              'resp',
-                              'feed',
-                              'urine',
-                              'faeces',
-                              'doctor',
-                            ].map((field, i) => (
-                              <td key={i} className="border border-gray-300 p-1">
-                                <input
-                                  type="text"
-                                  value={row[field]}
-                                  onChange={(e) => {
-                                    const newData = [...tableData];
-                                    newData[rowIndex][field] = e.target.value;
-                                    setTableData(newData);
-                                  }}
-                                  className="w-full text-xs p-1 border rounded focus:outline-none focus:ring-2 focus:ring-cyan-200"
-                                />
-                              </td>
-                            ))}
+                            {["medicine", "temp", "pulse", "resp", "feed", "urine", "faeces", "doctor"].map(
+                              (field, i) => (
+                                <td key={i} className="border border-gray-300 p-1">
+                                  <input
+                                    type="text"
+                                    value={row[field]}
+                                    onChange={(e) => {
+                                      const newData = [...tableData]
+                                      newData[rowIndex][field] = e.target.value
+                                      setTableData(newData)
+                                    }}
+                                    className="w-full text-xs p-1 border rounded focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                                  />
+                                </td>
+                              ),
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -345,85 +864,76 @@ const DiagnosisFurtherExamination = ({
             {showPatientInfo ? (
               <div className="bg-white rounded-lg shadow-lg p-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h1 className="text-black text-xl font-semibold">
-                    Base Info
-                  </h1>
-                  <button
-                    onClick={togglePatientInfo}
-                    className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                  >
+                  <h1 className="text-black text-xl font-semibold">Base Info</h1>
+                  <button onClick={togglePatientInfo} className="text-gray-500 hover:text-gray-700 focus:outline-none">
                     <FaTimes className="h-5 w-5" />
                   </button>
                 </div>
 
                 <div className="space-y-6 text-start">
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      Clinic Pet ID: {hospitalId}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">Clinic Pet ID: {hospitalId}</h2>
                   </div>
 
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      FitPez Pet ID: {petId}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">FitPez Pet ID: {petId}</h2>
                   </div>
 
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      FitPez User ID: {ownerId}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">FitPez User ID: {ownerId}</h2>
                   </div>
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      Age: {age}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">Age: {age}</h2>
                   </div>
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      Breed: {breed}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">Breed: {breed}</h2>
                   </div>
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      sex: {sex}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">sex: {sex}</h2>
                   </div>
                   <div>
-                    <h2 className="text-black text-lg font-medium mb-2">
-                      Weight: {weight}
-                    </h2>
+                    <h2 className="text-black text-lg font-medium mb-2">Weight: {weight}</h2>
                   </div>
 
                   <div>
-                    <h2 className="text-black text-center text-lg font-medium mb-2">
-                      Appointments
-                    </h2>
+                    <h2 className="text-black text-center text-lg font-medium mb-2">Appointments</h2>
                     <textarea
-                      value={''}
+                      value={""}
                       onChange={() => {}}
                       className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                     />
                   </div>
 
                   <div>
-                    <h2 className="text-black text-center text-lg font-medium mb-2">
-                      Patient Info History
-                    </h2>
+                    <h2 className="text-black text-center text-lg font-medium mb-2">Patient Info History</h2>
                     <textarea
-                      value={''}
+                      value={""}
                       onChange={() => {}}
                       className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
                     />
+                  </div>
+                  <div>
+                    <h2 className="text-black text-center text-lg font-medium mb-2">Pet Documents</h2>
+                    <div className="max-h-32 overflow-y-auto border rounded p-2">
+                      {petDocuments.length > 0 ? (
+                        petDocuments.map((doc, index) => (
+                          <div key={doc.id} className="text-xs p-2 border-b border-gray-200 last:border-b-0">
+                            <div className="font-medium">{doc.type}</div>
+                            <div className="text-gray-600">{doc.date}</div>
+                            <div className="text-gray-500">{doc.content}</div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-xs text-gray-500 text-center py-4">No documents imported yet</div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="p-4">
                 <div className="flex justify-between items-center mb-2">
-                  <h2 className="text-md font-bold text-black">
-                    Diagnosis Text
-                  </h2>
+                  <h2 className="text-md font-bold text-black">Diagnosis Text</h2>
                   <div className="flex space-x-2">
                     <button
                       onClick={copyToClipboard}
@@ -458,7 +968,7 @@ const DiagnosisFurtherExamination = ({
                 Skip
               </button>
               <button
-                onClick={() => setStep('generalExamination')}
+                onClick={() => setStep("generalExamination")}
                 className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                 disabled={isLoading}
               >
@@ -469,14 +979,14 @@ const DiagnosisFurtherExamination = ({
                 className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
                 disabled={isLoading}
               >
-                {isLoading ? 'Saving...' : 'Save and Next'}
+                {isLoading ? "Saving..." : "Save and Next"}
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
 export default DiagnosisFurtherExamination;

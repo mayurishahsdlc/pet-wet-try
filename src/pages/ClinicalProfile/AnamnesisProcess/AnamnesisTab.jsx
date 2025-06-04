@@ -488,22 +488,22 @@ const AnamnesisTab = ({
                           </div>
                           <div>
                             <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
+                              Age: {"2 years"}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
+                              Breed: {"Husky"}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
+                              sex: {"Male"}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
+                              Weight: {"7kg"}
                             </h2>
                           </div>
 
