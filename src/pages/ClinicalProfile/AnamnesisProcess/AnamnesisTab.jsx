@@ -418,7 +418,7 @@ const AnamnesisTab = ({
                                             }
                                             className="text-sm text-secondary2 hover:underline cursor-pointer mb-2"
                                           >
-                                            Select the same day last year
+                                            Select the same day next year
                                           </div>
                                           {children}
                                         </div>

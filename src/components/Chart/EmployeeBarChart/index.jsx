@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid, LabelList, Tooltip } from "recharts";
 import ToggleButtons from "./ToggleButtons.jsx";
 import { CiCalendar } from 'react-icons/ci';
 import { useSelector } from "react-redux";
@@ -68,11 +68,25 @@ const EmployeeBarChart = () => {
       <hr />
 
       <ResponsiveContainer width="100%" height={250}>
-        <BarChart data={dataSets[timeframe]}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis stroke="#E4E4E4" dataKey="name" tick={{ fill: "black" }} />
-          {/* <YAxis stroke="#E4E4E4" tick={false} /> */}
-          <Bar dataKey="appointments" fill="#E4E4E4" barSize={32} radius={[12, 12, 0, 0]} />
+        <BarChart
+          data={dataSets[timeframe]}
+          margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
+          barGap={8}
+        >
+          <CartesianGrid strokeDasharray="3 3" vertical={true} />
+          <XAxis
+            dataKey="name"
+            stroke="#E4E4E4"
+            tick={{ fill: "#1f2937", fontSize: 12 }}
+          />
+          <Bar
+            dataKey="appointments"
+            fill="#E4E4E4"
+            barSize={32}
+            radius={[12, 12, 0, 0]}
+          >
+            <LabelList dataKey="appointments" position="top" fill="#1f2937" />
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

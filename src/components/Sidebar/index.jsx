@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ToggleMenuIcon } from '../../images/icon/Icon.jsx';
-import logoInside from '../../images/icon/logo_internal.svg';
+import logoInside from '../../images/icon/fitPezForVets.svg';
 import dashboardWhite from '../../images/sidebarIcons/dashboard_white.svg';
 import dashboardDark from '../../images/sidebarIcons/dashboard_dark.svg';
 import appointmentsWhite from '../../images/sidebarIcons/appointments_white.svg';
@@ -197,7 +197,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
-              <img src={logoInside} alt="logo" />
+              <img src={logoInside} alt="logo" className='w-50'/>
             </NavLink>
           )}
           <button onClick={() => setSidebarOpen(!sidebarOpen)}>

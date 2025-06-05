@@ -10,8 +10,8 @@ const CLINIC_PROFILE_PATH = ['/clinic-profile', '/vets/vet-profile/:id'];
 // Define titles for each route
 const pageTitles = {
   '/appointments': 'Appointments',
-  '/appointments/add': 'Appointments / Add Appointment',
-  '/pet-patients/add': 'Pet List / Add Patient',
+  '/appointments/add': 'Add Appointment',
+  '/pet-patients/add': 'Add Patient',
   '/vets/add': 'Add Employee',
   '/vets/update/:id': 'Update Employee Details',
   '/nurse/add': 'Add Employee',

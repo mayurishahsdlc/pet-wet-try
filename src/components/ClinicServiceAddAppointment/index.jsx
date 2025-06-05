@@ -52,6 +52,7 @@ export const ServiceCard = ({
         title === "Examination Treatment" ? physiotherapistIcon
           : title === "Surgical consultation" ? surgeryIcon
           : title === "Others" ? othersIcon
+          : title === "Surger" ? othersIcon
           : title === "Annual vaccination" ? cardiologistIcon
           : title === "Initial Vaccination/ Consultation" ? dentistIcon
           : title === "Geriatric examination" ? neurologicIcon
