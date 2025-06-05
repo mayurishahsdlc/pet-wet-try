@@ -14,30 +14,39 @@ const PetList = () => {
     { key: "fitpezPetId", name: "Fitpez Pet ID" },
     { key: "name", name: "Pet Name", },
     { key: "species", name: "Species", },
-    { key: "owner", name: "Owner" },
-    { key: "status", name: "Status" },
-    { key: "history", name: "Details/History" }
+    { key: 'ownername', name: 'Owner Name' },
+    // { key: "status", name: "Patient Status" },
+    { key: "history", name: "Treatment History" }
   ]
   const { user } = useSelector((state) => state.auth);
-  console.log(user?.hospitalDetails?._id);
   const [petPatientsList, setPetPatientsList] = useState(null);
+
+  const formatFullName = (userDetails) => {
+    
+    const firstName = userDetails?.firstName?.trim();
+    const surName = userDetails?.surName?.trim();
+
+    if (firstName && surName) {
+      return `${surName} ${firstName}`;
+    } else if (surName) {
+      return surName;
+    } else if (firstName) {
+      return firstName;
+    } else {
+      return "-";
+    }
+  };
+
   const tableData = petPatientsList?.map((petPatient) => {
     console.log(petPatient);
     dayjs.extend(relativeTime);
     dayjs.extend(duration);
     return {
       fitpezPetId: petPatient?.petId,
-      name: petPatient?.petDetail?.petName,
-      species: petPatient?.petDetail?.species || "N/A",
+      name: petPatient?.petDetail?.petName || "-",
+      species: petPatient?.petDetail?.petType || "-",
       petId: petPatient?.petId,
-      owner: (() => {
-        const fullName = petPatient?.petOwner?.username || '';
-        const nameParts = fullName.trim().split(' ');
-        if (nameParts.length >= 2) {
-          return `${nameParts.slice(1).join(' ')} ${nameParts[0]}`; 
-        }
-        return fullName;
-      })(),
+      ownername: formatFullName(petPatient?.petOwner),
       status: petPatient?.isActive === true ? "active" : false,
       history: (
         <div className='flex gap-2'>

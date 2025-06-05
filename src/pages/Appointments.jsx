@@ -4,7 +4,8 @@ import PaginationProvider from '../components/Tables/PaginationProvider';
 import AppointmentsFilterSearchAdd from '../components/Tables/AppointmentsFilterSearchAdd';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { apiGET } from '../utils/apiHelper';
+import { apiGET, apiPOST } from '../utils/apiHelper';
+import { toast } from 'react-toastify';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);
@@ -12,6 +13,7 @@ const Appointments = () => {
   const navigate = useNavigate();
 
   const [tableData, setTableData] = useState([]);
+
   const [rawData, setRawData] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -31,7 +33,7 @@ const Appointments = () => {
     { key: 'date', name: 'Date' },
     { key: 'time', name: 'Time' },
     { key: 'doctor', name: "Doctor Assigned" },
-    // { key: 'status', name: 'Status', actionColumn: true },
+    { key: 'status', name: 'Appointment Status', actionColumn: true },
   ];
 
   const getDateRange = (period) => {
@@ -93,28 +95,35 @@ const Appointments = () => {
         const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         const formattedTime = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
+        const formatFullName = (userDetails) => {
+          const firstName = userDetails?.firstName?.trim();
+          const surName = userDetails?.surName?.trim();
+
+          if (firstName && surName) {
+            return `${surName} ${firstName}`;
+          } else if (surName) {
+            return surName;
+          } else if (firstName) {
+            return firstName;
+          } else {
+            return "-";
+          }
+        };
+
         return {
           fitpezId: item._id || 'N/A',
-          ownername: (() => {
-            const fullName = item?.userDetails?.userName || '-';
-            const nameParts = fullName.trim().split(' ');
-            if (nameParts.length >= 2) {
-              return `${nameParts.slice(1).join(' ')} ${nameParts[0]}`; 
-            }
-            return fullName;
-          })(),
-
+          ownername: formatFullName(item?.userDetails),
           date: formattedDate,
           time: formattedTime,
           doctor: item.vetDetails?.fullname || '-',
-          fitpezPetId: petPatient?.petDetail?.fitpezPetId || "N/A",
+          fitpezPetId: petDetails?._id || "-",
           petname: petDetails.petName || 'Unknown',
-          species: petPatient?.petDetail?.species || "N/A",
+          species: petDetails?.petType || "-",
           gender: petDetails.gender || 'Unknown',
-          age: petDetails.age || 'N/A',
+          age: petDetails.age || '-',
           breed: petDetails.petBreed || 'Unknown',
-          petId: petDetails._id || 'N/A',
-          clinicId: item.hospitalId || 'N/A',
+          petId: petDetails._id || '-',
+          // clinicId: item.hospitalId || '-',
           status: item.appointmentStatus || 'Pending',
         };
       });

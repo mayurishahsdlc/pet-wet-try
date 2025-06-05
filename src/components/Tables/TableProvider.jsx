@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import arrowDownPending from '../../images/icon/arrow_down_pending.svg';
 import arrowDownOpen from '../../images/icon/arrow_down_open.svg';
 import arrowDownComplete from '../../images/icon/arrow_down_complete.svg';
@@ -36,6 +36,8 @@ const TableProvider = ({
     tableData.map((row) => row?.status && capitalize(row?.status)),
   );
 
+  const dropdownRefs = useRef({});
+
   const [dropdownOpen, setDropdownOpen] = useState(null);
 
   const appointmentStatusOptions = ['Open', 'Check-in', 'In-treatment', 'Completed', 'Cancelled'];
@@ -68,7 +70,7 @@ const TableProvider = ({
         return updatedStatuses;
       });
 
-      setOpenDropdownIndex(null);
+      setDropdownOpen(null);
     } catch (error) {
       console.error('Error updating status:', error);
     }
@@ -77,12 +79,12 @@ const TableProvider = ({
 
   const toggleDropdown = (rowIndex, e) => {
     e.stopPropagation();
-    setOpenDropdownIndex(openDropdownIndex === rowIndex ? null : rowIndex);
+    setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex);
   };
-  // const handleDropdownClick = (e, rowIndex) => {
-  //   e.stopPropagation();
-  //   setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex);
-  // };
+  const handleDropdownClick = (e, rowIndex) => {
+    e.stopPropagation();
+    setDropdownOpen(dropdownOpen === rowIndex ? null : rowIndex);
+  };
 
   const handleViewClick = (tableRow) => {
     navigate('/treatment-info');
@@ -92,11 +94,11 @@ const TableProvider = ({
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
-        dropdownOpen !== false &&
+        dropdownOpen !== null &&
         dropdownRefs.current[dropdownOpen] &&
         !dropdownRefs.current[dropdownOpen].contains(event.target)
       ) {
-        setDropdownOpen(false);
+        setDropdownOpen(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -104,6 +106,7 @@ const TableProvider = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [dropdownOpen]);
+
 
   return (
     <div className="overflow-x-auto rounded-lg min-h-[70vh] max-h-[70vh] bg-white border border-[#E6E6E6]">
@@ -178,7 +181,11 @@ const TableProvider = ({
                           </span>
                         </button>
                         {dropdownOpen === rowIndex && (
-                          <div className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg">
+                          <div
+                            ref={(el) => (dropdownRefs.current[rowIndex] = el)}
+                            onClick={()=> handleDropdownClick()}
+                            className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg"
+                          >
                             {appointmentStatusOptions.map((status) => (
                               <div
                                 key={status}
@@ -293,7 +300,10 @@ const TableProvider = ({
                         </button>
                       </div>
                     ) : column.key !== 'id' ? (
-                      tableRow[column.key] || '-'
+                      <span className='whitespace-nowrap'>
+                        {tableRow[column.key]}
+                      </span>
+                      || '-'
                     ) : null}
                   </td>
                 ))}

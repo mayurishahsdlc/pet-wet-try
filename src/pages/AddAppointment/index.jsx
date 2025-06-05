@@ -93,7 +93,7 @@ const SearchBar = ({ hospitalId, selectedPetInfo, setSelectedPetInfo }) => {
         <div className="mt-2 rounded-xl bg-primary text-sm">
           {searchedUsers.map((user) => (
             <div key={user._id} className="py-2 px-4 flex items-center gap-3 rounded-md  shadow-sm">
-              <div className="font-semibold whitespace-nowrap">{user?.username}</div>
+              <div className="font-semibold whitespace-nowrap">{user?.firstName} {" "} {user?.surName}</div>
 
               {user?.petDetails?.length > 0 ? (
                 <select

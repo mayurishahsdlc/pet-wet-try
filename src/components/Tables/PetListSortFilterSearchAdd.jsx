@@ -314,10 +314,10 @@ const PetListSortFilterSearchAdd = ({
             </span>
             <input
               type="text"
-              placeholder="Search pets, owners, or ID..."
+              placeholder="Search pets, owners, or ID"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 pr-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs border"
+              className="pl-10 pr-4 w-55 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2"
             />
             {searchQuery && (
               <button
