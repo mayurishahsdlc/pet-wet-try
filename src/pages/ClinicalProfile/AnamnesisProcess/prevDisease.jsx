@@ -1,6 +1,6 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, Fragment, useMemo } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
+import { FaTimes, FaCopy, FaPen, FaUserAlt, FaSearch, FaCheck } from 'react-icons/fa';
 import { apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
@@ -95,6 +95,38 @@ const PrevDisease = ({
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
+
+  // Create a flat list of all diseases with their area information for searching
+  const allDiseases = useMemo(() => {
+    const diseases = [];
+    bodyAreas.forEach(area => {
+      area.diseases.forEach(disease => {
+        diseases.push({
+          name: disease,
+          area: area.title,
+          id: `${area.title}-${disease}`
+        });
+      });
+    });
+    return diseases;
+  }, [bodyAreas]);
+
+  // Filter diseases based on search term
+  const filteredDiseases = useMemo(() => {
+    if (!searchTerm.trim()) return [];
+    
+    return allDiseases.filter(disease =>
+      disease.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      disease.area.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [searchTerm, allDiseases]);
+
+  // Check if a disease is selected
+  const isDiseaseSelected = (area, disease) => {
+    return selectedDiseases[area]?.includes(disease) || false;
+  };
 
   const toggleDiseaseSelection = (area, disease) => {
     setSelectedDiseases((prev) => {
@@ -106,6 +138,24 @@ const PrevDisease = ({
           : [...areaDiseases, disease],
       };
     });
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    setShowSearchResults(value.trim().length > 0);
+  };
+
+  const handleSearchSelect = (disease) => {
+    toggleDiseaseSelection(disease.area, disease.name);
+    // Optional: Clear search after selection
+    // setSearchTerm('');
+    // setShowSearchResults(false);
+  };
+
+  const clearSearch = () => {
+    setSearchTerm('');
+    setShowSearchResults(false);
   };
 
   const handleEditorChange = (content) => {
@@ -241,9 +291,69 @@ const PrevDisease = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Disease Selection Area */}
                     <div className="md:col-span-2 p-4 rounded-lg">
-                      <h2 className="text-md font-bold text-start text-black mb-4">
-                        Select Previous Diseases
-                      </h2>
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-md font-bold text-start text-black">
+                          Select Previous Diseases
+                        </h2>
+                        
+                        {/* Search Bar */}
+                        <div className="relative w-80">
+                          <div className="relative">
+                            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                            <input
+                              type="text"
+                              placeholder="Search diseases or body areas..."
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                            />
+                            {searchTerm && (
+                              <button
+                                onClick={clearSearch}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                              >
+                                <FaTimes className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                          
+                          {/* Search Results Dropdown */}
+                          {showSearchResults && filteredDiseases.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto z-10">
+                              {filteredDiseases.map((disease) => (
+                                <button
+                                  key={disease.id}
+                                  onClick={() => handleSearchSelect(disease)}
+                                  className={`w-full px-4 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 flex items-center justify-between ${
+                                    isDiseaseSelected(disease.area, disease.name)
+                                      ? 'bg-blue-50 text-blue-700'
+                                      : 'text-gray-700'
+                                  }`}
+                                >
+                                  <div>
+                                    <div className="font-medium text-sm">{disease.name}</div>
+                                    <div className="text-xs text-gray-500">{disease.area}</div>
+                                  </div>
+                                  {isDiseaseSelected(disease.area, disease.name) && (
+                                    <FaCheck className="h-4 w-4 text-blue-600" />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          
+                          {/* No Results Message */}
+                          {showSearchResults && filteredDiseases.length === 0 && searchTerm.trim() && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 z-10">
+                              <div className="text-gray-500 text-sm text-center">
+                                No diseases found matching "{searchTerm}"
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Disease Categories Grid */}
                       <div className="flex flex-wrap gap-4">
                         {bodyAreas.map((area) => (
                           <div key={area.title} className="w-[150px]">
@@ -254,11 +364,11 @@ const PrevDisease = ({
                               {area.diseases.map((disease) => (
                                 <button
                                   key={disease}
-                                  className={`p-1 text-xs border rounded text-left ${selectedDiseases[area.title]?.includes(
+                                  className={`p-1 text-xs border rounded text-left transition-colors ${selectedDiseases[area.title]?.includes(
                                     disease,
                                   )
-                                      ? 'bg-[#0BD7EC] text-white'
-                                      : 'bg-white text-black border-[#0BD7EC]'
+                                      ? 'bg-[#0BD7EC] text-white border-[#0BD7EC]'
+                                      : 'bg-white text-black border-[#0BD7EC] hover:bg-gray-50'
                                     }`}
                                   onClick={() =>
                                     toggleDiseaseSelection(area.title, disease)

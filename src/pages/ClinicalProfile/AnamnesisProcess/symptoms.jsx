@@ -6,6 +6,7 @@ import {
   FaPen,
   FaCalendarAlt,
   FaUserAlt,
+  FaSearch,
 } from 'react-icons/fa';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -47,7 +48,9 @@ const Symptoms = ({
 
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedSymptoms, setSelectedSymptoms] = useState({});
+  const [symptomFrequencies, setSymptomFrequencies] = useState({}); // New state for per-symptom frequencies
   const [expandedArea, setExpandedArea] = useState(null);
+  const [areaSearchTerms, setAreaSearchTerms] = useState({}); // Search terms for each area
   const [frequency, setFrequency] = useState({
     value: '',
     unit: 'day',
@@ -56,6 +59,24 @@ const Symptoms = ({
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
+
+  // Handle search within specific area
+  const handleAreaSearchChange = (areaTitle, searchTerm) => {
+    setAreaSearchTerms(prev => ({
+      ...prev,
+      [areaTitle]: searchTerm
+    }));
+  };
+
+  // Filter symptoms for a specific area based on search term
+  const getFilteredSymptomsForArea = (area) => {
+    const searchTerm = areaSearchTerms[area.title] || '';
+    if (!searchTerm) return area.symptoms;
+
+    return area.symptoms.filter(symptom =>
+      symptom.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  };
 
   const toggleAreaSelection = (area) => {
     setExpandedArea(expandedArea === area.id ? null : area.id);
@@ -67,13 +88,42 @@ const Symptoms = ({
   const toggleSymptomSelection = (areaTitle, symptom) => {
     setSelectedSymptoms((prev) => {
       const areaSymptoms = prev[areaTitle] || [];
+      const isRemoving = areaSymptoms.includes(symptom);
+
+      if (isRemoving) {
+        // Remove symptom frequency when symptom is deselected
+        setSymptomFrequencies(prevFreq => {
+          const newFreq = { ...prevFreq };
+          delete newFreq[`${areaTitle}-${symptom}`];
+          return newFreq;
+        });
+      } else {
+        // Initialize frequency for new symptom
+        setSymptomFrequencies(prevFreq => ({
+          ...prevFreq,
+          [`${areaTitle}-${symptom}`]: { value: '', unit: 'day' }
+        }));
+      }
+
       return {
         ...prev,
-        [areaTitle]: areaSymptoms.includes(symptom)
+        [areaTitle]: isRemoving
           ? areaSymptoms.filter((s) => s !== symptom)
           : [...areaSymptoms, symptom],
       };
     });
+  };
+
+  // New function to update symptom frequency
+  const updateSymptomFrequency = (areaTitle, symptom, field, value) => {
+    const key = `${areaTitle}-${symptom}`;
+    setSymptomFrequencies(prev => ({
+      ...prev,
+      [key]: {
+        ...prev[key],
+        [field]: value
+      }
+    }));
   };
 
   const handleFrequencyChange = (e) => {
@@ -111,21 +161,28 @@ const Symptoms = ({
   const updateEditorContent = () => {
     let htmlContent = '';
 
-    // Add symptoms by area
+    // Add symptoms by area with individual frequencies
     Object.keys(selectedSymptoms).forEach((area) => {
       if (selectedSymptoms[area].length > 0) {
         htmlContent += `<strong>${area}:</strong><ul>`;
         selectedSymptoms[area].forEach((symptom) => {
-          htmlContent += `<li>${symptom}</li>`;
+          const frequencyKey = `${area}-${symptom}`;
+          const freq = symptomFrequencies[frequencyKey];
+          let frequencyText = '';
+
+          if (freq && freq.value) {
+            frequencyText = ` - ${freq.value} time${freq.value !== '1' ? 's' : ''} per ${freq.unit}`;
+          }
+
+          htmlContent += `<li>${symptom}${frequencyText}</li>`;
         });
         htmlContent += '</ul>';
       }
     });
 
-    // Add frequency if specified
+    // Add general frequency if specified (keeping original functionality)
     if (frequency.value) {
-      htmlContent += `<p><strong>Frequency:</strong> ${frequency.value} time${frequency.value !== '1' ? 's' : ''
-        } per ${frequency.unit}</p>`;
+      htmlContent += `<p><strong>General Frequency:</strong> ${frequency.value} time${frequency.value !== '1' ? 's' : ''} per ${frequency.unit}</p>`;
     }
 
     // Add date and time if specified
@@ -142,18 +199,24 @@ const Symptoms = ({
   };
 
   const handleSubmit = async () => {
+    // Prepare symptoms with individual frequencies
+    const symptomsWithFrequencies = Object.keys(selectedSymptoms).map((area) => ({
+      areaName: area,
+      symptoms: selectedSymptoms[area].map(symptom => ({
+        name: symptom,
+        frequency: symptomFrequencies[`${area}-${symptom}`] || { value: '', unit: 'day' }
+      }))
+    }));
+
     const payload = {
       symptoms: {
-        areas: Object.keys(selectedSymptoms).map((area) => ({
-          areaName: area,
-          symptoms: selectedSymptoms[area],
-        })),
-        frequency: {
+        areas: symptomsWithFrequencies,
+        generalFrequency: {
           value: frequency.value,
           unit: frequency.unit,
         },
         firstNoticed: symptomDateTime?.toISOString(),
-        note: editorContent, // Added note here
+        note: editorContent,
       },
     };
 
@@ -181,7 +244,7 @@ const Symptoms = ({
 
   useEffect(() => {
     updateEditorContent();
-  }, [selectedSymptoms, frequency, symptomDateTime]);
+  }, [selectedSymptoms, symptomFrequencies, frequency, symptomDateTime]);
 
   const togglePatientInfo = () => {
     setShowPatientInfo((prev) => !prev);
@@ -256,8 +319,8 @@ const Symptoms = ({
                             <div key={area.id} className="relative">
                               <button
                                 className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${selectedSymptoms[area.title]?.length > 0
-                                    ? 'bg-[#0BD7EC] text-white'
-                                    : 'bg-white text-black border-[#0BD7EC]'
+                                  ? 'bg-[#0BD7EC] text-white'
+                                  : 'bg-white text-black border-[#0BD7EC]'
                                   }`}
                                 onClick={() => toggleAreaSelection(area)}
                               >
@@ -271,39 +334,54 @@ const Symptoms = ({
 
                               {expandedArea === area.id && (
                                 <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg left-0">
-                                  <div className="p-2 max-h-60 overflow-auto">
-                                    {area.symptoms.map((symptom) => (
-                                      <div
-                                        key={symptom}
-                                        className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${selectedSymptoms[
-                                            area.title
-                                          ]?.includes(symptom)
-                                            ? 'bg-blue-50'
-                                            : ''
-                                          }`}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          toggleSymptomSelection(
-                                            area.title,
-                                            symptom,
-                                          );
-                                        }}
-                                      >
-                                        <input
-                                          type="checkbox"
-                                          checked={
-                                            selectedSymptoms[
-                                              area.title
-                                            ]?.includes(symptom) || false
-                                          }
-                                          readOnly
-                                          className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                                        />
-                                        <span className="text-sm text-start">
-                                          {symptom}
-                                        </span>
+                                  <div className="p-2">
+                                    {/* ADD THIS SEARCH BAR */}
+                                    <div className="relative mb-2">
+                                      <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                        <FaSearch className="text-gray-400 h-4iksssssssssss1 w-4" />
                                       </div>
-                                    ))}
+                                      <input
+                                        type="text"
+                                        placeholder={`Search ${area.title.toLowerCase()} symptoms...`}
+                                        value={areaSearchTerms[area.title] || ''}
+                                        onChange={(e) => handleAreaSearchChange(area.title, e.target.value)}
+                                        className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:border-blue-500 focus:ring-blue-500"
+                                        onClick={(e) => e.stopPropagation()}
+                                      />
+                                    </div>
+
+                                    {/* Updated symptoms list to use filtered symptoms */}
+                                    <div className="max-h-60 overflow-auto">
+                                      {getFilteredSymptomsForArea(area).length > 0 ? (
+                                        getFilteredSymptomsForArea(area).map((symptom) => (
+                                          <div
+                                            key={symptom}
+                                            className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${selectedSymptoms[area.title]?.includes(symptom)
+                                                ? 'bg-blue-50'
+                                                : ''
+                                              }`}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              toggleSymptomSelection(area.title, symptom);
+                                            }}
+                                          >
+                                            <input
+                                              type="checkbox"
+                                              checked={
+                                                selectedSymptoms[area.title]?.includes(symptom) || false
+                                              }
+                                              readOnly
+                                              className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                            />
+                                            <span className="text-sm text-start">{symptom}</span>
+                                          </div>
+                                        ))
+                                      ) : (
+                                        <div className="p-2 text-sm text-gray-500 text-center">
+                                          No symptoms found matching "{areaSearchTerms[area.title]}"
+                                        </div>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               )}
@@ -312,10 +390,65 @@ const Symptoms = ({
                         </div>
                       </div>
 
-                      {/* Frequency */}
-                      <div className="mt-6">
+                      {/* Selected Symptoms with Individual Frequencies */}
+                      {Object.keys(selectedSymptoms).some(area => selectedSymptoms[area].length > 0) && (
+                        <div className="mb-6">
+                          <h3 className="font-semibold text-start text-md mb-2">
+                            Selected Symptoms & Frequencies
+                          </h3>
+                          <div className="space-y-4">
+                            {Object.keys(selectedSymptoms).map((area) => (
+                              selectedSymptoms[area].length > 0 && (
+                                <div key={area} className="border border-gray-200 rounded-lg p-4">
+                                  <h4 className="font-medium text-gray-900 mb-3">{area}</h4>
+                                  <div className="space-y-3">
+                                    {selectedSymptoms[area].map((symptom) => {
+                                      const frequencyKey = `${area}-${symptom}`;
+                                      const freq = symptomFrequencies[frequencyKey] || { value: '', unit: 'day' };
+
+                                      return (
+                                        <div key={symptom} className="flex items-center justify-between bg-gray-50 p-3 rounded">
+                                          <span className="text-sm font-medium text-gray-700">{symptom}</span>
+                                          <div className="flex items-center space-x-2">
+                                            <input
+                                              type="number"
+                                              min="0"
+                                              value={freq.value}
+                                              onChange={(e) => updateSymptomFrequency(area, symptom, 'value', e.target.value)}
+                                              className="w-16 p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
+                                              placeholder="0"
+                                            />
+                                            <select
+                                              value={freq.unit}
+                                              onChange={(e) => updateSymptomFrequency(area, symptom, 'unit', e.target.value)}
+                                              className="p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
+                                            >
+                                              <option value="day">per day</option>
+                                              <option value="week">per week</option>
+                                              <option value="month">per month</option>
+                                            </select>
+                                            <button
+                                              onClick={() => toggleSymptomSelection(area, symptom)}
+                                              className="text-red-500 hover:text-red-700 text-xs"
+                                            >
+                                              Remove
+                                            </button>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* General Frequency */}
+                      {/* <div className="mt-6">
                         <h3 className="font-semibold text-start text-md mb-2">
-                          Frequency
+                          General Frequency (Optional)
                         </h3>
                         <div className="flex items-center space-x-4">
                           <input
@@ -330,8 +463,8 @@ const Symptoms = ({
                               <button
                                 key={unit}
                                 className={`p-2 border rounded-md text-sm ${frequency.unit === unit
-                                    ? 'bg-[#0BD7EC] text-white'
-                                    : 'border-gray-300'
+                                  ? 'bg-[#0BD7EC] text-white'
+                                  : 'border-gray-300'
                                   }`}
                                 onClick={() => handleUnitChange(unit)}
                               >
@@ -340,7 +473,7 @@ const Symptoms = ({
                             ))}
                           </div>
                         </div>
-                      </div>
+                      </div> */}
 
                       <div className="mt-6">
                         <h3 className="font-semibold text-start text-md mb-2">
@@ -398,25 +531,25 @@ const Symptoms = ({
                               </h2>
                             </div>
                             <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
-                            </h2>
-                          </div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Age: {age}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Breed: {breed}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                sex: {sex}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Weight: {weight}
+                              </h2>
+                            </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">
@@ -487,8 +620,8 @@ const Symptoms = ({
                                 'bullet',
                               ]}
                               className={`h-full rounded-md ${isEditing
-                                  ? 'border-white'
-                                  : 'border-gray-300 bg-gray-100'
+                                ? 'border-white'
+                                : 'border-gray-300 bg-gray-100'
                                 }`}
                               readOnly={!isEditing}
                             />

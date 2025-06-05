@@ -20,7 +20,7 @@ const FurtherExamination = ({
   weight,
   vetId,
   hospitalId,
-  currentStep = 2,
+  currentStep = 3,
   totalSteps = 3,
 }) => {
   const [form, setForm] = useState({

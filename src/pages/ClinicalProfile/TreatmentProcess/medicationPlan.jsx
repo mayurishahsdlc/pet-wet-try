@@ -28,11 +28,14 @@ const MedicationPlan = ({
   const [medications, setMedications] = useState([
     {
       indication: '',
+      indicationType: '', // 'diagnosis', 'prophylaxe', 'symptom', 'disease'
       name: '',
       dosage: '',
       form: '',
       times: '',
       frequency: '',
+      frequencyEvery: '1', // number field for "every X"
+      frequencyUnit: 'day', // day, week, month, year
       start: '',
       end: '',
       beforeFeeding: '',
@@ -42,7 +45,7 @@ const MedicationPlan = ({
   ]);
   const [isEditing, setIsEditing] = useState(true);
   const [editorContent, setEditorContent] = useState('');
-  const [showPatientInfo, setShowPatientInfo] = useState(false); // State to toggle patient info visibility
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   if (!open) return null;
 
@@ -51,11 +54,14 @@ const MedicationPlan = ({
       ...medications,
       {
         indication: '',
+        indicationType: '',
         name: '',
         dosage: '',
         form: '',
         times: '',
         frequency: '',
+        frequencyEvery: '1',
+        frequencyUnit: 'day',
         start: '',
         end: '',
         beforeFeeding: '',
@@ -83,7 +89,14 @@ const MedicationPlan = ({
         if (med.form) text += ` ${med.form}`;
 
         if (med.times) text += `, ${med.times} time${med.times > 1 ? 's' : ''}`;
-        if (med.frequency) text += `, ${med.frequency}`;
+        
+        // Updated frequency display with "per" prefix and every/unit structure
+        if (med.frequency) {
+          text += `, per ${med.frequency}`;
+        } else if (med.frequencyEvery && med.frequencyUnit) {
+          const everyText = med.frequencyEvery === '1' ? '' : `${med.frequencyEvery} `;
+          text += `, every ${everyText}${med.frequencyUnit}${med.frequencyEvery > 1 ? 's' : ''}`;
+        }
 
         if (med.start) text += `, starting from ${med.start}`;
         if (med.end) text += `, until ${med.end}`;
@@ -116,70 +129,230 @@ const MedicationPlan = ({
     toast.success('Copied to clipboard');
   };
 
+  const renderIndicationField = (med, index) => {
+    const handleIndicationTypeChange = (type) => {
+      handleChange(index, 'indicationType', type);
+      handleChange(index, 'indication', ''); // Reset indication when type changes
+    };
+
+    const handleIndicationValueChange = (value) => {
+      handleChange(index, 'indication', value);
+    };
+
+    return (
+      <div className="space-y-2">
+        <select
+          value={med.indicationType || ''}
+          onChange={(e) => handleIndicationTypeChange(e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+        >
+          <option value="">Select Type</option>
+          <option value="diagnosis">Text from Diagnosis screen</option>
+          <option value="prophylaxe">Prophylaxe</option>
+          <option value="symptom">Symptom</option>
+          <option value="disease">Disease</option>
+        </select>
+
+        {med.indicationType === 'diagnosis' && (
+          <input
+            type="text"
+            value={med.indication}
+            onChange={(e) => handleIndicationValueChange(e.target.value)}
+            placeholder="Search from Suspected/Differential/Final Diagnosis"
+            className="border w-full p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          />
+        )}
+
+        {med.indicationType === 'prophylaxe' && (
+          <select
+            value={med.indication}
+            onChange={(e) => handleIndicationValueChange(e.target.value)}
+            className="border w-full p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          >
+            <option value="">Choose...</option>
+            <option value="Deworming">Deworming</option>
+            <option value="Ektoparasite Treatment">Ektoparasite Treatment</option>
+          </select>
+        )}
+
+        {med.indicationType === 'symptom' && (
+          <input
+            type="text"
+            value={med.indication}
+            onChange={(e) => handleIndicationValueChange(e.target.value)}
+            placeholder="Search from Symptom list"
+            className="border w-full p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          />
+        )}
+
+        {med.indicationType === 'disease' && (
+          <input
+            type="text"
+            value={med.indication}
+            onChange={(e) => handleIndicationValueChange(e.target.value)}
+            placeholder="Search from Disease list"
+            className="border w-full p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          />
+        )}
+      </div>
+    );
+  };
+
+  const renderFrequencyField = (med, index) => {
+    return (
+      <div className="space-y-2">
+        {/* Traditional frequency dropdown */}
+        <FrequencyDropdown
+          value={med.frequency}
+          onChange={(val) => handleChange(index, 'frequency', val)}
+          disabled={false}
+          placeholder="Select frequency"
+        />
+        
+        <div className="text-xs text-gray-500 text-center">OR</div>
+        
+        {/* New every X unit structure */}
+        <div className="flex gap-1">
+          <span className="text-xs self-center">Every</span>
+          <select
+            value={med.frequencyEvery}
+            onChange={(e) => handleChange(index, 'frequencyEvery', e.target.value)}
+            className="border flex-1 p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          >
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+          <select
+            value={med.frequencyUnit}
+            onChange={(e) => handleChange(index, 'frequencyUnit', e.target.value)}
+            className="border flex-1 p-1 text-xs focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          >
+            <option value="day">Day</option>
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+            <option value="year">Year</option>
+          </select>
+        </div>
+      </div>
+    );
+  };
+
   const renderRow = (med, index) => (
     <tr key={index} className="border-b hover:bg-gray-50">
-      {[
-        'indication',
-        'name',
-        'dosage',
-        'form',
-        'times',
-        'frequency',
-        'start',
-        'end',
-        'beforeFeeding',
-        'afterFeeding',
-        'amount',
-      ].map((field) => (
-        <td key={field} className="p-1">
-          {field === 'indication' ? (
-            <IndicationForm
-              value={med[field]}
-              onChange={(val) => handleChange(index, field, val)}
-              disabled={false}
-            />
-          ) : field === 'name' ? (
-            <MedicineDropdown
-              value={med[field]}
-              onChange={(val) => handleChange(index, field, val)}
-              disabled={false}
-            />
-          ) : field === 'form' ? (
-            <DosageFormDropdown
-              value={med[field]}
-              onChange={(val) => handleChange(index, field, val)}
-              disabled={false}
-            />
-          ) : field === 'frequency' ? (
-            <FrequencyDropdown
-              value={med[field]}
-              onChange={(val) => handleChange(index, field, val)}
-              disabled={false}
-            />
-          ) : field === 'start' || field === 'end' ? (
-            <input
-              type="date"
-              value={med[field] || ''}
-              onChange={(e) => handleChange(index, field, e.target.value)}
-              className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-            />
-          ) : (
-            <>
-              <input
-                value={med[field] || ''}
-                onChange={(e) => handleChange(index, field, e.target.value)}
-                className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                placeholder={field.includes('date') ? 'YYYY-MM-DD' : ''}
-                disabled={false}
-              />
-              {(field === 'beforeFeeding' || field === 'afterFeeding') &&
-                med[field] && (
-                  <span className="text-xs text-gray-500 ml-1">min</span>
-                )}
-            </>
+      {/* Indication */}
+      <td className="p-1 min-w-[200px]">
+        {renderIndicationField(med, index)}
+      </td>
+
+      {/* Medicine Name with MedicineDropdown */}
+      <td className="p-1 min-w-[200px]">
+        <MedicineDropdown
+          value={med.name}
+          onChange={(val) => handleChange(index, 'name', val)}
+          disabled={false}
+        />
+      </td>
+
+      {/* Dosage */}
+      <td className="p-1">
+        <input
+          value={med.dosage || ''}
+          onChange={(e) => handleChange(index, 'dosage', e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          placeholder="Dosage"
+        />
+      </td>
+
+      {/* Form */}
+      <td className="p-1">
+        <DosageFormDropdown
+          value={med.form}
+          onChange={(val) => handleChange(index, 'form', val)}
+          disabled={false}
+        />
+      </td>
+
+      {/* Times */}
+      <td className="p-1">
+        <input
+          value={med.times || ''}
+          onChange={(e) => handleChange(index, 'times', e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          placeholder="Times"
+        />
+      </td>
+
+      {/* Frequency */}
+      <td className="p-1 min-w-[150px]">
+        {renderFrequencyField(med, index)}
+      </td>
+
+      {/* Start Date */}
+      <td className="p-1">
+        <input
+          type="date"
+          value={med.start || ''}
+          onChange={(e) => handleChange(index, 'start', e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+        />
+      </td>
+
+      {/* End Date */}
+      <td className="p-1">
+        <input
+          type="date"
+          value={med.end || ''}
+          onChange={(e) => handleChange(index, 'end', e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+        />
+      </td>
+
+      {/* Before Feeding */}
+      <td className="p-1">
+        <div className="flex items-center">
+          <input
+            value={med.beforeFeeding || ''}
+            onChange={(e) => handleChange(index, 'beforeFeeding', e.target.value)}
+            className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+            placeholder="Minutes"
+          />
+          {med.beforeFeeding && (
+            <span className="text-xs text-gray-500 ml-1">min</span>
           )}
-        </td>
-      ))}
+        </div>
+      </td>
+
+      {/* After Feeding */}
+      <td className="p-1">
+        <div className="flex items-center">
+          <input
+            value={med.afterFeeding || ''}
+            onChange={(e) => handleChange(index, 'afterFeeding', e.target.value)}
+            className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+            placeholder="Minutes"
+          />
+          {med.afterFeeding && (
+            <span className="text-xs text-gray-500 ml-1">min</span>
+          )}
+        </div>
+      </td>
+
+      {/* Amount */}
+      <td className="p-1">
+        <input
+          value={med.amount || ''}
+          onChange={(e) => handleChange(index, 'amount', e.target.value)}
+          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+          placeholder="Amount"
+        />
+      </td>
     </tr>
   );
 
@@ -190,11 +363,14 @@ const MedicationPlan = ({
           .filter((med) => med.name)
           .map((med) => ({
             indication: med.indication || '',
+            indicationType: med.indicationType || '',
             name: med.name,
             dosage: med.dosage || '',
             form: med.form || '',
             timesPerDay: med.times || '',
             frequency: med.frequency || '',
+            frequencyEvery: med.frequencyEvery || '1',
+            frequencyUnit: med.frequencyUnit || 'day',
             startDate: med.start || '',
             endDate: med.end || '',
             beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
@@ -283,7 +459,6 @@ const MedicationPlan = ({
                 {/* Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                    {/* <div className="w-5"></div> */}
                     <button
                       onClick={togglePatientInfo}
                       className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
@@ -299,8 +474,6 @@ const MedicationPlan = ({
                     >
                       Medication Plan (Treatment Process)
                     </Dialog.Title>
-
-                    {/* View Patient Info Button */}
 
                     <button
                       onClick={onClose}
@@ -319,33 +492,35 @@ const MedicationPlan = ({
                       <h2 className="text-lg text-start font-bold text-gray-800 mb-4">
                         Medication Table
                       </h2>
-                      <table className="min-w-full table-auto border-collapse border border-gray-200">
-                        <thead>
-                          <tr>
-                            {[
-                              'Indication',
-                              'Medicine Name',
-                              'Dosage Amount',
-                              'Dosage Form',
-                              'Times/Day',
-                              'Frequency',
-                              'Start Date',
-                              'End Date',
-                              'Before Feeding',
-                              'After Feeding',
-                              'Amount',
-                            ].map((title, idx) => (
-                              <th
-                                key={idx}
-                                className="border px-3 py-2 text-sm font-semibold text-gray-700"
-                              >
-                                {title}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>{medications.map(renderRow)}</tbody>
-                      </table>
+                      <div className="overflow-x-auto">
+                        <table className="min-w-full table-auto border-collapse border border-gray-200">
+                          <thead>
+                            <tr>
+                              {[
+                                'Indication',
+                                'Medicine Name',
+                                'Dosage Amount',
+                                'Dosage Form',
+                                'Times/Day',
+                                'Frequency',
+                                'Start Date',
+                                'End Date',
+                                'Before Feeding (min)',
+                                'After Feeding (min)',
+                                'Amount',
+                              ].map((title, idx) => (
+                                <th
+                                  key={idx}
+                                  className="border px-2 py-2 text-xs font-semibold text-gray-700 min-w-[100px]"
+                                >
+                                  {title}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>{medications.map(renderRow)}</tbody>
+                        </table>
+                      </div>
                       <button
                         onClick={handleAddRow}
                         className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
@@ -389,25 +564,25 @@ const MedicationPlan = ({
                               </h2>
                             </div>
                             <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
-                            </h2>
-                          </div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Age: {age}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Breed: {breed}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Sex: {sex}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Weight: {weight}
+                              </h2>
+                            </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">
@@ -439,15 +614,6 @@ const MedicationPlan = ({
                               Anamnesis Text
                             </h2>
                             <div className="flex gap-2">
-                              {/* <button
-                                onClick={() => setIsEditing(!isEditing)}
-                                className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
-                                title={
-                                  isEditing ? 'Lock Editing' : 'Enable Editing'
-                                }
-                              >
-                                <FaPen size={14} />
-                              </button> */}
                               <button
                                 onClick={handleCopy}
                                 className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
