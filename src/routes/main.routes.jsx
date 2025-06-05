@@ -25,6 +25,8 @@ import AllHospitalPageSuperAdmin from '../pages/AllHospitalPageSuperAdmin/AllHos
 import AllAppUserlistPage from '../pages/AllAppUserPage/AllAppUserlistPage.jsx';
 import MapPost from '../pages/MapPost.jsx';
 import PostForSuperAdmin from '../pages/PostForSuperAdmin/PostForSuperAdmin.jsx';
+import Shop from '../pages/Shop/Shop.jsx';
+import ListOffer from '../pages/Shop/ListOffer.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -59,6 +61,30 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['superadmin']}>
           <PostForSuperAdmin />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-add-offer',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <Shop />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-add-offer/:offerId',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <Shop />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-offer-list',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <ListOffer />
         </Permissionlayout>
       ),
     },

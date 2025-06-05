@@ -12,6 +12,7 @@ const AllAppUserlistPage = () => {
     const getUsers = async () => {
         try {
             const response = await apiGET(`/user/get-all-user-for-superAdmin?filter={search:${searchName}}&page=${currentPage}&limit=${itemsPerPage}`);
+            
             if (response.status === 200) {
                 setUserList(response?.data?.data?.data || []);
                 setTotalPages(response?.data?.data?.totalPages || 1);

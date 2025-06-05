@@ -136,7 +136,7 @@ const MapPost = () => {
       },
       postType: 'map',
       tags: tag.split(',').map((t) => t.trim()),
-      distance: Number(distance),
+      range: Number(distance),
     };
 
     try {

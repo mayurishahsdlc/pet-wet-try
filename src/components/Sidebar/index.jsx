@@ -46,6 +46,12 @@ const sidebarConfig = {
       iconDark: settingsDark,
       label: 'Posts',
     },
+    {
+      to: '/superadmin-offer-list',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Offer-List',
+    },
   ],
   admin: [
     {

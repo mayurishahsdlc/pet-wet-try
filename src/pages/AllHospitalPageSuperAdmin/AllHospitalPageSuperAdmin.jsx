@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiPOST } from '../../utils/apiHelper.js';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import toast from 'react-hot-toast';
 
 const AllHospitalPageSuperAdmin = () => {
     const [clinicList, setClinicList] = useState([]);

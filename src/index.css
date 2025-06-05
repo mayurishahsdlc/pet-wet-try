@@ -13,6 +13,10 @@
   }
 }
 
+.input {
+  @apply w-full p-2 border rounded-md shadow-sm;
+}
+
 @layer utilities {
   .font-poppins {
     font-family: 'poppins', sans-serif;
