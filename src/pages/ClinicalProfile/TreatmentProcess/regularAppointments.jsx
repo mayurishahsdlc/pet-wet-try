@@ -1,5 +1,5 @@
 import React, { useState, Fragment, useEffect } from 'react';
-import { FaCopy, FaPen, FaTimes, FaUserAlt } from 'react-icons/fa';
+import { FaCopy, FaPen, FaTimes, FaUserAlt, FaSearch, FaCalendarAlt } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
@@ -9,7 +9,216 @@ import { subtypeOptions } from '../../../common/subtypes';
 
 const treatmentOptions = ['vaccination', 'nail clipping', 'Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup', 'Dental Examination', 'Nail Clipping', 'Emptying Anal Glands', 'Urine Test', 'Ultrasound Checkup', 'X-Ray Checkup', 'Cardial Checkup', 'Orthopedical Checkup'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
-const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const frequencyNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 24];
+
+// Component for searchable multi-select subtypes
+const SubtypeSelector = ({ selectedSubtypes, onChange }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+
+  const filteredOptions = subtypeOptions.filter(option =>
+    option.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const toggleSubtype = (subtype) => {
+    const updated = selectedSubtypes.includes(subtype)
+      ? selectedSubtypes.filter(s => s !== subtype)
+      : [...selectedSubtypes, subtype];
+    onChange(updated);
+  };
+
+  return (
+    <div className="relative">
+      <div 
+        className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none cursor-pointer bg-white min-h-[38px] flex items-center"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {selectedSubtypes.length === 0 ? (
+          <span className="text-gray-400">Select Subtypes</span>
+        ) : (
+          <div className="flex flex-wrap gap-1">
+            {selectedSubtypes.map(subtype => (
+              <span key={subtype} className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                {subtype}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSubtype(subtype);
+                  }}
+                  className="ml-1 text-blue-600 hover:text-blue-800"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+      
+      {isOpen && (
+        <div className="absolute z-10 w-full mt-1 bg-white border rounded shadow-lg max-h-48 overflow-y-auto">
+          <div className="p-2 border-b">
+            <div className="relative">
+              <FaSearch className="absolute left-2 top-2.5 text-gray-400 text-xs" />
+              <input
+                type="text"
+                placeholder="Search subtypes..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-6 pr-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-200"
+              />
+            </div>
+          </div>
+          <div className="max-h-32 overflow-y-auto">
+            {filteredOptions.map(option => (
+              <div
+                key={option}
+                className={`p-2 hover:bg-gray-100 cursor-pointer text-sm ${
+                  selectedSubtypes.includes(option) ? 'bg-blue-50 text-blue-700' : ''
+                }`}
+                onClick={() => toggleSubtype(option)}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedSubtypes.includes(option)}
+                  onChange={() => {}}
+                  className="mr-2"
+                />
+                {option}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Enhanced Date Picker with quick select options
+const DatePicker = ({ value, onChange, label }) => {
+  const [showQuickSelect, setShowQuickSelect] = useState(false);
+
+  const getQuickDate = (years) => {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() + years);
+    return date.toISOString().split('T')[0];
+  };
+
+  const quickOptions = [
+    { label: '1 Year from Today', value: getQuickDate(1) },
+    { label: '2 Years from Today', value: getQuickDate(2) },
+    { label: '3 Years from Today', value: getQuickDate(3) },
+  ];
+
+  return (
+    <div className="relative">
+      <label className="block text-xs font-medium text-gray-500 mb-1">
+        {label}
+      </label>
+      <div className="flex gap-1">
+        <input
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="flex-1 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={() => setShowQuickSelect(!showQuickSelect)}
+          className="px-2 py-2 text-gray-500 hover:text-gray-700 border rounded"
+          title="Quick select dates"
+        >
+          <FaCalendarAlt className="text-xs" />
+        </button>
+      </div>
+      
+      {showQuickSelect && (
+        <div className="absolute z-10 right-0 mt-1 bg-white border rounded shadow-lg p-2 min-w-[180px]">
+          <div className="text-xs font-medium text-gray-600 mb-2">Quick Select:</div>
+          {quickOptions.map((option, index) => (
+            <button
+              key={index}
+              onClick={() => {
+                onChange(option.value);
+                setShowQuickSelect(false);
+              }}
+              className="block w-full text-left px-2 py-1 text-xs hover:bg-gray-100 rounded"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Enhanced Frequency Selector
+const FrequencySelector = ({ frequencyNum, frequencyUnit, intervalType, onFrequencyChange, onUnitChange, onIntervalChange }) => {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-gray-500 mb-1">
+        Frequency
+      </label>
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <select
+            value={intervalType}
+            onChange={(e) => onIntervalChange(e.target.value)}
+            className="flex-1 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+          >
+            <option value="every">Every</option>
+            <option value="nth">Every Nth</option>
+          </select>
+        </div>
+        
+        <div className="flex gap-2">
+          {intervalType === 'nth' && (
+            <select
+              value={frequencyNum}
+              onChange={(e) => onFrequencyChange(e.target.value)}
+              className="w-1/3 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+            >
+              {frequencyNumbers.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          )}
+          
+          <select
+            value={frequencyUnit}
+            onChange={(e) => onUnitChange(e.target.value)}
+            className={`${intervalType === 'nth' ? 'w-2/3' : 'w-full'} p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none`}
+          >
+            {frequencyUnits.map((unit) => (
+              <option key={unit} value={unit}>
+                {unit}{intervalType === 'every' || frequencyNum === 1 ? '' : 's'}
+              </option>
+            ))}
+          </select>
+        </div>
+        
+        <div className="text-xs text-gray-500">
+          {intervalType === 'every' 
+            ? `Every ${frequencyUnit}`
+            : `Every ${frequencyNum}${getOrdinalSuffix(frequencyNum)} ${frequencyUnit}`
+          }
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const getOrdinalSuffix = (num) => {
+  const j = num % 10;
+  const k = num % 100;
+  if (j === 1 && k !== 11) return 'st';
+  if (j === 2 && k !== 12) return 'nd';
+  if (j === 3 && k !== 13) return 'rd';
+  return 'th';
+};
 
 const RegularAppointments = ({
   open,
@@ -26,67 +235,85 @@ const RegularAppointments = ({
   currentStep = 2,
   totalSteps = 3,
 }) => {
-  const [appointments, setAppointments] = useState([
+  const [reminders, setReminders] = useState([
     {
       treatment: '',
-      subtype: '',
+      subtypes: [],
       frequencyNum: 1,
       frequencyUnit: 'month',
+      intervalType: 'every',
       startDate: '',
       endDate: '',
     },
   ]);
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(true);
-  const [showPatientInfo, setShowPatientInfo] = useState(false); // State to toggle patient info visibility
+  const [showPatientInfo, setShowPatientInfo] = useState(false);
 
   useEffect(() => {
     setEditorContent(generateDisplayText());
-  }, [appointments]);
+  }, [reminders]);
 
   const handleChange = (index, field, value) => {
-    const updated = [...appointments];
+    const updated = [...reminders];
     updated[index][field] = value;
-    setAppointments(updated);
+    setReminders(updated);
   };
 
-  const addAppointment = () => {
-    setAppointments([
-      ...appointments,
+  const addReminder = () => {
+    setReminders([
+      ...reminders,
       {
         treatment: '',
-        subtype: '',
+        subtypes: [],
         frequencyNum: 1,
         frequencyUnit: 'month',
+        intervalType: 'every',
         startDate: '',
         endDate: '',
       },
     ]);
   };
 
-  const generateAppointmentData = () => {
-    return appointments.map((appt) => ({
-      treatment: appt.treatment,
-      subtype: appt.subtype || '',
+  const removeReminder = (index) => {
+    if (reminders.length > 1) {
+      const updated = reminders.filter((_, i) => i !== index);
+      setReminders(updated);
+    }
+  };
+
+  const generateReminderData = () => {
+    return reminders.map((reminder) => ({
+      treatment: reminder.treatment,
+      subtypes: reminder.subtypes,
       frequency: {
-        number: parseInt(appt.frequencyNum) || 1,
-        unit: appt.frequencyUnit,
+        number: reminder.intervalType === 'every' ? 1 : parseInt(reminder.frequencyNum) || 1,
+        unit: reminder.frequencyUnit,
+        intervalType: reminder.intervalType,
       },
-      startDate: appt.startDate || '',
-      endDate: appt.endDate || '',
-      isContinuous: !appt.endDate,
+      startDate: reminder.startDate || '',
+      endDate: reminder.endDate || '',
+      isContinuous: !reminder.endDate,
     }));
   };
 
   const generateDisplayText = () => {
-    return generateAppointmentData()
-      .map((appt) => {
-        let text = `Indication: ${appt.treatment}`;
-        if (appt.subtype) text += ` (${appt.subtype})`;
-        text += `, every ${appt.frequency.number} ${appt.frequency.unit}`;
-        if (appt.startDate)
-          text += `, starting from ${formatDate(appt.startDate)}`;
-        if (appt.endDate) text += `, until ${formatDate(appt.endDate)}`;
+    return generateReminderData()
+      .map((reminder) => {
+        let text = `Treatment: ${reminder.treatment}`;
+        if (reminder.subtypes.length > 0) {
+          text += ` (${reminder.subtypes.join(', ')})`;
+        }
+        
+        if (reminder.frequency.intervalType === 'every') {
+          text += `, every ${reminder.frequency.unit}`;
+        } else {
+          text += `, every ${reminder.frequency.number}${getOrdinalSuffix(reminder.frequency.number)} ${reminder.frequency.unit}`;
+        }
+        
+        if (reminder.startDate)
+          text += `, starting from ${formatDate(reminder.startDate)}`;
+        if (reminder.endDate) text += `, until ${formatDate(reminder.endDate)}`;
         else text += `, continuous.`;
         return text;
       })
@@ -109,17 +336,18 @@ const RegularAppointments = ({
 
   const handleSubmit = async () => {
     const payload = {
-      regularAppointments: {
-        appointments: appointments.map((appt) => ({
-          treatmentType: appt.treatment,
-          subtype: appt.subtype || null,
+      RegularAppointmentss: {
+        reminders: reminders.map((reminder) => ({
+          treatmentType: reminder.treatment,
+          subtypes: reminder.subtypes,
           frequency: {
-            value: parseInt(appt.frequencyNum) || 1,
-            unit: appt.frequencyUnit,
+            value: reminder.intervalType === 'every' ? 1 : parseInt(reminder.frequencyNum) || 1,
+            unit: reminder.frequencyUnit,
+            intervalType: reminder.intervalType,
           },
-          startDate: appt.startDate || null,
-          endDate: appt.endDate || null,
-          isContinuous: !appt.endDate,
+          startDate: reminder.startDate || null,
+          endDate: reminder.endDate || null,
+          isContinuous: !reminder.endDate,
         })),
         note: editorContent,
       },
@@ -132,22 +360,21 @@ const RegularAppointments = ({
       );
 
       if (response.status === 200) {
-        toast.success('Regular appointments saved successfully');
+        toast.success('Regular treatment reminders saved successfully');
         setStep('surgery');
       } else {
-        toast.error('Failed to save regular appointments');
+        toast.error('Failed to save regular treatment reminders');
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Failed to save regular appointments');
+      toast.error('Failed to save regular treatment reminders');
     }
   };
 
   const handleSkip = () => {
     setStep('surgery');
-  }
+  };
 
-  // Toggle Patient Info visibility
   const togglePatientInfo = () => {
     setShowPatientInfo((prev) => !prev);
   };
@@ -195,10 +422,8 @@ const RegularAppointments = ({
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
-                      Treatment Process (Regular Appointments)
+                      Treatment Process (Regular Treatment Reminder)
                     </Dialog.Title>
-
-                    {/* View Patient Info Button */}
 
                     <button
                       onClick={onClose}
@@ -213,18 +438,28 @@ const RegularAppointments = ({
                 <div className="px-6 py-4 flex-grow overflow-y-auto">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4 mt-6 overflow-y-auto pr-2">
-                      {appointments.map((appt, index) => (
+                      {reminders.map((reminder, index) => (
                         <div
                           key={index}
-                          className="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                          className="bg-gray-50 p-4 rounded-lg border border-gray-200 relative"
                         >
-                          <div className="grid grid-cols-2 gap-3 mb-3">
+                          {reminders.length > 1 && (
+                            <button
+                              onClick={() => removeReminder(index)}
+                              className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                              title="Remove reminder"
+                            >
+                              <FaTimes className="h-4 w-4" />
+                            </button>
+                          )}
+                          
+                          <div className="grid grid-cols-1 gap-3 mb-3">
                             <div>
                               <label className="block text-xs font-medium text-gray-500 mb-1">
                                 Treatment
                               </label>
                               <select
-                                value={appt.treatment}
+                                value={reminder.treatment}
                                 onChange={(e) =>
                                   handleChange(
                                     index,
@@ -245,105 +480,42 @@ const RegularAppointments = ({
 
                             <div>
                               <label className="block text-xs font-medium text-gray-500 mb-1">
-                                Subtype
+                                Subtypes
                               </label>
-                              <select
-                                value={appt.subtype}
-                                onChange={(e) =>
-                                  handleChange(index, 'subtype', e.target.value)
-                                }
-                                className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
-                              >
-                                <option value="">Select Subtype</option>
-                                {subtypeOptions.map((opt) => (
-                                  <option key={opt} value={opt}>
-                                    {opt}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3 mb-3">
-                            <div>
-                              <label className="block text-xs font-medium text-gray-500 mb-1">
-                                Frequency
-                              </label>
-                              <div className="flex gap-2">
-                                <select
-                                  value={appt.frequencyNum}
-                                  onChange={(e) =>
-                                    handleChange(
-                                      index,
-                                      'frequencyNum',
-                                      e.target.value,
-                                    )
-                                  }
-                                  className="w-1/2 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
-                                >
-                                  {frequencyNumbers.map((n) => (
-                                    <option key={n} value={n}>
-                                      {n}
-                                    </option>
-                                  ))}
-                                </select>
-                                <select
-                                  value={appt.frequencyUnit}
-                                  onChange={(e) =>
-                                    handleChange(
-                                      index,
-                                      'frequencyUnit',
-                                      e.target.value,
-                                    )
-                                  }
-                                  className="w-1/2 p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
-                                >
-                                  {frequencyUnits.map((unit) => (
-                                    <option key={unit} value={unit}>
-                                      {unit}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                            </div>
-
-                            <div>
-                              <label className="block text-xs font-medium text-gray-500 mb-1">
-                                Start Date
-                              </label>
-                              <input
-                                type="date"
-                                value={appt.startDate}
-                                onChange={(e) =>
-                                  handleChange(
-                                    index,
-                                    'startDate',
-                                    e.target.value,
-                                  )
-                                }
-                                className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                              <SubtypeSelector
+                                selectedSubtypes={reminder.subtypes}
+                                onChange={(subtypes) => handleChange(index, 'subtypes', subtypes)}
                               />
                             </div>
                           </div>
 
-                          <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1">
-                              End Date (optional)
-                            </label>
-                            <input
-                              type="date"
-                              value={appt.endDate}
-                              onChange={(e) =>
-                                handleChange(index, 'endDate', e.target.value)
-                              }
-                              className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                            <FrequencySelector
+                              frequencyNum={reminder.frequencyNum}
+                              frequencyUnit={reminder.frequencyUnit}
+                              intervalType={reminder.intervalType}
+                              onFrequencyChange={(value) => handleChange(index, 'frequencyNum', value)}
+                              onUnitChange={(value) => handleChange(index, 'frequencyUnit', value)}
+                              onIntervalChange={(value) => handleChange(index, 'intervalType', value)}
+                            />
+
+                            <DatePicker
+                              label="Start Date"
+                              value={reminder.startDate}
+                              onChange={(value) => handleChange(index, 'startDate', value)}
                             />
                           </div>
+
+                          <DatePicker
+                            label="End Date (optional)"
+                            value={reminder.endDate}
+                            onChange={(value) => handleChange(index, 'endDate', value)}
+                          />
                         </div>
                       ))}
 
                       <button
-                        onClick={addAppointment}
+                        onClick={addReminder}
                         className="w-full py-2 bg-secondary text-white rounded-lg hover:bg-secondary/80 transition-colors flex items-center justify-center gap-2"
                       >
                         <svg
@@ -358,7 +530,7 @@ const RegularAppointments = ({
                             clipRule="evenodd"
                           />
                         </svg>
-                        Add Appointment
+                        Add Reminder
                       </button>
                     </div>
 
@@ -397,25 +569,25 @@ const RegularAppointments = ({
                               </h2>
                             </div>
                             <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
-                            </h2>
-                          </div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Age: {age}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Breed: {breed}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Sex: {sex}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black text-lg font-medium mb-2">
+                                Weight: {weight}
+                              </h2>
+                            </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">
@@ -447,15 +619,6 @@ const RegularAppointments = ({
                               Anamnesis Text
                             </h2>
                             <div className="flex gap-2">
-                              {/* <button
-                                onClick={() => setIsEditing(!isEditing)}
-                                className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
-                                title={
-                                  isEditing ? 'Lock Editing' : 'Enable Editing'
-                                }
-                              >
-                                <FaPen size={14} />
-                              </button> */}
                               <button
                                 onClick={handleCopyText}
                                 className="text-gray-500 hover:text-gray-700 flex items-center gap-1 text-sm p-1"
@@ -495,7 +658,7 @@ const RegularAppointments = ({
                 </div>
 
                 {/* Footer Section */}
-                <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
+                <div className="bg-gray-50  px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
                     <div className="text-sm text-gray-600">
                       Step {currentStep} of {totalSteps}

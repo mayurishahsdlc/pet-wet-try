@@ -639,7 +639,7 @@ const MedicationPlan = ({
                 </div>
 
                 {/* Footer Section */}
-                <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
+                <div className="bg-gray-50  px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
                     <div className="text-sm text-gray-600">
                       Step {currentStep} of {totalSteps}
