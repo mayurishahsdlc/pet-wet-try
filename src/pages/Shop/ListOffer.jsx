@@ -43,6 +43,7 @@ const ListOffer = () => {
         }
     };
 
+    console.log(offerList)
     const onHandleDelete = async (offer) => {
         console.log("Offer to delete:", offer);
 
@@ -58,7 +59,7 @@ const ListOffer = () => {
         });
 
         try {
-            const response = await apiDELETE(`/shop/delete-product/${offer._id}`);
+            const response = await apiDELETE(`/shop/delete-product/${offer?._id}`);
 
             if (response.status === 200) {
                 getFileDetails()
@@ -98,12 +99,13 @@ const ListOffer = () => {
 
     return (
         <div className="p-6 grid gap-6">
-            <div className='flex justify-between items-center '>
+            {/* Search and Add Button (unchanged) */}
+            <div className='flex justify-between items-center'>
                 <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500">
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
                     <input
                         type="text"
-                        placeholder="Search user"
+                        placeholder="Search offers"
                         className="ml-2 w-full outline-none text-sm placeholder-gray-400"
                         onChange={(e) => { setSearchName(e.target.value); }}
                     />
@@ -120,71 +122,104 @@ const ListOffer = () => {
                     </button>
                 </div>
             </div>
+
+            {/* Offer List - Adapted for your data structure */}
             {offerList?.map((offer) => (
                 <div
-                    key={offer._id}
+                    key={offer?._id}
                     className="flex items-center justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
+                    onClick={() => window.open(offer?.aw_deep_link, '_blank')}
+                    role="link"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            window.open(offer?.aw_deep_link, '_blank');
+                        }
+                    }}
                 >
-                    {/* Left: Logo + Info */}
-                    <div className="flex items-start gap-4 w-full">
-                        <img
-                            src={offer.brandProductImage}
-                            alt="Product"
-                            className="w-20 h-20 rounded-xl object-cover border"
-                        />
-                        <div className="flex flex-col justify-between w-full">
-                            <div className="flex items-center gap-2 mb-1">
-                                <span
-                                    className={`text-xs font-semibold px-2 py-1 rounded-full ${offer.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'
-                                        }`}
-                                >
-                                    {offer.isActive ? 'Active' : 'Inactive'}
+                    {/* Left: Info Section */}
+                    <div className='flex space-x-4 '>
+                        <img src={offer?.aw_image_url} />
+                        <div className="flex flex-col w-full gap-2">
+
+                            {/* Status and Categories */}
+                            <div className="flex items-center gap-2">
+                                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
+                                    {offer?.isActive ? 'Active' : 'Inactive'}
                                 </span>
-                                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600">
-                                    {offer.productType?.charAt(0).toUpperCase() + offer.productType?.slice(1) || 'Offer'}
+                                <span className="text-sm font-medium text-gray-700">
+                                    {offer?.brand_name}
                                 </span>
+                                {offer?.['Offer Categories'] && (
+                                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600">
+                                        {offer['Offer Categories'].split(',')[0].trim()}
+                                    </span>
+                                )}
                             </div>
 
+                            {/* Main Offer Info */}
                             <div>
-                                <h3 className="font-semibold text-lg text-gray-800">{offer.brandProductName}</h3>
-                                <p className="text-sm text-gray-500">{offer.description}</p>
+                                <h3 className="font-semibold text-lg text-gray-800">
+                                    {offer?.product_name?.split('-')[0]?.trim()}
+                                    {offer?.product_name?.includes('-') && (
+                                        <span className="block text-sm font-normal text-gray-500 mt-1">
+                                            {offer.product_name.split('-').slice(1).join('-').trim()}
+                                        </span>
+                                    )}
+                                </h3>
+                                <div>
+                                    <div className='my-4'>
+                                        Price :
+                                        <span className='text-4xl px-4 py-2 rounded relative overflow-hidden'>
+                                            {/* Gradient overlay */}
+                                            <span className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-300/80 via-green-200/50 to-green-100/0'></span>
+                                            {/* Text content */}
+                                            <span className='relative z-10'>{offer?.display_price}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className='text-sm text-bold'>{offer?.promotional_text}</div>
                             </div>
 
-                            <div className="flex items-center text-sm text-gray-500 mt-2">
-                                <FaCalendarAlt className="mr-1" />
-                                <span>
-                                    {new Date(offer.offerStartDate).toLocaleDateString()} to{' '}
-                                    {new Date(offer.offerEndDate).toLocaleDateString()}
-                                </span>
-                                <span className="mx-2">|</span>
-                                <div className="flex items-center space-x-2">
-                                    {offer.petType?.some(type => type.toLowerCase() === 'dog') && <FaDog className="text-gray-600" />}
-                                    {offer.petType?.some(type => type.toLowerCase() === 'cat') && <FaCat className="text-gray-600" />}
-                                    <span className="text-sm text-gray-500">{offer.petType?.join(', ')}</span>
+                            {/* Categories List */}
+                            {offer?.['Offer Categories'] && (
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                    {offer['Offer Categories'].split(',').map((category, index) => (
+                                        <span key={index} className="text-xs px-2 py-1 bg-gray-100 rounded-full">
+                                            {category.trim()}
+                                        </span>
+                                    ))}
                                 </div>
-                            </div>
+                            )}
                         </div>
                     </div>
-
-                    {/* Right: Price + Actions */}
-                    <div className="flex flex-col items-end justify-between h-full ml-4">
-                        <span className="text-xl font-bold text-cyan-500">
-                            {offer.price?.startsWith('$') || isNaN(offer.price) ? offer.price : `$${offer.price}`}
-                        </span>
-                        <div className="flex gap-2 mt-3">
-                            <button className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700" onClick={()=> navigate(`/superadmin-add-offer/${offer?._id}`)}>
-                                {offer.isActive ? <FaEye /> : <FaEyeSlash />}
+                    {/* Right: Actions */}
+                    <div className="flex flex-col items-end justify-between h-full ml-4 min-w-[120px]">
+                        <div className="flex gap-2">
+                            <button
+                                className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
+                                onClick={() => navigate(`/superadmin-offer-details/${offer?._id}`)}
+                            >
+                                <FaEye />
                             </button>
-                            <button className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-blue-600">
+                            <button
+                                className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-blue-600"
+                                onClick={() => navigate(`/superadmin-edit-offer/${offer?._id}`)}
+                            >
                                 <FaEdit />
                             </button>
-                            <button className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600" onClick={() => onHandleDelete(offer)}>
+                            <button
+                                className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
+                                onClick={() => onHandleDelete(offer)}
+                            >
                                 <FaTrash />
                             </button>
                         </div>
                     </div>
                 </div>
             ))}
+
+            {/* Pagination (unchanged) */}
             <div className="py-4 flex justify-center gap-2 flex-wrap">
                 <button
                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -193,9 +228,7 @@ const ListOffer = () => {
                 >
                     Prev
                 </button>
-
                 {renderPageNumbers()}
-
                 <button
                     onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPage))}
                     disabled={currentPage === totalPage}

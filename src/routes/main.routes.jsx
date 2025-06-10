@@ -27,6 +27,7 @@ import MapPost from '../pages/MapPost.jsx';
 import PostForSuperAdmin from '../pages/PostForSuperAdmin/PostForSuperAdmin.jsx';
 import Shop from '../pages/Shop/Shop.jsx';
 import ListOffer from '../pages/Shop/ListOffer.jsx';
+import SuperAdminFeed from '../pages/SuperAdminFeed/SuperAdminFeed.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -45,6 +46,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['superadmin']}>
           <SuperAdminDashboard />
+        </Permissionlayout>
+      ),
+    },
+       {
+      path: '/superadmin-feed',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <SuperAdminFeed />
         </Permissionlayout>
       ),
     },

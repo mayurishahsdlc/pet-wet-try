@@ -52,6 +52,13 @@ const sidebarConfig = {
       iconDark: settingsDark,
       label: 'Offer-List',
     },
+
+     {
+      to: '/superadmin-feed',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Feed',
+    },
   ],
   admin: [
     {
