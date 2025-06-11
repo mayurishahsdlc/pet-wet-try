@@ -400,8 +400,8 @@ const TreatmentPop = ({
   };
 
   const handleEndTreatment = () => {
-  onClose()
-}
+    onClose()
+  }
 
   return (
     <Transition appear show={open} as={Fragment}>
@@ -463,37 +463,64 @@ const TreatmentPop = ({
                         {/* Anamnesis Process */}
                         <div
                           className="mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500"
-                          onClick={() => setStep(2)}
+                        // onClick={() => setStep(2)}
                         >
                           <h2 className="text-lg font-medium mb-3">Anamnesis Process</h2>
                           <ul className="list-decimal pl-5 space-y-3 marker:text-blue-500">
-                            {["Prophylaxis", "Feeding", "Symptoms", "Previous Disease", "Other Pets"].map((item, index) => (
-                              <li key={index}>
-                                <span className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
-                                  {item}
-                                </span>
-                              </li>
-                            ))}
+                            <li>
+                              <span onClick={() => setStep(2)} className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                Prophylaxis
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep(3)} className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                Feeding
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep(4)} className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                Symptoms
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep(5)} className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                Previous Disease
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep(6)} className="text-blue-600 hover:underline hover:text-blue-600 cursor-pointer">
+                                Other Pets
+                              </span>
+                            </li>
                           </ul>
+
                         </div>
 
 
                         {/* Diagnosis Process */}
                         <div
                           className={`mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500 ${getStepStyle('diagnosis')}`}
-                          onClick={() => setStep('generalExamination')}
+                        // onClick={() => setStep('generalExamination')}
                         >
                           <h2 className="text-black text-lg font-medium mb-2">
                             Diagnosis Process
                           </h2>
                           <ul className="list-decimal pl-5 space-y-3 marker:text-blue-600">
-                            {["General Examination", "Further Examination", "Diagnosis"].map((item, index) => (
-                              <li key={index}>
-                                <span className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
-                                  {item}
-                                </span>
-                              </li>
-                            ))}
+                            <li>
+                              <span onClick={() => setStep("generalExamination")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                General Examination
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep("diagnosisFurtherExamination")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                Further Examination
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep("furtherExam")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                Diagnosis
+                              </span>
+                            </li>
                           </ul>
 
                         </div>
@@ -501,20 +528,29 @@ const TreatmentPop = ({
                         {/* Treatment Process */}
                         <div
                           className={`mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500 ${getStepStyle('treatment')}`}
-                          onClick={() => setStep('medicationPlan')}
+                        // onClick={() => setStep('medicationPlan')}
                         >
                           <h2 className="text-black text-lg font-medium mb-2">
                             Treatment Process
                           </h2>
                           <ul className="list-decimal pl-5 space-y-3 marker:text-blue-500">
-                            {["Medication Plan", "Regular Appointments", "Surgery"].map((item, index) => (
-                              <li key={index}>
-                                <span className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
-                                  {item}
-                                </span>
-                              </li>
-                            ))}
+                            <li>
+                              <span onClick={() => setStep("medicationPlan")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                Medication Plan
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep("regularAppointment")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                Regular Appointments
+                              </span>
+                            </li>
+                            <li>
+                              <span onClick={() => setStep("surgery")} className="text-blue-600 hover:underline hover:text-blue-700 cursor-pointer">
+                                Surgery
+                              </span>
+                            </li>
                           </ul>
+
 
                         </div>
                       </div>
@@ -791,7 +827,7 @@ const TreatmentPop = ({
                       </div>
                     ) : (
                       <div className="bg-white rounded-lg p-6">
-                        <h1 className="text-center text-black text-xl font-semibold mb-6">
+                        <h1 className="text-center text-black font-semibold mb-6">
                           Base Info
                         </h1>
 
@@ -799,28 +835,28 @@ const TreatmentPop = ({
                           <div className='mb-6 cursor-pointer border-2 p-4 rounded-md border-teal-500'>
                             <div>
                               <h2 className="mb-2">
-                                <span className="text-teal-500 text-lg font-medium">Clinic Pet ID: </span>
+                                <span className="text-teal-500 font-medium">Clinic Pet ID: </span>
                                 <span className="font-normal">{hospitalId || '67ee4ec3e17806cb17e4591f'}</span>
                               </h2>
                             </div>
 
                             <div>
                               <h2 className="mb-2">
-                                <span className="text-teal-500 text-lg font-medium">FitPez Pet ID: </span>
+                                <span className="text-teal-500 font-medium">FitPez Pet ID: </span>
                                 <span className="font-normal">{petId || '678b7b192a22f70980965d9'}</span>
                               </h2>
                             </div>
 
                             <div>
                               <h2 className="mb-2">
-                                <span className="text-teal-500 text-lg font-medium">FitPez User ID: </span>
+                                <span className="text-teal-500 font-medium">FitPez User ID: </span>
                                 <span className="font-normal">{ownerId || '67c9269c192cb5f341d02dcd'}</span>
                               </h2>
                             </div>
                           </div>
 
                           <div className="mt-8">
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center font-medium mb-2">
                               Appointments
                             </h2>
                             <textarea
@@ -831,7 +867,7 @@ const TreatmentPop = ({
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center font-medium mb-2">
                               Patient Info History
                             </h2>
                             <textarea

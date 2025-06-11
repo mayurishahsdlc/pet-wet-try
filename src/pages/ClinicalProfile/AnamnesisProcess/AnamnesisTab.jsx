@@ -14,6 +14,7 @@ import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { addYears } from 'date-fns';
+import backArrow from "../../../images/icon/backarrow.svg"
 
 const AnamnesisTab = ({
   open,
@@ -270,7 +271,20 @@ const AnamnesisTab = ({
   const handleSkip = () => {
     setStep(3);
   }
-  console.log(treatmentData);
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
 
   useEffect(() => {
     const fetchTreatmentData = async () => {
@@ -319,21 +333,50 @@ const AnamnesisTab = ({
               <Dialog.Panel className="w-full md:max-w-6xl  transform bg-white shadow-xl transition-all max-h-[98vh] flex flex-col">
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center justify-between">
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
-                      Anamnesis Process (Prophylaxis)
+                      Anamnesis Process <br /> (Prophylaxis)
                     </Dialog.Title>
+                    <div className="flex justify-between px-2 bg-gray-50 rounded-t-xl gap-2">
+                      {/* Owner Info */}
+                      <div className=" bg-white rounded-lg shadow-sm p-4 pt-1">
+                        <h3 className=" font-bold  border-b mb-2">Pet Owner Info</h3>
+                        <div className="space-y-1 text-sm text-left text-gray-800">
+                          <div><span className='font-semibold'>First Name:</span> {treatmentData?.petOwnerDetails?.firstName}</div>
+                          <div><span className='font-semibold'>Last Name:</span> {treatmentData?.petOwnerDetails?.surName}</div>
+                          <div><span className='font-semibold'>Email:</span> {treatmentData?.petOwnerDetails?.email}</div>
+                          <div><span className='font-semibold'>Phone:</span> {treatmentData?.petOwnerDetails?.contactNumber}</div>
+                        </div>
+                      </div>
+
+                      {/* Pet Info */}
+                      <div className=" bg-white rounded-lg shadow-sm p-4 pt-1">
+                        <h3 className=" font-bold border-b mb-2">Pet Info</h3>
+                        <div className='flex gap-2'>
+                          <div className="space-y-1 text-sm text-gray-800 text-left">
+                            <div><span className='font-semibold'>Pet ID:</span> {treatmentData?.petDetails?._id}</div>
+                            <div><span className='font-semibold'>Name:</span> {treatmentData?.petDetails?.petName}</div>
+                            <div><span className='font-semibold'>Breed:</span> {treatmentData?.petDetails?.petBreed}</div>
+                            <div>
+                              <span className='font-semibold'>Age:</span> {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
+                            </div>
+                          </div>
+                          <div className="space-y-1 text-sm text-gray-800 text-left">
+                            <div><span className='font-semibold'>Gender:</span> {treatmentData?.petDetails?.gender}</div>
+                            <div><span className='font-semibold'>Weight:</span> {treatmentData?.petDetails?.weight} kg</div>
+                            <div><span className='font-semibold'>Height:</span> {treatmentData?.petDetails?.height} cm</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -457,7 +500,7 @@ const AnamnesisTab = ({
                     {showPatientInfo ? (
                       <div className="bg-white rounded-lg shadow-lg p-6">
                         <div className="flex justify-between items-center mb-4">
-                          <h1 className="text-black text-xl font-semibold">
+                          <h1 className="text-black font-semibold">
                             Base Info
                           </h1>
                           <button
@@ -468,47 +511,52 @@ const AnamnesisTab = ({
                           </button>
                         </div>
 
-                        <div className="space-y-6 text-start">
+                        <div className="space-y-6 text-start text-sm">
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Clinic Pet ID: {hospitalId}
+                            <h2 className="text-black font-medium mb-2">
+                              Clinic Pet ID: {treatmentData?.petId}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez Pet ID: {petId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez Pet ID: {treatmentData?.petId}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez User ID: {ownerId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez User ID: {treatmentData?.ownerId}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {"2 years"}
+                            <h2 className="text-black font-medium mb-2">
+                              Age: {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {"Husky"}
+                            <h2 className="text-black font-medium mb-2">
+                              Breed: {treatmentData?.petDetails?.petBreed}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {"Male"}
+                            <h2 className="text-black font-medium mb-2">
+                              Sex: {treatmentData?.petDetails?.gender}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {"7kg"}
+                            <h2 className="text-black font-medium mb-2">
+                              Weight: {treatmentData?.petDetails?.weight} kg
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium mb-2">
+                              Height: {treatmentData?.petDetails?.height} cm
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center  font-medium mb-2">
                               Appointments
                             </h2>
                             <textarea
@@ -519,7 +567,7 @@ const AnamnesisTab = ({
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center  font-medium mb-2">
                               Patient Info History
                             </h2>
                             <textarea
@@ -536,6 +584,15 @@ const AnamnesisTab = ({
                           <h2 className="text-md font-bold text-black">
                             Anamnesis Text
                           </h2>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
+                          >
+                            <FaUserAlt className="mr-2" />
+                            {showPatientInfo
+                              ? 'Hide Patient Info'
+                              : 'View Patient Info'}
+                          </button>
                           <div className="flex space-x-2">
                             <button
                               onClick={handleCopyText}

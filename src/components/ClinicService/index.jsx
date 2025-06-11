@@ -51,14 +51,14 @@ export const ServiceCard = ({
       <img src={
         title === "Examination Treatment" ? physiotherapistIcon
           : title === "Surgical consultation" ? surgeryIcon
-          : title === "Others" ? othersIcon
-          : title === "Surger" ? othersIcon
-          : title === "Annual vaccination" ? cardiologistIcon
-          : title === "Initial Vaccination/ Consultation" ? dentistIcon
-          : title === "Geriatric examination" ? neurologicIcon
-            : ""
+            : title === "Others" ? othersIcon
+              : title === "Surger" ? othersIcon
+                : title === "Annual vaccination" ? cardiologistIcon
+                  : title === "Initial Vaccination/ Consultation" ? dentistIcon
+                    : title === "Geriatric examination" ? neurologicIcon
+                      : ""
 
-      } alt=""  className={`${title === "Others" || title === "Surger"  ? "w-6 h-6" : "w-9 h-9" } object-contain`} />
+      } alt="" className={`${title === "Others" || title === "Surger" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
 
       <div>
         <h3 className="text-sm font-medium text-gray-900">{title}</h3>
@@ -72,10 +72,25 @@ export const ServiceCard = ({
 
 const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds }) => {
 
+  const [addServiceModal, setAddServiceModal] = useState(false)
+
   const selectService = (id) => {
     setSelectedServiceIds(prev =>
       prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]
     );
+  };
+
+  const handleClose = () => {
+    setAddServiceModal(false);
+    // setImageUrl(null);
+  };
+
+  const handleAddressChange = (e) => {
+    const { name, value } = e.target;
+    setVetLocation((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   return (
@@ -83,9 +98,65 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds }) 
       <div className="flex justify-between mb-4">
         <div>
           <h2 className="font-medium mb-[7px]">Services</h2>
-          <p className="text-textColor2 text-sm">Select your Services</p>
+          <p className="text-textColor2 text-sm">Select your Service</p>
+        </div>
+        <div>
+          <div
+            onClick={() => setAddServiceModal(true)}
+            className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium cursor-pointer">
+            Add Your Service
+          </div>
         </div>
       </div>
+
+      {addServiceModal && (
+        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
+            <button
+              onClick={handleClose}
+              className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
+            >
+              &times;
+            </button>
+            <h2 className="text-xl font-semibold mb-4">Add Your Service</h2>
+            <p className="mb-2 mt-2 text-sm text-textColor2">
+              <div className='flex flex-col gap-4'>
+                <input
+                  name="street"
+                  className={`w-full border-2 rounded-xl p-2 outline-none  
+                ${'hover:border-secondary2'}`}
+                  // disabled={!editMode}
+                  // value={vetLocation?.street}
+                  onChange={handleAddressChange}
+                  placeholder="Enter Title"
+                />
+                <textarea
+                  name="zipcode"
+                  rows={4}
+                  className={`w-full border-2 rounded-xl p-2 outline-none  
+                ${'hover:border-secondary2'}`}
+                  // disabled={!editMode}
+                  // value={vetLocation?.zipcode}
+                  onChange={handleAddressChange}
+                  placeholder="Enter Description"
+                />
+                <input
+                  name="file"
+                  type='file'
+                  className={`w-full border-2 rounded-xl p-2 outline-none  
+                ${'hover:border-secondary2'}`}
+                  // disabled={!editMode}
+                  // value={vetLocation?.city}
+                  onChange={handleAddressChange}
+                  placeholder="Enter City"
+                />
+              </div>
+
+            </p>
+
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
         {services?.length > 0 && services.map((service, index) => (

@@ -2,10 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
 import { IoMdClose } from 'react-icons/io';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Dialog, Transition } from '@headlessui/react';
+import backArrow from "../../../images/icon/backarrow.svg"
+import dogToothFormula from "../../../images/toothDiagram/dogToothFormula.png"
+import catToothFormula from "../../../images/toothDiagram/catToothFormula.png"
+import rabbitToothFormula from "../../../images/toothDiagram/rabbitToothFormula.png"
 
 const Surgery = ({
   open,
@@ -31,6 +35,26 @@ const Surgery = ({
   const [editableTreatmentText, setEditableTreatmentText] = useState('');
   const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const [treatmentData, setTreatmentData] = useState(null);
+  const [priceRange, setPriceRange] = useState('');
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(
+          `/treatment/get-treatment/${appointmentId}`,
+        );
+
+        if (response.status) {
+          setTreatmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, []);
 
   const [subOptions, setSubOptions] = useState({
     informedExams: false,
@@ -115,7 +139,7 @@ const Surgery = ({
 
   useEffect(() => {
     setEditableTreatmentText(generateTreatmentText());
-  }, [sections, subOptions, selectedTeeth, protocolRows]);
+  }, [sections, subOptions, selectedTeeth, priceRange, protocolRows]);
 
   const handleSectionChange = (section) => {
     setSections((prev) => ({
@@ -239,17 +263,33 @@ const Surgery = ({
     if (sections.preConsultation) {
       htmlContent += '<h2>Surgery Pre-consultation</h2><ul>';
       if (subOptions.informedExams)
-        htmlContent += '<li>Informed about further examinations</li>';
+        htmlContent += '<li>Customer was informed about further examinations during the anaesthesia</li>';
       if (subOptions.informedRisks)
-        htmlContent +=
-          '<li>Informed about risks during and after anaesthesia</li>';
+        htmlContent += '<li>Customer was informed about risks during and after anaesthesia</li>';
       if (subOptions.informedPricing)
-        htmlContent += '<li>Informed about pricing: (Enter price)</li>';
+        htmlContent += `<li>Customer was informed about pricing: ${priceRange || '(Enter price)'}</li>`;
       if (subOptions.informedSober)
-        htmlContent += '<li>Informed to be sober</li>';
-      if (subOptions.petAggressive) htmlContent += '<li>Pet is aggressive</li>';
+        htmlContent += '<li>Customer was informed to be sober</li>';
+      if (subOptions.petAggressive)
+        htmlContent += '<li>Pet is aggressive</li>';
       htmlContent += '</ul>';
     }
+
+
+    // if (sections.preConsultation) {
+    //   htmlContent += '<h2>Surgery Pre-consultation</h2><ul>';
+    //   if (subOptions.informedExams)
+    //     htmlContent += '<li>Informed about further examinations</li>';
+    //   if (subOptions.informedRisks)
+    //     htmlContent +=
+    //       '<li>Informed about risks during and after anaesthesia</li>';
+    //   if (subOptions.informedPricing)
+    //     htmlContent += '<li>Informed about pricing: (Enter price)</li>';
+    //   if (subOptions.informedSober)
+    //     htmlContent += '<li>Informed to be sober</li>';
+    //   if (subOptions.petAggressive) htmlContent += '<li>Pet is aggressive</li>';
+    //   htmlContent += '</ul>';
+    // }
 
     if (sections.surgery) {
       htmlContent += '<h2>Surgery</h2><ul>';
@@ -525,9 +565,12 @@ const Surgery = ({
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] transform rounded-lg bg-white text-left align-middle shadow-xl transition-all flex flex-col">
                 <div className="relative bg-gray-100">
                   <div className="flex justify-between items-center px-6 py-4 border-b">
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
                     <button
                       onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                      className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
                     >
                       <FaUserAlt className="mr-2" />
                       {showPatientInfo
@@ -591,36 +634,15 @@ const Surgery = ({
 
                     {sections.preConsultation && (
                       <div className="mt-4 space-y-2 pl-6 mb-6">
-                        <h3 className="font-medium mb-2">
-                          Pre-consultation Options
-                        </h3>
+                        <h3 className="font-medium mb-2">Pre-consultation Options</h3>
                         {[
-                          {
-                            id: 'informedExams',
-                            label: 'Informed about further examinations',
-                          },
-                          {
-                            id: 'informedRisks',
-                            label:
-                              'Informed about risks during and after anaesthesia',
-                          },
-                          {
-                            id: 'informedPricing',
-                            label: 'Informed about pricing',
-                          },
-                          {
-                            id: 'informedSober',
-                            label: 'Informed to be sober',
-                          },
-                          {
-                            id: 'petAggressive',
-                            label: 'Pet is aggressive',
-                          },
+                          { id: 'informedExams', label: 'Informed about further examinations' },
+                          { id: 'informedRisks', label: 'Informed about risks during and after anaesthesia' },
+                          { id: 'informedPricing', label: 'Informed about pricing' },
+                          { id: 'informedSober', label: 'Informed to be sober' },
+                          { id: 'petAggressive', label: 'Pet is aggressive' },
                         ].map((option) => (
-                          <label
-                            key={option.id}
-                            className="flex items-center space-x-2"
-                          >
+                          <div key={option.id} className="flex items-center space-x-2">
                             <input
                               type="checkbox"
                               checked={subOptions[option.id]}
@@ -628,7 +650,18 @@ const Surgery = ({
                               className="h-4 w-4 text-blue-600 rounded"
                             />
                             <span className="text-sm">{option.label}</span>
-                          </label>
+
+                            {/* Price input field conditionally shown */}
+                            {option.id === 'informedPricing' && subOptions.informedPricing && (
+                              <input
+                                type="text"
+                                value={priceRange}
+                                onChange={(e) => setPriceRange(e.target.value)}
+                                placeholder="Enter price range"
+                                className="ml-2 border p-1 rounded text-sm"
+                              />
+                            )}
+                          </div>
                         ))}
                       </div>
                     )}
@@ -712,6 +745,24 @@ const Surgery = ({
                         )}
                       </div>
                     )}
+
+                    {
+                      (subOptions.missingTeeth || subOptions.teethExtracted) &&
+                      <>
+                        {treatmentData?.petDetails?.petType === "Dog" &&
+                          <div className="flex justify-center">
+                            <img src={dogToothFormula} alt="dogToothFormula" />
+                          </div>}
+                        {treatmentData?.petDetails?.petType === "Cat" &&
+                          <div className="flex justify-center">
+                            <img src={catToothFormula} alt="catToothFormula" />
+                          </div>}
+                        {treatmentData?.petDetails?.petType === "Rabbit" &&
+                          <div className="flex justify-center">
+                            <img src={rabbitToothFormula} alt="rabbitToothFormula" />
+                          </div>}
+                      </>
+                    }
 
                     {subOptions.missingTeeth &&
                       renderToothSelection(

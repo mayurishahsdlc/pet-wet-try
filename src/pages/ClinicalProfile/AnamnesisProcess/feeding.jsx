@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import { apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import backArrow from "../../../images/icon/backarrow.svg"
 
 const AnamnesisProcessTab = ({
   open,
@@ -26,7 +27,7 @@ const AnamnesisProcessTab = ({
   sex,
   weight,
   hospitalId,
-   currentStep = 2,
+  currentStep = 2,
   totalSteps = 5,
 }) => {
   const [formData, setFormData] = useState({
@@ -237,15 +238,10 @@ const AnamnesisProcessTab = ({
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
                   <div className="flex items-center justify-between">
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
@@ -330,7 +326,7 @@ const AnamnesisProcessTab = ({
                     {showPatientInfo ? (
                       <div className="bg-white rounded-lg shadow-lg p-6">
                         <div className="flex justify-between items-center mb-4">
-                          <h1 className="text-black text-xl font-semibold">
+                          <h1 className="text-black font-semibold">
                             Base Info
                           </h1>
                           <button
@@ -341,47 +337,47 @@ const AnamnesisProcessTab = ({
                           </button>
                         </div>
 
-                        <div className="space-y-6 text-start">
+                        <div className="space-y-6 text-start text-sm">
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               Clinic Pet ID: {hospitalId}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               FitPez Pet ID: {petId}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               FitPez User ID: {ownerId}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               Age: {age}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               Breed: {breed}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               sex: {sex}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
+                            <h2 className="text-black font-medium mb-2">
                               Weight: {weight}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center font-medium mb-2">
                               Appointments
                             </h2>
                             <textarea
@@ -392,7 +388,7 @@ const AnamnesisProcessTab = ({
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center  font-medium mb-2">
                               Patient Info History
                             </h2>
                             <textarea
@@ -409,6 +405,15 @@ const AnamnesisProcessTab = ({
                           <h2 className="text-md font-bold text-black">
                             Anamnesis Text
                           </h2>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
+                          >
+                            <FaUserAlt className="mr-2" />
+                            {showPatientInfo
+                              ? 'Hide Patient Info'
+                              : 'View Patient Info'}
+                          </button>
                           <div className="flex space-x-2">
                             <button
                               onClick={handleCopyText}
@@ -449,8 +454,8 @@ const AnamnesisProcessTab = ({
                               'bullet',
                             ]}
                             className={`h-[100%] rounded-md ${isEditing
-                                ? 'border-white'
-                                : 'border-gray-300 bg-gray-100'
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
                               }`}
                             readOnly={!isEditing}
                           />

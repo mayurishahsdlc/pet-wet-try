@@ -9,6 +9,7 @@ import IndicationForm from '../../../components/Dropdowns/IndicationDropdown';
 import MedicineDropdown from '../../../components/Dropdowns/MedicineDropdown';
 import DosageFormDropdown from '../../../components/Dropdowns/DosageFormDropdown';
 import FrequencyDropdown from '../../../components/Dropdowns/FrequencyDropdown';
+import backArrow from "../../../images/icon/backarrow.svg"
 
 const MedicationPlan = ({
   open,
@@ -459,9 +460,12 @@ const MedicationPlan = ({
                 {/* Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
+                  <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
                     <button
                       onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                      className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
                     >
                       <FaUserAlt className="mr-2" />
                       {showPatientInfo

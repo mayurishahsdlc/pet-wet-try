@@ -345,7 +345,7 @@ function Post() {
       <p className="text-[#838383] text-sm font-normal mb-6">
         <input
           type="text"
-          placeholder="Tags (comma separated)"
+          placeholder="Hashtags (comma separated)"
           value={tags}
           onChange={(e) => setTags(e.target.value)}
           className={`w-full border-2 rounded-xl p-2 outline-none  

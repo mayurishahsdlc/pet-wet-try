@@ -7,6 +7,7 @@ import ReactQuill from "react-quill"
 import "react-quill/dist/quill.snow.css"
 import { FaCopy } from "react-icons/fa"
 import { FaUserAlt, FaTimes } from "react-icons/fa"
+import backArrow from "../../../images/icon/backarrow.svg"
 
 const GeneralExamination = ({
   open,
@@ -246,9 +247,12 @@ const GeneralExamination = ({
       <div className="bg-white rounded-lg w-[90%] shadow-lg relative overflow-hidden h-[90vh] flex flex-col">
         <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
+           <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
             <button
               onClick={togglePatientInfo}
-              className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+              className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
             >
               <FaUserAlt className="mr-2" />
               {showPatientInfo ? "Hide Patient Info" : "View Patient Info"}

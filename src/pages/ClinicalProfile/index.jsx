@@ -21,7 +21,9 @@ const ClinicalProfile = () => {
   const [news, setNews] = useState('');
   const [newsImages, setNewsImages] = useState([]);
   const [vetLocation, setVetLocation] = useState({
-    address: '',
+    street: '',
+    zipcode: '',
+    city: '',
     lat: '',
     lng: '',
   });
@@ -37,7 +39,9 @@ const ClinicalProfile = () => {
       setNews(hospitalDetails.news || '');
       setNewsImages(hospitalDetails.newsImages || []);
       setVetLocation({
-        address: hospitalDetails?.location?.address || '',
+        street: hospitalDetails?.location?.street || '',
+        zipcode: hospitalDetails?.location?.zipcode || '',
+        city: hospitalDetails?.location?.city || '',
         lat: hospitalDetails?.location?.lat || '',
         lng: hospitalDetails?.location?.lng || '',
       });
@@ -169,9 +173,10 @@ const ClinicalProfile = () => {
         {
           coverImage: backgroundImage,
           profileImage,
-          location: vetLocation, services: selectedServiceIds,
           about: aboutClinic,
           hospitalName,
+          location: vetLocation, 
+          services: selectedServiceIds,
           news,
         },
       );
@@ -196,7 +201,9 @@ const ClinicalProfile = () => {
     setNews(initialHospitalDetails?.news || '');
     setNewsImages(initialHospitalDetails?.newsImages || []);
     setVetLocation({
-      address: initialHospitalDetails?.location?.address || '',
+      street: initialHospitalDetails?.location?.street || '',
+      zipcode: initialHospitalDetails?.location?.zipcode || '',
+      city: initialHospitalDetails?.location?.city || '',
       lat: initialHospitalDetails?.location?.lat || '',
       lng: initialHospitalDetails?.location?.lng || '',
     });
@@ -211,7 +218,9 @@ const ClinicalProfile = () => {
       news !== initialHospitalDetails.news ||
       profileImage !== initialHospitalDetails.profileImage ||
       backgroundImage !== initialHospitalDetails.coverImage ||
-      vetLocation.address !== initialHospitalDetails?.location?.address ||
+      vetLocation.street !== initialHospitalDetails?.location?.street ||
+      vetLocation.zipcode !== initialHospitalDetails?.location?.zipcode ||
+      vetLocation.city !== initialHospitalDetails?.location?.city ||
       vetLocation.lat !== initialHospitalDetails?.location?.lat ||
       vetLocation.lng !== initialHospitalDetails?.location?.lng ||
       !selectedServiceIds.every(
@@ -304,17 +313,17 @@ const ClinicalProfile = () => {
               <textarea
                 className={`w-full border-2 rounded-xl p-3 outline-none resize-none h-30
                   ${!editMode
-                    ? 'bg-gray-100 hover:bg-gray-200 cursor-not-allowed'
+                    ? 'bg-gray-100 hover:bg-gray-200'
                     : 'hover:border-secondary2 focus:border-secondary2'
                   }`}
                 value={news}
                 onChange={(e) => setNews(e.target.value)}
-                placeholder="Enter news here..."
+                placeholder="Enter news here"
                 disabled={!editMode}
               />
 
               {/* Image Upload Icon in Textarea */}
-              <div className="absolute top-0 right-2">
+              <div className="absolute top-3 right-3">
                 <input
                   type="file"
                   multiple
@@ -322,6 +331,7 @@ const ClinicalProfile = () => {
                   onChange={handleImageUpload}
                   className="hidden"
                   id="news-image-upload"
+                  disabled={!editMode}
                 />
                 <label
                   htmlFor="news-image-upload"
@@ -366,8 +376,8 @@ const ClinicalProfile = () => {
             )}
 
             {/* Upload instruction text */}
-            {newsImages.length === 0 && (
-              <p className="text-gray-400 text-sm">
+            {newsImages.length === 0 && editMode &&(
+              <p className="text-gray-400 text-sm text-right">
                 Click the image icon above to upload multiple images
               </p>
             )}
