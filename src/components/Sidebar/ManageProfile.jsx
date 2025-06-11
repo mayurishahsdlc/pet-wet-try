@@ -38,7 +38,7 @@ const ManageProfile = () => {
                 </div>
                 <div className='min-w-[200px]'>
                     <div
-                        onClick={() => navigate('/clinic-profile')}
+                        // onClick={() => navigate('/clinic-profile')}
                         className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
                     >
                         <img src={userPic} alt="userPic" className="w-10" />
