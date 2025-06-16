@@ -1,5 +1,6 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { TbRulerMeasure } from 'react-icons/tb';
 import DatePicker from 'react-datepicker';
 import {
   FaCalendarAlt,
@@ -7,6 +8,7 @@ import {
   FaCopy,
   FaPen,
   FaUserAlt,
+  FaWeight,
 } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
@@ -332,7 +334,7 @@ const AnamnesisTab = ({
             >
               <Dialog.Panel className="w-full md:max-w-6xl  transform bg-white shadow-xl transition-all max-h-[98vh] flex flex-col">
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-                  <div className="flex items-center justify-between">
+                  <div className="flex  justify-between">
                     <span onClick={() => setStep("treatmentPopup")}>
                       <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
                     </span>
@@ -343,46 +345,52 @@ const AnamnesisTab = ({
                     >
                       Anamnesis Process <br /> (Prophylaxis)
                     </Dialog.Title>
-                    <div className="flex justify-between px-2 bg-gray-50 rounded-t-xl gap-2">
+                    <div className="flex gap-2">
                       {/* Owner Info */}
-                      <div className=" bg-white rounded-lg shadow-sm p-4 pt-1">
-                        <h3 className=" font-bold  border-b mb-2">Pet Owner Info</h3>
-                        <div className="space-y-1 text-sm text-left text-gray-800">
-                          <div><span className='font-semibold'>First Name:</span> {treatmentData?.petOwnerDetails?.firstName}</div>
-                          <div><span className='font-semibold'>Last Name:</span> {treatmentData?.petOwnerDetails?.surName}</div>
-                          <div><span className='font-semibold'>Email:</span> {treatmentData?.petOwnerDetails?.email}</div>
-                          <div><span className='font-semibold'>Phone:</span> {treatmentData?.petOwnerDetails?.contactNumber}</div>
+                      <div className="  pt-1">
+                        <h3 className="font-bold border-b mb-2">Owner</h3>
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Name:</span>{' '}
+                            {treatmentData?.petOwnerDetails?.surName} {treatmentData?.petOwnerDetails?.firstName}
+                          </div>
                         </div>
                       </div>
 
+
                       {/* Pet Info */}
-                      <div className=" bg-white rounded-lg shadow-sm p-4 pt-1">
-                        <h3 className=" font-bold border-b mb-2">Pet Info</h3>
-                        <div className='flex gap-2'>
-                          <div className="space-y-1 text-sm text-gray-800 text-left">
-                            <div><span className='font-semibold'>Pet ID:</span> {treatmentData?.petDetails?._id}</div>
-                            <div><span className='font-semibold'>Name:</span> {treatmentData?.petDetails?.petName}</div>
-                            <div><span className='font-semibold'>Breed:</span> {treatmentData?.petDetails?.petBreed}</div>
-                            <div>
-                              <span className='font-semibold'>Age:</span> {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
-                            </div>
+                      <div className="  pt-1">
+                        <h3 className="font-bold border-b mb-2">Pet Info</h3>
+                        <div className="space-y-1 text-sm text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">Pet:</span> {treatmentData?.petDetails?.petName}
                           </div>
-                          <div className="space-y-1 text-sm text-gray-800 text-left">
-                            <div><span className='font-semibold'>Gender:</span> {treatmentData?.petDetails?.gender}</div>
-                            <div><span className='font-semibold'>Weight:</span> {treatmentData?.petDetails?.weight} kg</div>
-                            <div><span className='font-semibold'>Height:</span> {treatmentData?.petDetails?.height} cm</div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{treatmentData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{treatmentData?.petDetails?.height} cm</span>
                           </div>
                         </div>
                       </div>
                     </div>
 
 
-                    <button
-                      onClick={onClose}
-                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                    >
-                      <FaTimes className="h-5 w-5" />
-                    </button>
+                    <div className="relative">
+                      <button
+                        onClick={onClose}
+                        className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                      >
+                        <FaTimes className="" />
+                      </button>
+                      <h3 className="font-bold border-b mb-2"></h3>
+                    </div>
+
                   </div>
                 </div>
 

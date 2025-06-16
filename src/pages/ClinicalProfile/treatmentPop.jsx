@@ -45,6 +45,7 @@ const TreatmentPop = ({
   const [showNoteSection, setShowNoteSection] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [selectedSubProcesses, setSelectedSubProcesses] = useState([]);
+  const [selectedSubProcessesForTreatment, setSelectedSubProcessesForTreatment] = useState([]);
   const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['medicationPlan', 'regularAppointments']);
   const [shareLoadingGroup, setShareLoadingGroup] = useState(null); // can be 'anamnesis', 'diagnosis', 'treatment', or null
 
@@ -403,6 +404,22 @@ const TreatmentPop = ({
     onClose()
   }
 
+  const isAnamnesisProcessComplete = () => {
+    const anamnesisItems = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'];
+    return anamnesisItems.every(item => isAnamnesisItemCompleted(item));
+  };
+
+  const isDiagnosisProcessComplete = () => {
+    const diagnosisItems = ['generalExamination', 'furtherExamination', 'diagnosis'];
+    return diagnosisItems.every(item => isDiagnosisItemCompleted(item));
+  };
+
+  const isTreatmentProcessComplete = () => {
+    const treatmentItems = ['medicationPlan', 'regularAppointments', 'surgery'];
+    return treatmentItems.every(item => isTreatmentItemCompleted(item));
+  };
+
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -558,185 +575,53 @@ const TreatmentPop = ({
                       {/* Text Sections */}
                       <div>
                         {/* Anamnesis Text */}
-                        <div className="mb-6 border-2 p-4 rounded-md border-teal-500">
-                          <div>
-                            <div className='flex justify-between items-center mb-2'>
-                              <h2 className="text-lg font-medium">Anamnesis Text</h2>
-                              <div className='flex gap-2'>
-                                <div className='text-xl cursor-pointer'>
-                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
-                                    onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
-                                  />
-                                </div>
-                                <div className='text-xl cursor-pointer'>
-                                  <FaShare className="cursor-pointer" title="Check items to Share"
-                                    onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
-                                  />
-                                  {shareLoadingGroup === 'anamnesis' && (
-                                    <Box sx={{ display: 'flex' }}>
-                                      <CircularProgress color="white" size={22} />
-                                    </Box>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <ul className="space-y-0">
-                              {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
-                                <li key={item} className="flex justify-center items-center">
-                                  {
-                                    isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
-                                  }
-                                  <button
-                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                    onClick={() => handleNoteClick(item)}
-                                  >
-                                    <div className='flex justify-between items-center'>
-                                      {
-                                        item === 'prophylaxis' ? 'Prophylaxis' :
-                                          item === 'feeding' ? 'Feeding' :
-                                            item === 'symptoms' ? 'Symptoms' :
-                                              item === 'previousDisease' ? 'Previous Disease' :
-                                                item === 'otherPets' ? 'Other Pets' : ""
-                                      }
-                                    </div>
-                                  </button>
-                                  <div className='ml-2 mr-1'>
-                                    {isAnamnesisItemCompleted(item) ? <input
-                                      type="checkbox"
-                                      checked={selectedSubProcesses.includes(item)}
-                                      onChange={() => {
-                                        setSelectedSubProcesses((prev) =>
-                                          prev.includes(item)
-                                            ? prev.filter((p) => p !== item)
-                                            : [...prev, item]
-                                        );
-                                      }}
-                                      className="form-checkbox h-4 w-4 text-teal-500"
+                        {isAnamnesisProcessComplete() && (
+                          <div className="mb-6 border-2 p-4 rounded-md border-teal-500">
+                            <div>
+                              <div className='flex justify-between items-center mb-2'>
+                                <h2 className="text-lg font-medium">Anamnesis Text</h2>
+                                <div className='flex gap-2'>
+                                  <div className='text-xl cursor-pointer'>
+                                    <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                      onClick={() => fetchTreatmentDataToCopy(
+                                        selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
                                     />
-                                      : ""}
                                   </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-
-                        {/* Diagnosis Text */}
-                        <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
-                          <div>
-                            <div className='flex justify-between items-center mb-2'>
-                              <h2 className="text-black text-lg font-medium">Diagnosis Text</h2>
-                              <div className='flex gap-2'>
-                                <div className='text-xl cursor-pointer'>
-                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
-                                    onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
-                                </div>
-                                <div className='text-xl cursor-pointer'>
-                                  <FaShare className="cursor-pointer" title="Check items to Share"
-                                    onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
-                                  />
-                                  {shareLoadingGroup === 'diagnosis' && (
-                                    <Box sx={{ display: 'flex' }}>
-                                      <CircularProgress color="white" size={22} />
-                                    </Box>
-                                  )}
+                                  <div className='text-xl cursor-pointer'>
+                                    <FaShare className="cursor-pointer" title="Check items to Share"
+                                      onClick={() => shareSelectedProcesses(
+                                        selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
+                                    />
+                                    {shareLoadingGroup === 'anamnesis' && (
+                                      <Box sx={{ display: 'flex' }}>
+                                        <CircularProgress color="white" size={22} />
+                                      </Box>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                            <ul className="space-y-0">
-                              {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
-                                <li key={item} className="flex justify-center items-center">
-                                  {
-                                    isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
-                                  }
-                                  <button
-                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                    onClick={() => handleNoteClick(item)}
-                                  >
-                                    <div className='flex justify-between'>
-                                      {
-                                        item === 'generalExamination' ? 'General Examination'
-                                          : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'
-                                      }
-                                    </div>
-                                  </button>
-                                  <div className='ml-2 mr-1'>
-                                    {isDiagnosisItemCompleted(item) ?
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedSubProcesses.includes(item)}
-                                        onChange={() => {
-                                          setSelectedSubProcesses((prev) =>
-                                            prev.includes(item)
-                                              ? prev.filter((p) => p !== item)
-                                              : [...prev, item]
-                                          );
-                                        }}
-                                        className="form-checkbox h-4 w-4 text-teal-500"
-                                      />
-                                      : ""}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                        </div>
-
-                        {/* Treatment Text */}
-                        <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
-                          <div>
-                            <div className='flex items-center justify-between mb-2'>
-                              <h2 className="text-black text-lg font-medium">Treatment Text</h2>
-                              <div className='flex gap-2'>
-                                <div className='text-xl cursor-pointer'>
-                                  <IoIosCopy className="cursor-pointer" title="Check items to Copy"
-                                    onClick={() => fetchTreatmentDataToCopy(
-                                      selectedSubProcesses.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))} />
-                                </div>
-                                <div className='text-xl cursor-pointer'>
-                                  <FaShare className="cursor-pointer" title="Check items to Share"
-                                    onClick={() => shareSelectedProcesses(
-                                      selectedSubProcesses.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)), 'treatment')}
-                                  />
-                                  {shareLoadingGroup === 'treatment' && (
-                                    <Box sx={{ display: 'flex' }}>
-                                      <CircularProgress color="white" size={22} />
-                                    </Box>
-                                  )}
-                                </div>
-                                <div className='text-xl cursor-pointer'>
-                                  <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
-                                    onClick={() => fetchAndPrintTreatmentData(
-                                      selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                            <ul className="space-y-0">
-                              {['medicationPlan', 'regularAppointments', 'surgery'].map((item) => (
-                                <li key={item} className="flex justify-center items-center">
-                                  {
-                                    isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
-                                  }
-                                  <button
-                                    className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
-                                    onClick={() => handleNoteClick(item)}
-                                  >
-                                    <div className='flex justify-between'>
-                                      {
-                                        item === 'medicationPlan' ? 'Medication Plan'
-                                          : item === 'regularAppointments' ? 'Regular Appointments' : 'Surgery'
-                                      }
-                                    </div>
-                                  </button>
-                                  <div className='ml-2 mr-1'>
+                              <ul className="space-y-0">
+                                {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
+                                  <li key={item} className="flex justify-center items-center">
                                     {
-                                      isTreatmentItemCompleted(item) ? <input
+                                      isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                    }
+                                    <button
+                                      className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                      onClick={() => handleNoteClick(item)}
+                                    >
+                                      <div className='flex justify-between items-center'>
+                                        {
+                                          item === 'prophylaxis' ? 'Prophylaxis' :
+                                            item === 'feeding' ? 'Feeding' :
+                                              item === 'symptoms' ? 'Symptoms' :
+                                                item === 'previousDisease' ? 'Previous Disease' :
+                                                  item === 'otherPets' ? 'Other Pets' : ""
+                                        }
+                                      </div>
+                                    </button>
+                                    <div className='ml-2 mr-1'>
+                                      {isAnamnesisItemCompleted(item) ? <input
                                         type="checkbox"
                                         checked={selectedSubProcesses.includes(item)}
                                         onChange={() => {
@@ -749,30 +634,165 @@ const TreatmentPop = ({
                                         className="form-checkbox h-4 w-4 text-teal-500"
                                       />
                                         : ""}
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        )}
+                        {/* Diagnosis Text */}
+                        {isDiagnosisProcessComplete() && (
+                          <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
+                            <div>
+                              <div className='flex justify-between items-center mb-2'>
+                                <h2 className="text-black text-lg font-medium">Diagnosis Text</h2>
+                                <div className='flex gap-2'>
+                                  <div className='text-xl cursor-pointer'>
+                                    <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                      onClick={() => fetchTreatmentDataToCopy(
+                                        selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
                                   </div>
-                                  <div className='ml-2 mr-1'>
-                                    {isTreatmentItemCompleted(item) && (
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedSubProcessesToPrint.includes(item)}
-                                        className="form-checkbox h-4 w-4 text-teal-500"
-                                        onChange={() => {
-                                          if (item === 'surgery') {
-                                            setSelectedSubProcessesToPrint((prev) =>
+                                  <div className='text-xl cursor-pointer'>
+                                    <FaShare className="cursor-pointer" title="Check items to Share"
+                                      onClick={() => shareSelectedProcesses(
+                                        selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
+                                    />
+                                    {shareLoadingGroup === 'diagnosis' && (
+                                      <Box sx={{ display: 'flex' }}>
+                                        <CircularProgress color="white" size={22} />
+                                      </Box>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <ul className="space-y-0">
+                                {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
+                                  <li key={item} className="flex justify-center items-center">
+                                    {
+                                      isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                    }
+                                    <button
+                                      className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                      onClick={() => handleNoteClick(item)}
+                                    >
+                                      <div className='flex justify-between'>
+                                        {
+                                          item === 'generalExamination' ? 'General Examination'
+                                            : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'
+                                        }
+                                      </div>
+                                    </button>
+                                    <div className='ml-2 mr-1'>
+                                      {isDiagnosisItemCompleted(item) ?
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedSubProcesses.includes(item)}
+                                          onChange={() => {
+                                            setSelectedSubProcesses((prev) =>
                                               prev.includes(item)
                                                 ? prev.filter((p) => p !== item)
                                                 : [...prev, item]
                                             );
-                                          }
-                                        }}
-                                      />
+                                          }}
+                                          className="form-checkbox h-4 w-4 text-teal-500"
+                                        />
+                                        : ""}
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                          </div>
+                        )}
+                        {/* Treatment Text */}
+                        {isTreatmentProcessComplete() && (
+                          <div className="mb-6 border-2 p-3 rounded-md border-teal-500">
+                            <div>
+                              <div className='flex items-center justify-between mb-2'>
+                                <h2 className="text-black text-lg font-medium">Treatment Text</h2>
+                                <div className='flex gap-2'>
+                                  <div className='text-xl cursor-pointer'>
+                                    <IoIosCopy
+                                      className="cursor-pointer"
+                                      title="Check items to Copy"
+                                      onClick={() => fetchTreatmentDataToCopy(selectedSubProcessesForTreatment)}
+                                    />
+                                  </div>
+                                  <div className='text-xl cursor-pointer'>
+                                    <FaShare className="cursor-pointer" title="Check items to Share"
+                                      onClick={() => shareSelectedProcesses(selectedSubProcessesForTreatment, 'treatment')}
+                                    />
+                                    {shareLoadingGroup === 'treatment' && (
+                                      <Box sx={{ display: 'flex' }}>
+                                        <CircularProgress color="white" size={22} />
+                                      </Box>
                                     )}
                                   </div>
-                                </li>
-                              ))}
-                            </ul>
+                                  <div className='text-xl cursor-pointer'>
+                                    <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
+                                      onClick={() => fetchAndPrintTreatmentData(
+                                        selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                              <ul className="space-y-0">
+                                {['medicationPlan', 'regularAppointments', 'surgery'].map((item) => (
+                                  <li key={item} className="flex justify-center items-center">
+                                    {
+                                      isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-5 ml-1' /> : <GoDotFill className='ml-1' />
+                                    }
+                                    <button
+                                      className="w-full text-left rounded-md py-1 px-2 hover:bg-gray-100 hover:text-teal-500 transition"
+                                      onClick={() => handleNoteClick(item)}
+                                    >
+                                      <div className='flex justify-between'>
+                                        {
+                                          item === 'medicationPlan' ? 'Medication Plan'
+                                            : item === 'regularAppointments' ? 'Regular Appointments' : 'Surgery'
+                                        }
+                                      </div>
+                                    </button>
+                                    <div className='ml-2 mr-1'>
+                                      {
+                                        isTreatmentItemCompleted(item) ? <input
+                                          type="checkbox"
+                                          checked={selectedSubProcessesForTreatment.includes(item)}
+                                          onChange={() => {
+                                            setSelectedSubProcessesForTreatment((prev) =>
+                                              prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
+                                            );
+                                          }}
+                                          className="form-checkbox h-4 w-4 text-teal-500"
+                                        />
+                                          : ""}
+                                    </div>
+                                    <div className='ml-2 mr-1'>
+                                      {isTreatmentItemCompleted(item) && (
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedSubProcessesToPrint.includes(item)}
+                                          className="form-checkbox h-4 w-4 text-teal-500"
+                                          onChange={() => {
+                                            if (item === 'surgery') {
+                                              setSelectedSubProcessesToPrint((prev) =>
+                                                prev.includes(item)
+                                                  ? prev.filter((p) => p !== item)
+                                                  : [...prev, item]
+                                              );
+                                            }
+                                          }}
+                                        />
+                                      )}
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
