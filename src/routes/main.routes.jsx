@@ -28,6 +28,10 @@ import PostForSuperAdmin from '../pages/PostForSuperAdmin/PostForSuperAdmin.jsx'
 import Shop from '../pages/Shop/Shop.jsx';
 import ListOffer from '../pages/Shop/ListOffer.jsx';
 import SuperAdminFeed from '../pages/SuperAdminFeed/SuperAdminFeed.jsx';
+import AddB2bProduct from '../pages/B2bShop/AddB2bProduct.jsx';
+import B2bOfferList from '../pages/B2bShop/B2bOfferList.jsx';
+import HolidayList from '../pages/Holiday/HolidayList.jsx';
+import AddHoliday from '../pages/Holiday/AddHolidays.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -49,7 +53,7 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
-       {
+    {
       path: '/superadmin-feed',
       element: (
         <Permissionlayout role={['superadmin']}>
@@ -82,18 +86,42 @@ const mainRoutes = {
       ),
     },
     {
-      path: '/superadmin-add-offer/:offerId',
-      element: (
-        <Permissionlayout role={['superadmin']}>
-          <Shop />
-        </Permissionlayout>
-      ),
-    },
-    {
       path: '/superadmin-offer-list',
       element: (
         <Permissionlayout role={['superadmin']}>
           <ListOffer />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-add-b2b-offer',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AddB2bProduct />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-b2b-offer-list',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <B2bOfferList />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-holiday-list',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <HolidayList />
+        </Permissionlayout>
+      ),
+    },
+      {
+      path: '/superadmin-holiday-add',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AddHoliday />
         </Permissionlayout>
       ),
     },

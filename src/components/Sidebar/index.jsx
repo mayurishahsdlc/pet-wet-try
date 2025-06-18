@@ -50,14 +50,27 @@ const sidebarConfig = {
       to: '/superadmin-offer-list',
       iconWhite: settingsWhite,
       iconDark: settingsDark,
-      label: 'Offer-List',
+      label: 'User-offer-List',
     },
 
-     {
+    {
+      to: '/superadmin-b2b-offer-list',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Client-Offer-List',
+    },
+    
+    {
       to: '/superadmin-feed',
       iconWhite: settingsWhite,
       iconDark: settingsDark,
       label: 'Feed',
+    },
+      {
+      to: '/superadmin-holiday-list',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Holidays',
     },
   ],
   admin: [
@@ -204,7 +217,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         >
           {sidebarOpen && (
             <NavLink to="/dashboard">
-              <img src={logoInside} alt="logo" className='w-50'/>
+              <img src={logoInside} alt="logo" className='w-50' />
             </NavLink>
           )}
           <button onClick={() => setSidebarOpen(!sidebarOpen)}>
