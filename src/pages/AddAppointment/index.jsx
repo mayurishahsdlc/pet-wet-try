@@ -137,7 +137,7 @@ const PatientNotFound = () => {
 const VetSelection = ({ selectedVet, setSelectedVet }) => {
   const navigate = useNavigate();
 
-  const [vetsProfile, setVetsProfile] = useState([{ profilePic: anyvet, fullname: 'Any Vet' }])
+  const [vetsProfile, setVetsProfile] = useState([{ profilePic: anyvet, surName: 'Any Vet' }])
 
   const getAllVetsProfile = async () => {
     try {
@@ -172,7 +172,7 @@ const VetSelection = ({ selectedVet, setSelectedVet }) => {
                 <img
                   src={vet.profilePic}
                   className={`${selectedVet === vet._id ? "w-26 h-26" : "w-24 h-24"} rounded-full `}
-                  alt={vet.fullname}
+                  alt={vet.firstName + vet.surName || vet.firstName || vet.surName}
                 />
               ) : (
                 <FaUserDoctor
@@ -182,7 +182,7 @@ const VetSelection = ({ selectedVet, setSelectedVet }) => {
               )}
             </div>
             <figcaption className="text-center mt-2 text-textColor4 font-medium text-xs">
-              {vet.fullname}
+              {vet.surName}  {" "} {vet.firstName}
             </figcaption>
           </figure>
         ))

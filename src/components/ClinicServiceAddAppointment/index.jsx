@@ -12,6 +12,7 @@ import othersIcon from '../../images/serviceIcons/others.svg'
 import cardiologistIcon from '../../images/serviceIcons/cardiologist.svg'
 import dentistIcon from '../../images/serviceIcons/dentist.svg'
 import neurologicIcon from '../../images/serviceIcons/neurologic.svg'
+import heartSrokeIcon from '../../images/serviceIcons/heart-stroke-icon.webp'
 
 export const ServiceCard = ({
   _id,
@@ -51,14 +52,15 @@ export const ServiceCard = ({
       <img src={
         title === "Examination Treatment" ? physiotherapistIcon
           : title === "Surgical consultation" ? surgeryIcon
-          : title === "Others" ? othersIcon
-          : title === "Surger" ? othersIcon
-          : title === "Annual vaccination" ? cardiologistIcon
-          : title === "Initial Vaccination/ Consultation" ? dentistIcon
-          : title === "Geriatric examination" ? neurologicIcon
-            : ""
+            : title === "Others" ? othersIcon
+              : title === "Surger" ? othersIcon
+                : title === "Annual vaccination" ? cardiologistIcon
+                  : title === "Cardiologist" ? heartSrokeIcon
+                    : title === "Initial Vaccination/ Consultation" ? dentistIcon
+                      : title === "Geriatric examination" ? neurologicIcon
+                        : ""
 
-      } alt=""  className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9" } object-contain`} />
+      } alt="" className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
 
       <div>
         <h3 className="text-sm font-medium text-gray-900">{title}</h3>
@@ -71,7 +73,7 @@ export const ServiceCard = ({
 
 
 const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds }) => {
-  console.log("Selected Service IDs:", selectedServiceIds ,); 
+  console.log("Selected Service IDs:", selectedServiceIds,);
   const selectService = (id) => {
     setSelectedServiceIds(prev =>
       prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]

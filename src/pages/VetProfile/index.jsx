@@ -215,7 +215,7 @@ const VetProfile = () => {
       <div className="px-[28px]">
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-7">
-            <div className="space-y-2 text-gray-700">
+            <div className="space-y-2 text-gray-700 mb-20">
               {[
                 { label: 'Title:', value: vetDetails?.title },
                 { label: 'Full Name:', value: vetDetails?.fullname },
@@ -270,14 +270,14 @@ const VetProfile = () => {
                 </div>
               ))}
             </div>
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <button
                 onClick={() => setShowEditModal(true)}
                 className="bg-secondary text-white px-4 py-2 rounded hover:bg-secondary2 transition"
               >
                 Edit Info
               </button>
-            </div>
+            </div> */}
           </div>
 
           {/* Certifications */}

@@ -70,7 +70,7 @@ const SubtypeSelector = ({ selectedSubtypes, onChange }) => {
               />
             </div>
           </div>
-          <div className="max-h-32 overflow-y-auto">
+          <div className="max-h-32 overflow-y-auto text-left ml-2">
             {filteredOptions.map(option => (
               <div
                 key={option}

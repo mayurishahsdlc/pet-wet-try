@@ -17,6 +17,7 @@ const ClinicalProfile = () => {
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [hospitalName, setHospitalName] = useState('');
   const [openScanModal, setOpenScanModal] = useState(false);
+  const [isNewServiceAdded, setIsNewServiceAdded] = useState(false);
   const [aboutClinic, setAboutClinic] = useState('');
   const [news, setNews] = useState('');
   const [newsImages, setNewsImages] = useState([]);
@@ -79,9 +80,12 @@ const ClinicalProfile = () => {
   };
 
   useEffect(() => {
-    getAllServices();
     getHospitalProfile();
   }, []);
+
+  useEffect(() => {
+    getAllServices();
+  }, [isNewServiceAdded]);
 
   // Handle multiple image upload (simplified without compression)
   const handleImageUpload = (e) => {
@@ -300,6 +304,7 @@ const ClinicalProfile = () => {
           selectedServiceIds={selectedServiceIds}
           setSelectedServiceIds={setSelectedServiceIds}
           editMode={editMode}
+          setIsNewServiceAdded={setIsNewServiceAdded}
         />
         <Separator />
 

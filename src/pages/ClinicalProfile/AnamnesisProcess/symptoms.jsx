@@ -361,8 +361,8 @@ const Symptoms = ({
                                           <div
                                             key={symptom}
                                             className={`flex items-center p-2 hover:bg-gray-100 cursor-pointer ${selectedSymptoms[area.title]?.includes(symptom)
-                                                ? 'bg-blue-50'
-                                                : ''
+                                              ? 'bg-blue-50'
+                                              : ''
                                               }`}
                                             onClick={(e) => {
                                               e.stopPropagation();
@@ -411,32 +411,59 @@ const Symptoms = ({
                                       const freq = symptomFrequencies[frequencyKey] || { value: '', unit: 'day' };
 
                                       return (
-                                        <div key={symptom} className="flex items-center justify-between bg-gray-50 p-3 rounded">
-                                          <span className="text-sm font-medium text-gray-700">{symptom}</span>
-                                          <div className="flex items-center space-x-2">
-                                            <input
-                                              type="number"
-                                              min="0"
-                                              value={freq.value}
-                                              onChange={(e) => updateSymptomFrequency(area, symptom, 'value', e.target.value)}
-                                              className="w-16 p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
-                                              placeholder="0"
-                                            />
-                                            <select
-                                              value={freq.unit}
-                                              onChange={(e) => updateSymptomFrequency(area, symptom, 'unit', e.target.value)}
-                                              className="p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
-                                            >
-                                              <option value="day">per day</option>
-                                              <option value="week">per week</option>
-                                              <option value="month">per month</option>
-                                            </select>
+                                        <div key={symptom} className="bg-gray-50 p-3 rounded">
+                                          <div className="flex justify-between items-center space-x-2">
+                                            <div className='flex flex-col gap-2 items-start'>
+                                              <div className='flex items-center gap-4 mr-4'>
+                                                <span className="text-sm font-medium text-gray-700">{symptom} :</span>
+                                                <input
+                                                  type="number"
+                                                  min="0"
+                                                  value={freq.value}
+                                                  onChange={(e) => updateSymptomFrequency(area, symptom, 'value', e.target.value)}
+                                                  className="w-16 p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
+                                                  placeholder="0"
+                                                />
+                                                <select
+                                                  value={freq.unit}
+                                                  onChange={(e) => updateSymptomFrequency(area, symptom, 'unit', e.target.value)}
+                                                  className="p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
+                                                >
+                                                  <option disabled value="">Select Repition</option>
+                                                  <option value="day">per day</option>
+                                                  <option value="week">per week</option>
+                                                  <option value="month">per month</option>
+                                                </select>
+                                              </div>
+                                              <div className="flex items-center gap-4 ">
+                                                <h3 className="text-sm font-medium text-gray-700 ">
+                                                  First Noticed :
+                                                </h3>
+                                                <div className="relative ">
+                                                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                                    <FaCalendarAlt className="text-gray-400" />
+                                                  </div>
+                                                  <DatePicker
+                                                    selected={symptomDateTime}
+                                                    onChange={handleDateTimeChange}
+                                                    // showTimeSelect
+                                                    // timeFormat="HH:mm"
+                                                    // timeIntervals={15}
+                                                    dateFormat="MMMM d, yyyy"
+                                                    className="p-1 w-30 border text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
+                                                    placeholderText="Select date"
+                                                  />
+                                                </div>
+                                              </div>
+
+                                            </div>
                                             <button
                                               onClick={() => toggleSymptomSelection(area, symptom)}
                                               className="text-red-500 hover:text-red-700 text-xs"
                                             >
                                               Remove
                                             </button>
+
                                           </div>
                                         </div>
                                       );
@@ -479,26 +506,7 @@ const Symptoms = ({
                         </div>
                       </div> */}
 
-                      <div className="mt-6">
-                        <h3 className="font-semibold text-start text-md mb-2">
-                          First Noticed
-                        </h3>
-                        <div className="relative ">
-                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <FaCalendarAlt className="text-gray-400" />
-                          </div>
-                          <DatePicker
-                            selected={symptomDateTime}
-                            onChange={handleDateTimeChange}
-                            showTimeSelect
-                            timeFormat="HH:mm"
-                            timeIntervals={15}
-                            dateFormat="MMMM d, yyyy h:mm aa"
-                            className="mr-95 p-2 border border-gray-300 rounded-md w-50 focus:border-blue-500 focus:ring-blue-500"
-                            placeholderText="Select date and time"
-                          />
-                        </div>
-                      </div>
+
                     </div>
 
                     <div className="p-4">

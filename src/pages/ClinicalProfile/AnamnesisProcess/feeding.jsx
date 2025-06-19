@@ -1,16 +1,20 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { TbRulerMeasure } from 'react-icons/tb';
+import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import {
   FaCopy,
   FaPen,
   FaTimes,
   FaCalendarAlt,
   FaUserAlt,
+  FaWeight,
+
 } from 'react-icons/fa';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import backArrow from "../../../images/icon/backarrow.svg"
@@ -30,6 +34,8 @@ const AnamnesisProcessTab = ({
   currentStep = 2,
   totalSteps = 5,
 }) => {
+  const [treatmentData, setTreatmentData] = useState(null);
+
   const [formData, setFormData] = useState({
     'Dry Food': { checked: false, details: '', date: null },
     'Wet Food': { checked: false, details: '', date: null },
@@ -37,6 +43,63 @@ const AnamnesisProcessTab = ({
     'Treats/Snacks': { checked: false, details: '', date: null },
     'Individual Food': { checked: false, details: '', date: null },
   });
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(`/treatment/get-treatment/${appointmentId}`);
+        if (response.status) {
+          const data = response.data.data;
+          setTreatmentData(data);
+
+          const feeding = data?.feeding;
+
+          if (feeding && Array.isArray(feeding)) {
+            const [
+              dryFoodObj,
+              wetFoodObj,
+              barfObj,
+              treatsSnacksObj,
+              individualFoodObj
+            ] = feeding;
+
+            setFormData({
+              'Dry Food': {
+                checked: dryFoodObj?.dryFood ?? false,
+                details: dryFoodObj?.with || '',
+                date: dryFoodObj?.notes ? new Date(dryFoodObj.notes) : null, // optional: if `notes` is date
+              },
+              'Wet Food': {
+                checked: wetFoodObj?.wetFood ?? false,
+                details: wetFoodObj?.with || '',
+                date: null,
+              },
+              BARF: {
+                checked: barfObj?.barf ?? false,
+                details: barfObj?.with || '',
+                date: null,
+              },
+              'Treats/Snacks': {
+                checked: treatsSnacksObj?.treatsSnacks ?? false,
+                details: treatsSnacksObj?.with || '',
+                date: null,
+              },
+              'Individual Food': {
+                checked: individualFoodObj?.individualFood ?? false,
+                details: individualFoodObj?.with || '',
+                date: null,
+              },
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, [appointmentId]);
+
 
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(true);
@@ -209,6 +272,40 @@ const AnamnesisProcessTab = ({
     setIsEditing((prev) => !prev);
   };
 
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+  
+    console.log(ownerAndPetData);
+  
+    useEffect(() => {
+      const fetchData = async () => {
+        const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+        try {
+          if (response.status === 200) {
+            setownerAndPetData(response.data.data)
+          }
+        } catch (error) {
+          console.error('Error fetching data:', error);
+        }
+      };
+  
+      fetchData();
+    }, []);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -248,6 +345,38 @@ const AnamnesisProcessTab = ({
                     >
                       Anamnesis Process (Feeding)
                     </Dialog.Title>
+                    <div className="flex gap-4">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-gray-700 focus:outline-none"
@@ -340,39 +469,44 @@ const AnamnesisProcessTab = ({
                         <div className="space-y-6 text-start text-sm">
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Clinic Pet ID: {hospitalId}
+                              Clinic Pet ID: {treatmentData?.petId}
                             </h2>
                           </div>
 
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              FitPez Pet ID: {petId}
+                              FitPez Pet ID: {treatmentData?.petId}
                             </h2>
                           </div>
 
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              FitPez User ID: {ownerId}
+                              FitPez User ID: {treatmentData?.ownerId}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Age: {age}
+                              Age: {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Breed: {breed}
+                              Breed: {treatmentData?.petDetails?.petBreed}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              sex: {sex}
+                              Sex: {treatmentData?.petDetails?.gender}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Weight: {weight}
+                              Weight: {treatmentData?.petDetails?.weight} kg
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium mb-2">
+                              Height: {treatmentData?.petDetails?.height} cm
                             </h2>
                           </div>
 
@@ -468,23 +602,39 @@ const AnamnesisProcessTab = ({
                 {/* Footer Section */}
                 <div className="bg-gray-50 mt-30 px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Previous Step */}
+                      <div className="flex items-center gap-2">
+                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep(2)}>
+                          <ArrowBack fontSize="small" className="text-gray-500" />
+                          <span className="text-gray-500">Previous</span>
+                        </div>
+                        <span className="font-medium text-gray-800">Anamnesis Process (Prophylaxis)</span>
+                      </div>
+                      &nbsp; | &nbsp;
+                      {/* Next Step */}
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-800">Anamnesis Process (Symptoms)</span>
+                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                          <span className="text-gray-500">Next</span>
+                          <ArrowForward fontSize="small" className="text-gray-500" />
+                        </div>
+                      </div>
                     </div>
                     <div className='flex gap-4'>
+                      {/* <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                        onClick={() => setStep(2)}
+                      >
+                        Back
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
                         onClick={handleSkip}
                       >
                         Skip
-                      </button>
-                      <button
-                        type="button"
-                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                        onClick={() => setStep(2)}
-                      >
-                        Back
                       </button>
                       <button
                         type="button"

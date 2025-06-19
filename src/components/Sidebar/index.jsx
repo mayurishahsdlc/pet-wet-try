@@ -107,7 +107,7 @@ const sidebarConfig = {
     {
       to: '/post',
       icon: FiMessageSquare,
-      label: 'Petowner community',
+      label: 'Community',
     },
     {
       to: '/settings',

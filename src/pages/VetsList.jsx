@@ -28,24 +28,85 @@ const VetsList = () => {
 
   const [employeeList, setEmployeeList] = useState(null);
 
+  const formatFullName = (vetDetails) => {
+
+    const firstName = vetDetails?.firstName?.trim();
+    const surName = vetDetails?.surName?.trim();
+
+    if (firstName && surName) {
+      return `${surName} ${firstName}`;
+    } else if (surName) {
+      return surName;
+    } else if (firstName) {
+      return firstName;
+    } else {
+      return "-";
+    }
+  };
+
   const tableData = employeeList?.map((employee) => {
+
+    console.log(employee?.regularDaysWorkingHrs);
+
+    const formatFullName = (e) => `${e.surName || ""} ${e.firstName || ""} `.trim();
+
     const extractTime = (dateString) => {
-      if (dateString == null) return '00:00';
-      return moment.utc(dateString).format('HH:mm');
+      if (!dateString) return "00:00";
+      return moment.utc(dateString).format("HH:mm");
     };
-    const { start, end } = employee?.genWorkingDaysHours?.hours || {};
-    const extractedTime = `${extractTime(start)} - ${extractTime(end)}`;
+
+    const formatWeeklySchedule = (schedule) => {
+      console.log(schedule);
+
+      if (!schedule) return "no time";
+
+      return Object.entries(schedule)
+        .map(([day, slots]) => {
+          if (!slots?.length) return null;
+          const times = slots
+            .map(({ startTime, endTime }) => `${extractTime(startTime)} - ${extractTime(endTime)}`)
+            .join(", ");
+          return `${day}: ${times}`;
+        })
+        .filter(Boolean)
+        .join(" / ");
+    };
+
+    const workingSchedule = formatWeeklySchedule(employee?.regularDaysWorkingHrs?.weeklySchedule);
+    console.log(workingSchedule);
 
     return {
-      name: employee?.fullname,
+      name: formatFullName(employee),
       id: employee?._id,
-      department: 'OPD',
+      department: "OPD",
       specialist: employee?.specialization,
-      status: employee?.isActive === true ? 'active' : false,
-      workingHours: extractedTime ? extractedTime : 'no time',
+      status: employee?.isActive === true ? "active" : false,
+      workingHours: workingSchedule,
       action: true,
     };
   });
+  // const tableData = employeeList?.map((employee) => {
+
+  //   console.log(employee);
+
+
+  //   const extractTime = (dateString) => {
+  //     if (dateString == null) return '00:00';
+  //     return moment.utc(dateString).format('HH:mm');
+  //   };
+  //   const { start, end } = employee?.genWorkingDaysHours?.hours || {};
+  //   const extractedTime = `${extractTime(start)} - ${extractTime(end)}`;
+
+  //   return {
+  //     name: formatFullName(employee),
+  //     id: employee?._id,
+  //     department: 'OPD',
+  //     specialist: employee?.specialization,
+  //     status: employee?.isActive === true ? 'active' : false,
+  //     workingHours: extractedTime ? extractedTime : 'no time',
+  //     action: true,
+  //   };
+  // });
   const handleDelete = async () => {
     try {
       console.log('deleteId', deleteId);
