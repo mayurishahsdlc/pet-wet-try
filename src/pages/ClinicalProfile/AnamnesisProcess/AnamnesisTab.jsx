@@ -571,44 +571,44 @@ const AnamnesisTab = ({
                         <div className="space-y-6 text-start text-sm">
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Clinic Pet ID: {treatmentData?.petId}
+                              Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              FitPez Pet ID: {treatmentData?.petId}
+                              FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              FitPez User ID: {treatmentData?.ownerId}
+                              FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Age: {getPetAge(treatmentData?.petDetails?.dateOfBirth)}
+                              Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Breed: {treatmentData?.petDetails?.petBreed}
+                              Breed: {ownerAndPetData?.petDetails?.petBreed}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Sex: {treatmentData?.petDetails?.gender}
+                              Sex: {ownerAndPetData?.petDetails?.gender}
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Weight: {treatmentData?.petDetails?.weight} kg
+                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""} 
                             </h2>
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Height: {treatmentData?.petDetails?.height} cm
+                              Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
                             </h2>
                           </div>
 

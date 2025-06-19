@@ -1,11 +1,13 @@
 import { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaCopy, FaPen, FaTimes, FaUserAlt, FaEdit, FaEye, FaShare, FaEnvelope } from 'react-icons/fa';
+import { FaCopy, FaPen, FaTimes, FaUserAlt, FaEdit, FaEye, FaShare, FaEnvelope, FaWeight } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import backArrow from "../../../images/icon/backarrow.svg"
+import { TbRulerMeasure } from 'react-icons/tb';
+import { ArrowBack, ArrowForward } from '@mui/icons-material';
 
 const OtherPets = ({
   open,
@@ -93,7 +95,7 @@ const OtherPets = ({
 
   const handleCopyForSharing = async () => {
     const strippedText = consolidatedNotes.replace(/<[^>]*>/g, '');
-    
+
     try {
       await navigator.clipboard.writeText(strippedText);
       toast.success('Anamnesis copied for sharing!');
@@ -153,7 +155,7 @@ const OtherPets = ({
     }
   };
 
-  const handleSkip = () => { 
+  const handleSkip = () => {
     setStep(7);
   }
 
@@ -167,6 +169,40 @@ const OtherPets = ({
       generateConsolidatedNotes();
     }
   };
+
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+      try {
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <Transition appear show={open} as={Fragment}>
@@ -202,7 +238,7 @@ const OtherPets = ({
                     <span onClick={() => setStep("treatmentPopup")}>
                       <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
                     </span>
-                    <button
+                    {/* <button
                       onClick={togglePatientInfo}
                       className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded  transition-colors"
                     >
@@ -210,13 +246,44 @@ const OtherPets = ({
                       {showPatientInfo
                         ? 'Hide Patient Info'
                         : 'View Patient Info'}
-                    </button>
+                    </button> */}
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
-                    > 
+                    >
                       Anamnesis Process (Other Pets)
                     </Dialog.Title>
+                    <div className="flex gap-4">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <button
                       onClick={onClose}
@@ -230,7 +297,7 @@ const OtherPets = ({
                 {/* Main Content */}
                 <div className="overflow-y-auto flex-grow px-6 py-6">
                   <div className="space-y-6">
-                    
+
                     {/* Other Pets Question Section */}
                     <div className="bg-white rounded-lg shadow-lg p-6">
                       <div className="space-y-4">
@@ -276,7 +343,7 @@ const OtherPets = ({
                             {isEditingNotes ? <FaEye className="mr-2" /> : <FaEdit className="mr-2" />}
                             {isEditingNotes ? 'Preview' : 'Edit'}
                           </button> */}
-                          
+
                           <button
                             onClick={handleCopyForSharing}
                             className="inline-flex items-center px-3 py-2 bg-gray-400 text-white rounded hover:bg-gray-600 transition-colors"
@@ -284,7 +351,7 @@ const OtherPets = ({
                             <FaCopy className="mr-2" />
                             Copy
                           </button>
-                          
+
                           <button
                             onClick={handleEmailShare}
                             className="inline-flex items-center px-3 py-2 bg-cyan-400 text-white rounded hover:bg-cyan-500 transition-colors"
@@ -342,8 +409,24 @@ const OtherPets = ({
                 {/* Footer Section */}
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Previous Step */}
+                      <div className="flex items-center gap-2">
+                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep(5)}>
+                          <ArrowBack fontSize="small" className="text-gray-500" />
+                          <span className="text-gray-500">Previous</span>
+                        </div>
+                        <span className="font-medium text-gray-800">Anamnesis Process (Previous Diseases)</span>
+                      </div>
+                      &nbsp; | &nbsp;
+                      {/* Next Step */}
+                      {/* <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-800">Anamnesis Process (Other Pets)</span>
+                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                          <span className="text-gray-500">Next</span>
+                          <ArrowForward fontSize="small" className="text-gray-500" />
+                        </div>
+                      </div> */}
                     </div>
                     <div className='flex gap-4'>
                       <button
@@ -353,13 +436,13 @@ const OtherPets = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep(4)}
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex justify-center rounded border border-transparent bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-600"

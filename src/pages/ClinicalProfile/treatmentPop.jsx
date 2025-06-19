@@ -584,7 +584,7 @@ const TreatmentPop = ({
                           <h2 className="text-black text-lg font-medium mb-2">
                             Treatment Process
                           </h2>
-                          <ul className="list-decimal pl-5 space-y-3 marker:text-blue-500">
+                          <ul className="list-decimal pl-5 space-y-3 marker:text-secondary2">
                             <li>
                               <span onClick={() => setStep("medicationPlan")} className="text-secondary2 hover:underline  cursor-pointer">
                                 Medication Plan
@@ -890,21 +890,21 @@ const TreatmentPop = ({
                             <div>
                               <h2 className="mb-2">
                                 <span className="text-secondary2 font-medium">Clinic Pet ID: </span>
-                                <span className="font-normal">{ownerAndPetData?.petDetails?._id}</span>
+                                <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
                               </h2>
                             </div>
 
                             <div>
                               <h2 className="mb-2">
                                 <span className="text-secondary2 font-medium">FitPez Pet ID: </span>
-                                <span className="font-normal">{ownerAndPetData?.petDetails?._id}</span>
+                                <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
                               </h2>
                             </div>
 
                             <div>
                               <h2 className="mb-2">
                                 <span className="text-secondary2 font-medium">FitPez User ID: </span>
-                                <span className="font-normal">{ownerAndPetData?.petOwnerDetails?._id}</span>
+                                <span className="font-medium">{ownerAndPetData?.petOwnerDetails?._id}</span>
                               </h2>
                             </div>
                             <div>
