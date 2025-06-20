@@ -213,7 +213,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         {/* Sidebar Links */}
-        <nav className="flex flex-col gap-1 mt-8 overflow-auto scrollbar-none">
+        <nav className="flex flex-col gap-1 mt-8">
           {sidebarLinks.map(({ to, iconWhite, icon: Icon, iconDark, label }) => (
             <NavLink
               key={to}

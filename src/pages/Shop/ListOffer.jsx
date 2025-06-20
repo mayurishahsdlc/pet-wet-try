@@ -14,7 +14,6 @@ import {
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { Switch } from '@mui/material';
 
 
 
@@ -73,23 +72,6 @@ const ListOffer = () => {
             Swal.fire('Error', error?.message || 'Something went wrong', 'error');
         }
     };
-
-    const onHandleToggle = async (id,status) => {
-        try {
-            const response = await apiGET(`/shop/aciveInactive-product?id=${id}&status=${status}`);
-
-            if (response.status === 200) {
-                getFileDetails()
-                Swal.fire('Info', 'The offer state has been changed.', 'success');
-            } else {
-                Swal.fire('Error', 'Unexpected response from server.', 'error');
-            }
-        } catch (error) {
-            console.error("Error deleting offer:", error?.message || error);
-            Swal.fire('Error', error?.message || 'Something went wrong', 'error');
-        }
-    };
-
     useEffect(() => {
         getFileDetails();
     }, [searchName, currentPage]);
@@ -146,19 +128,17 @@ const ListOffer = () => {
                 <div
                     key={offer?._id}
                     className="flex items-center justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
+                    onClick={() => window.open(offer?.aw_deep_link, '_blank')}
+                    role="link"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            window.open(offer?.aw_deep_link, '_blank');
+                        }
+                    }}
                 >
                     {/* Left: Info Section */}
-                    <div 
-                        className='flex space-x-4'
-                        onClick={() => {window.open(offer?.aw_deep_link, '_blank')}}
-                        role="link"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                window.open(offer?.aw_deep_link, '_blank');
-                            }
-                        }}
-                    >
+                    <div className='flex space-x-4 '>
                         <img src={offer?.aw_image_url} />
                         <div className="flex flex-col w-full gap-2">
 
@@ -216,24 +196,18 @@ const ListOffer = () => {
                     {/* Right: Actions */}
                     <div className="flex flex-col items-end justify-between h-full ml-4 min-w-[120px]">
                         <div className="flex gap-2">
-                            {/* <button
+                            <button
                                 className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
                                 onClick={() => navigate(`/superadmin-offer-details/${offer?._id}`)}
                             >
                                 <FaEye />
-                            </button> */}
-                            {/* <button
+                            </button>
+                            <button
                                 className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-blue-600"
                                 onClick={() => navigate(`/superadmin-edit-offer/${offer?._id}`)}
                             >
                                 <FaEdit />
-                            </button> */}
-                            <Switch
-                                className='toggale-btn'
-                                checked={offer.isActive}
-                                onChange={(e)=>{onHandleToggle(offer._id,e.target.checked)}}
-                                inputProps={{ 'aria-label': 'controlled' }}
-                            />
+                            </button>
                             <button
                                 className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
                                 onClick={() => onHandleDelete(offer)}

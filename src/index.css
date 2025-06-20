@@ -44,12 +44,3 @@
   /* background: #36365c; */
   background: #F2F2F6;
 }
-
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
