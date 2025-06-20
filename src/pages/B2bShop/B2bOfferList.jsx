@@ -8,6 +8,7 @@ import {
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { Switch } from '@mui/material';
 
 const B2bOfferList = () => {
     const [offerList, setOfferList] = useState([]);
@@ -34,6 +35,21 @@ const B2bOfferList = () => {
             console.error("Error fetching file details:", error.message);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const onHandleChangeStatus = async (id,status) => {
+        try {
+            const response = await apiGET(`/b2b-shop/aciveInactive-b2b?id=${id}&status=${status}`);
+            if (response.status === 200) {
+                getFileDetails();
+                Swal.fire('Info!', 'The offer has been updated.', 'success');
+            } else {
+                Swal.fire('Error', 'Unexpected response from server.', 'error');
+            }
+        } catch (error) {
+            console.error("Error updating offer:", error?.message || error);
+            Swal.fire('Error', error?.message || 'Something went wrong', 'error');
         }
     };
 
@@ -171,7 +187,7 @@ const B2bOfferList = () => {
                         </div>
                         <div className="flex flex-col items-end justify-between h-full ml-4 min-w-[120px]">
                             <div className="flex gap-2">
-                                <button
+                                {/* <button
                                     className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
                                     onClick={() => navigate(`/superadmin-offer-details/${offer?._id}`)}
                                 >
@@ -182,7 +198,12 @@ const B2bOfferList = () => {
                                     onClick={() => navigate(`/superadmin-edit-offer/${offer?._id}`)}
                                 >
                                     <FaEdit />
-                                </button>
+                                </button> */}
+                                <Switch
+                                    checked={offer?.isActive}
+                                    onChange={(e)=>{onHandleChangeStatus(offer?._id,e.target.checked)}}
+                                    inputProps={{ 'aria-label': 'controlled' }}
+                                />
                                 <button
                                     className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
                                     onClick={() => onHandleDelete(offer)}
