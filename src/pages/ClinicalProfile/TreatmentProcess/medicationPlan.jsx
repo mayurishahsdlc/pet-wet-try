@@ -1,6 +1,6 @@
-import React, { useState, Fragment } from 'react';
-import { FaCopy, FaPen, FaTimes, FaUserAlt } from 'react-icons/fa';
-import { apiPOST } from '../../../utils/apiHelper';
+import React, { useState, Fragment, useEffect } from 'react';
+import { FaCopy, FaPen, FaTimes, FaUserAlt, FaWeight } from 'react-icons/fa';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -10,6 +10,8 @@ import MedicineDropdown from '../../../components/Dropdowns/MedicineDropdown';
 import DosageFormDropdown from '../../../components/Dropdowns/DosageFormDropdown';
 import FrequencyDropdown from '../../../components/Dropdowns/FrequencyDropdown';
 import backArrow from "../../../images/icon/backarrow.svg"
+import { ArrowForward } from '@mui/icons-material';
+import { TbRulerMeasure } from 'react-icons/tb';
 
 const MedicationPlan = ({
   open,
@@ -90,7 +92,7 @@ const MedicationPlan = ({
         if (med.form) text += ` ${med.form}`;
 
         if (med.times) text += `, ${med.times} time${med.times > 1 ? 's' : ''}`;
-        
+
         // Updated frequency display with "per" prefix and every/unit structure
         if (med.frequency) {
           text += `, per ${med.frequency}`;
@@ -209,9 +211,9 @@ const MedicationPlan = ({
           disabled={false}
           placeholder="Select frequency"
         />
-        
+
         <div className="text-xs text-gray-500 text-center">OR</div>
-        
+
         {/* New every X unit structure */}
         <div className="flex gap-1">
           <span className="text-xs self-center">Every</span>
@@ -430,6 +432,40 @@ const MedicationPlan = ({
     setShowPatientInfo((prev) => !prev);
   };
 
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+      try {
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -460,24 +496,48 @@ const MedicationPlan = ({
                 {/* Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                  <span onClick={() => setStep("treatmentPopup")}>
+                    <span onClick={() => setStep("treatmentPopup")}>
                       <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
                     </span>
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
                       Medication Plan (Treatment Process)
                     </Dialog.Title>
+                    <div className="flex gap-4">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <button
                       onClick={onClose}
@@ -538,7 +598,7 @@ const MedicationPlan = ({
                       {showPatientInfo ? (
                         <div className="bg-white rounded-lg shadow-lg p-6">
                           <div className="flex justify-between items-center mb-4">
-                            <h1 className="text-black text-xl font-semibold">
+                            <h1 className="text-black font-semibold">
                               Base Info
                             </h1>
                             <button
@@ -551,40 +611,45 @@ const MedicationPlan = ({
 
                           <div className="space-y-6 text-start">
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Clinic Pet ID: {hospitalId}
+                              <h2 className="text-black font-medium mb-2">
+                                Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez Pet ID: {petId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez User ID: {ownerId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Age: {age}
+                              <h2 className="text-black font-medium mb-2">
+                                Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Breed: {breed}
+                              <h2 className="text-black font-medium mb-2">
+                                Breed: {ownerAndPetData?.petDetails?.petBreed}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Sex: {sex}
+                              <h2 className="text-black font-medium mb-2">
+                                Sex: {ownerAndPetData?.petDetails?.gender}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Weight: {weight}
+                              <h2 className="text-black font-medium mb-2">
+                                Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
                               </h2>
                             </div>
 
@@ -617,6 +682,15 @@ const MedicationPlan = ({
                             <h2 className="text-md font-bold text-black">
                               Anamnesis Text
                             </h2>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
+                            >
+                              <FaUserAlt className="mr-2" />
+                              {showPatientInfo
+                                ? 'Hide Patient Info'
+                                : 'View Patient Info'}
+                            </button>
                             <div className="flex gap-2">
                               <button
                                 onClick={handleCopy}
@@ -645,8 +719,12 @@ const MedicationPlan = ({
                 {/* Footer Section */}
                 <div className="bg-gray-50  px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-800">Treatment Process (Regular Treatment Reminder)</span>
+                      <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                        <span className="text-gray-500">Next</span>
+                        <ArrowForward fontSize="small" className="text-gray-500" />
+                      </div>
                     </div>
                     <div className='flex gap-4'>
                       <button
@@ -656,13 +734,13 @@ const MedicationPlan = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep('treatmentPopup')}
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
