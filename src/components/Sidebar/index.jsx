@@ -18,7 +18,11 @@ import clinicProfileDark from '../../images/sidebarIcons/clinicProfile_dark.svg'
 import settingsWhite from '../../images/sidebarIcons/settings_white.svg';
 import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
 import { useSelector } from 'react-redux';
-import { FiMessageSquare } from 'react-icons/fi';
+// import { FiMessageSquare } from 'react-icons/fi';
+import { FiMessageSquare, FiGift, FiUsers, FiRss, FiCalendar, FiUserPlus, FiBell, FiSend } from 'react-icons/fi';
+
+
+
 
 const sidebarConfig = {
   superadmin: [
@@ -26,7 +30,7 @@ const sidebarConfig = {
       to: '/superadmin-dashboard',
       iconWhite: dashboardWhite,
       iconDark: dashboardDark,
-      label: 'Dashboard',
+      label: 'Home',
     },
     {
       to: '/superadmin-all-hospital',
@@ -42,51 +46,44 @@ const sidebarConfig = {
     },
     {
       to: '/superadmin-post',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Posts',
+      icon: FiMessageSquare,
+      label: 'Community',
     },
     {
       to: '/superadmin-offer-list',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiGift,
       label: 'User-offer-List',
+    },
+    {
+      to: '/superadmin-b2b-offer-list',
+      icon: FiUsers,
+      label: 'Client-Offer-List',
     },
 
     {
-      to: '/superadmin-b2b-offer-list',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Client-Offer-List',
-    },
-    
-    {
       to: '/superadmin-add-vet',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiUserPlus,
       label: 'Add Vet',
     },
 
+    // {
+    //   to: '/superadmin-feed',
+    //   iconWhite: settingsWhite,
+    //   iconDark: settingsDark,
+    //   label: 'Feed',
+    // },
     {
-      to: '/superadmin-feed',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
-      label: 'Feed',
-    },
-      {
       to: '/superadmin-holiday-list',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiCalendar,
       label: 'Holidays',
     },
-
     {
       to: '/superadmin-notification',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiBell,
       label: 'Notification',
     },
   ],
+
   admin: [
     {
       to: '/dashboard',
@@ -157,16 +154,15 @@ const sidebarConfig = {
     },
     {
       to: '/post',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiMessageSquare,
       label: 'Posts',
     },
     {
       to: '/requiest',
-      iconWhite: settingsWhite,
-      iconDark: settingsDark,
+      icon: FiSend,
       label: 'Request',
     },
+
   ],
   nurse: [
     {
@@ -255,19 +251,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
               {({ isActive }) => (
                 <>
                   {Icon ? (
-                    // ✅ Render React Icon component
                     <Icon
                       className="w-6 h-6"
                       color={(isActive || hovered === to) ? '#ffffff' : '#000000'}
                     />
                   ) : (
-                    // ✅ Fallback to image icons
                     <img
                       src={(isActive || hovered === to) ? iconWhite : iconDark}
                       className="w-7"
                       alt="icon"
                     />
                   )}
+
                   {sidebarOpen && <span>{label}</span>}
                 </>
               )}
