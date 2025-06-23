@@ -32,6 +32,8 @@ import AddB2bProduct from '../pages/B2bShop/AddB2bProduct.jsx';
 import B2bOfferList from '../pages/B2bShop/B2bOfferList.jsx';
 import HolidayList from '../pages/Holiday/HolidayList.jsx';
 import AddHoliday from '../pages/Holiday/AddHolidays.jsx';
+import AddVetForSuperAdmin from '../pages/AddVetForSuperAdmin/AddVetForSuperAdmin.jsx';
+import NotificationForSuperAdmin from '../pages/NotificationForSuperAdmin/NotificationForSuperAdmin.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -74,6 +76,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['superadmin']}>
           <PostForSuperAdmin />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-add-vet',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AddVetForSuperAdmin />
         </Permissionlayout>
       ),
     },
@@ -130,6 +140,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['superadmin']}>
           <AllAppUserlistPage />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-notification',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <NotificationForSuperAdmin />
         </Permissionlayout>
       ),
     },

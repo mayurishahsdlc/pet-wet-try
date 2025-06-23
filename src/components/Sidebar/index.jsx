@@ -61,6 +61,13 @@ const sidebarConfig = {
     },
     
     {
+      to: '/superadmin-add-vet',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Add Vet',
+    },
+
+    {
       to: '/superadmin-feed',
       iconWhite: settingsWhite,
       iconDark: settingsDark,
@@ -71,6 +78,13 @@ const sidebarConfig = {
       iconWhite: settingsWhite,
       iconDark: settingsDark,
       label: 'Holidays',
+    },
+
+    {
+      to: '/superadmin-notification',
+      iconWhite: settingsWhite,
+      iconDark: settingsDark,
+      label: 'Notification',
     },
   ],
   admin: [
