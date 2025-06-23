@@ -55,14 +55,14 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
-    {
-      path: '/superadmin-feed',
-      element: (
-        <Permissionlayout role={['superadmin']}>
-          <SuperAdminFeed />
-        </Permissionlayout>
-      ),
-    },
+    // {
+    //   path: '/superadmin-feed',
+    //   element: (
+    //     <Permissionlayout role={['superadmin']}>
+    //       <SuperAdminFeed />
+    //     </Permissionlayout>
+    //   ),
+    // },
     {
       path: '/superadmin-all-hospital',
       element: (

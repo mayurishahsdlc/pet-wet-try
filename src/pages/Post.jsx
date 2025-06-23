@@ -1,9 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { FcShare } from "react-icons/fc";
-import { FaRegComment } from "react-icons/fa";
+import { FcShare } from "react-icons/fc"
+import { FaRegComment } from "react-icons/fa"
 import { HiOutlinePhotograph, HiOutlineVideoCamera, HiOutlineLocationMarker, HiChevronDown } from "react-icons/hi"
+import { FiUser, FiHome, FiUsers } from "react-icons/fi"
+import { IoCameraReverseOutline } from "react-icons/io5"
+import { FiMoreHorizontal } from "react-icons/fi"
 
 const mockPosts = [
   {
@@ -127,8 +130,6 @@ function ImageCarousel({ images, onRemove = null, showRemoveButton = false }) {
 }
 
 function CameraCapture({ onCapture, onClose }) {
-  const webcamRef = useRef(null)
-
   const capture = () => {
     const placeholderImage = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop"
     onCapture(placeholderImage)
@@ -145,13 +146,13 @@ function CameraCapture({ onCapture, onClose }) {
         <div className="flex justify-center gap-3 mt-4">
           <button
             onClick={capture}
-            className="bg-secondary2 text-white px-6 py-2 rounded-full font-medium transition-colors"
+            className="bg-teal-500 text-white px-6 py-2 rounded-lg font-medium transition-colors hover:bg-teal-600"
           >
             Capture
           </button>
           <button
             onClick={onClose}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded-full font-medium transition-colors"
+            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium transition-colors"
           >
             Cancel
           </button>
@@ -169,19 +170,6 @@ function PostCard({ post, onLike, onComment, onShare }) {
     { id: 2, user: "Lisa Brown", text: "Looks incredible! ", timestamp: "45m" },
   ])
 
-  const getPrivacyIcon = () => {
-    switch (post.privacy) {
-      case "public":
-        return <span className="text-gray-400 text-xs"></span>
-      case "friends-only":
-        return <span className="text-gray-400 text-xs"></span>
-      case "private":
-        return <span className="text-gray-400 text-xs"></span>
-      default:
-        return <span className="text-gray-400 text-xs"></span>
-    }
-  }
-
   const handleAddComment = () => {
     if (newComment.trim()) {
       const comment = {
@@ -197,7 +185,7 @@ function PostCard({ post, onLike, onComment, onShare }) {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg mb-4 overflow-hidden">
+    <div className="bg-white border border-gray-100 rounded-lg mb-6 overflow-hidden">
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <img src={post.user.avatar || "/placeholder.svg"} alt={post.user.name} className="w-10 h-10 rounded-full" />
@@ -205,8 +193,6 @@ function PostCard({ post, onLike, onComment, onShare }) {
             <h3 className="font-semibold text-gray-900">{post.user.name}</h3>
             <div className="flex items-center space-x-2 text-sm text-gray-500">
               <span>{post.timestamp}</span>
-              <span>•</span>
-              {getPrivacyIcon()}
             </div>
           </div>
         </div>
@@ -219,7 +205,7 @@ function PostCard({ post, onLike, onComment, onShare }) {
         <p className="text-gray-800 mb-3">{post.content}</p>
         {post.location && (
           <div className="flex items-center space-x-1 text-sm text-gray-500 mb-2">
-            <span className="text-xs">📍</span>
+            <HiOutlineLocationMarker className="w-4 h-4" />
             <span>{post.location}</span>
           </div>
         )}
@@ -265,14 +251,14 @@ function PostCard({ post, onLike, onComment, onShare }) {
             onClick={() => setShowComments(!showComments)}
             className="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
           >
-            <span className="text-lg"><FaRegComment /></span>
+            <FaRegComment className="w-4 h-4" />
             <span>Comment</span>
           </button>
           <button
             onClick={() => onShare(post.id)}
             className="flex items-center space-x-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
           >
-            <span className="text-lg"><FcShare /></span>
+            <FcShare className="w-4 h-4" />
             <span>Share</span>
           </button>
         </div>
@@ -308,13 +294,13 @@ function PostCard({ post, onLike, onComment, onShare }) {
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && handleAddComment()}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-full text-sm focus:outline-none focus:border-blue-500"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-secondary2"
               />
               <button
                 onClick={handleAddComment}
-                className="p-2 bg-secondary2 text-white rounded-full transition-colors"
+                className="px-4 py-2 bg-secondary2 text-white rounded-lg transition-colors hover:bg-teal-600 text-sm"
               >
-                <span className="text-xs ">Post</span>
+                Post
               </button>
             </div>
           </div>
@@ -324,22 +310,92 @@ function PostCard({ post, onLike, onComment, onShare }) {
   )
 }
 
-function Post() {
+function ProfileSection() {
+  const [isEditing, setIsEditing] = useState(false)
+  const [profile, setProfile] = useState({
+    name: "John Doe",
+    email: "john.doe@example.com",
+    phone: "+1 (555) 123-4567",
+    location: "New York, NY",
+    bio: "Passionate about technology, photography, and connecting with people. Love sharing moments and experiences through social media.",
+    joinDate: "January 2023",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+  })
+
+  const handleSave = () => {
+    setIsEditing(false)
+  }
+
+  return (
+    <div className="max-w-[80vh] mx-auto bg-white min-h-screen mt-4">
+      <div className="px-6 py-8 text-center">
+        <div className="relative inline-block mb-4">
+          <div className="w-30 h-30 rounded-ful p-1">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face"
+              alt="Profile"
+              className="w-full h-full rounded-full object-cover"
+            />
+          </div>
+          <button className="absolute bottom-0 right-2 w-7 h-7 bg-secondary rounded-full flex items-center justify-center shadow-lg">
+            <IoCameraReverseOutline className="w-4 h-4 text-white" />
+          </button>
+        </div>
+
+        <h1 className="text-xl font-semibold text-gblack mb-1">Aryan Soni</h1>
+        <p className="text-gray-500 text-sm mb-6">aryansoni@gmail.com</p>
+
+        <div className="flex justify-center space-x-18 mb-8">
+          <div className="text-center">
+            <p className="text-2xl font-bold text-gray-900">110</p>
+            <p className="text-sm text-gray-500">Post</p>
+          </div>
+          <div className="text-center">
+            <p className="text-2xl font-bold text-gray-900">800</p>
+            <p className="text-sm text-gray-500">Follower</p>
+          </div>
+          <div className="text-center">
+            <p className="text-2xl font-bold text-gray-900">110</p>
+            <p className="text-sm text-gray-500">Following</p>
+          </div>
+        </div>
+
+        <button className="w-full bg-secondary text-white py-3 rounded-xl font-medium mb-8 transition-colors">
+          Follow
+        </button>
+      </div>
+
+      <div className="px-6 mb-4">
+        <div className="flex justify-between border-b border-gray-100">
+          <button className="pb-3 text-gray-900 border-b-2 border-secondary3 font-medium">All</button>
+          <button className="pb-3 text-gray-400">Photo</button>
+          <button className="pb-3 text-gray-400">Video</button>
+          <button className="pb-3 text-gray-400">Location</button>
+        </div>
+      </div>
+
+      <div className="px-4">
+        <div className="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+  )
+}
+
+function FeedSection() {
   const [caption, setCaption] = useState("")
   const [images, setImages] = useState([])
   const [privacy, setPrivacy] = useState("followers-only")
   const [location, setLocation] = useState("")
-  const [tags, setTags] = useState("")
   const [showCamera, setShowCamera] = useState(false)
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false)
   const [posts, setPosts] = useState(mockPosts)
-  const [showCreatePost, setShowCreatePost] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
 
   const statusOptions = ["Public", "Followers Only", "Private"]
 
   const handleMultipleFileChange = (e) => {
     const files = Array.from(e.target.files)
-    const maxFiles = 10 
+    const maxFiles = 10
 
     if (files.length + images.length > maxFiles) {
       alert(`You can only upload up to ${maxFiles} images`)
@@ -362,10 +418,6 @@ function Post() {
     setImages((prevImages) => prevImages.filter((_, i) => i !== index))
   }
 
-  const handleRemoveAllImages = () => {
-    setImages([])
-  }
-
   const handlePost = () => {
     if (caption.trim() || images.length > 0) {
       const newPost = {
@@ -378,10 +430,7 @@ function Post() {
         content: caption,
         images: images.length > 0 ? images : null,
         location: location,
-        tags: tags
-          .split(",")
-          .map((t) => t.trim())
-          .filter((t) => t),
+        tags: [],
         privacy: privacy,
         timestamp: "now",
         likes: 0,
@@ -391,14 +440,10 @@ function Post() {
       }
 
       setPosts([newPost, ...posts])
-
       setCaption("")
       setImages([])
       setLocation("")
-      setTags("")
       setPrivacy("followers-only")
-      setShowCreatePost(false)
-
       alert("Post created successfully!")
     }
   }
@@ -442,11 +487,22 @@ function Post() {
   }, [])
 
   return (
-    <div className="max-w-2xl mx-auto bg-gray-50 min-h-screen">
-      <div className="p-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+    <div className="p-8">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-6">
+          <div className="relative max-w-2xl mx-auto">
+            <input
+              type="text"
+              placeholder="Search posts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-4 pr-4 py-3 bg-gray-100 rounded-lg text-sm placeholder-gray-500 focus:outline-none focus:bg-white focus:ring-2 focus:ring-secondary transition-all"
+            />
+          </div>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-400 p-6 shadow-sm mb-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-full overflow-hidden">
+            <div className="w-10 h-10 rounded-full overflow-hidden">
               <img
                 src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face"
                 alt="Profile"
@@ -455,8 +511,8 @@ function Post() {
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-gray-900">You</h3>
-                <div className="relative">
+                <h3 className="font-semibold text-black">John Doe</h3>
+                <div className="relative" ref={statusRef}>
                   <button
                     onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
                     className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-800"
@@ -489,8 +545,8 @@ function Post() {
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder="What do you want to talk about ?"
-              className="w-full text-lg text-gray-700 placeholder-gray-500 border-none outline-none resize-none min-h-[60px] bg-transparent"
+              placeholder="What do you want to talk about?"
+              className="w-full pl-13 text-base text-gray-700 placeholder-gray-500 border-none outline-none resize-none min-h-[60px] bg-transparent"
               rows={3}
             />
           </div>
@@ -502,7 +558,7 @@ function Post() {
                 <span className="text-sm text-gray-500">
                   {images.length} image{images.length !== 1 ? "s" : ""} selected
                 </span>
-                <button onClick={handleRemoveAllImages} className="text-red-500 hover:text-red-700 text-sm">
+                <button onClick={() => setImages([])} className="text-red-400 hover:text-red-600 text-sm">
                   Remove All
                 </button>
               </div>
@@ -519,14 +575,14 @@ function Post() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <label className="cursor-pointer p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <HiOutlinePhotograph className="w-5 h-5 text-gray-600" />
+                <HiOutlinePhotograph className="w-6 h-6 text-gray-400" />
                 <input type="file" accept="image/*" multiple onChange={handleMultipleFileChange} className="hidden" />
               </label>
               <button
                 onClick={() => setShowCamera(true)}
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
               >
-                <HiOutlineVideoCamera className="w-5 h-5 text-gray-600" />
+                <HiOutlineVideoCamera className="w-6 h-6 text-gray-400" />
               </button>
               <button
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
@@ -535,40 +591,244 @@ function Post() {
                   if (newLocation) setLocation(newLocation)
                 }}
               >
-                <HiOutlineLocationMarker className="w-5 h-5 text-gray-600" />
+                <HiOutlineLocationMarker className="w-6 h-6 text-gray-400" />
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
-              
-              <button
-                onClick={handlePost}
-                disabled={!caption.trim() && images.length === 0}
-                className={`px-6 py-2 rounded-full font-medium transition-colors ${
-                  caption.trim() || images.length > 0
-                    ? "bg-teal-500 hover:bg-teal-600 text-white"
-                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                }`}
-              >
-                Post
-              </button>
-            </div>
+            <button
+              onClick={handlePost}
+              disabled={!caption.trim() && images.length === 0}
+              className={`px-6 py-2 rounded-lg font-medium transition-colors ${
+                caption.trim() || images.length > 0
+                  ? "bg-secondary  text-white"
+                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              Post
+            </button>
           </div>
+        </div>
 
+        <div>
+          {posts
+            .filter(
+              (post) =>
+                post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                post.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (post.location && post.location.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                (post.tags && post.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))),
+            )
+            .map((post) => (
+              <PostCard key={post.id} post={post} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
+            ))}
+        </div>
 
-          {images.length > 0 && (
-            <div className="text-xs text-gray-500 text-center mt-2">{images.length}/10 images uploaded</div>
-          )}
+        {showCamera && <CameraCapture onCapture={handleCameraCapture} onClose={() => setShowCamera(false)} />}
+      </div>
+    </div>
+  )
+}
+
+function CommunitySection() {
+  const [activeTab, setActiveTab] = useState("nearby")
+  const [searchQuery, setSearchQuery] = useState("")
+
+  const tabs = [
+    { id: "nearby", label: "Nearby" },
+    { id: "follower", label: "Follower" },
+    { id: "following", label: "Following" },
+  ]
+
+  const communityUsers = [
+    {
+      id: 1,
+      name: "Jefferey Williams",
+      subtitle: "Love my pet max",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      isFollowing: false,
+    },
+    {
+      id: 2,
+      name: "Jefferey Williams",
+      subtitle: "Love my pet max",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      isFollowing: false,
+    },
+    {
+      id: 3,
+      name: "Jefferey Williams",
+      subtitle: "Love my pet max",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      isFollowing: false,
+    },
+    {
+      id: 4,
+      name: "Jefferey Williams",
+      subtitle: "Love my pet max",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      isFollowing: false,
+    },
+    {
+      id: 5,
+      name: "Jefferey Williams",
+      subtitle: "Love my pet max",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      isFollowing: false,
+    },
+  ]
+
+  const [users, setUsers] = useState(communityUsers)
+
+  const handleFollow = (userId) => {
+    setUsers(users.map((user) => (user.id === userId ? { ...user, isFollowing: !user.isFollowing } : user)))
+  }
+
+  return (
+    <div className="max-w-[70vh] mx-auto bg-white min-h-screen mt-4">
+
+      <div className="p-4">
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Search here"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-4 pr-4 py-3 bg-gray-100 rounded-lg text-sm placeholder-gray-500 focus:outline-none focus:bg-white focus:ring-2 focus:ring-secondary transition-all"
+          />
         </div>
       </div>
 
-      <div className="p-4">
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
-        ))}
+      <div className="px-4 mb-4">
+        <div className="flex justify-between">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`pb-3 text-sm font-medium transition-colors relative ${
+                activeTab === tab.id ? "text-secondary" : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {tab.label}
+              {activeTab === tab.id && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-secondary rounded-full"/>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {showCamera && <CameraCapture onCapture={handleCameraCapture} onClose={() => setShowCamera(false)} />}
+      <div className="px-4">
+        <div className="space-y-4">
+          {users
+            .filter(
+              (user) =>
+                user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                user.subtitle.toLowerCase().includes(searchQuery.toLowerCase()),
+            )
+            .map((user) => (
+              <div key={user.id} className="flex items-center justify-between py-2">
+                <div className="flex items-center space-x-3">
+                  <img
+                    src={user.avatar || "/placeholder.svg"}
+                    alt={user.name}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                  <div>
+                    <h3 className="font-medium text-gray-900 text-sm">{user.name}</h3>
+                    <p className="text-gray-500 text-xs">{user.subtitle}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleFollow(user.id)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    user.isFollowing
+                      ? "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      : "bg-secondary text-white"
+                  }`}
+                >
+                  {user.isFollowing ? "Following" : "Follow"}
+                </button>
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Post() {
+  const [activeSection, setActiveSection] = useState("feed")
+
+  const navigationItems = [
+    { id: "feed", label: "Feed", icon: FiHome },
+    { id: "profile", label: "Profile", icon: FiUser },
+    // { id: "community", label: "Community", icon: FiUsers },
+  ]
+
+  const renderActiveSection = () => {
+    switch (activeSection) {
+      case "profile":
+        return <ProfileSection />
+      case "feed":
+        return <FeedSection />
+      case "community":
+        return <CommunitySection />
+      default:
+        return <FeedSection />
+    }
+  }
+
+  const getSectionTitle = () => {
+    switch (activeSection) {
+      case "profile":
+        return "Profile"
+      case "feed":
+        return "Feed"
+      case "community":
+        return "Community"
+      default:
+        return "Feed"
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <nav className="flex-1 p-4">
+          <div className="space-y-2">
+            {navigationItems.map((item) => {
+              const Icon = item.icon
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveSection(item.id)}
+                  className={`w-full flex items-center px-4 py-3 rounded-xl transition-all duration-300 group ${
+                    activeSection === item.id
+                      ? "bg-secondary2 text-white shadow-lg transform translate-x-1"
+                      : "text-gray-600 hover:bg-white/80 hover:text-gray-800 hover:shadow-md"
+                  }`}
+                >
+                  <Icon
+                    className={`w-5 h-5 mr-3 transition-transform duration-300 ${
+                      activeSection === item.id ? "scale-110" : "group-hover:scale-105"
+                    }`}
+                  />
+                  <span className="font-medium">{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      </div>
+
+      <div className="flex-1 flex flex-col">
+        <header className="bg-white border-b border-gray-200 px-8 py-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-semibold text-gray-900">{getSectionTitle()}</h1>
+          </div>
+        </header>
+        <main className="flex-1 overflow-auto">{renderActiveSection()}</main>
+      </div>
     </div>
   )
 }

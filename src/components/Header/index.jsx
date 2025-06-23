@@ -23,6 +23,8 @@ const pageTitles = {
   '/employees': 'Employees',
   '/treatment-info': 'Treatment Information',
   '/vet-Schedule': 'Patient Schedule',
+  '/post' : 'Vet Community Feed',
+  '/clinic-profile' : 'Clinic Profile',
 };
 
 const Header = () => {
