@@ -29,8 +29,9 @@ const ClinicalProfileViewOnly = () => {
   };
 
   const getAllServices = async () => {
+ const hospitalId = clinicDetails?._id;
     try {
-      const response = await apiGET('/services/get-all-services');
+      const response = await apiGET(`/services/get-all-services/${hospitalId}`);
       if (response.status === 200) {
         setServices(response.data.data);
       } else {

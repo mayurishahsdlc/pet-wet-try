@@ -30,7 +30,7 @@ export const ServiceCard = ({
       className={`relative flex items-start gap-4 p-4 rounded-xl transition-all border-2 ${isSelected ? "border-[#0bd7ec] bg-[#e5fcff]" : "border-transparent bg-bg2 hover:border-gray-300"
         }`}
     >
-      <div className="absolute top-4 right-4">
+      {/* <div className="absolute top-4 right-4">
         <span className="relative block w-5 h-5">
           <input
             type="radio"
@@ -47,7 +47,7 @@ export const ServiceCard = ({
             )}
           </span>
         </span>
-      </div>
+      </div> */}
 
       <img src={
         title === "Examination Treatment" ? physiotherapistIcon

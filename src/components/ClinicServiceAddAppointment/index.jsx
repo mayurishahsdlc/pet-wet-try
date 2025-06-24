@@ -58,7 +58,7 @@ export const ServiceCard = ({
                   : title === "Cardiologist" ? heartSrokeIcon
                     : title === "Initial Vaccination/ Consultation" ? dentistIcon
                       : title === "Geriatric examination" ? neurologicIcon
-                        : ""
+                        : othersIcon
 
       } alt="" className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
 

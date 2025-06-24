@@ -129,7 +129,7 @@ const sidebarConfig = {
   ],
   vet: [
     {
-      to: '/vet-Schedule',
+      to: '/vet-schedule',
       iconWhite: scheduleWhite,
       iconDark: scheduleDark,
       label: 'Schedule',

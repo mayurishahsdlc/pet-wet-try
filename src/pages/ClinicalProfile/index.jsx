@@ -54,15 +54,18 @@ const ClinicalProfile = () => {
   }, [hospitalDetails]);
 
   const getAllServices = async () => {
-    try {
-      const response = await apiGET('/services/get-all-services');
-      if (response.status === 200) {
-        setServices(response.data.data);
-      } else {
-        console.log('Something went wrong');
+    const hospitalId = hospitalDetails?._id;
+    if (hospitalId) {
+      try {
+        const response = await apiGET(`/services/get-all-services/${hospitalId}`);
+        if (response.status === 200) {
+          setServices(response.data.data);
+        } else {
+          console.log('Something went wrong');
+        }
+      } catch (error) {
+        console.error(error);
       }
-    } catch (error) {
-      console.error(error);
     }
   };
 
@@ -85,7 +88,7 @@ const ClinicalProfile = () => {
 
   useEffect(() => {
     getAllServices();
-  }, [isNewServiceAdded]);
+  }, [isNewServiceAdded, hospitalDetails]);
 
   // Handle multiple image upload (simplified without compression)
   const handleImageUpload = (e) => {
@@ -179,7 +182,7 @@ const ClinicalProfile = () => {
           profileImage,
           about: aboutClinic,
           hospitalName,
-          location: vetLocation, 
+          location: vetLocation,
           services: selectedServiceIds,
           news,
         },
@@ -381,7 +384,7 @@ const ClinicalProfile = () => {
             )}
 
             {/* Upload instruction text */}
-            {newsImages.length === 0 && editMode &&(
+            {newsImages.length === 0 && editMode && (
               <p className="text-gray-400 text-sm text-right">
                 Click the image icon above to upload multiple images
               </p>

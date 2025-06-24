@@ -96,6 +96,8 @@ const Appointments = () => {
         const formattedTime = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
         const formatFullName = (userDetails) => {
+          console.log(userDetails);
+          
           const firstName = userDetails?.firstName?.trim();
           const surName = userDetails?.surName?.trim();
 
@@ -112,10 +114,10 @@ const Appointments = () => {
 
         return {
           fitpezId: item._id || 'N/A',
-          ownername: formatFullName(item?.userDetails),
+          ownername: formatFullName(item?.userDetails) || '-',
           date: formattedDate,
           time: formattedTime,
-          doctor: item.vetDetails?.fullname || '-',
+          doctor: formatFullName(item.vetDetails) || '-',
           fitpezPetId: petDetails?._id || "-",
           petname: petDetails.petName || 'Unknown',
           species: petDetails?.petType || "-",
