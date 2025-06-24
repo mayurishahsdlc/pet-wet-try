@@ -28,6 +28,12 @@ import PostForSuperAdmin from '../pages/PostForSuperAdmin/PostForSuperAdmin.jsx'
 import Shop from '../pages/Shop/Shop.jsx';
 import ListOffer from '../pages/Shop/ListOffer.jsx';
 import SuperAdminFeed from '../pages/SuperAdminFeed/SuperAdminFeed.jsx';
+import AddB2bProduct from '../pages/B2bShop/AddB2bProduct.jsx';
+import B2bOfferList from '../pages/B2bShop/B2bOfferList.jsx';
+import HolidayList from '../pages/Holiday/HolidayList.jsx';
+import AddHoliday from '../pages/Holiday/AddHolidays.jsx';
+import AddVetForSuperAdmin from '../pages/AddVetForSuperAdmin/AddVetForSuperAdmin.jsx';
+import NotificationForSuperAdmin from '../pages/NotificationForSuperAdmin/NotificationForSuperAdmin.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -49,14 +55,14 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
-       {
-      path: '/superadmin-feed',
-      element: (
-        <Permissionlayout role={['superadmin']}>
-          <SuperAdminFeed />
-        </Permissionlayout>
-      ),
-    },
+    // {
+    //   path: '/superadmin-feed',
+    //   element: (
+    //     <Permissionlayout role={['superadmin']}>
+    //       <SuperAdminFeed />
+    //     </Permissionlayout>
+    //   ),
+    // },
     {
       path: '/superadmin-all-hospital',
       element: (
@@ -74,15 +80,15 @@ const mainRoutes = {
       ),
     },
     {
-      path: '/superadmin-add-offer',
+      path: '/superadmin-add-vet',
       element: (
         <Permissionlayout role={['superadmin']}>
-          <Shop />
+          <AddVetForSuperAdmin />
         </Permissionlayout>
       ),
     },
     {
-      path: '/superadmin-add-offer/:offerId',
+      path: '/superadmin-add-offer',
       element: (
         <Permissionlayout role={['superadmin']}>
           <Shop />
@@ -98,10 +104,50 @@ const mainRoutes = {
       ),
     },
     {
+      path: '/superadmin-add-b2b-offer',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AddB2bProduct />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-b2b-offer-list',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <B2bOfferList />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-holiday-list',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <HolidayList />
+        </Permissionlayout>
+      ),
+    },
+      {
+      path: '/superadmin-holiday-add',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <AddHoliday />
+        </Permissionlayout>
+      ),
+    },
+    {
       path: '/superadmin-all-appuser',
       element: (
         <Permissionlayout role={['superadmin']}>
           <AllAppUserlistPage />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/superadmin-notification',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <NotificationForSuperAdmin />
         </Permissionlayout>
       ),
     },

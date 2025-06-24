@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import Post from '../Post';
 import MapPost from '../MapPost';
+import PostAdmin from '../PostAdmin';
 
 const PostForSuperAdmin = () => {
     const [activeTab, setActiveTab] = useState(1);
@@ -31,7 +31,7 @@ const PostForSuperAdmin = () => {
                 </div>
 
             </div>
-            {activeTab === 1 && <Post />}
+            {activeTab === 1 && <PostAdmin />}
             {activeTab === 2 && <MapPost />}
 
         </div>

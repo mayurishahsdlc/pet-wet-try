@@ -1,11 +1,14 @@
 import React, { useState, Fragment, useEffect } from 'react';
-import { FaCopy, FaPen, FaTimes, FaUserAlt, FaSearch, FaCalendarAlt } from 'react-icons/fa';
+import { FaCopy, FaPen, FaTimes, FaUserAlt, FaSearch, FaCalendarAlt, FaWeight } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Transition, Dialog } from '@headlessui/react';
 import { subtypeOptions } from '../../../common/subtypes';
+import backArrow from "../../../images/icon/backarrow.svg"
+import { ArrowBack, ArrowForward } from '@mui/icons-material';
+import { TbRulerMeasure } from 'react-icons/tb';
 
 const treatmentOptions = ['vaccination', 'nail clipping', 'Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup', 'Dental Examination', 'Nail Clipping', 'Emptying Anal Glands', 'Urine Test', 'Ultrasound Checkup', 'X-Ray Checkup', 'Cardial Checkup', 'Orthopedical Checkup'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
@@ -29,7 +32,7 @@ const SubtypeSelector = ({ selectedSubtypes, onChange }) => {
 
   return (
     <div className="relative">
-      <div 
+      <div
         className="w-full p-2 text-sm border rounded focus:ring-2 focus:ring-blue-200 focus:outline-none cursor-pointer bg-white min-h-[38px] flex items-center"
         onClick={() => setIsOpen(!isOpen)}
       >
@@ -54,7 +57,7 @@ const SubtypeSelector = ({ selectedSubtypes, onChange }) => {
           </div>
         )}
       </div>
-      
+
       {isOpen && (
         <div className="absolute z-10 w-full mt-1 bg-white border rounded shadow-lg max-h-48 overflow-y-auto">
           <div className="p-2 border-b">
@@ -69,19 +72,18 @@ const SubtypeSelector = ({ selectedSubtypes, onChange }) => {
               />
             </div>
           </div>
-          <div className="max-h-32 overflow-y-auto">
+          <div className="max-h-32 overflow-y-auto text-left ml-2">
             {filteredOptions.map(option => (
               <div
                 key={option}
-                className={`p-2 hover:bg-gray-100 cursor-pointer text-sm ${
-                  selectedSubtypes.includes(option) ? 'bg-blue-50 text-blue-700' : ''
-                }`}
+                className={`p-2 hover:bg-gray-100 cursor-pointer text-sm ${selectedSubtypes.includes(option) ? 'bg-blue-50 text-blue-700' : ''
+                  }`}
                 onClick={() => toggleSubtype(option)}
               >
                 <input
                   type="checkbox"
                   checked={selectedSubtypes.includes(option)}
-                  onChange={() => {}}
+                  onChange={() => { }}
                   className="mr-2"
                 />
                 {option}
@@ -131,7 +133,7 @@ const DatePicker = ({ value, onChange, label }) => {
           <FaCalendarAlt className="text-xs" />
         </button>
       </div>
-      
+
       {showQuickSelect && (
         <div className="absolute z-10 right-0 mt-1 bg-white border rounded shadow-lg p-2 min-w-[180px]">
           <div className="text-xs font-medium text-gray-600 mb-2">Quick Select:</div>
@@ -171,7 +173,7 @@ const FrequencySelector = ({ frequencyNum, frequencyUnit, intervalType, onFreque
             <option value="nth">Every Nth</option>
           </select>
         </div>
-        
+
         <div className="flex gap-2">
           {intervalType === 'nth' && (
             <select
@@ -186,7 +188,7 @@ const FrequencySelector = ({ frequencyNum, frequencyUnit, intervalType, onFreque
               ))}
             </select>
           )}
-          
+
           <select
             value={frequencyUnit}
             onChange={(e) => onUnitChange(e.target.value)}
@@ -199,9 +201,9 @@ const FrequencySelector = ({ frequencyNum, frequencyUnit, intervalType, onFreque
             ))}
           </select>
         </div>
-        
+
         <div className="text-xs text-gray-500">
-          {intervalType === 'every' 
+          {intervalType === 'every'
             ? `Every ${frequencyUnit}`
             : `Every ${frequencyNum}${getOrdinalSuffix(frequencyNum)} ${frequencyUnit}`
           }
@@ -304,13 +306,13 @@ const RegularAppointments = ({
         if (reminder.subtypes.length > 0) {
           text += ` (${reminder.subtypes.join(', ')})`;
         }
-        
+
         if (reminder.frequency.intervalType === 'every') {
           text += `, every ${reminder.frequency.unit}`;
         } else {
           text += `, every ${reminder.frequency.number}${getOrdinalSuffix(reminder.frequency.number)} ${reminder.frequency.unit}`;
         }
-        
+
         if (reminder.startDate)
           text += `, starting from ${formatDate(reminder.startDate)}`;
         if (reminder.endDate) text += `, until ${formatDate(reminder.endDate)}`;
@@ -379,6 +381,40 @@ const RegularAppointments = ({
     setShowPatientInfo((prev) => !prev);
   };
 
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+      try {
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -409,21 +445,51 @@ const RegularAppointments = ({
                 {/* Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
                       Treatment Process (Regular Treatment Reminder)
                     </Dialog.Title>
+                    <div className="flex gap-1 items-center">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-1 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <button
                       onClick={onClose}
@@ -452,7 +518,7 @@ const RegularAppointments = ({
                               <FaTimes className="h-4 w-4" />
                             </button>
                           )}
-                          
+
                           <div className="grid grid-cols-1 gap-3 mb-3">
                             <div>
                               <label className="block text-xs font-medium text-gray-500 mb-1">
@@ -539,7 +605,7 @@ const RegularAppointments = ({
                       {showPatientInfo ? (
                         <div className="bg-white rounded-lg shadow-lg p-6">
                           <div className="flex justify-between items-center mb-4">
-                            <h1 className="text-black text-xl font-semibold">
+                            <h1 className="text-black font-semibold">
                               Base Info
                             </h1>
                             <button
@@ -552,40 +618,45 @@ const RegularAppointments = ({
 
                           <div className="space-y-6 text-start">
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Clinic Pet ID: {hospitalId}
+                              <h2 className="text-black font-medium mb-2">
+                                Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez Pet ID: {petId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez User ID: {ownerId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Age: {age}
+                              <h2 className="text-black font-medium mb-2">
+                                Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Breed: {breed}
+                              <h2 className="text-black font-medium mb-2">
+                                Breed: {ownerAndPetData?.petDetails?.petBreed}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Sex: {sex}
+                              <h2 className="text-black font-medium mb-2">
+                                Sex: {ownerAndPetData?.petDetails?.gender}
                               </h2>
                             </div>
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Weight: {weight}
+                              <h2 className="text-black font-medium mb-2">
+                                Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
                               </h2>
                             </div>
 
@@ -618,6 +689,15 @@ const RegularAppointments = ({
                             <h2 className="text-md font-bold text-black">
                               Anamnesis Text
                             </h2>
+                            <button
+                              onClick={togglePatientInfo}
+                              className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
+                            >
+                              <FaUserAlt className="mr-2" />
+                              {showPatientInfo
+                                ? 'Hide Patient Info'
+                                : 'View Patient Info'}
+                            </button>
                             <div className="flex gap-2">
                               <button
                                 onClick={handleCopyText}
@@ -660,8 +740,24 @@ const RegularAppointments = ({
                 {/* Footer Section */}
                 <div className="bg-gray-50  px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Previous Step */}
+                      <div className="flex items-center gap-2">
+                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep('medicationPlan')}>
+                          <ArrowBack fontSize="small" className="text-gray-500" />
+                          <span className="text-gray-500">Previous</span>
+                        </div>
+                        <span className="font-medium text-gray-800">Medication Plan (Treatment Process)</span>
+                      </div>
+                      &nbsp; | &nbsp;
+                      {/* Next Step */}
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-800">Treatment Process (Surgery)</span>
+                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                          <span className="text-gray-500">Next</span>
+                          <ArrowForward fontSize="small" className="text-gray-500" />
+                        </div>
+                      </div>
                     </div>
                     <div className='flex gap-4'>
                       <button
@@ -671,13 +767,13 @@ const RegularAppointments = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep('medicationPlan')}
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"

@@ -6,6 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import userPic from "../../images/duser.png";
 import Notification from "../../images/icon/Notification_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
+import { apiGET } from '../../utils/apiHelper';
+import veterinaryWithPaw from "../../images/authentication/veterinary-with-paw.svg";
 
 const ManageProfile = () => {
     const navigate = useNavigate();
@@ -13,6 +15,26 @@ const ManageProfile = () => {
     const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     const { user } = useSelector(state => state.auth)
     const dropdownRef = useRef(null);
+
+    const [adminProfile, setAdminProfile] = useState(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const response = await apiGET(`/admin/profile/${user?._id}`);
+                if (response?.status === 200 && response?.data?.data) {
+                    setAdminProfile(response.data.data);
+                } else {
+                    setAdminProfile({});
+                }
+            } catch (error) {
+                console.error('Error fetching admin profile:', error);
+                setAdminProfile({});
+            }
+        };
+
+        if (user?._id) fetchData();
+    }, []);
 
     const toggleOptions = () => {
         setIsOptionsOpen(prev => !prev);
@@ -31,18 +53,21 @@ const ManageProfile = () => {
     }, []);
 
     return (
-        <div className='relative'ref={dropdownRef}>
+        <div className='relative' ref={dropdownRef}>
             <div className='flex gap-2'>
                 <div className='bg-[#F0F0F0] flex justify-center px-[1.1rem] cursor-pointer rounded-xl'>
                     <img src={Notification} alt="bellIcon" className='w-4' />
                 </div>
                 <div className='min-w-[200px]'>
                     <div
-                        onClick={() => navigate('/clinic-profile')}
+                        // onClick={() => navigate('/clinic-profile')}
                         className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
                     >
-                        <img src={userPic} alt="userPic" className="w-10" />
-                        <span className='text-textsecondary whitespace-nowrap text-xs   '>{user?.clinicname || user?.fullname}</span>
+                        <img
+                            src={adminProfile?.profileUrl?.trim() ? adminProfile?.profileUrl : veterinaryWithPaw}
+                            alt="userPic"
+                            className="w-10 h-10 object-cover rounded-full"
+                        />                        <span className='text-textsecondary whitespace-nowrap text-xs   '>{adminProfile?.surName} {" "} {adminProfile?.firstName}</span>
                         <img src={arrowDown} onClick={toggleOptions} alt="arrowDown" />
                     </div>
                 </div>
@@ -66,7 +91,7 @@ const ManageProfile = () => {
                         onClick={() => {
                             toast.success("Logout successfully!");
                             dispatch(logoutAction());
-                            navigate(`/login/${user?.role || "admin"}`)
+                            navigate(`/login/${adminProfile?.role || "admin"}`)
                         }}
                     >
                         Logout

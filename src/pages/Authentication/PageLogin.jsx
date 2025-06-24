@@ -93,7 +93,7 @@ const PageLogin = () => {
           
           if (response?.role === 'superadmin') navigate('/superadmin-dashboard');
           else if (response?.role === 'admin') navigate('/dashboard');
-          else if (response?.role === 'vet') navigate('/vet-Schedule');
+          else if (response?.role === 'vet') navigate('/vet-schedule');
           toast.success('Sign In Successful');
         } else if (response.status === 'otp_required') {
           navigate(`/verify-email-registration/${response.token}`, {

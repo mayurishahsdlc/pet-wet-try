@@ -13,37 +13,28 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import { useParams } from 'react-router-dom';
 import FileUploadToAWS from '../../components/FileUploadToAWS/index.jsx';
+import WorkingTimeModal from '../../components/WorkingTimeModal';
 
 const initialFormData = {
   profilePic: null,
   title: '',
-  fullname: '',
+  firstName: '',
+  surName: '',
   email: '',
   role: 'vet',
   contactNumber: '',
   gender: '',
-  address: '',
+  street: '',
+  zipcode: '',
+  city: '',
   specialization: '',
-  genWorkingDaysHours: {
-    days: [],
-    hours: {
-      start: dayjs(new Date()),
-      end: dayjs(new Date()),
-    },
+  regularDaysWorkingHrs: {
+    active: false,
+    weeklySchedule: {}
   },
-  regWorkingDaysHours: {
-    days: [],
-    hours: {
-      start: dayjs(new Date()),
-      end: dayjs(new Date()),
-    },
-  },
-  specWorkingDaysHours: {
-    days: [],
-    hours: {
-      start: dayjs(new Date()),
-      end: dayjs(new Date()),
-    },
+  certainDaysWorkingHrs: {
+    active: false,
+    weeklySchedule: {}
   },
   calenderResource: false,
   onlineVisible: false,
@@ -55,7 +46,8 @@ const initialFormData = {
   divisions: '',
   taxNumber: '',
   socialSecurityNumber: '',
-  bankDetails: '',
+  bankDetailsIBAN: '',
+  bankDetailsBIC: '',
   assignedLocation: '',
   workingHoursPerWeek: '',
   salaryOrHourlyRate: '',
@@ -63,6 +55,7 @@ const initialFormData = {
   trialPeriodEnd: '',
   contractStartDate: null,
   contractEndDate: null,
+  noContractEndDate: false,
   pensionScheme: '',
   language: '',
   certificationDocument: null,
@@ -71,7 +64,12 @@ const initialFormData = {
 };
 
 const validationRules = {
-  fullname: {
+  firstName: {
+    regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
+    error: 'Name should contain only letters and spaces',
+    required: true,
+  },
+  surName: {
     regex: /^[A-Za-z\s]+$/, // Only letters and spaces allowed
     error: 'Name should contain only letters and spaces',
     required: true,
@@ -87,11 +85,11 @@ const validationRules = {
       'Contact number must be between 10-15 digits (only numbers and + allowed)',
     required: true,
   },
-  address: {
-    minLength: 5,
-    error: 'Address must be at least 5 characters long',
-    required: true,
-  },
+  // address: {
+  //   minLength: 5,
+  //   error: 'Address must be at least 5 characters long',
+  //   required: true,
+  // },
   specialization: {
     required: true,
     error: 'Specialization is required',
@@ -112,11 +110,11 @@ const validationRules = {
   //   required: true,
   //   error: "Upload at least one document"
   // },
-  licensureDetails: {
-    regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
-    error: 'License should contain only letters, numbers, spaces, or hyphens',
-    required: true,
-  },
+  // licensureDetails: {
+  //   regex: /^[A-Za-z0-9\s-]+$/, // Letters, numbers, spaces, and hyphens
+  //   error: 'License should contain only letters, numbers, spaces, or hyphens',
+  //   required: true,
+  // },
   language: {
     regex: /^[A-Za-z\s,]+$/, // Comma-separated list of languages
     error: 'Enter valid languages separated by commas',
@@ -135,6 +133,8 @@ const AddVets = () => {
 
   const [errors, setErrors] = useState({});
 
+  const [modalOpen, setModalOpen] = useState(false);
+
   const getVetById = async (id) => {
     try {
       const response = await apiGET(`/vet/get-vet-by-id/${id}`);
@@ -144,33 +144,23 @@ const AddVets = () => {
         setFormData({
           profilePic: data.profilePic || null,
           title: data.title || '',
-          fullname: data.fullname || '',
+          firstName: data.firstName || '',
+          surName: data.surName || '',
           email: data.email || '',
           role: data.role || 'vet',
           contactNumber: data.contactNumber || '',
           gender: data.gender || '',
-          address: data.address || '',
+          street: data.street || '',
+          zipcode: data.zipcode || '',
+          city: data.city || '',
           specialization: data.specialization || '',
-          genWorkingDaysHours: {
-            days: data.genWorkingDaysHours?.days || [],
-            hours: {
-              start: dayjs(data.genWorkingDaysHours?.hours?.start || new Date()),
-              end: dayjs(data.genWkingDaysHours?.hours?.end || new Date()),
-            },
+          regularDaysWorkingHrs: {
+            active: data.regularDaysWorkingHrs?.active || false,
+            weeklySchedule: data.regularDaysWorkingHrs?.weeklySchedule || {},
           },
-          regWorkingDaysHours: {
-            days: data.regWorkingDaysHours?.days || [],
-            hours: {
-              start: dayjs(data.regWorkingDaysHours?.hours?.start || new Date()),
-              end: dayjs(data.regWorkingDaysHours?.hours?.end || new Date()),
-            },
-          },
-          specWorkingDaysHours: {
-            days: data.specWorkingDaysHours?.days || [],
-            hours: {
-              start: dayjs(data.specWorkingDaysHours?.hours?.start || new Date()),
-              end: dayjs(data.specWorkingDaysHours?.hours?.end || new Date()),
-            },
+          certainDaysWorkingHrs: {
+            active: data.certainDaysWorkingHrs?.active || false,
+            weeklySchedule: data.certainDaysWorkingHrs?.weeklySchedule || {},
           },
           calenderResource: data.calenderResource || false,
           onlineVisible: data.onlineVisible || false,
@@ -182,7 +172,8 @@ const AddVets = () => {
           divisions: data.divisions || '',
           taxNumber: data.taxNumber || '',
           socialSecurityNumber: data.socialSecurityNumber || '',
-          bankDetails: data.bankDetails || '',
+          bankDetailsIBAN: data.bankDetailsIBAN || '',
+          bankDetailsBIC: data.bankDetailsBIC || '',
           assignedLocation: data.assignedLocation || '',
           workingHoursPerWeek: data.workingHoursPerWeek || '',
           salaryOrHourlyRate: data.salaryOrHourlyRate || '',
@@ -190,6 +181,7 @@ const AddVets = () => {
           trialPeriodEnd: data.trialPeriodEnd || '',
           contractStartDate: data.contractStartDate || null,
           contractEndDate: data.contractEndDate || null,
+          noContractEndDate: data.noContractEndDate || false,
           pensionScheme: data.pensionScheme || '',
           language: data.language || '',
           certificationDocument: data.certificationDocument || null,
@@ -240,6 +232,9 @@ const AddVets = () => {
     setErrors((prev) => ({ ...prev, [name]: errorMsg }));
   };
 
+  console.log(formData?.regularDaysWorkingHrs);
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -248,6 +243,11 @@ const AddVets = () => {
       const isValid = validateForm();
 
       if (!isValid) return toast.error('Please fill mandatory fields!');
+
+
+      if (Object.keys(formData.regularDaysWorkingHrs.weeklySchedule).length === 0) {
+        return toast.error('Please fill regular working hours!');
+      }
 
       if (id) {
         const response = await apiPOST(
@@ -285,110 +285,11 @@ const AddVets = () => {
     }
   };
 
-  const [value, setValue] = useState(dayjs());
-
-  const generalWeekDays = [
-    { value: 'Monday', label: 'Monday' },
-    { value: 'Tuesday', label: 'Tuesday' },
-    { value: 'Wednesday', label: 'Wednesday' },
-    { value: 'Thursday', label: 'Thursday' },
-    { value: 'Friday', label: 'Friday' },
-    { value: 'Saturday', label: 'Saturday' },
-    { value: 'Sunday', label: 'Sunday' },
-  ];
-
-  const regularWeekDays = [
-    { value: 'Monday', label: 'Monday' },
-    { value: 'Tuesday', label: 'Tuesday' },
-    { value: 'Wednesday', label: 'Wednesday' },
-    { value: 'Thursday', label: 'Thursday' },
-    { value: 'Friday', label: 'Friday' },
-    { value: 'Saturday', label: 'Saturday' },
-    { value: 'Sunday', label: 'Sunday' },
-  ];
-
-  const specificWeekDays = [
-    { value: 'Monday', label: 'Monday' },
-    { value: 'Tuesday', label: 'Tuesday' },
-    { value: 'Wednesday', label: 'Wednesday' },
-    { value: 'Thursday', label: 'Thursday' },
-    { value: 'Friday', label: 'Friday' },
-    { value: 'Saturday', label: 'Saturday' },
-    { value: 'Sunday', label: 'Sunday' },
-  ];
-
-  // Handle weekday selection change
-  const handleGenWeekdayChange = (selectedOptions) => {
+  const handleWorkingTimeChange = (type, data) => {
     setFormData((prev) => ({
       ...prev,
-      genWorkingDaysHours: {
-        ...prev.genWorkingDaysHours,
-        days: selectedOptions.map((option) => option.value),
-      },
+      [type]: data
     }));
-  };
-
-  const handleRegWeekdayChange = (selectedOptions) => {
-    setFormData((prev) => ({
-      ...prev,
-      regWorkingDaysHours: {
-        ...prev.regWorkingDaysHours,
-        days: selectedOptions.map((option) => option.value),
-      },
-    }));
-  };
-
-  const handleSpecWeekdayChange = (selectedOptions) => {
-    setFormData((prev) => ({
-      ...prev,
-      specWorkingDaysHours: {
-        ...prev.specWorkingDaysHours,
-        days: selectedOptions.map((option) => option.value),
-      },
-    }));
-  };
-
-  const handleGenTimeChange = (field, newValue) => {
-    if (newValue) {
-      setFormData((prev) => ({
-        ...prev,
-        genWorkingDaysHours: {
-          ...prev.genWorkingDaysHours,
-          hours: {
-            ...prev.genWorkingDaysHours.hours,
-            [field]: newValue.toISOString(), // Convert to ISO 8601 format
-          },
-        },
-      }));
-    }
-  };
-  const handleRegTimeChange = (field, newValue) => {
-    if (newValue) {
-      setFormData((prev) => ({
-        ...prev,
-        regWorkingDaysHours: {
-          ...prev.regWorkingDaysHours,
-          hours: {
-            ...prev.regWorkingDaysHours.hours,
-            [field]: newValue.toISOString(), // Convert to ISO 8601 format
-          },
-        },
-      }));
-    }
-  };
-  const handleSpecTimeChange = (field, newValue) => {
-    if (newValue) {
-      setFormData((prev) => ({
-        ...prev,
-        specWorkingDaysHours: {
-          ...prev.specWorkingDaysHours,
-          hours: {
-            ...prev.specWorkingDaysHours.hours,
-            [field]: newValue.toISOString(), // Convert to ISO 8601 format
-          },
-        },
-      }));
-    }
   };
 
   useEffect(() => {
@@ -421,17 +322,23 @@ const AddVets = () => {
               <div className="col-span-8 grid grid-cols-2 gap-x-6">
                 {[
                   {
+                    name: 'firstName',
+                    label: 'First Name',
+                    type: 'text',
+                    required: true,
+                  },
+                  {
+                    name: 'surName',
+                    label: 'Surname',
+                    type: 'text',
+                    required: true,
+                  },
+                  {
                     name: 'title',
                     label: 'Title',
                     type: 'select',
                     required: false,
-                    options: ['Dr.', 'Dr. Med.', 'Vet.', 'PhD', 'Dipl. ACVS', 'Dipl. ECVS'],
-                  },
-                  {
-                    name: 'fullname',
-                    label: 'Full Name',
-                    type: 'text',
-                    required: true,
+                    options: [' ', 'Dr.', 'Dr. Med.', 'Vet.', 'PhD', 'Dipl. ACVS', 'Dipl. ECVS'],
                   },
                   {
                     name: 'contactNumber',
@@ -466,43 +373,52 @@ const AddVets = () => {
                   },
                   {
                     name: 'calenderResource',
-                    label: 'Calendar Resource (y/n)',
+                    label: 'Calendar Resource',
                     type: 'checkbox',
                   }, // Added checkbox
                 ].map(({ name, label, type, required, options }) => (
-                  <div key={name}>
+                  <div key={name} className='mb-2'>
                     <label htmlFor={name} className={labelStyle}>
-                      {label}
+                      {label !== "Calendar Resource" ? label : ""}
                       {required && <span className="text-red-500 ml-1">*</span>}
                     </label>
                     {type === 'checkbox' ? (
-                      <>
-                        <input
-                          type="checkbox"
-                          name={name}
-                          id={name}
-                          className="mt-7 ml-4"
-                          checked={formData[name] || false}
-                          onChange={(e) =>
-                            setFormData({ ...formData, [name]: e.target.checked })
-                          }
-                        />
+
+                      <div className="flex items-center gap-6 mt-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            name={name}
+                            id={name}
+                            className="cursor-pointer"
+                            checked={formData[name] || false}
+                            onChange={(e) =>
+                              setFormData({ ...formData, [name]: e.target.checked })
+                            }
+                          />
+                          <label htmlFor={name} className={labelStyle}>
+                            {label}
+                          </label>
+                        </div>
+
                         {formData[name] && (
-                          <div className="mt-1">
-                            <label htmlFor="onlineVisible" className={labelStyle}>Online Visible (y/n)</label>
+                          <div className="flex items-center gap-2">
                             <input
                               type="checkbox"
                               id="onlineVisible"
-                              className='ml-14'
                               name="onlineVisible"
+                              className="cursor-pointer"
                               checked={formData.onlineVisible || false}
                               onChange={(e) =>
                                 setFormData({ ...formData, onlineVisible: e.target.checked })
                               }
                             />
+                            <label htmlFor="onlineVisible" className={labelStyle}>
+                              Online Visible
+                            </label>
                           </div>
                         )}
-                      </>
+                      </div>
                     ) : type === 'select' ? (
                       <select
                         name={name}
@@ -560,7 +476,7 @@ const AddVets = () => {
                 {
                   name: 'licensureDetails',
                   label: 'Licensure (State/Country & License Number)',
-                  required: true,
+                  required: false,
                 },
                 {
                   name: 'contractBase',
@@ -596,8 +512,14 @@ const AddVets = () => {
                 },
 
                 {
-                  name: 'bankDetails',
-                  label: 'Bank Details (IBAN/BIC)',
+                  name: 'bankDetailsIBAN',
+                  label: 'Bank Details (IBAN)',
+                  type: 'text',
+                  required: false,
+                },
+                {
+                  name: 'bankDetailsBIC',
+                  label: 'Bank Details (BIC)',
                   type: 'text',
                   required: false,
                 },
@@ -639,22 +561,43 @@ const AddVets = () => {
                   <label htmlFor={name} className={labelStyle}>
                     {label}
                     {required && <span className="text-red-500 ml-1">*</span>}
-                  </label>
-                  <input
-                    type={type || 'text'}
-                    name={name}
-                    id={name}
-                    required={required || false}
-                    className={styles}
-                    placeholder={label}
-                    value={
-                      type === 'date' && formData[name]
-                        ? new Date(formData[name]).toISOString().split('T')[0]
-                        : formData[name] || ''
-                    }
+                    {name === 'contractEndDate' && (
 
-                    onChange={handleChange}
-                  />
+                      <div className="inline-flex items-center ml-10 gap-2">
+                        <input
+                          type="checkbox"
+                          id="noContractEndDate"
+                          name="noContractEndDate"
+                          checked={formData.noContractEndDate || false}
+                          onChange={(e) => {
+                            setFormData({
+                              ...formData,
+                              noContractEndDate: e.target.checked,
+                              contractEndDate: e.target.checked ? null : formData.contractEndDate,
+                            });
+                          }}
+                        />
+                        <label htmlFor="noContractEndDate" className="text-sm">No End Date</label>
+                      </div>
+                    )}
+                  </label>
+                  <div className="flex items-center gap-4">
+                    <input
+                      type={type || 'text'}
+                      name={name}
+                      id={name}
+                      required={required && !(name === 'contractEndDate' && formData.noContractEndDate)}
+                      className={styles}
+                      placeholder={label}
+                      disabled={name === 'contractEndDate' && formData.noContractEndDate}
+                      value={
+                        type === 'date' && formData[name]
+                          ? new Date(formData[name]).toISOString().split('T')[0]
+                          : formData[name] || ''
+                      }
+                      onChange={handleChange}
+                    />
+                  </div>
                   {type === 'text' && name === 'salaryOrHourlyRate' && (
                     <p className="text-xs text-gray-500 mt-1">
                       Please indicate whether the amount is gross or net.
@@ -690,139 +633,95 @@ const AddVets = () => {
                   error={errors.documents}
                 />
               </div>
-              <div className="col-span-4 relative z-0 -mt-24">
-                <label
-                  htmlFor="generalWorkingDays"
-                  className="block font-medium text-sm mb-2"
-                >
-                  General Working Days
-                  <span className="text-red-500 ml-1">*</span>
-                </label>
-                <Select
-                  id="generalWorkingDays"
-                  options={generalWeekDays}
-                  isMulti
-                  required={true}
-                  className="w-full z-30 text-sm"
-                  classNamePrefix="react-select"
-                  value={generalWeekDays.filter((day) =>
-                    formData.genWorkingDaysHours.days.includes(day.value),
-                  )}
-                  onChange={handleGenWeekdayChange}
-                />
-                <label
-                  htmlFor="regularWorkingDays"
-                  className="block font-medium text-sm my-2"
-                >
-                  Regular Working Days
-                  <span className="text-red-500 ml-1">*</span>
-                </label>
-                <Select
-                  id="regularWorkingDays"
-                  options={regularWeekDays}
-                  isMulti
-                  required={true}
-                  className="w-full z-20 text-sm"
-                  classNamePrefix="react-select"
-                  value={regularWeekDays.filter((day) =>
-                    formData.regWorkingDaysHours.days.includes(day.value),
-                  )}
-                  onChange={handleRegWeekdayChange}
-                />
-                <label
-                  htmlFor="specificWorkingDays"
-                  className="block font-medium text-sm my-2"
-                >
-                  Specific Working Days
-                  <span className="text-red-500 ml-1">*</span>
-                </label>
-                <Select
-                  id="regularWorkingDays"
-                  options={specificWeekDays}
-                  isMulti
-                  required={true}
-                  className="w-full z-10 text-sm"
-                  classNamePrefix="react-select"
-                  value={specificWeekDays.filter((day) =>
-                    formData.specWorkingDaysHours.days.includes(day.value),
-                  )}
-                  onChange={handleSpecWeekdayChange}
-                />
-                {/* <Select
-                  id="specificWorkingDays"
-                  options={weekDays}
-                  isMulti
-                  required={true}
-                  className="w-full text-sm"
-                  classNamePrefix="react-select"
-                  value={weekDays.filter((day) =>
-                    formData.workingDaysHours.days.includes(day.value),
-                  )}
-                  onChange={handleWeekdayChange}
-                  menuPortalTarget={document.body}
-                  styles={{
-                    menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                    menu: (base) => ({ ...base, zIndex: 9999 }),
-                  }}
-                /> */}
+              <div className="col-span-4 relative z-0 -mt-4">
+                <div className="p-6 mt-4">
+                  <span
+                    onClick={() => setModalOpen('regular')}
+                    className="py-4 px-4 flex text-sm items-center cursor-pointer gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl"
+                  >
+                    <span>Regular Working Hours/Days <span className="text-red-500 ml-1">*</span></span>
+                  </span>
+                  <WorkingTimeModal
+                    open={modalOpen === 'regular'}
+                    onClose={() => setModalOpen(null)}
+                    type="regularDaysWorkingHrs"
+                    value={formData.regularDaysWorkingHrs}
+                    onChange={handleWorkingTimeChange}
+                  />
 
-                <label className="block font-medium text-sm mt-4">
-                  Working Hours:
-                </label>
-                <div className="flex gap-2 mt-4">
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <TimePicker
-                      label="Start Time"
-                      className="text-sm"
-                      value={
-                        formData.genWorkingDaysHours.hours.start
-                          ? dayjs(formData.genWorkingDaysHours.hours.start)
-                          : null
-                      }
-                      onChange={(newValue) =>
-                        handleGenTimeChange('start', newValue)
-                      }
-                      ampm={
-                        new Intl.DateTimeFormat().resolvedOptions()
-                          .hourCycle === 'h12'
-                      }
-                      renderInput={(params) => <TextField {...params} />}
-                    />
-                    <TimePicker
-                      label="End Time"
-                      className="text-sm"
-                      value={
-                        formData.genWorkingDaysHours.hours.end
-                          ? dayjs(formData.genWorkingDaysHours.hours.end)
-                          : null
-                      }
-                      onChange={(newValue) => handleGenTimeChange('end', newValue)}
-                      ampm={
-                        new Intl.DateTimeFormat().resolvedOptions()
-                          .hourCycle === 'h12'
-                      }
-                      renderInput={(params) => <TextField {...params} />}
-                    />
-                  </LocalizationProvider>
+                </div>
+
+                <div className="px-6">
+                  <span
+                    onClick={() => setModalOpen('certain')}
+                    className="py-4 px-4 flex text-sm items-center cursor-pointer gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl"
+                  >
+                    <span>Working Hours Certain Days</span>
+                  </span>
+                  <WorkingTimeModal
+                    open={modalOpen === 'certain'}
+                    onClose={() => setModalOpen(null)}
+                    type="certainDaysWorkingHrs"
+                    value={formData.certainDaysWorkingHrs}
+                    onChange={handleWorkingTimeChange}
+                  />
                 </div>
               </div>
-              <div className="col-span-8">
-                <label htmlFor="address" className={labelStyle}>
-                  Address <span className="text-red-500 ml-1">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  required={true}
-                  id="address"
-                  className={styles}
-                  placeholder="Address"
-                  value={formData.address}
-                  onChange={handleChange}
-                />
-                {errors.address && (
-                  <p className="text-red-500 text-xs mt-1">{errors.address}</p>
-                )}
+              <div className="col-span-12 flex justify-between gap-8">
+                <div className='w-1/3'>
+                  <label htmlFor="street" className={labelStyle}>
+                    Street <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="street"
+                    required={true}
+                    id="street"
+                    className={styles}
+                    placeholder="Street"
+                    value={formData.street}
+                    onChange={handleChange}
+                  />
+                  {/* {errors.street && (
+                    <p className="text-red-500 text-xs mt-1">{errors.street}</p>
+                  )} */}
+                </div>
+                <div className='w-1/3'>
+                  <label htmlFor="zipcode" className={labelStyle}>
+                    Zip Code <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="zipcode"
+                    required={true}
+                    id="zipcode"
+                    className={styles}
+                    placeholder="Zip Code"
+                    value={formData.zipcode}
+                    onChange={handleChange}
+                  />
+                  {/* {errors.zipcode && (
+                    <p className="text-red-500 text-xs mt-1">{errors.zipcode}</p>
+                  )} */}
+                </div>
+                <div className='w-1/3'>
+                  <label htmlFor="city" className={labelStyle}>
+                    City <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    required={true}
+                    id="city"
+                    className={styles}
+                    placeholder="City"
+                    value={formData.city}
+                    onChange={handleChange}
+                  />
+                  {/* {errors.city && (
+                    <p className="text-red-500 text-xs mt-1">{errors.city}</p>
+                  )} */}
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-4">

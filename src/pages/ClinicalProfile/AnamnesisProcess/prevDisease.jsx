@@ -1,10 +1,13 @@
-import React, { useState, Fragment, useMemo } from 'react';
+import React, { useState, Fragment, useMemo, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { FaTimes, FaCopy, FaPen, FaUserAlt, FaSearch, FaCheck } from 'react-icons/fa';
-import { apiPOST } from '../../../utils/apiHelper';
+import { FaTimes, FaCopy, FaPen, FaUserAlt, FaSearch, FaCheck, FaWeight } from 'react-icons/fa';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import backArrow from "../../../images/icon/backarrow.svg"
+import { ArrowBack, ArrowForward } from '@mui/icons-material';
+import { TbRulerMeasure } from 'react-icons/tb';
 
 const PrevDisease = ({
   open,
@@ -116,7 +119,7 @@ const PrevDisease = ({
   // Filter diseases based on search term
   const filteredDiseases = useMemo(() => {
     if (!searchTerm.trim()) return [];
-    
+
     return allDiseases.filter(disease =>
       disease.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       disease.area.toLowerCase().includes(searchTerm.toLowerCase())
@@ -228,6 +231,40 @@ const PrevDisease = ({
     setShowPatientInfo((prev) => !prev);
   };
 
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+      try {
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -255,19 +292,13 @@ const PrevDisease = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
-                {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
                     {/* <div className="w-5"></div> */}
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
@@ -275,7 +306,41 @@ const PrevDisease = ({
                       Anamnesis Process (Previous Diseases)
                     </Dialog.Title>
 
-                    {/* View Patient Info Button */}
+                    <div className="flex gap-2 items-center">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
 
                     <button
                       onClick={onClose}
@@ -295,7 +360,7 @@ const PrevDisease = ({
                         <h2 className="text-md font-bold text-start text-black">
                           Select Previous Diseases
                         </h2>
-                        
+
                         {/* Search Bar */}
                         <div className="relative w-80">
                           <div className="relative">
@@ -316,7 +381,7 @@ const PrevDisease = ({
                               </button>
                             )}
                           </div>
-                          
+
                           {/* Search Results Dropdown */}
                           {showSearchResults && filteredDiseases.length > 0 && (
                             <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto z-10">
@@ -324,11 +389,10 @@ const PrevDisease = ({
                                 <button
                                   key={disease.id}
                                   onClick={() => handleSearchSelect(disease)}
-                                  className={`w-full px-4 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 flex items-center justify-between ${
-                                    isDiseaseSelected(disease.area, disease.name)
-                                      ? 'bg-blue-50 text-blue-700'
-                                      : 'text-gray-700'
-                                  }`}
+                                  className={`w-full px-4 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 flex items-center justify-between ${isDiseaseSelected(disease.area, disease.name)
+                                    ? 'bg-blue-50 text-blue-700'
+                                    : 'text-gray-700'
+                                    }`}
                                 >
                                   <div>
                                     <div className="font-medium text-sm">{disease.name}</div>
@@ -341,7 +405,7 @@ const PrevDisease = ({
                               ))}
                             </div>
                           )}
-                          
+
                           {/* No Results Message */}
                           {showSearchResults && filteredDiseases.length === 0 && searchTerm.trim() && (
                             <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 z-10">
@@ -367,8 +431,8 @@ const PrevDisease = ({
                                   className={`p-1 text-xs border rounded text-left transition-colors ${selectedDiseases[area.title]?.includes(
                                     disease,
                                   )
-                                      ? 'bg-[#0BD7EC] text-white border-[#0BD7EC]'
-                                      : 'bg-white text-black border-[#0BD7EC] hover:bg-gray-50'
+                                    ? 'bg-[#0BD7EC] text-white border-[#0BD7EC]'
+                                    : 'bg-white text-black border-[#0BD7EC] hover:bg-gray-50'
                                     }`}
                                   onClick={() =>
                                     toggleDiseaseSelection(area.title, disease)
@@ -388,7 +452,7 @@ const PrevDisease = ({
                       {showPatientInfo ? (
                         <div className="bg-white rounded-lg shadow-lg p-6 h-[100%] overflow-y-auto">
                           <div className="flex justify-between items-center mb-4">
-                            <h1 className="text-black text-xl font-semibold">
+                            <h1 className="text-black font-semibold">
                               Base Info
                             </h1>
                             <button
@@ -401,42 +465,47 @@ const PrevDisease = ({
 
                           <div className="space-y-6 text-start">
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                Clinic Pet ID: {hospitalId}
+                              <h2 className="text-black font-medium mb-2">
+                                Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez Pet ID: {petId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                               </h2>
                             </div>
 
                             <div>
-                              <h2 className="text-black text-lg font-medium mb-2">
-                                FitPez User ID: {ownerId}
+                              <h2 className="text-black font-medium mb-2">
+                                FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                               </h2>
                             </div>
                             <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
-                            </h2>
-                          </div>
-                          <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
-                            </h2>
-                          </div>
+                              <h2 className="text-black font-medium mb-2">
+                                Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Breed: {ownerAndPetData?.petDetails?.petBreed}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                sex: {ownerAndPetData?.petDetails?.gender}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                              </h2>
+                            </div>
+                            <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                              </h2>
+                            </div>
 
                             <div>
                               <h2 className="text-black text-center text-lg font-medium mb-2">
@@ -462,28 +531,41 @@ const PrevDisease = ({
                           </div>
                         </div>
                       ) : (
-                        <>
-                          <div className="flex justify-between items-center mb-2">
-                            <h2 className="text-md font-bold text-black">
-                              Anamnesis Text
-                            </h2>
-                            <div className="flex space-x-2">
+                        <div className="p-4">
+                          <div className="mb-2">
+                            <div className='flex flex-col'>
                               <button
-                                onClick={handleCopyText}
-                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                                title="Copy to clipboard"
+                                onClick={togglePatientInfo}
+                                className="inline-flex justify-center gap-4 items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
                               >
-                                <FaCopy className="h-3 w-3 mr-1" />
-                                Copy
+                                <FaUserAlt className="" />
+                                {showPatientInfo
+                                  ? 'Hide Patient Info'
+                                  : 'View Patient Info'}
                               </button>
-                              {/* <button
-                                onClick={toggleEditMode}
-                                className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
-                                title="Edit"
-                              >
-                                <FaPen className="h-3 w-3 mr-1" />
-                                Edit
-                              </button> */}
+                              <div className='flex justify-between mt-2'>
+                                <h2 className="text-md font-bold text-black">
+                                  Anamnesis Text
+                                </h2>
+                                <div className="flex space-x-2">
+                                  <button
+                                    onClick={handleCopyText}
+                                    className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                    title="Copy to clipboard"
+                                  >
+                                    <FaCopy className="h-3 w-3 mr-1" />
+                                    Copy
+                                  </button>
+                                  {/* <button
+                                                        onClick={toggleEditMode}
+                                                        className="text-gray-500 hover:text-gray-700 focus:outline-none flex items-center text-sm"
+                                                        title="Edit"
+                                                        >
+                                                        <FaPen className="h-3 w-3 mr-1" />
+                                                        Edit
+                                                        </button> */}
+                                </div>
+                              </div>
                             </div>
                           </div>
                           <div className="h-[400px]">
@@ -507,13 +589,13 @@ const PrevDisease = ({
                                 'bullet',
                               ]}
                               className={`h-full rounded-md ${isEditing
-                                  ? 'border-white'
-                                  : 'border-gray-300 bg-gray-100'
+                                ? 'border-white'
+                                : 'border-gray-300 bg-gray-100'
                                 }`}
                               readOnly={!isEditing}
                             />
                           </div>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -522,9 +604,28 @@ const PrevDisease = ({
                 {/* Footer */}
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Previous Step */}
+                      <div className="flex items-center gap-2">
+                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep(4)}>
+                          <ArrowBack fontSize="small" className="text-gray-500" />
+                          <span className="text-gray-500">Previous</span>
+                        </div>
+                        <span className="font-medium text-gray-800">Anamnesis Process (Symptoms)</span>
+                      </div>
+                      &nbsp; | &nbsp;
+                      {/* Next Step */}
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-800">Anamnesis Process (Other Pets)</span>
+                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                          <span className="text-gray-500">Next</span>
+                          <ArrowForward fontSize="small" className="text-gray-500" />
+                        </div>
+                      </div>
                     </div>
+                    {/* <div className="text-sm text-gray-600">
+                      Step {currentStep} of {totalSteps}
+                    </div> */}
                     <div className='flex gap-4'>
                       <button
                         type="button"
@@ -533,13 +634,13 @@ const PrevDisease = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep(4)}
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"

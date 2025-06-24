@@ -1,34 +1,57 @@
 import React, { useEffect, useState } from "react";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid, LabelList, Tooltip } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  CartesianGrid,
+  LabelList,
+  Tooltip,
+} from "recharts";
 import ToggleButtons from "./ToggleButtons.jsx";
-import { CiCalendar } from 'react-icons/ci';
 import { useSelector } from "react-redux";
 import { apiGET } from "../../../utils/apiHelper.js";
 
 // dummy data
 // const dataSets = {
 //   today: [
-//     { name: "Jai", appointments: 5 },
-//     { name: "Smith", appointments: 3 },
-//     { name: "Peter", appointments: 2 },
-//     { name: "Finn", appointments: 4 },
-//     { name: "Jenny", appointments: 2 },
+//     { name: "Jai Jagtap", shortname: "JJ", appointments: 5 },
+//     { name: "Smith Rane", shortname: "SR", appointments: 3 },
+//     { name: "Peter Mane", shortname: "PM", appointments: 2 },
+//     { name: "Finn Sondge", shortname: "FS", appointments: 4 },
+//     { name: "Jenny Sable", shortname: "JS", appointments: 2 },
 //   ],
 //   week: [
-//     { name: "Jai", appointments: 15 },
-//     { name: "Smith", appointments: 9 },
-//     { name: "Peter", appointments: 5 },
-//     { name: "Finn", appointments: 10 },
-//     { name: "Jenny", appointments: 6 },
+//     { name: "Jai Jagtap", shortname: "JJ", appointments: 15 },
+//     { name: "Smith Rane", shortname: "SR", appointments: 9 },
+//     { name: "Peter Mane", shortname: "PM", appointments: 5 },
+//     { name: "Finn Sondge", shortname: "FS", appointments: 10 },
+//     { name: "Jenny Sable", shortname: "JS", appointments: 6 },
 //   ],
 //   month: [
-//     { name: "Jai", appointments: 50 },
-//     { name: "Smith", appointments: 30 },
-//     { name: "Peter", appointments: 20 },
-//     { name: "Finn", appointments: 40 },
-//     { name: "Jenny", appointments: 25 },
+//     { name: "Jai Jagtap", shortname: "JJ", appointments: 50 },
+//     { name: "Smith Rane", shortname: "SR", appointments: 30 },
+//     { name: "Peter Mane", shortname: "PM", appointments: 20 },
+//     { name: "Finn Sondge", shortname: "FS", appointments: 40 },
+//     { name: "Jenny Sable", shortname: "JS", appointments: 25 },
 //   ],
 // };
+
+// Custom tooltip to show full name
+const CustomTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length > 0) {
+    const { name, appointments } = payload[0].payload;
+    return (
+      <div className="bg-white border border-gray-300 shadow-md p-2 rounded text-sm text-gray-800">
+        <strong>{name}</strong><br />
+        Appointments: {appointments}
+      </div>
+    );
+  }
+
+  return null;
+};
 
 const EmployeeBarChart = () => {
   const { user } = useSelector((state) => state.auth);
@@ -38,9 +61,7 @@ const EmployeeBarChart = () => {
   const getAppointmentsChart = async () => {
     try {
       const hospitalId = user?.hospitalDetails?._id;
-
       const response = await apiGET(`/doctor-appointment/get-appointments-chart/${hospitalId}`);
-
       if (response.status === 200) {
         setDataSets(response.data?.data)
       }
@@ -61,9 +82,6 @@ const EmployeeBarChart = () => {
 
       <div className="flex items-center justify-between mb-1">
         <ToggleButtons setTimeframe={setTimeframe} timeframe={timeframe} />
-        {/* <span className="cursor-pointer">
-          <CiCalendar className="text-[24px]" />
-        </span> */}
       </div>
       <hr />
 
@@ -75,10 +93,11 @@ const EmployeeBarChart = () => {
         >
           <CartesianGrid strokeDasharray="3 3" vertical={true} />
           <XAxis
-            dataKey="name"
+            dataKey="shortname"
             stroke="#E4E4E4"
             tick={{ fill: "#1f2937", fontSize: 12 }}
           />
+          <Tooltip content={<CustomTooltip />} />
           <Bar
             dataKey="appointments"
             fill="#E4E4E4"

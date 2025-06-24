@@ -1,12 +1,15 @@
 import React, { useState, Fragment, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { TbRulerMeasure } from 'react-icons/tb';
 import DatePicker from 'react-datepicker';
+import { ArrowForward } from '@mui/icons-material';
 import {
   FaCalendarAlt,
   FaTimes,
   FaCopy,
   FaPen,
   FaUserAlt,
+  FaWeight,
 } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-toastify';
@@ -14,6 +17,7 @@ import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { addYears } from 'date-fns';
+import backArrow from "../../../images/icon/backarrow.svg"
 
 const AnamnesisTab = ({
   open,
@@ -31,23 +35,72 @@ const AnamnesisTab = ({
   currentStep = 1,
   totalSteps = 5,
 }) => {
+
+  const [treatmentData, setTreatmentData] = useState(null);
+  console.log(treatmentData?.feeding);
+
   const [formData, setFormData] = useState({
     Vaccination: { check: false, product: '', date: null },
     'Nail Clipping': { check: false, product: '' },
     'Anal Glands': { check: false, product: '' },
     Deworming: { check: false, product: '', months: '', type: 'Therapeutical' },
-    Ectoparasites: {
-      check: false,
-      product: '',
-      months: '',
-      type: 'Therapeutical',
-    },
+    Ectoparasites: { check: false, product: '', months: '', type: 'Therapeutical' },
     'Outdoor Cat': { check: false },
   });
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(`/treatment/get-treatment/${appointmentId}`);
+        if (response.status) {
+          const data = response.data.data;
+          setTreatmentData(data);
+
+          const p = data?.prophylaxis;
+          if (p) {
+            setFormData({
+              Vaccination: {
+                check: p.vaccination?.performed ?? false,
+                product: '',
+                date: p.vaccination?.nextDate ? new Date(p.vaccination.nextDate) : null,
+              },
+              'Nail Clipping': {
+                check: !!p.nailClipping?.product,
+                product: p.nailClipping?.product ?? '',
+              },
+              'Anal Glands': {
+                check: !!p.analGlands?.product,
+                product: p.analGlands?.product ?? '',
+              },
+              Deworming: {
+                check: p.deworming?.performed ?? false,
+                product: '',
+                months: p.deworming?.monthsAgo ?? '',
+                type: p.deworming?.type ?? 'Therapeutical',
+              },
+              Ectoparasites: {
+                check: p.ectoparasites?.performed ?? false,
+                product: '',
+                months: p.ectoparasites?.monthsAgo ?? '',
+                type: p.ectoparasites?.type ?? 'Therapeutical',
+              },
+              'Outdoor Cat': {
+                check: p.outdoorCat ?? false,
+              },
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, [appointmentId]);
+
   const [editorContent, setEditorContent] = useState('');
   const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
-  const [treatmentData, setTreatmentData] = useState(null);
 
   const list = [
     {
@@ -270,24 +323,38 @@ const AnamnesisTab = ({
   const handleSkip = () => {
     setStep(3);
   }
-  console.log(treatmentData);
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
 
   useEffect(() => {
-    const fetchTreatmentData = async () => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
       try {
-        const response = await apiGET(
-          `/treatment/get-treatment/${appointmentId}`,
-        );
-
-        if (response.status) {
-          setTreatmentData(response.data.data);
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
         }
       } catch (error) {
-        console.error('Error fetching treatment data', error);
+        console.error('Error fetching data:', error);
       }
     };
 
-    fetchTreatmentData();
+    fetchData();
   }, []);
 
   return (
@@ -318,28 +385,64 @@ const AnamnesisTab = ({
             >
               <Dialog.Panel className="w-full md:max-w-6xl  transform bg-white shadow-xl transition-all max-h-[98vh] flex flex-col">
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+                  <div className="flex  justify-between">
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
+
                     <Dialog.Title
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
                       Anamnesis Process (Prophylaxis)
                     </Dialog.Title>
-                    <button
-                      onClick={onClose}
-                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                    >
-                      <FaTimes className="h-5 w-5" />
-                    </button>
+                    <div className="flex gap-2 items-center">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+                    <div className="relative">
+                      <button
+                        onClick={onClose}
+                        className="absolute top-0 text-gray-500 hover:text-gray-700 focus:outline-none"
+                      >
+                        <FaTimes className="" />
+                      </button>
+                      <h3 className="font-bold border-b mb-2"></h3>
+                    </div>
+
                   </div>
                 </div>
 
@@ -457,7 +560,7 @@ const AnamnesisTab = ({
                     {showPatientInfo ? (
                       <div className="bg-white rounded-lg shadow-lg p-6">
                         <div className="flex justify-between items-center mb-4">
-                          <h1 className="text-black text-xl font-semibold">
+                          <h1 className="text-black font-semibold">
                             Base Info
                           </h1>
                           <button
@@ -468,47 +571,52 @@ const AnamnesisTab = ({
                           </button>
                         </div>
 
-                        <div className="space-y-6 text-start">
+                        <div className="space-y-6 text-start text-sm">
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Clinic Pet ID: {hospitalId}
+                            <h2 className="text-black font-medium mb-2">
+                              Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez Pet ID: {petId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez User ID: {ownerId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {"2 years"}
+                            <h2 className="text-black font-medium mb-2">
+                              Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {"Husky"}
+                            <h2 className="text-black font-medium mb-2">
+                              Breed: {ownerAndPetData?.petDetails?.petBreed}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {"Male"}
+                            <h2 className="text-black font-medium mb-2">
+                              Sex: {ownerAndPetData?.petDetails?.gender}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {"7kg"}
+                            <h2 className="text-black font-medium mb-2">
+                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium mb-2">
+                              Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center  font-medium mb-2">
                               Appointments
                             </h2>
                             <textarea
@@ -519,7 +627,7 @@ const AnamnesisTab = ({
                           </div>
 
                           <div>
-                            <h2 className="text-black text-center text-lg font-medium mb-2">
+                            <h2 className="text-black text-center  font-medium mb-2">
                               Patient Info History
                             </h2>
                             <textarea
@@ -536,6 +644,15 @@ const AnamnesisTab = ({
                           <h2 className="text-md font-bold text-black">
                             Anamnesis Text
                           </h2>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
+                          >
+                            <FaUserAlt className="mr-2" />
+                            {showPatientInfo
+                              ? 'Hide Patient Info'
+                              : 'View Patient Info'}
+                          </button>
                           <div className="flex space-x-2">
                             <button
                               onClick={handleCopyText}
@@ -589,8 +706,15 @@ const AnamnesisTab = ({
 
                 <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Next Step */}
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-800">Anamnesis Process (Feeding)</span>
+                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+                          <span className="text-gray-500">Next</span>
+                          <ArrowForward fontSize="small" className="text-gray-500" />
+                        </div>
+                      </div>
                     </div>
                     <div className='flex gap-4'>
                       <button
@@ -600,13 +724,13 @@ const AnamnesisTab = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep(1)}
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         type="button"
                         className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"

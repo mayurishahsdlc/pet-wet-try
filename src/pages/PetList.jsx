@@ -16,7 +16,7 @@ const PetList = () => {
     { key: "species", name: "Species", },
     { key: 'ownername', name: 'Owner Name' },
     // { key: "status", name: "Patient Status" },
-    { key: "history", name: "Treatment History" }
+    { key: "history", name: "Details/ History" }
   ]
   const { user } = useSelector((state) => state.auth);
   const [petPatientsList, setPetPatientsList] = useState(null);

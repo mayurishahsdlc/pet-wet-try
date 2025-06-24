@@ -1,11 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { FaCopy, FaPen, FaUserAlt } from 'react-icons/fa';
+import { FaCopy, FaPen, FaUserAlt, FaWeight } from 'react-icons/fa';
 import { IoMdClose } from 'react-icons/io';
 import { toast } from 'react-toastify';
-import { apiPOST } from '../../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Dialog, Transition } from '@headlessui/react';
+import backArrow from "../../../images/icon/backarrow.svg"
+import dogToothFormula from "../../../images/toothDiagram/dogToothFormula.png"
+import catToothFormula from "../../../images/toothDiagram/catToothFormula.png"
+import rabbitToothFormula from "../../../images/toothDiagram/rabbitToothFormula.png"
+import { ArrowBack } from '@mui/icons-material';
+import { TbRulerMeasure } from 'react-icons/tb';
 
 const Surgery = ({
   open,
@@ -31,6 +37,26 @@ const Surgery = ({
   const [editableTreatmentText, setEditableTreatmentText] = useState('');
   const [isEditing, setIsEditing] = useState(true);
   const [showPatientInfo, setShowPatientInfo] = useState(false);
+  const [treatmentData, setTreatmentData] = useState(null);
+  const [priceRange, setPriceRange] = useState('');
+
+  useEffect(() => {
+    const fetchTreatmentData = async () => {
+      try {
+        const response = await apiGET(
+          `/treatment/get-treatment/${appointmentId}`,
+        );
+
+        if (response.status) {
+          setTreatmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching treatment data', error);
+      }
+    };
+
+    fetchTreatmentData();
+  }, []);
 
   const [subOptions, setSubOptions] = useState({
     informedExams: false,
@@ -115,7 +141,7 @@ const Surgery = ({
 
   useEffect(() => {
     setEditableTreatmentText(generateTreatmentText());
-  }, [sections, subOptions, selectedTeeth, protocolRows]);
+  }, [sections, subOptions, selectedTeeth, priceRange, protocolRows]);
 
   const handleSectionChange = (section) => {
     setSections((prev) => ({
@@ -239,17 +265,33 @@ const Surgery = ({
     if (sections.preConsultation) {
       htmlContent += '<h2>Surgery Pre-consultation</h2><ul>';
       if (subOptions.informedExams)
-        htmlContent += '<li>Informed about further examinations</li>';
+        htmlContent += '<li>Customer was informed about further examinations during the anaesthesia</li>';
       if (subOptions.informedRisks)
-        htmlContent +=
-          '<li>Informed about risks during and after anaesthesia</li>';
+        htmlContent += '<li>Customer was informed about risks during and after anaesthesia</li>';
       if (subOptions.informedPricing)
-        htmlContent += '<li>Informed about pricing: (Enter price)</li>';
+        htmlContent += `<li>Customer was informed about pricing: ${priceRange || '(Enter price)'}</li>`;
       if (subOptions.informedSober)
-        htmlContent += '<li>Informed to be sober</li>';
-      if (subOptions.petAggressive) htmlContent += '<li>Pet is aggressive</li>';
+        htmlContent += '<li>Customer was informed to be sober</li>';
+      if (subOptions.petAggressive)
+        htmlContent += '<li>Pet is aggressive</li>';
       htmlContent += '</ul>';
     }
+
+
+    // if (sections.preConsultation) {
+    //   htmlContent += '<h2>Surgery Pre-consultation</h2><ul>';
+    //   if (subOptions.informedExams)
+    //     htmlContent += '<li>Informed about further examinations</li>';
+    //   if (subOptions.informedRisks)
+    //     htmlContent +=
+    //       '<li>Informed about risks during and after anaesthesia</li>';
+    //   if (subOptions.informedPricing)
+    //     htmlContent += '<li>Informed about pricing: (Enter price)</li>';
+    //   if (subOptions.informedSober)
+    //     htmlContent += '<li>Informed to be sober</li>';
+    //   if (subOptions.petAggressive) htmlContent += '<li>Pet is aggressive</li>';
+    //   htmlContent += '</ul>';
+    // }
 
     if (sections.surgery) {
       htmlContent += '<h2>Surgery</h2><ul>';
@@ -317,6 +359,40 @@ const Surgery = ({
     navigator.clipboard.writeText(plainText);
     toast.success('Copied to clipboard');
   };
+
+  const getPetAge = (dob) => {
+    if (!dob) return "-";
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
+    }
+
+    return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const [ownerAndPetData, setownerAndPetData] = useState(null);
+
+  console.log(ownerAndPetData);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const response = await apiGET(`/doctor-appointment/get-owner-pet-details/${appointmentId}`);
+      try {
+        if (response.status === 200) {
+          setownerAndPetData(response.data.data)
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const renderToothSelection = (type, title) => {
     return (
@@ -525,21 +601,51 @@ const Surgery = ({
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] transform rounded-lg bg-white text-left align-middle shadow-xl transition-all flex flex-col">
                 <div className="relative bg-gray-100">
                   <div className="flex justify-between items-center px-6 py-4 border-b">
-                    <button
-                      onClick={togglePatientInfo}
-                      className="inline-flex items-center px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-                    >
-                      <FaUserAlt className="mr-2" />
-                      {showPatientInfo
-                        ? 'Hide Patient Info'
-                        : 'View Patient Info'}
-                    </button>
+                    <span onClick={() => setStep("treatmentPopup")}>
+                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                    </span>
+
                     <Dialog.Title
                       as="h2"
                       className="text-2xl text-center font-bold text-gray-800"
                     >
                       Treatment Process (Surgery)
                     </Dialog.Title>
+                    <div className="flex gap-2 items-center">
+                      {/* Owner Info */}
+                      <div className="">
+                        <div className="text-sm text-left text-gray-800">
+                          <div>
+                            <span className="font-semibold">Owner:</span>{' '}
+                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                          </div>
+                        </div>
+                      </div>
+
+
+                      {/* Pet Info */}
+                      <div className="">
+                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TbRulerMeasure className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                     <button
                       onClick={onClose}
                       className="text-gray-500 hover:text-red-600 text-2xl"
@@ -591,36 +697,15 @@ const Surgery = ({
 
                     {sections.preConsultation && (
                       <div className="mt-4 space-y-2 pl-6 mb-6">
-                        <h3 className="font-medium mb-2">
-                          Pre-consultation Options
-                        </h3>
+                        <h3 className="font-medium mb-2">Pre-consultation Options</h3>
                         {[
-                          {
-                            id: 'informedExams',
-                            label: 'Informed about further examinations',
-                          },
-                          {
-                            id: 'informedRisks',
-                            label:
-                              'Informed about risks during and after anaesthesia',
-                          },
-                          {
-                            id: 'informedPricing',
-                            label: 'Informed about pricing',
-                          },
-                          {
-                            id: 'informedSober',
-                            label: 'Informed to be sober',
-                          },
-                          {
-                            id: 'petAggressive',
-                            label: 'Pet is aggressive',
-                          },
+                          { id: 'informedExams', label: 'Informed about further examinations' },
+                          { id: 'informedRisks', label: 'Informed about risks during and after anaesthesia' },
+                          { id: 'informedPricing', label: 'Informed about pricing' },
+                          { id: 'informedSober', label: 'Informed to be sober' },
+                          { id: 'petAggressive', label: 'Pet is aggressive' },
                         ].map((option) => (
-                          <label
-                            key={option.id}
-                            className="flex items-center space-x-2"
-                          >
+                          <div key={option.id} className="flex items-center space-x-2">
                             <input
                               type="checkbox"
                               checked={subOptions[option.id]}
@@ -628,7 +713,18 @@ const Surgery = ({
                               className="h-4 w-4 text-blue-600 rounded"
                             />
                             <span className="text-sm">{option.label}</span>
-                          </label>
+
+                            {/* Price input field conditionally shown */}
+                            {option.id === 'informedPricing' && subOptions.informedPricing && (
+                              <input
+                                type="text"
+                                value={priceRange}
+                                onChange={(e) => setPriceRange(e.target.value)}
+                                placeholder="Enter price range"
+                                className="ml-2 border p-1 rounded text-sm"
+                              />
+                            )}
+                          </div>
                         ))}
                       </div>
                     )}
@@ -712,6 +808,24 @@ const Surgery = ({
                         )}
                       </div>
                     )}
+
+                    {
+                      (subOptions.missingTeeth || subOptions.teethExtracted) &&
+                      <>
+                        {treatmentData?.petDetails?.petType === "Dog" &&
+                          <div className="flex justify-center">
+                            <img src={dogToothFormula} alt="dogToothFormula" />
+                          </div>}
+                        {treatmentData?.petDetails?.petType === "Cat" &&
+                          <div className="flex justify-center">
+                            <img src={catToothFormula} alt="catToothFormula" />
+                          </div>}
+                        {treatmentData?.petDetails?.petType === "Rabbit" &&
+                          <div className="flex justify-center">
+                            <img src={rabbitToothFormula} alt="rabbitToothFormula" />
+                          </div>}
+                      </>
+                    }
 
                     {subOptions.missingTeeth &&
                       renderToothSelection(
@@ -812,7 +926,7 @@ const Surgery = ({
                     {showPatientInfo ? (
                       <div className="bg-white rounded-lg shadow-lg w-95 p-5 h-full overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
-                          <h1 className="text-black text-xl font-semibold">
+                          <h1 className="text-black  font-semibold">
                             Base Info
                           </h1>
                           <button
@@ -825,42 +939,47 @@ const Surgery = ({
 
                         <div className="space-y-6 text-start">
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Clinic Pet ID: {hospitalId}
+                            <h2 className="text-black font-medium mb-2">
+                              Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez Pet ID: {petId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
                             </h2>
                           </div>
 
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              FitPez User ID: {ownerId}
+                            <h2 className="text-black font-medium mb-2">
+                              FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Age: {age}
+                            <h2 className="text-black font-medium mb-2">
+                              Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Breed: {breed}
+                            <h2 className="text-black font-medium mb-2">
+                              Breed: {ownerAndPetData?.petDetails?.petBreed}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              sex: {sex}
+                            <h2 className="text-black font-medium mb-2">
+                              sex: {ownerAndPetData?.petDetails?.gender}
                             </h2>
                           </div>
                           <div>
-                            <h2 className="text-black text-lg font-medium mb-2">
-                              Weight: {weight}
+                            <h2 className="text-black font-medium mb-2">
+                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
                             </h2>
                           </div>
+                           <div>
+                              <h2 className="text-black font-medium mb-2">
+                                Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                              </h2>
+                            </div>
 
                           <div>
                             <h2 className="text-black text-center text-lg font-medium mb-2">
@@ -887,10 +1006,19 @@ const Surgery = ({
                       </div>
                     ) : (
                       <>
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center mb-4">
                           <h2 className="text-md font-bold text-black">
                             Anamnesis Text
                           </h2>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
+                          >
+                            <FaUserAlt className="mr-2" />
+                            {showPatientInfo
+                              ? 'Hide Patient Info'
+                              : 'View Patient Info'}
+                          </button>
                           <div className="flex gap-2">
                             {/* <button
                               onClick={() => setIsEditing(!isEditing)}
@@ -932,8 +1060,15 @@ const Surgery = ({
 
                 <div className="w-full border-t bg-gray-100 p-6 mt-auto">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
-                      Step {currentStep} of {totalSteps}
+                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                      {/* Previous Step */}
+                      <div className="flex items-center gap-2">
+                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep('regularAppointment')}>
+                          <ArrowBack fontSize="small" className="text-gray-500" />
+                          <span className="text-gray-500">Previous</span>
+                        </div>
+                        <span className="font-medium text-gray-800">Medication Plan (Treatment Process)</span>
+                      </div>
                     </div>
                     <div className='flex gap-4'>
                       <button
@@ -943,12 +1078,12 @@ const Surgery = ({
                       >
                         Skip
                       </button>
-                      <button
+                      {/* <button
                         onClick={() => setStep('regularAppointment')}
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                       >
                         Back
-                      </button>
+                      </button> */}
                       <button
                         onClick={handleSubmit}
                         className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"

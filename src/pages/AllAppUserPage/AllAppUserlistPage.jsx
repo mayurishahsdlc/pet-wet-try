@@ -66,7 +66,7 @@ const AllAppUserlistPage = () => {
                 <div className="overflow-x-auto">
                     <table className="min-w-full bg-white text-sm">
                         <thead className="bg-teal-600 text-white">
-                            <tr>
+                            <tr className='whitespace-nowrap'>
                                 <th className="text-left px-6 py-3">Name</th>
                                 <th className="text-left px-6 py-3">Email</th>
                                 <th className="text-left px-6 py-3">Active</th>

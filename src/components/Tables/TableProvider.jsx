@@ -183,7 +183,7 @@ const TableProvider = ({
                         {dropdownOpen === rowIndex && (
                           <div
                             ref={(el) => (dropdownRefs.current[rowIndex] = el)}
-                            onClick={()=> handleDropdownClick()}
+                            onClick={() => handleDropdownClick()}
                             className="absolute z-10 left-0 mt-2 w-36 bg-white text-left border border-gray-300 rounded-lg shadow-lg"
                           >
                             {appointmentStatusOptions.map((status) => (
@@ -264,47 +264,65 @@ const TableProvider = ({
                           title="View"
                         />
                       </div>
-                    ) : column.key === 'username' &&
-                      tableName === 'connectionRequests' ? (
-                      <div className="flex justify-left gap-3">
-                        {tableRow[column.key] || '-'}
+                    ) : column.key === 'workingHours' && tableName === 'vetlist' ? (
+                      // <div className="flex justify-center gap-3 text-xl">
+                      // {tableRow?.workingHours}
+                      // </div>
+                      <div className="relative group text-xs text-gray-700">
+                        {/* Show only the first day's data */}
+                        <div className="text-center">
+                          {tableRow?.workingHours?.split(" / ")[0]}
+                        </div>
+
+                        {/* Hover tooltip showing all working hours */}
+                        <div className="absolute z-10 hidden group-hover:block bg-white text-xs text-left leading-7 text-gray-700 border rounded-lg shadow-lg p-3 w-max max-w-xs top-full mt-2 left-1/2 -translate-x-1/2 whitespace-pre-line">
+                          {tableRow?.workingHours?.split(" / ").join("\n")}
+                        </div>
                       </div>
-                    ) : column.key === 'status' &&
-                      tableName === 'connectionRequests' ? (
-                      <div className="relative inline-block">
-                        <button>
-                          {tableRow[column.key] === 'pending' ? (
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => acceptRequest(tableRow.id)}
-                                className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => rejectRequest(tableRow.id)}
-                                className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          ) : tableRow[column.key] === 'approved' ? (
-                            <span className="text-green-500 min-w-22 px-4 py-2 rounded-xl">
-                              Approved
-                            </span>
-                          ) : (
-                            <span className="text-red-500 min-w-22 px-4 py-2 rounded-xl">
-                              Rejected
-                            </span>
-                          )}
-                        </button>
-                      </div>
-                    ) : column.key !== 'id' ? (
-                      <span className='whitespace-nowrap'>
-                        {tableRow[column.key]}
-                      </span>
-                      || '-'
-                    ) : null}
+
+                    )
+
+                      : column.key === 'username' &&
+                        tableName === 'connectionRequests' ? (
+                        <div className="flex justify-left gap-3">
+                          {tableRow[column.key] || '-'}
+                        </div>
+                      ) : column.key === 'status' &&
+                        tableName === 'connectionRequests' ? (
+                        <div className="relative inline-block">
+                          <button>
+                            {tableRow[column.key] === 'pending' ? (
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => acceptRequest(tableRow.id)}
+                                  className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  onClick={() => rejectRequest(tableRow.id)}
+                                  className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : tableRow[column.key] === 'approved' ? (
+                              <span className="text-green-500 min-w-22 px-4 py-2 rounded-xl">
+                                Approved
+                              </span>
+                            ) : (
+                              <span className="text-red-500 min-w-22 px-4 py-2 rounded-xl">
+                                Rejected
+                              </span>
+                            )}
+                          </button>
+                        </div>
+                      ) : column.key !== 'id' ? (
+                        <span className='whitespace-nowrap'>
+                          {tableRow[column.key]}
+                        </span>
+                        || '-'
+                      ) : null}
                   </td>
                 ))}
                 {/*  {tableName === 'appointments' && (

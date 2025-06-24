@@ -27,6 +27,7 @@ const localizer = momentLocalizer(moment);
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  console.log(selectedEvent)
   const [step, setStep] = useState(0);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
