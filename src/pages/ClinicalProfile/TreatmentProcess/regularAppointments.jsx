@@ -300,26 +300,40 @@ const RegularAppointments = ({
   };
 
   const generateDisplayText = () => {
-    return generateReminderData()
-      .map((reminder) => {
-        let text = `Treatment: ${reminder.treatment}`;
-        if (reminder.subtypes.length > 0) {
-          text += ` (${reminder.subtypes.join(', ')})`;
-        }
+    if (reminders.length === 0 || !reminders.some(r => r.treatment)) {
+      return '<p><strong>Regular Treatment Reminders</strong></p><p>No treatments selected yet.</p>';
+    }
 
-        if (reminder.frequency.intervalType === 'every') {
-          text += `, every ${reminder.frequency.unit}`;
-        } else {
-          text += `, every ${reminder.frequency.number}${getOrdinalSuffix(reminder.frequency.number)} ${reminder.frequency.unit}`;
-        }
+    const reminderTexts = reminders.map((reminder, index) => {
+      if (!reminder.treatment) return '';
 
-        if (reminder.startDate)
-          text += `, starting from ${formatDate(reminder.startDate)}`;
-        if (reminder.endDate) text += `, until ${formatDate(reminder.endDate)}`;
-        else text += `, continuous.`;
-        return text;
-      })
-      .join('<br/><br/>');
+      let html = `<div><strong>Treatment ${index + 1}:</strong> ${reminder.treatment}`;
+
+      if (reminder.subtypes.length > 0) {
+        html += `<br/><strong>Subtypes:</strong> ${reminder.subtypes.join(', ')}`;
+      }
+
+      const frequency = reminder.intervalType === 'every'
+        ? `every ${reminder.frequencyUnit}`
+        : `every ${reminder.frequencyNum}${getOrdinalSuffix(reminder.frequencyNum)} ${reminder.frequencyUnit}`;
+
+      html += `<br/><strong>Frequency:</strong> ${frequency}`;
+
+      if (reminder.startDate) {
+        html += `<br/><strong>Start Date:</strong> ${formatDate(reminder.startDate)}`;
+      }
+
+      if (reminder.endDate) {
+        html += `<br/><strong>End Date:</strong> ${formatDate(reminder.endDate)}`;
+      } else {
+        html += `<br/><strong>Duration:</strong> Continuous`;
+      }
+
+      html += '</div>';
+      return html;
+    }).filter(text => text);
+
+    return `<div><strong>Regular Treatment Reminders:</strong></div><br/>${reminderTexts.join('<br/><br/>')}`;
   };
 
   const formatDate = (date) => {
@@ -337,9 +351,15 @@ const RegularAppointments = ({
   };
 
   const handleSubmit = async () => {
+    const validReminders = reminders.filter(r => r.treatment && r.treatment.trim() !== '');
+
+    if (validReminders.length === 0) {
+      toast.error('Please select at least one treatment');
+      return;
+    }
     const payload = {
-      RegularAppointmentss: {
-        reminders: reminders.map((reminder) => ({
+      regularAppointments: {  // lowercase 'r'
+        reminders: validReminders.map((reminder) => ({
           treatmentType: reminder.treatment,
           subtypes: reminder.subtypes,
           frequency: {
@@ -352,6 +372,7 @@ const RegularAppointments = ({
           isContinuous: !reminder.endDate,
         })),
         note: editorContent,
+        isShare: true, // Add this if backend expects it
       },
     };
 

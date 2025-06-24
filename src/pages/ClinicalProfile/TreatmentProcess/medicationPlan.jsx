@@ -360,47 +360,53 @@ const MedicationPlan = ({
   );
 
   const handleSubmit = async () => {
-    const payload = {
-      medicationPlan: {
-        medications: medications
-          .filter((med) => med.name)
-          .map((med) => ({
-            indication: med.indication || '',
-            indicationType: med.indicationType || '',
-            name: med.name,
-            dosage: med.dosage || '',
-            form: med.form || '',
-            timesPerDay: med.times || '',
-            frequency: med.frequency || '',
-            frequencyEvery: med.frequencyEvery || '1',
-            frequencyUnit: med.frequencyUnit || 'day',
-            startDate: med.start || '',
-            endDate: med.end || '',
-            beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
-            afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
-            amount: med.amount || '',
-          })),
-        note: editorContent,
-      },
-    };
+  const filteredMedications = medications.filter((med) => med.name); // Only include medications with names
+  
+  const payload = {
+    medicationPlan: {
+      medications: filteredMedications.map((med) => ({
+        indication: med.indication || '',
+        indicationType: med.indicationType || '',
+        name: med.name,
+        dosage: med.dosage || '',
+        form: med.form || '',
+        timesPerDay: med.times || '',
+        frequency: med.frequency || '',
+        frequencyEvery: med.frequencyEvery || '1',
+        frequencyUnit: med.frequencyUnit || 'day',
+        startDate: med.start || '',
+        endDate: med.end || '',
+        beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
+        afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
+        amount: med.amount || '',
+      })),
+      note: editorContent, // This should contain the formatted medication plan
+    },
+  };
 
-    try {
-      const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
-      );
+  // Debug: Log the payload to see what's being sent
+  console.log('Payload being sent:', JSON.stringify(payload, null, 2));
+  console.log('Editor content:', editorContent);
 
-      if (response.status === 200) {
-        toast.success('Medication Plan saved successfully');
-        setStep('regularAppointment');
-      } else {
-        toast.error('Failed to save Medication Plan');
-      }
-    } catch (error) {
-      console.error('Error:', error);
+  try {
+    const response = await apiPOST(
+      `/treatment/update-treatment/${appointmentId}`,
+      payload,
+    );
+
+    console.log('Backend response:', response);
+
+    if (response.status === 200) {
+      toast.success('Medication Plan saved successfully');
+      setStep('regularAppointment');
+    } else {
       toast.error('Failed to save Medication Plan');
     }
-  };
+  } catch (error) {
+    console.error('Error:', error);
+    toast.error('Failed to save Medication Plan');
+  }
+};
 
   const handleSkip = () => {
     setStep('regularAppointment');
