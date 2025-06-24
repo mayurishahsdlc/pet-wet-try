@@ -506,7 +506,7 @@ const MedicationPlan = ({
                     >
                       Medication Plan (Treatment Process)
                     </Dialog.Title>
-                    <div className="flex gap-4">
+                    <div className="flex gap-2 items-center">
                       {/* Owner Info */}
                       <div className="">
                         <div className="text-sm text-left text-gray-800">
@@ -520,7 +520,10 @@ const MedicationPlan = ({
 
                       {/* Pet Info */}
                       <div className="">
-                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
                           <div>
                             <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
                           </div>

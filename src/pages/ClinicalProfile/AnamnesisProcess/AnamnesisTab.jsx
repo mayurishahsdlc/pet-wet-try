@@ -396,7 +396,7 @@ const AnamnesisTab = ({
                     >
                       Anamnesis Process (Prophylaxis)
                     </Dialog.Title>
-                    <div className="flex gap-4">
+                    <div className="flex gap-2 items-center">
                       {/* Owner Info */}
                       <div className="">
                         <div className="text-sm text-left text-gray-800">
@@ -410,7 +410,10 @@ const AnamnesisTab = ({
 
                       {/* Pet Info */}
                       <div className="">
-                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                          <div>
+                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                          </div>
                           <div>
                             <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
                           </div>
@@ -433,7 +436,7 @@ const AnamnesisTab = ({
                     <div className="relative">
                       <button
                         onClick={onClose}
-                        className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                        className="absolute top-0 text-gray-500 hover:text-gray-700 focus:outline-none"
                       >
                         <FaTimes className="" />
                       </button>
@@ -603,7 +606,7 @@ const AnamnesisTab = ({
                           </div>
                           <div>
                             <h2 className="text-black font-medium mb-2">
-                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""} 
+                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
                             </h2>
                           </div>
                           <div>

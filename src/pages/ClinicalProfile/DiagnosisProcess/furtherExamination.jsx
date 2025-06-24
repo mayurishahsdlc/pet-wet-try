@@ -212,7 +212,7 @@ const FurtherExamination = ({
             <h3 className="text-xl font-bold leading-6 text-gray-900">
               Diagnosis Process
             </h3>
-            <div className="flex gap-4">
+            <div className="flex gap-2 items-center">
               {/* Owner Info */}
               <div className="">
                 <div className="text-sm text-left text-gray-800">
@@ -226,7 +226,10 @@ const FurtherExamination = ({
 
               {/* Pet Info */}
               <div className="">
-                <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
+                <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                  <div>
+                    <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                  </div>
                   <div>
                     <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
                   </div>
