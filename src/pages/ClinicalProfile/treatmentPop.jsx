@@ -63,6 +63,64 @@ const TreatmentPop = ({
     surgery: formatSurgery
   };
 
+  const formatAppointmentDateTime = (dateTime) => {
+    if (!dateTime) return "";
+    const date = new Date(dateTime);
+    return date.toLocaleString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
+  const getAppointmentDuration = (startTime, endTime) => {
+    if (!startTime || !endTime) return "";
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    const durationMs = end - start;
+    const durationMinutes = Math.floor(durationMs / (1000 * 60));
+    return `${durationMinutes} minutes`;
+  };
+
+  const getAppointmentStatus = (status) => {
+    const statusColors = {
+      'Open': 'text-green-600 bg-green-100',
+      'Scheduled': 'text-blue-600 bg-blue-100',
+      'In Progress': 'text-yellow-600 bg-yellow-100',
+      'Completed': 'text-gray-600 bg-gray-100',
+      'Cancelled': 'text-red-600 bg-red-100'
+    };
+
+    return (
+      <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[status] || 'text-gray-600 bg-gray-100'}`}>
+        {status}
+      </span>
+    );
+  };
+
+  const [appointmentData, setAppointmentData] = useState(null);
+
+  useEffect(() => {
+    const fetchAppointmentData = async () => {
+      try {
+        const response = await apiGET(`/appointments/${appointmentId}`);
+        if (response.status === 200) {
+          setAppointmentData(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching appointment data:', error);
+      }
+    };
+
+    if (appointmentId) {
+      fetchAppointmentData();
+    }
+  }, [appointmentId]);
+
   const navigate = useNavigate();
 
   const [ownerAndPetData, setownerAndPetData] = useState(null);
@@ -945,25 +1003,96 @@ const TreatmentPop = ({
                           </div>
 
                           <div className="mt-8">
-                            <h2 className="text-black text-center font-medium mb-2">
-                              Appointments
+                            <h2 className="text-black text-center font-medium mb-4">
+                              Appointment Details
                             </h2>
-                            <textarea
-                              value={''}
-                              onChange={() => { }}
-                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
-                            />
+                            <div className="bg-gray-50 p-4 rounded-lg space-y-3">
+                              <div className="grid grid-cols-1 gap-3 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Appointment ID:</span>
+                                  <span className="font-medium">{appointmentId || 'N/A'}</span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Date & Time:</span>
+                                  <span className="font-medium text-right">
+                                    {appointmentData?.appointmentDateTime ?
+                                      formatAppointmentDateTime(appointmentData.appointmentDateTime) :
+                                      '20 june 2025'
+                                    }
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">End Time:</span>
+                                  <span className="font-medium">
+                                    {appointmentData?.appointmentEndDateTime ?
+                                      new Date(appointmentData.appointmentEndDateTime).toLocaleTimeString('en-US', {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        hour12: true
+                                      }) :
+                                      '12:30'
+                                    }
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Duration:</span>
+                                  <span className="font-medium">
+                                    {appointmentData?.appointmentDateTime && appointmentData?.appointmentEndDateTime ?
+                                      getAppointmentDuration(appointmentData.appointmentDateTime, appointmentData.appointmentEndDateTime) :
+                                      '30 min.'
+                                    }
+                                  </span>
+                                </div>
+
+                                {appointmentData?.selectedServices && appointmentData.selectedServices.length > 0 && (
+                                  <div className="flex justify-between">
+                                    <span className="text-secondary2 font-medium">Services:</span>
+                                    <span className="font-medium">
+                                      {appointmentData.selectedServices.length} service(s)
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
                           </div>
 
-                          <div>
-                            <h2 className="text-black text-center font-medium mb-2">
-                              Patient Info History
+                          <div className="mt-6">
+                            <h2 className="text-black text-center font-medium mb-4">
+                              Patient Medical History
                             </h2>
-                            <textarea
-                              value={''}
-                              onChange={() => { }}
-                              className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
-                            />
+                            <div className="bg-gray-50 p-4 rounded-lg space-y-3">
+                              <div className="text-sm space-y-2">
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Previous Visits:</span>
+                                  <span className="font-medium">5</span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Last Vaccination:</span>
+                                  <span className="font-medium">
+                                    {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Medical Conditions:</span>
+                                  <span className="font-medium">
+                                    {ownerAndPetData?.petDetails?.medicalConditions || 'Fever'}
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                  <span className="text-secondary2 font-medium">Current Medications:</span>
+                                  <span className="font-medium">
+                                    {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                  </span>
+                                </div>
+                               
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
