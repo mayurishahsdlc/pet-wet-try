@@ -9,7 +9,11 @@ const NotificationForSuperAdmin = () => {
         category: "",
         trigger_condition: {
             logic: "AND",
-            condition: [],
+            condition: [
+                {value: '', field: 'createdAt', operator: '=='},
+                {value: '', field: 'updatedAt', operator: '=='},
+                {value: '', field: 'status', operator: '=='}
+            ],
         },
         timing: {
             type: "immediate",
@@ -91,9 +95,22 @@ const NotificationForSuperAdmin = () => {
         }));
     };
 
+    const handleRemoveExpectedAction = (index) => {
+        const updated = formData.expected_response.action.filter((_, i) => i !== index);
+        setFormData((prev) => ({
+            ...prev,
+            expected_response: {
+            ...prev.expected_response,
+            action: updated,
+            },
+        }));
+    };
+
+
     const handleTriggerChange = (newData) => {
         setFormData((prev) => ({ ...prev, trigger_condition: newData }));
     };
+
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -166,7 +183,7 @@ const NotificationForSuperAdmin = () => {
             />
 
             <div>
-                <label className="block font-medium mb-2">Timing</label>
+                <label className="block font-medium mb-2">Timing <span className="text-red-600">*</span></label>
                 <select
                     className="w-full border p-2 mb-2 rounded"
                     value={formData.timing.type}
@@ -182,7 +199,7 @@ const NotificationForSuperAdmin = () => {
                 </select>
 
                 <input
-                    type="text"
+                    type="time"
                     placeholder="Time of Day (HH:mm)"
                     className="w-full border p-2 mb-2 rounded"
                     value={formData.timing.timeOfDay}
@@ -197,6 +214,7 @@ const NotificationForSuperAdmin = () => {
                     onChange={(e) => handleTimingNestedChange("offset", e.target.value)}
                 />
 
+                <label className="block text-[12px]">Select Reference</label>
                 <select
                     className="w-full border p-2 mb-2 rounded"
                     value={formData.timing.referenceField}
@@ -220,24 +238,31 @@ const NotificationForSuperAdmin = () => {
                 />
 
                 <div className="grid grid-cols-2 gap-2">
-                    <input
-                        type="text"
-                        placeholder="Seasonal From (DD-MM)"
-                        className="w-full border p-2 mb-2 rounded"
-                        value={formData.timing.seasonalWindow.from}
-                        onChange={(e) => handleSeasonalChange("from", e.target.value)}
-                    />
-                    <input
-                        type="text"
-                        placeholder="Seasonal To (DD-MM)"
-                        className="w-full border p-2 mb-2 rounded"
-                        value={formData.timing.seasonalWindow.to}
-                        onChange={(e) => handleSeasonalChange("to", e.target.value)}
-                    />
+                    <div>
+                        <label className="block text-[12px]">Seasonal From (DD-MM)</label>
+                        <input
+                            type="date"
+                            placeholder="Seasonal From (DD-MM)"
+                            className="w-full border p-2 mb-2 rounded"
+                            value={formData.timing.seasonalWindow.from}
+                            onChange={(e) => handleSeasonalChange("from", e.target.value)}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-[12px]">Seasonal To (DD-MM)</label>
+                        <input
+                            type="date"
+                            placeholder="Seasonal To (DD-MM)"
+                            className="w-full border p-2 mb-2 rounded"
+                            value={formData.timing.seasonalWindow.to}
+                            onChange={(e) => handleSeasonalChange("to", e.target.value)}
+                        />
+                    </div>
                 </div>
 
+                <label className="block text-[12px]">Repeat Until Time (HH:mm)</label>
                 <input
-                    type="text"
+                    type="time"
                     placeholder="Repeat Until Time (HH:mm)"
                     className="w-full border p-2 mb-2 rounded"
                     value={formData.timing.repeatUntilTime}
@@ -254,7 +279,7 @@ const NotificationForSuperAdmin = () => {
             </div>
 
             <div>
-                <label className="block font-medium mb-2">Notification</label>
+                <label className="block font-medium mb-2">Notification <span className="text-red-600">*</span></label>
                 <input
                     placeholder="Title"
                     className="w-full border p-2 mb-2 rounded"
@@ -294,33 +319,61 @@ const NotificationForSuperAdmin = () => {
             </div>
 
             <div>
-                <label className="block font-medium mb-2">Expected Response</label>
+                <label className="block font-medium mb-2">Expected Response <span className="text-red-600">*</span></label>
+
                 {formData.expected_response.action.map((item, index) => (
-                    <div className="grid grid-cols-2 gap-2 mb-2" key={index}>
-                        <input
-                            type="text"
-                            placeholder="Label"
-                            className="w-full border p-2 rounded"
-                            value={item.label}
-                            onChange={(e) =>
-                                handleExpectedActionChange(index, "label", e.target.value)
-                            }
-                        />
-                        <input
-                            type="text"
-                            placeholder="Value"
-                            className="w-full border p-2 rounded"
-                            value={item.value}
-                            onChange={(e) =>
-                                handleExpectedActionChange(index, "value", e.target.value)
-                            }
-                        />
+                    <div className="flex gap-2 mb-2 items-center w-full" key={`expected_response-${index}`}>
+                    <input
+                        type="text"
+                        placeholder="Label"
+                        className="w-full border p-2 rounded"
+                        value={item.label}
+                        onChange={(e) =>
+                        handleExpectedActionChange(index, "label", e.target.value)
+                        }
+                    />
+                    <input
+                        type="text"
+                        placeholder="Value"
+                        className="w-full border p-2 rounded"
+                        value={item.value}
+                        onChange={(e) =>
+                        handleExpectedActionChange(index, "value", e.target.value)
+                        }
+                    />
+                    <button
+                        type="button"
+                        onClick={() => handleRemoveExpectedAction(index)}
+                        className="text-red-500 text-lg font-bold"
+                    >
+                        ×
+                    </button>
                     </div>
                 ))}
-            </div>
 
+                {formData.expected_response.action.length < 4 && (
+                    <button
+                    type="button"
+                    className="text-sm text-blue-600 underline"
+                    onClick={() =>
+                        setFormData((prev) => ({
+                        ...prev,
+                        expected_response: {
+                            ...prev.expected_response,
+                            action: [
+                            ...prev.expected_response.action,
+                            { label: "", value: "" },
+                            ],
+                        },
+                        }))
+                    }
+                    >
+                    + Add
+                    </button>
+                )}
+                </div>
             <div>
-                <label className="block font-medium mb-2">Recommedation</label>
+                <label className="block font-medium mb-2">Recommedation <span className="text-red-600">*</span></label>
                 <input
                     placeholder="Title"
                     className="w-full border p-2 mb-2 rounded"
@@ -350,7 +403,7 @@ const NotificationForSuperAdmin = () => {
             </div>
 
             <div>
-                <label className="block font-medium mb-2">Email</label>
+                <label className="block font-medium mb-2">Email <span className="text-red-600">*</span></label>
                 <input
                     placeholder="Subject"
                     className="w-full border p-2 mb-2 rounded"
@@ -370,7 +423,7 @@ const NotificationForSuperAdmin = () => {
             </div>
 
             <div>
-                <label className="block font-medium mb-2">Avatar Text & Sound</label>
+                <label className="block font-medium mb-2">Avatar Text & Sound <span className="text-red-600">*</span></label>
                 <input
                     placeholder="Avatar Text"
                     className="w-full border p-2 mb-2 rounded"
