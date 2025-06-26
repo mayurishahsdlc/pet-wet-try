@@ -19,12 +19,12 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
       <div className="flex items-center justify-between relative">
         {/* Progress Line Background */}
         <div className="absolute top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
-        
+
         {/* Active Progress Line */}
-        <div 
+        <div
           className="absolute top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
-          style={{ 
-            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` 
+          style={{
+            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
           }}
         ></div>
 
@@ -32,20 +32,20 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           const stepNumber = index + 1;
           const isCompleted = stepNumber < currentStep;
           const isActive = stepNumber === currentStep;
-          
+
           return (
-            <div 
-              key={stepNumber} 
+            <div
+              key={stepNumber}
               className="flex flex-col items-center relative z-10 cursor-pointer"
-              // onClick={() => onStepClick && onStepClick(stepNumber)}
+            // onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               {/* Step Circle */}
               <div className={`
                 w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300
-                ${isCompleted 
-                  ? 'bg-secondary2 text-white' 
-                  : isActive 
-                    ? 'bg-secondary2 text-white' 
+                ${isCompleted
+                  ? 'bg-secondary2 text-white'
+                  : isActive
+                    ? 'bg-secondary2 text-white'
                     : 'bg-gray-400 text-white'
                 }
               `}>
@@ -55,12 +55,12 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
                   stepNumber
                 )}
               </div>
-              
+
               {/* Step Label */}
               <span className={`
                 mt-2 text-xs font-semibold transition-all duration-300
-                ${isCompleted || isActive 
-                  ? 'text-black' 
+                ${isCompleted || isActive
+                  ? 'text-black'
                   : 'text-gray-500'
                 }
               `}>
@@ -92,7 +92,7 @@ const MedicationPlan = ({
 
   const steps = [
     'Medication Plan',
-    'Regular Treatment Reminder', 
+    'Regular Treatment Reminder',
     'Surgery',
   ];
 
@@ -428,53 +428,53 @@ const MedicationPlan = ({
   );
 
   const handleSubmit = async () => {
-  const filteredMedications = medications.filter((med) => med.name); // Only include medications with names
-  
-  const payload = {
-    medicationPlan: {
-      medications: filteredMedications.map((med) => ({
-        indication: med.indication || '',
-        indicationType: med.indicationType || '',
-        name: med.name,
-        dosage: med.dosage || '',
-        form: med.form || '',
-        timesPerDay: med.times || '',
-        frequency: med.frequency || '',
-        frequencyEvery: med.frequencyEvery || '1',
-        frequencyUnit: med.frequencyUnit || 'day',
-        startDate: med.start || '',
-        endDate: med.end || '',
-        beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
-        afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
-        amount: med.amount || '',
-      })),
-      note: editorContent, // This should contain the formatted medication plan
-    },
-  };
+    const filteredMedications = medications.filter((med) => med.name); // Only include medications with names
 
-  // Debug: Log the payload to see what's being sent
-  console.log('Payload being sent:', JSON.stringify(payload, null, 2));
-  console.log('Editor content:', editorContent);
+    const payload = {
+      medicationPlan: {
+        medications: filteredMedications.map((med) => ({
+          indication: med.indication || '',
+          indicationType: med.indicationType || '',
+          name: med.name,
+          dosage: med.dosage || '',
+          form: med.form || '',
+          timesPerDay: med.times || '',
+          frequency: med.frequency || '',
+          frequencyEvery: med.frequencyEvery || '1',
+          frequencyUnit: med.frequencyUnit || 'day',
+          startDate: med.start || '',
+          endDate: med.end || '',
+          beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
+          afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
+          amount: med.amount || '',
+        })),
+        note: editorContent, // This should contain the formatted medication plan
+      },
+    };
 
-  try {
-    const response = await apiPOST(
-      `/treatment/update-treatment/${appointmentId}`,
-      payload,
-    );
+    // Debug: Log the payload to see what's being sent
+    console.log('Payload being sent:', JSON.stringify(payload, null, 2));
+    console.log('Editor content:', editorContent);
 
-    console.log('Backend response:', response);
+    try {
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        payload,
+      );
 
-    if (response.status === 200) {
-      toast.success('Medication Plan saved successfully');
-      setStep('regularAppointment');
-    } else {
+      console.log('Backend response:', response);
+
+      if (response.status === 200) {
+        toast.success('Medication Plan saved successfully');
+        setStep('regularAppointment');
+      } else {
+        toast.error('Failed to save Medication Plan');
+      }
+    } catch (error) {
+      console.error('Error:', error);
       toast.error('Failed to save Medication Plan');
     }
-  } catch (error) {
-    console.error('Error:', error);
-    toast.error('Failed to save Medication Plan');
-  }
-};
+  };
 
   const handleSkip = () => {
     setStep('regularAppointment');
@@ -540,6 +540,24 @@ const MedicationPlan = ({
     fetchData();
   }, []);
 
+  const [appointments, setAppointments] = useState([]);
+  const [patientHistory, setPatientHistory] = useState('');
+
+  useEffect(() => {
+    const fetchAppointments = async () => {
+      try {
+        const response = await apiGET(`/appointments/pet/${petId}`);
+        if (response.status === 200) {
+          setAppointments(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching appointments:', error);
+      }
+    };
+
+    fetchAppointments();
+  }, [petId]);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -567,7 +585,7 @@ const MedicationPlan = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
-                <Stepper 
+                <Stepper
                   currentStep={currentStep}
                   totalSteps={totalSteps}
                   steps={steps}
@@ -735,26 +753,60 @@ const MedicationPlan = ({
                               </h2>
                             </div>
 
-                            <div>
-                              <h2 className="text-black text-center text-lg font-medium mb-2">
-                                Appointments
+                            <div className="mt-6">
+                              <h2 className="text-black text-center font-medium mb-4">
+                                Appointments History
                               </h2>
-                              <textarea
-                                value={''}
-                                onChange={() => { }}
-                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
-                              />
+                              <div className="bg-gray-50 p-4 rounded-lg max-h-40 overflow-y-auto">
+                                {appointments.length > 0 ? (
+                                  appointments.map((appointment, index) => (
+                                    <div key={index} className="text-sm mb-2 p-2 bg-white rounded border-l-4 border-secondary2">
+                                      <div className="flex justify-between">
+                                        <span className="font-medium">{new Date(appointment.date).toLocaleDateString()}</span>
+                                        <span className="text-gray-600">{appointment.status}</span>
+                                      </div>
+                                      <div className="text-gray-600 text-xs mt-1">{appointment.reason || 'Regular checkup'}</div>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <div className="text-gray-500 text-sm text-center py-4">No previous appointments</div>
+                                )}
+                              </div>
                             </div>
 
-                            <div>
-                              <h2 className="text-black text-center text-lg font-medium mb-2">
-                                Patient Info History
+                            <div className="mt-6">
+                              <h2 className="text-black text-center font-medium mb-4">
+                                Patient Medical History
                               </h2>
-                              <textarea
-                                value={''}
-                                onChange={() => { }}
-                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
-                              />
+                              <div className="bg-gray-50 p-4 rounded-lg space-y-3">
+                                <div className="text-sm space-y-2">
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Previous Visits:</span>
+                                    <span className="font-medium">5</span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Last Vaccination:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Medical Conditions:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.medicalConditions || 'None'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Current Medications:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
