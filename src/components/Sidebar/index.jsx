@@ -20,7 +20,7 @@ import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
 import { useSelector } from 'react-redux';
 // import { FiMessageSquare } from 'react-icons/fi';
 import { FiMessageSquare, FiGift, FiUsers, FiRss, FiCalendar, FiUserPlus, FiBell, FiSend } from 'react-icons/fi';
-
+import { CiImport } from "react-icons/ci";
 
 
 
@@ -81,6 +81,11 @@ const sidebarConfig = {
       to: '/superadmin-notification',
       icon: FiBell,
       label: 'Notification',
+    },
+    {
+      to: '/import-pois',
+      icon: CiImport,
+      label: 'Import POIs',
     },
   ],
 

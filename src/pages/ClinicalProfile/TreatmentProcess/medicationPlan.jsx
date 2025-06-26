@@ -1,5 +1,5 @@
 import React, { useState, Fragment, useEffect } from 'react';
-import { FaCopy, FaPen, FaTimes, FaUserAlt, FaWeight } from 'react-icons/fa';
+import { FaCopy, FaPen, FaTimes, FaUserAlt, FaWeight, FaCheck } from 'react-icons/fa';
 import { apiGET, apiPOST } from '../../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import ReactQuill from 'react-quill';
@@ -12,6 +12,67 @@ import FrequencyDropdown from '../../../components/Dropdowns/FrequencyDropdown';
 import backArrow from "../../../images/icon/backarrow.svg"
 import { ArrowForward } from '@mui/icons-material';
 import { TbRulerMeasure } from 'react-icons/tb';
+
+const Stepper = ({ currentStep, totalSteps, steps }) => {
+  return (
+    <div className="w-full px-6 py-4 bg-white border-b border-gray-200">
+      <div className="flex items-center justify-between relative">
+        {/* Progress Line Background */}
+        <div className="absolute top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
+
+        {/* Active Progress Line */}
+        <div
+          className="absolute top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
+          style={{
+            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
+          }}
+        ></div>
+
+        {steps.map((step, index) => {
+          const stepNumber = index + 1;
+          const isCompleted = stepNumber < currentStep;
+          const isActive = stepNumber === currentStep;
+
+          return (
+            <div
+              key={stepNumber}
+              className="flex flex-col items-center relative z-10 cursor-pointer"
+            // onClick={() => onStepClick && onStepClick(stepNumber)}
+            >
+              {/* Step Circle */}
+              <div className={`
+                w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300
+                ${isCompleted
+                  ? 'bg-secondary2 text-white'
+                  : isActive
+                    ? 'bg-secondary2 text-white'
+                    : 'bg-gray-400 text-white'
+                }
+              `}>
+                {isCompleted ? (
+                  <FaCheck className="w-3 h-3" />
+                ) : (
+                  stepNumber
+                )}
+              </div>
+
+              {/* Step Label */}
+              <span className={`
+                mt-2 text-xs font-semibold transition-all duration-300
+                ${isCompleted || isActive
+                  ? 'text-black'
+                  : 'text-gray-500'
+                }
+              `}>
+                {step}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 const MedicationPlan = ({
   open,
@@ -28,6 +89,13 @@ const MedicationPlan = ({
   currentStep = 1,
   totalSteps = 3,
 }) => {
+
+  const steps = [
+    'Medication Plan',
+    'Regular Treatment Reminder',
+    'Surgery',
+  ];
+
   const [medications, setMedications] = useState([
     {
       indication: '',
@@ -360,35 +428,41 @@ const MedicationPlan = ({
   );
 
   const handleSubmit = async () => {
+    const filteredMedications = medications.filter((med) => med.name); // Only include medications with names
+
     const payload = {
       medicationPlan: {
-        medications: medications
-          .filter((med) => med.name)
-          .map((med) => ({
-            indication: med.indication || '',
-            indicationType: med.indicationType || '',
-            name: med.name,
-            dosage: med.dosage || '',
-            form: med.form || '',
-            timesPerDay: med.times || '',
-            frequency: med.frequency || '',
-            frequencyEvery: med.frequencyEvery || '1',
-            frequencyUnit: med.frequencyUnit || 'day',
-            startDate: med.start || '',
-            endDate: med.end || '',
-            beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
-            afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
-            amount: med.amount || '',
-          })),
-        note: editorContent,
+        medications: filteredMedications.map((med) => ({
+          indication: med.indication || '',
+          indicationType: med.indicationType || '',
+          name: med.name,
+          dosage: med.dosage || '',
+          form: med.form || '',
+          timesPerDay: med.times || '',
+          frequency: med.frequency || '',
+          frequencyEvery: med.frequencyEvery || '1',
+          frequencyUnit: med.frequencyUnit || 'day',
+          startDate: med.start || '',
+          endDate: med.end || '',
+          beforeFeeding: med.beforeFeeding ? `${med.beforeFeeding} min` : '',
+          afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
+          amount: med.amount || '',
+        })),
+        note: editorContent, // This should contain the formatted medication plan
       },
     };
+
+    // Debug: Log the payload to see what's being sent
+    console.log('Payload being sent:', JSON.stringify(payload, null, 2));
+    console.log('Editor content:', editorContent);
 
     try {
       const response = await apiPOST(
         `/treatment/update-treatment/${appointmentId}`,
         payload,
       );
+
+      console.log('Backend response:', response);
 
       if (response.status === 200) {
         toast.success('Medication Plan saved successfully');
@@ -466,6 +540,24 @@ const MedicationPlan = ({
     fetchData();
   }, []);
 
+  const [appointments, setAppointments] = useState([]);
+  const [patientHistory, setPatientHistory] = useState('');
+
+  useEffect(() => {
+    const fetchAppointments = async () => {
+      try {
+        const response = await apiGET(`/appointments/pet/${petId}`);
+        if (response.status === 200) {
+          setAppointments(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching appointments:', error);
+      }
+    };
+
+    fetchAppointments();
+  }, [petId]);
+
   return (
     <Transition appear show={open} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -493,6 +585,11 @@ const MedicationPlan = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] overflow-y-auto flex flex-col transform bg-white shadow-xl transition-all">
+                <Stepper
+                  currentStep={currentStep}
+                  totalSteps={totalSteps}
+                  steps={steps}
+                />
                 {/* Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex-shrink-0">
                   <div className="flex items-center justify-between">
@@ -504,9 +601,9 @@ const MedicationPlan = ({
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
-                      Medication Plan (Treatment Process)
+                      Treatment Process
                     </Dialog.Title>
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-4 items-center">
                       {/* Owner Info */}
                       <div className="">
                         <div className="text-sm text-left text-gray-800">
@@ -520,7 +617,7 @@ const MedicationPlan = ({
 
                       {/* Pet Info */}
                       <div className="">
-                        <div className="flex justify-between items-center gap-2 text-xs text-gray-800 text-left">
+                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
                           <div>
                             <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
                           </div>
@@ -534,10 +631,10 @@ const MedicationPlan = ({
                             <FaWeight className="text-gray-600" />
                             <span>{ownerAndPetData?.petDetails?.weight} kg</span>
                           </div>
-                          <div className="flex items-center gap-2">
+                          {/* <div className="flex items-center gap-2">
                             <TbRulerMeasure className="text-gray-600" />
                             <span>{ownerAndPetData?.petDetails?.height} cm</span>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -656,26 +753,60 @@ const MedicationPlan = ({
                               </h2>
                             </div>
 
-                            <div>
-                              <h2 className="text-black text-center text-lg font-medium mb-2">
-                                Appointments
+                            <div className="mt-6">
+                              <h2 className="text-black text-center font-medium mb-4">
+                                Appointments History
                               </h2>
-                              <textarea
-                                value={''}
-                                onChange={() => { }}
-                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
-                              />
+                              <div className="bg-gray-50 p-4 rounded-lg max-h-40 overflow-y-auto">
+                                {appointments.length > 0 ? (
+                                  appointments.map((appointment, index) => (
+                                    <div key={index} className="text-sm mb-2 p-2 bg-white rounded border-l-4 border-secondary2">
+                                      <div className="flex justify-between">
+                                        <span className="font-medium">{new Date(appointment.date).toLocaleDateString()}</span>
+                                        <span className="text-gray-600">{appointment.status}</span>
+                                      </div>
+                                      <div className="text-gray-600 text-xs mt-1">{appointment.reason || 'Regular checkup'}</div>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <div className="text-gray-500 text-sm text-center py-4">No previous appointments</div>
+                                )}
+                              </div>
                             </div>
 
-                            <div>
-                              <h2 className="text-black text-center text-lg font-medium mb-2">
-                                Patient Info History
+                            <div className="mt-6">
+                              <h2 className="text-black text-center font-medium mb-4">
+                                Patient Medical History
                               </h2>
-                              <textarea
-                                value={''}
-                                onChange={() => { }}
-                                className="w-full h-40 p-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-secondary"
-                              />
+                              <div className="bg-gray-50 p-4 rounded-lg space-y-3">
+                                <div className="text-sm space-y-2">
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Previous Visits:</span>
+                                    <span className="font-medium">5</span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Last Vaccination:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Medical Conditions:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.medicalConditions || 'None'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex justify-between">
+                                    <span className=" font-medium">Current Medications:</span>
+                                    <span className="font-medium">
+                                      {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
