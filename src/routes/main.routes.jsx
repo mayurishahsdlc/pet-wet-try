@@ -34,6 +34,7 @@ import HolidayList from '../pages/Holiday/HolidayList.jsx';
 import AddHoliday from '../pages/Holiday/AddHolidays.jsx';
 import AddVetForSuperAdmin from '../pages/AddVetForSuperAdmin/AddVetForSuperAdmin.jsx';
 import NotificationForSuperAdmin from '../pages/NotificationForSuperAdmin/NotificationForSuperAdmin.jsx';
+import ImportAllPois from '../pages/ImportAllPois.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -148,6 +149,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['superadmin']}>
           <NotificationForSuperAdmin />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/import-pois',
+      element: (
+        <Permissionlayout role={['superadmin']}>
+          <ImportAllPois />
         </Permissionlayout>
       ),
     },
