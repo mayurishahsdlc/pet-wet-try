@@ -47,7 +47,7 @@ const sidebarConfig = {
     {
       to: '/superadmin-post',
       icon: FiMessageSquare,
-      label: 'Community',
+      label: 'Hazard Post',
     },
     {
       to: '/superadmin-offer-list',

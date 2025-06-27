@@ -761,7 +761,7 @@ function PostAdmin() {
 
   const navigationItems = [
     { id: "feed", label: "Feed", icon: FiHome },
-    { id: "profile", label: "Profile", icon: FiUser },
+    // { id: "profile", label: "Profile", icon: FiUser },
     // { id: "community", label: "Community", icon: FiUsers },
   ]
 
