@@ -792,7 +792,7 @@ function Post() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-50 flex border-t">
       <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <nav className="flex-1 p-4">
           <div className="space-y-2">

@@ -5,9 +5,13 @@ import { apiGET, apiPOST } from '../../utils/apiHelper.js';
 import dayjs from 'dayjs';
 import moment from 'moment';
 import { FiCamera, FiUpload } from 'react-icons/fi';
+import { useSelector } from 'react-redux';
 
 const VetProfile = () => {
-  const { id } = useParams();
+
+  const user = useSelector((state) => state.auth?.user || {});
+
+  const id = user?._id;
   const [vetDetails, setVetDetails] = useState(null);
   const [backgroundImage, setBackgroundImage] = useState(null);
   const [backgroundImageLoading, setBackgroundImageLoading] = useState(false);

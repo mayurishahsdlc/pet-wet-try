@@ -97,6 +97,12 @@ const sidebarConfig = {
       label: 'Home',
     },
     {
+      to: '/vet-schedule',
+      iconWhite: scheduleWhite,
+      iconDark: scheduleDark,
+      label: 'Schedule',
+    },
+    {
       to: '/appointments',
       iconWhite: appointmentsWhite,
       iconDark: appointmentsDark,
@@ -157,16 +163,16 @@ const sidebarConfig = {
       iconDark: scheduleDark,
       label: 'Vet Profile',
     },
-    {
-      to: '/post',
-      icon: FiMessageSquare,
-      label: 'Posts',
-    },
-    {
-      to: '/requiest',
-      icon: FiSend,
-      label: 'Request',
-    },
+    // {
+    //   to: '/post',
+    //   icon: FiMessageSquare,
+    //   label: 'Posts',
+    // },
+    // {
+    //   to: '/requiest',
+    //   icon: FiSend,
+    //   label: 'Request',
+    // },
 
   ],
   nurse: [
@@ -224,7 +230,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       ref={sidebarRef}
     >
       <div
-        className={`flex flex-col h-full py-12 gap-13.5 ${sidebarOpen ? 'pl-6 pr-6 min-w-70' : 'px-[15px]'}`}
+        className={`flex flex-col h-full py-12 ${sidebarOpen ? 'pl-6 pr-6 min-w-70' : 'px-[15px]'}`}
       >
         {/* Sidebar Header */}
         <div

@@ -187,7 +187,7 @@ const mainRoutes = {
     {
       path: '/post',
       element: (
-        <Permissionlayout role={['superadmin', 'admin']}>
+        <Permissionlayout role={['superadmin', 'admin',]}>
           <Post />
         </Permissionlayout>
       ),
@@ -275,7 +275,7 @@ const mainRoutes = {
     {
       path: '/vet-schedule',
       element: (
-        <Permissionlayout role={['vet']}>
+        <Permissionlayout role={['admin','vet']}>
           <ClinicSchedule />
         </Permissionlayout>
       ),
