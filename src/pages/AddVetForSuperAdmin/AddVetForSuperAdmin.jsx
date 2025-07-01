@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { Button, Checkbox, InputLabel, ListItemText, MenuItem, Select } from '@mui/material';
+import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
+import { apiPOST } from '../../utils/apiHelper';
+import { toast } from 'react-toastify';
 
 
 const ITEM_HEIGHT = 48;
@@ -28,8 +31,8 @@ const AddVetForSuperAdmin = () => {
         about: ""
     })
     const [service, setService] = useState([]);
-    const [profile, setProfile] = useState(null);
-    const [bgImage, setBgImage] = useState(null);
+    const [profile, setProfile] = useState("");
+    const [bgImage, setBgImage] = useState("");
 
     const handleChange = (e) => {
         const file = e.target.files[0];
@@ -41,6 +44,9 @@ const AddVetForSuperAdmin = () => {
         }
     };
 
+
+    // console.log("profile", profile)
+    const fileInputRef = useRef(null);
     const handleRemove = () => {
         setProfile(null);
     };
@@ -57,7 +63,12 @@ const AddVetForSuperAdmin = () => {
 
     const handleBgRemove = () => {
         setBgImage(null);
+        setAdminDetails((prev) => ({
+            ...prev,
+            coverImage: '',
+        }));
     };
+
 
     const handleSelectChange = (event) => {
         const {
@@ -69,18 +80,26 @@ const AddVetForSuperAdmin = () => {
         );
     };
 
-    const submitForm = () => {
-        const formData = new FormData();
-        formData.append('clinic_name', data.clinic_name);
-        formData.append('email', data.email);
-        formData.append('about', data.about);
-        service.forEach((ser) => {
-            formData.append('service[]', ser);
-        })
-        profile?.file && formData.append('profile', profile.file);
-        bgImage?.file && formData.append('bgImage', bgImage.file);
-        console.log('fff')
-    }
+    const submitForm = async () => {
+        const payload = {
+            firstName: adminDetails.firstName,
+            lastName: adminDetails.lastName,
+            clinicname: adminDetails.clinicname,
+            email: adminDetails.email,
+            profileImage: adminDetails.profileImage,
+            coverImage: adminDetails.coverImage,
+            services: service,
+            about: adminDetails.about
+        };
+        const response = await apiPOST("admin/register-admin-by-superadmin", payload)
+        console.log(response)
+        if (response?.data?.code === 201) {
+            toast.success('Vet added successfully');
+        } else {
+            toast.error(response?.data?.data || 'Failed to add vet');
+        }
+    };
+
 
     const validateForm = () => {
         if (!data.clinic_name.trim()) {
@@ -98,6 +117,47 @@ const AddVetForSuperAdmin = () => {
         return true;
     };
 
+
+
+    const [adminDetails, setAdminDetails] = useState({
+        firstName: "",
+        lastName: "",
+        clinicname: "",
+        email: "",
+        profileImage: "",
+        coverImage: "",
+        services: [],
+        about: ""
+
+
+    });
+
+    // console.log("adminDetails", adminDetails);
+
+
+    const handleChanges = (e) => {
+        const { name, value } = e.target;
+        setAdminDetails((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+
+    const handlePhotoUpload = async (file) => {
+        const url = await uploadAssetToAWSWeb(file, 'profileImage');
+        // console.log("url::: response", url)
+        return url;
+    };
+
+    const handleCoverUpload = async (file) => {
+        const url = await uploadAssetToAWSWeb(file, 'coverImage');
+        // console.log("url::: response", url)
+        return url;
+    };
+
+
+
     return (
         <div>
             <div className="m-4 p-4 bg-white rounded-xl shadow-md space-y-4">
@@ -105,29 +165,78 @@ const AddVetForSuperAdmin = () => {
                     Admin Details <span className="text-red-600">*</span>
                 </h2>
 
-                <p className="text-[#838383] text-sm font-normal mb-6">
-                    <input
-                        type="text"
-                        placeholder="Enter clinic name"
-                        value={data.clinic_name}
-                        onChange={(e) => setData({ ...data, 'clinic_name': e.target.value })}
-                        className={`w-full border-2 rounded-xl p-2 outline-none  
-                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-                            }`}
-                    />
-                </p>
+                <div>
+                    <h1 className='text-sm font-normal mb-2'>
+                        First Name <span className="text-red-600">*</span>
+                    </h1>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <input
+                            name="firstName"
+                            type="text"
+                            placeholder="First Name"
+                            value={adminDetails.firstName}
+                            onChange={handleChanges}
 
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
+                                }`}
+                        />
+                    </p>
+                </div>
+
+                <div>
+                    <h1 className='text-sm font-normal mb-2'>
+                        Last Name <span className="text-red-600">*</span>
+                    </h1>
                 <p className="text-[#838383] text-sm font-normal mb-6">
                     <input
+                        name="lastName"
                         type="text"
-                        placeholder="Enter email id"
-                        value={data.email}
-                        onChange={(e) => setData({ ...data, 'email': e.target.value })}
+                        placeholder="Last Name"
+                        value={adminDetails.lastName}
+                        onChange={handleChanges}
+
                         className={`w-full border-2 rounded-xl p-2 outline-none  
                     ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
                             }`}
                     />
                 </p>
+                </div>
+
+                <div>
+                <h1 className='text-sm font-normal mb-2'>
+                        Clinic Name <span className="text-red-600">*</span>
+                    </h1> 
+                <p className="text-[#838383] text-sm font-normal mb-6">
+                    <input
+                        name="clinicname"
+                        type="text"
+                        placeholder="Clinic Name"
+                        value={adminDetails.clinicname}
+                        onChange={handleChanges}
+
+                        className={`w-full border-2 rounded-xl p-2 outline-none  
+                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
+                            }`}
+                    />
+                </p>
+                </div>
+
+                <div>
+                <h1 className='text-sm font-normal mb-2'>
+                        Email <span className="text-red-600">*</span>
+                    </h1>
+                <p className="text-[#838383] text-sm font-normal mb-6">
+                    <input
+                        name="email"
+                        type="email"
+                        placeholder="Email"
+                        value={adminDetails.email}
+                        onChange={handleChanges}
+                        className="w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2"
+                    />
+                </p>
+                </div>
                 <hr className="h-px my-8 bg-gray-200 border-0 dark:bg-gray-700" />
                 <h2 className="font-medium text-black mb-[13px]">
                     Hospital Details <span className="text-red-600">*</span>
@@ -147,7 +256,7 @@ const AddVetForSuperAdmin = () => {
                     />
                 </p>
                 <div>
-                    <InputLabel className='font-medium text-black'>Services</InputLabel>
+                    <h1 className='font-medium text-black'>Services</h1>
                     <Select
                         labelId="demo-multiple-checkbox-label"
                         id="demo-multiple-checkbox"
@@ -167,6 +276,7 @@ const AddVetForSuperAdmin = () => {
                         ))}
                     </Select>
                 </div>
+
                 <div className='flex flex-wrap'>
                     <div className="space-y-3 w-1/2">
                         <h2 className="font-medium text-black mb-[13px]">Select Profile Image</h2>
@@ -184,18 +294,41 @@ const AddVetForSuperAdmin = () => {
                                         <circle cx="8.5" cy="8.5" r="1.5" />
                                         <path d="M21 15l-5-5L5 21" />
                                     </svg>
-                                    <input
+                                    {/* <input
                                         id="imageUpload"
                                         type="file"
                                         accept="image/*"
                                         className="hidden"
                                         onChange={handleChange}
+                                    /> */}
+                                    <input
+                                        id="imageUpload"
+                                        type="file"
+                                        accept="image/*"
+                                        name="photo"
+                                        className='hidden'
+                                        ref={fileInputRef}
+                                        onChange={async (e) => {
+                                            const file = e.target.files[0];
+                                            if (file) {
+                                                // setLoading(true);
+                                                const url = await handlePhotoUpload(file);
+                                                setAdminDetails((prev) => ({
+                                                    ...prev,
+                                                    profileImage: url,
+                                                }));
+                                                setProfile(url)
+                                            }
+                                        }}
+
                                     />
+
+
                                 </label>
                             ) : (
                                 <>
                                     <img
-                                        src={profile.url}
+                                        src={profile}
                                         alt="Preview"
                                         className="object-cover rounded-md h-[98%]"
                                     />
@@ -225,12 +358,33 @@ const AddVetForSuperAdmin = () => {
                                         <circle cx="8.5" cy="8.5" r="1.5" />
                                         <path d="M21 15l-5-5L5 21" />
                                     </svg>
-                                    <input
+                                    {/* <input
                                         id="imageBgUpload"
                                         type="file"
                                         accept="image/*"
                                         className="hidden"
                                         onChange={handleBgChange}
+                                    /> */}
+                                    <input
+                                        id="imageBgUpload"
+                                        type="file"
+                                        accept="image/*"
+                                        name="photo"
+                                        className='hidden'
+                                        ref={fileInputRef}
+                                        onChange={async (e) => {
+                                            const file = e.target.files[0];
+                                            if (file) {
+                                                // setLoading(true);
+                                                const url = await handleCoverUpload(file);
+                                                setAdminDetails((prev) => ({
+                                                    ...prev,
+                                                    coverImage: url,
+                                                }));
+                                                setBgImage({ file, url });
+                                            }
+                                        }}
+
                                     />
                                 </label>
                             ) : (
@@ -254,7 +408,7 @@ const AddVetForSuperAdmin = () => {
                         <button
                             className="bg-secondary text-white font-semibold py-2 px-4 rounded flex items-center hover:bg-secondary/90 transition"
                             onClick={() => {
-                                if (validateForm()) submitForm();
+                                submitForm();
                             }}
                         >
                             Submit
