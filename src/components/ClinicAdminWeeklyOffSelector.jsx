@@ -84,7 +84,7 @@ const ClinicAdminWeeklyOffSelector = ({ hospitalId }) => {
         })}
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end mt-4">
         <button
           onClick={updateHospitalWeekoffs}
           className="bg-secondary text-white px-6 py-2 rounded-lg hover:bg-secondary-dark"

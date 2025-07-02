@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import {
   FiUser,
@@ -15,16 +17,12 @@ import {
   FiMail,
   FiShieldOff,
   FiCalendar,
-  FiClock,
-  FiImage,
-  FiMapPin,
-  FiCopy,
-  FiX,
 } from "react-icons/fi"
-import { MdBackup, MdOfflinePin, MdDragIndicator } from "react-icons/md"
+import { MdBackup, MdOfflinePin } from "react-icons/md"
 import ProfileTab from "../components/Settings/ProfileTab"
 import SecurityTab from "../components/Settings/SecurityTab"
 import OffersTab from "../components/Settings/OffersTab"
+import TreatmentSettingsTab from "../components/Settings/TreatmentSettingsTab"
 import PasswordModal from "../components/Modals/PasswordModal"
 import { apiGET, apiPOST } from "../utils/apiHelper"
 import { toast } from "react-toastify"
@@ -39,9 +37,7 @@ const SettingPage = () => {
   const { user } = useSelector((state) => state.auth)
   const hospitalId = user.hospitalDetails._id
   const [isClinicHolidayListChanged, setIsClinicHolidayListChanged] = useState(false)
-
   const [adminProfile, setAdminProfile] = useState(null)
-
   const [profileData, setProfileData] = useState(null)
   const [isProfileValid, setIsProfileValid] = useState(false)
   const [profileImage, setProfileImage] = useState(null)
@@ -58,22 +54,10 @@ const SettingPage = () => {
     maxUsage: "",
     category: "",
   })
-
   const [patients, setPatients] = useState([])
   const [clinicServices, setClinicServices] = useState([])
   const [showServiceModal, setShowServiceModal] = useState(false)
   const [newService, setNewService] = useState({ name: "", description: "", price: "", duration: "" })
-
-  const [treatmentTexts, setTreatmentTexts] = useState([])
-  const [examinationOptions, setExaminationOptions] = useState([])
-  const [surgeryOptions, setSurgeryOptions] = useState([])
-  const [showTreatmentModal, setShowTreatmentModal] = useState(false)
-  const [showExamModal, setShowExamModal] = useState(false)
-  const [showSurgeryModal, setShowSurgeryModal] = useState(false)
-  const [newTreatmentText, setNewTreatmentText] = useState({ title: "", content: "", category: "" })
-  const [newExamOption, setNewExamOption] = useState({ name: "", description: "", price: "" })
-  const [newSurgeryOption, setNewSurgeryOption] = useState({ name: "", description: "", price: "" })
-
   const [sepaSettings, setSepaSettings] = useState({
     creditorId: "",
     creditorName: "",
@@ -84,7 +68,6 @@ const SettingPage = () => {
   const [directDebitAuthorizations, setDirectDebitAuthorizations] = useState([])
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
   const [doubleOptInEnabled, setDoubleOptInEnabled] = useState(false)
-
   const [backupSettings, setBackupSettings] = useState({
     autoBackup: true,
     backupTime: "02:00",
@@ -92,7 +75,6 @@ const SettingPage = () => {
     lastBackup: null,
   })
   const [offlineMode, setOfflineMode] = useState(false)
-
   const [calendarSettings, setCalendarSettings] = useState({
     businessName: "",
     address: {
@@ -121,17 +103,14 @@ const SettingPage = () => {
     parallelAppointments: true,
     dragDropEnabled: true,
   })
-
   const [calendarResources, setCalendarResources] = useState([])
   const [employees, setEmployees] = useState([])
   const [rooms, setRooms] = useState([])
   const [timeSlots, setTimeSlots] = useState([])
-
   const [showResourceModal, setShowResourceModal] = useState(false)
   const [showEmployeeModal, setShowEmployeeModal] = useState(false)
   const [showRoomModal, setShowRoomModal] = useState(false)
   const [showTimeSlotModal, setShowTimeSlotModal] = useState(false)
-
   const [newResource, setNewResource] = useState({ name: "", type: "", capacity: "", description: "" })
   const [newEmployee, setNewEmployee] = useState({ name: "", role: "", email: "", phone: "", assignedRooms: [] })
   const [newRoom, setNewRoom] = useState({ name: "", capacity: "", equipment: "", location: "" })
@@ -231,9 +210,6 @@ const SettingPage = () => {
           case "patients":
             await loadPatientsData()
             break
-          case "treatments":
-            await loadTreatmentData()
-            break
           case "payments":
             await loadPaymentData()
             break
@@ -268,29 +244,6 @@ const SettingPage = () => {
     } catch (error) {
       console.error("Error loading patients data:", error)
       toast.error("Failed to load patients data")
-    }
-  }
-
-  const loadTreatmentData = async () => {
-    try {
-      const [treatmentRes, examRes, surgeryRes] = await Promise.all([
-        apiGET("/admin/treatment-texts"),
-        apiGET("/admin/examination-options"),
-        apiGET("/admin/surgery-options"),
-      ])
-
-      if (treatmentRes?.status === 200) {
-        setTreatmentTexts(treatmentRes.data.data || [])
-      }
-      if (examRes?.status === 200) {
-        setExaminationOptions(examRes.data.data || [])
-      }
-      if (surgeryRes?.status === 200) {
-        setSurgeryOptions(surgeryRes.data.data || [])
-      }
-    } catch (error) {
-      console.error("Error loading treatment data:", error)
-      toast.error("Failed to load treatment data")
     }
   }
 
@@ -401,72 +354,6 @@ const SettingPage = () => {
     } catch (error) {
       console.error("Service creation error:", error)
       toast.error("Failed to create service")
-    }
-  }
-
-  const handleTreatmentTextCreate = async () => {
-    if (!newTreatmentText.title || !newTreatmentText.content) {
-      toast.error("Please fill in all required fields")
-      return
-    }
-
-    try {
-      const response = await apiPOST("/admin/treatment-texts", newTreatmentText)
-      if (response?.status === 200 || response?.status === 201) {
-        toast.success("Treatment text created successfully")
-        setNewTreatmentText({ title: "", content: "", category: "" })
-        setShowTreatmentModal(false)
-        loadTreatmentData()
-      } else {
-        toast.error("Failed to create treatment text")
-      }
-    } catch (error) {
-      console.error("Treatment text creation error:", error)
-      toast.error("Failed to create treatment text")
-    }
-  }
-
-  const handleExamOptionCreate = async () => {
-    if (!newExamOption.name || !newExamOption.price) {
-      toast.error("Please fill in all required fields")
-      return
-    }
-
-    try {
-      const response = await apiPOST("/admin/examination-options", newExamOption)
-      if (response?.status === 200 || response?.status === 201) {
-        toast.success("Examination option created successfully")
-        setNewExamOption({ name: "", description: "", price: "" })
-        setShowExamModal(false)
-        loadTreatmentData()
-      } else {
-        toast.error("Failed to create examination option")
-      }
-    } catch (error) {
-      console.error("Exam option creation error:", error)
-      toast.error("Failed to create examination option")
-    }
-  }
-
-  const handleSurgeryOptionCreate = async () => {
-    if (!newSurgeryOption.name || !newSurgeryOption.price) {
-      toast.error("Please fill in all required fields")
-      return
-    }
-
-    try {
-      const response = await apiPOST("/admin/surgery-options", newSurgeryOption)
-      if (response?.status === 200 || response?.status === 201) {
-        toast.success("Surgery option created successfully")
-        setNewSurgeryOption({ name: "", description: "", price: "" })
-        setShowSurgeryModal(false)
-        loadTreatmentData()
-      } else {
-        toast.error("Failed to create surgery option")
-      }
-    } catch (error) {
-      console.error("Surgery option creation error:", error)
-      toast.error("Failed to create surgery option")
     }
   }
 
@@ -583,7 +470,6 @@ const SettingPage = () => {
       setNewResource({ name: "", type: "", capacity: "", description: "" })
       setShowResourceModal(false)
       toast.success("Resource created successfully")
-
       await apiPOST("/admin/calendar-resources", resource)
     } catch (error) {
       console.error("Resource creation error:", error)
@@ -608,7 +494,6 @@ const SettingPage = () => {
       setNewEmployee({ name: "", role: "", email: "", phone: "", assignedRooms: [] })
       setShowEmployeeModal(false)
       toast.success("Employee created successfully")
-
       await apiPOST("/admin/employees", employee)
     } catch (error) {
       console.error("Employee creation error:", error)
@@ -634,7 +519,6 @@ const SettingPage = () => {
       setNewRoom({ name: "", capacity: "", equipment: "", location: "" })
       setShowRoomModal(false)
       toast.success("Room created successfully")
-
       await apiPOST("/admin/rooms", room)
     } catch (error) {
       console.error("Room creation error:", error)
@@ -669,7 +553,6 @@ const SettingPage = () => {
       })
       setShowTimeSlotModal(false)
       toast.success("Time slot created successfully")
-
       await apiPOST("/admin/time-slots", timeSlot)
     } catch (error) {
       console.error("Time slot creation error:", error)
@@ -731,7 +614,6 @@ const SettingPage = () => {
       })
       setShowCreateModal(false)
       toast.success("Offer created successfully!")
-
       await apiPOST("/admin/offers", offer)
     } catch (error) {
       console.error("Create offer error:", error)
@@ -786,96 +668,12 @@ const SettingPage = () => {
     { id: "profile", label: "Profile", icon: FiUser },
     { id: "security", label: "Security", icon: FiShield },
     { id: "patients", label: "Patient Management", icon: FiUsers },
-    // { id: "treatments", label: "Treatment Settings", icon: FiFileText },
+    { id: "treatments", label: "Treatment Settings", icon: FiFileText },
     { id: "calendar", label: "Calendar Scheduler", icon: FiCalendar },
     { id: "payments", label: "Payment & SEPA", icon: FiCreditCard },
     // { id: "system", label: "System & Backup", icon: FiSettings },
     // { id: 'offers', label: 'Offers', icon: MdOutlineLocalOffer }
   ]
-
-  const petMedicalTemplates = {
-    "Common Pet Diseases": [
-      { id: 1, title: "Upper Respiratory Infection", content: "Patient presents with nasal discharge, sneezing, and mild lethargy. Common in cats and dogs." },
-      { id: 2, title: "Skin Allergies", content: "Dermatitis with itching, redness, and possible hair loss. May be food or environmental allergy." },
-      { id: 3, title: "Ear Infection", content: "Otitis externa with discharge, odor, and head shaking. Common in dogs with floppy ears." },
-      { id: 4, title: "Dental Disease", content: "Tartar buildup, gingivitis, and possible tooth decay. Bad breath noted." },
-      { id: 5, title: "Gastrointestinal Upset", content: "Vomiting and/or diarrhea, possible dietary indiscretion or stress-related." }
-    ],
-    "Pet Treatments": [
-      { id: 1, title: "Antibiotic Therapy", content: "Prescribed: [Antibiotic name] [dosage] twice daily for 10 days. Give with food to prevent stomach upset." },
-      { id: 2, title: "Pain Management", content: "Pain relief: [Medication] [dosage] as needed. Monitor for side effects, return if symptoms worsen." },
-      { id: 3, title: "Topical Treatment", content: "Apply [topical medication] to affected area twice daily. Prevent licking with E-collar if necessary." },
-      { id: 4, title: "Dietary Management", content: "Prescription diet: [diet name]. Feed only prescribed food for [duration]. No treats or table scraps." },
-      { id: 5, title: "Surgical Procedure", content: "Surgical intervention required: [procedure name]. Pre-surgical bloodwork completed. Post-op care instructions provided." }
-    ],
-    "Pet Diagnosis Types": [
-      { id: 1, title: "Clinical Diagnosis", content: "Diagnosis based on clinical signs and physical examination: [condition]. Treatment initiated." },
-      { id: 2, title: "Presumptive Diagnosis", content: "Presumptive diagnosis: [condition]. Response to treatment will help confirm diagnosis." },
-      { id: 3, title: "Laboratory Confirmed", content: "Laboratory results confirm: [condition]. Test results: [specific findings]." },
-      { id: 4, title: "Radiographic Diagnosis", content: "X-ray findings consistent with: [condition]. Radiographic changes noted in [location]." },
-      { id: 5, title: "Differential Diagnosis", content: "Possible conditions include: [list conditions]. Further testing recommended to narrow diagnosis." }
-    ]
-  }
-
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [modalCategory, setModalCategory] = useState('');
-  const [newTemplate, setNewTemplate] = useState({ title: '', content: '' });
-
-  // Modal Functions
-  const openAddModal = (category) => {
-    setModalCategory(category);
-    setNewTemplate({ title: '', content: '' });
-    setShowAddModal(true);
-  };
-
-  const closeModal = () => {
-    setShowAddModal(false);
-    setModalCategory('');
-    setNewTemplate({ title: '', content: '' });
-  };
-
-  const saveNewTemplate = () => {
-    if (newTemplate.title && newTemplate.content) {
-      const newId = Date.now();
-      setPetMedicalTemplates(prev => ({
-        ...prev,
-        [modalCategory]: [...prev[modalCategory], {
-          id: newId,
-          title: newTemplate.title,
-          content: newTemplate.content
-        }]
-      }));
-      closeModal();
-    }
-  };
-
-  const updateTemplateTitle = (category, id, newTitle) => {
-    setPetMedicalTemplates(prev => ({
-      ...prev,
-      [category]: prev[category].map(template =>
-        template.id === id ? { ...template, title: newTitle } : template
-      )
-    }));
-  };
-
-  const updateTemplateContent = (category, id, newContent) => {
-    setPetMedicalTemplates(prev => ({
-      ...prev,
-      [category]: prev[category].map(template =>
-        template.id === id ? { ...template, content: newContent } : template
-      )
-    }));
-  };
-
-  const deleteTemplate = (category, id) => {
-    if (confirm('Are you sure you want to delete this template?')) {
-      setPetMedicalTemplates(prev => ({
-        ...prev,
-        [category]: prev[category].filter(template => template.id !== id)
-      }));
-    }
-  };
-
 
   return (
     <div className="my-3 mx-6 rounded-2xl h-[85vh] overflow-hidden relative">
@@ -886,10 +684,11 @@ const SettingPage = () => {
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`w-full whitespace-nowrap flex items-center px-4 py-3 rounded-xl transition-all duration-300 group ${activeTab === id
-                  ? "bg-secondary2 text-white shadow-lg transform translate-x-1"
-                  : "text-gray-600 hover:bg-white/80 hover:text-gray-800 hover:shadow-md"
-                  }`}
+                className={`w-full whitespace-nowrap flex items-center px-4 py-3 rounded-xl transition-all duration-300 group ${
+                  activeTab === id
+                    ? "bg-secondary2 text-white shadow-lg transform translate-x-1"
+                    : "text-gray-600 hover:bg-white/80 hover:text-gray-800 hover:shadow-md"
+                }`}
               >
                 <Icon className="w-5 h-5 mr-2" />
                 <span className="font-medium text-start text-sm">{label}</span>
@@ -897,7 +696,6 @@ const SettingPage = () => {
             ))}
           </nav>
         </div>
-
 
         <div className="flex-1 p-8 overflow-y-auto">
           {activeTab === "profile" && profileData && (
@@ -921,132 +719,9 @@ const SettingPage = () => {
           )}
 
           {activeTab === "treatments" && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-xl p-6 shadow-sm border">
-                <h3 className="text-xl font-semibold mb-6">Pet Medical Templates</h3>
-
-                {Object.entries(petMedicalTemplates).map(([category, templates]) => (
-                  <div key={category} className="mb-8">
-                    <div className="flex justify-between items-center mb-4">
-                      <h4 className="text-lg font-medium">{category}</h4>
-                      <button
-                        onClick={() => openAddModal(category)}
-                        className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors"
-                      >
-                        <FiPlus className="w-4 h-4 mr-2" />
-                        Add {category === "Common Pet Diseases" ? "Disease" :
-                          category === "Pet Treatments" ? "Treatment" : "Diagnosis"}
-                      </button>
-                    </div>
-
-                    <div className="space-y-4">
-                      {templates.map((template) => (
-                        <div key={template.id} className="border rounded-lg p-4 hover:shadow-sm transition-shadow">
-                          <div className="flex justify-between items-start">
-                            <div className="flex-1">
-                              <input
-                                type="text"
-                                value={template.title}
-                                onChange={(e) => updateTemplateTitle(category, template.id, e.target.value)}
-                                className="font-medium text-lg w-full border-b border-transparent hover:border-gray-300 focus:border-blue-500 outline-none mb-2 bg-transparent"
-                              />
-                              <textarea
-                                value={template.content}
-                                onChange={(e) => updateTemplateContent(category, template.id, e.target.value)}
-                                className="w-full text-gray-600 text-sm border rounded p-2 focus:border-blue-500 outline-none resize-none"
-                                rows={3}
-                                placeholder="Enter template content..."
-                              />
-                              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full mt-2 inline-block">
-                                {category}
-                              </span>
-                            </div>
-                            <button
-                              onClick={() => deleteTemplate(category, template.id)}
-                              className="text-red-600 hover:text-red-800 ml-4 p-1 hover:bg-red-50 rounded transition-colors"
-                              title="Delete template"
-                            >
-                              <FiTrash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {showAddModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                  <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl">
-                    <div className="flex justify-between items-center mb-6">
-                      <h3 className="text-xl font-semibold">
-                        Add New {modalCategory === "Common Pet Diseases" ? "Disease" :
-                          modalCategory === "Pet Treatments" ? "Treatment" : "Diagnosis"}
-                      </h3>
-                      <button
-                        onClick={closeModal}
-                        className="text-gray-400 hover:text-gray-600 transition-colors"
-                      >
-                        <FiX className="w-6 h-6" />
-                      </button>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          {modalCategory === "Common Pet Diseases" ? "Disease Name" :
-                            modalCategory === "Pet Treatments" ? "Treatment Name" : "Diagnosis Type"}
-                        </label>
-                        <input
-                          type="text"
-                          value={newTemplate.title}
-                          onChange={(e) => setNewTemplate(prev => ({ ...prev, title: e.target.value }))}
-                          className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                          placeholder={modalCategory === "Common Pet Diseases" ? "e.g., Kennel Cough" :
-                            modalCategory === "Pet Treatments" ? "e.g., Antibiotic Treatment" : "e.g., Blood Test Diagnosis"}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Description/Template
-                        </label>
-                        <textarea
-                          value={newTemplate.content}
-                          onChange={(e) => setNewTemplate(prev => ({ ...prev, content: e.target.value }))}
-                          rows={4}
-                          className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                          placeholder={modalCategory === "Common Pet Diseases" ?
-                            "Describe the disease symptoms and characteristics..." :
-                            modalCategory === "Pet Treatments" ?
-                              "Describe the treatment protocol and dosage..." :
-                              "Describe the diagnosis method and findings..."}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end space-x-3 mt-6">
-                      <button
-                        onClick={closeModal}
-                        className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={saveNewTemplate}
-                        disabled={!newTemplate.title || !newTemplate.content}
-                        className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      >
-                        Add {modalCategory === "Common Pet Diseases" ? "Disease" :
-                          modalCategory === "Pet Treatments" ? "Treatment" : "Diagnosis"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            <TreatmentSettingsTab/>
           )}
+
 
           {activeTab === "calendar" && (
             <>
@@ -1101,6 +776,7 @@ const SettingPage = () => {
                       />
                     </div>
                   </div>
+
                   <div className="flex space-x-4 mt-4">
                     <button
                       onClick={handleSepaSettingsSave}
@@ -1129,8 +805,9 @@ const SettingPage = () => {
                       </div>
                       <button
                         onClick={handle2FAToggle}
-                        className={`px-4 py-2 rounded-lg flex items-center ${twoFactorEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                          }`}
+                        className={`px-4 py-2 rounded-lg flex items-center ${
+                          twoFactorEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                        }`}
                       >
                         {twoFactorEnabled ? (
                           <FiShield className="w-4 h-4 mr-2" />
@@ -1148,8 +825,9 @@ const SettingPage = () => {
                       </div>
                       <button
                         onClick={() => setDoubleOptInEnabled(!doubleOptInEnabled)}
-                        className={`px-4 py-2 rounded-lg flex items-center ${doubleOptInEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                          }`}
+                        className={`px-4 py-2 rounded-lg flex items-center ${
+                          doubleOptInEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                        }`}
                       >
                         <FiMail className="w-4 h-4 mr-2" />
                         {doubleOptInEnabled ? "Enabled" : "Disabled"}
@@ -1179,8 +857,9 @@ const SettingPage = () => {
                             <td className="border border-gray-300 px-4 py-2">{auth.dateAuthorized}</td>
                             <td className="border border-gray-300 px-4 py-2">
                               <span
-                                className={`px-2 py-1 rounded-full text-xs ${auth.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
-                                  }`}
+                                className={`px-2 py-1 rounded-full text-xs ${
+                                  auth.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                                }`}
                               >
                                 {auth.status}
                               </span>
@@ -1223,7 +902,6 @@ const SettingPage = () => {
                           <span className="font-medium">Enable Auto Backup</span>
                         </label>
                       </div>
-
                       <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Backup Time</label>
                         <input
@@ -1233,7 +911,6 @@ const SettingPage = () => {
                           className="w-full py-2 text-sm pl-4 pr-5 rounded-lg bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
                         />
                       </div>
-
                       <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700 mb-2">Retention Days</label>
                         <input
@@ -1282,14 +959,14 @@ const SettingPage = () => {
                     </div>
                     <button
                       onClick={() => setOfflineMode(!offlineMode)}
-                      className={`px-4 py-2 rounded-lg flex items-center ${offlineMode ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                        }`}
+                      className={`px-4 py-2 rounded-lg flex items-center ${
+                        offlineMode ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                      }`}
                     >
                       <MdOfflinePin className="w-4 h-4 mr-2" />
                       {offlineMode ? "Enabled" : "Disabled"}
                     </button>
                   </div>
-
                   {offlineMode && (
                     <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                       <h5 className="font-medium text-blue-500 mb-2">Offline Features Available:</h5>
@@ -1324,10 +1001,11 @@ const SettingPage = () => {
               <button
                 onClick={handleSave}
                 disabled={!isProfileValid || !profileData}
-                className={`flex items-center px-8 py-3 rounded-xl shadow-lg font-semibold transition-all duration-300 transform ${isProfileValid && profileData
-                  ? "bg-secondary2 text-white hover:shadow-xl hover:-translate-y-1"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  }`}
+                className={`flex items-center px-8 py-3 rounded-xl shadow-lg font-semibold transition-all duration-300 transform ${
+                  isProfileValid && profileData
+                    ? "bg-secondary2 text-white hover:shadow-xl hover:-translate-y-1"
+                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                }`}
               >
                 Save Changes
               </button>
@@ -1384,6 +1062,7 @@ const SettingPage = () => {
                 </div>
               </div>
             </div>
+
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={() => setShowServiceModal(false)}
@@ -1396,170 +1075,6 @@ const SettingPage = () => {
                 className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-secondary2/90"
               >
                 Create Service
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showTreatmentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-lg">
-            <h3 className="text-lg font-semibold mb-4">Add Treatment Text</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Title *</label>
-                <input
-                  type="text"
-                  value={newTreatmentText.title}
-                  onChange={(e) => setNewTreatmentText({ ...newTreatmentText, title: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Content *</label>
-                <textarea
-                  value={newTreatmentText.content}
-                  onChange={(e) => setNewTreatmentText({ ...newTreatmentText, content: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  rows="4"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                <select
-                  value={newTreatmentText.category}
-                  onChange={(e) => setNewTreatmentText({ ...newTreatmentText, category: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                >
-                  <option value="">Select Category</option>
-                  <option value="consultation">Consultation</option>
-                  <option value="treatment">Treatment</option>
-                  <option value="follow-up">Follow-up</option>
-                  <option value="procedure">Procedure</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex justify-end space-x-4 mt-6">
-              <button
-                onClick={() => setShowTreatmentModal(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleTreatmentTextCreate}
-                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-secondary2/90"
-              >
-                Create Treatment Text
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showExamModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">Add Examination Option</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Option Name *</label>
-                <input
-                  type="text"
-                  value={newExamOption.name}
-                  onChange={(e) => setNewExamOption({ ...newExamOption, name: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <textarea
-                  value={newExamOption.description}
-                  onChange={(e) => setNewExamOption({ ...newExamOption, description: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  rows="3"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Price ($) *</label>
-                <input
-                  type="number"
-                  value={newExamOption.price}
-                  onChange={(e) => setNewExamOption({ ...newExamOption, price: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  required
-                />
-              </div>
-            </div>
-            <div className="flex justify-end space-x-4 mt-6">
-              <button
-                onClick={() => setShowExamModal(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleExamOptionCreate}
-                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-secondary2/90"
-              >
-                Create Option
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showSurgeryModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">Add Surgery Option</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Surgery Name *</label>
-                <input
-                  type="text"
-                  value={newSurgeryOption.name}
-                  onChange={(e) => setNewSurgeryOption({ ...newSurgeryOption, name: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <textarea
-                  value={newSurgeryOption.description}
-                  onChange={(e) => setNewSurgeryOption({ ...newSurgeryOption, description: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  rows="3"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Price ($) *</label>
-                <input
-                  type="number"
-                  value={newSurgeryOption.price}
-                  onChange={(e) => setNewSurgeryOption({ ...newSurgeryOption, price: e.target.value })}
-                  className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
-                  required
-                />
-              </div>
-            </div>
-            <div className="flex justify-end space-x-4 mt-6">
-              <button
-                onClick={() => setShowSurgeryModal(false)}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSurgeryOptionCreate}
-                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-secondary2/90"
-              >
-                Create Surgery Option
               </button>
             </div>
           </div>
@@ -1616,6 +1131,7 @@ const SettingPage = () => {
                 />
               </div>
             </div>
+
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={() => setShowResourceModal(false)}
@@ -1684,6 +1200,7 @@ const SettingPage = () => {
                 />
               </div>
             </div>
+
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={() => setShowEmployeeModal(false)}
@@ -1748,6 +1265,7 @@ const SettingPage = () => {
                 />
               </div>
             </div>
+
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={() => setShowRoomModal(false)}
@@ -1788,6 +1306,7 @@ const SettingPage = () => {
                   <option value="emergency">Emergency</option>
                 </select>
               </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Duration (min) *</label>
@@ -1813,6 +1332,7 @@ const SettingPage = () => {
                   />
                 </div>
               </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Max Bookings</label>
                 <input
@@ -1823,6 +1343,7 @@ const SettingPage = () => {
                   min="1"
                 />
               </div>
+
               <div>
                 <label className="flex items-center">
                   <input
@@ -1834,6 +1355,7 @@ const SettingPage = () => {
                   <span className="font-medium">Recurring Time Slot</span>
                 </label>
               </div>
+
               {newTimeSlot.isRecurring && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Recurring Days</label>
@@ -1865,6 +1387,7 @@ const SettingPage = () => {
                 </div>
               )}
             </div>
+
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={() => setShowTimeSlotModal(false)}
