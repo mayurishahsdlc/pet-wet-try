@@ -864,22 +864,22 @@ const Symptoms = ({
                   <div className="flex justify-between items-center">
                     <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
                       {/* Previous Step */}
-                      <div className="flex items-center gap-2">
+                      {/* <div className="flex items-center gap-2">
                         <div className='flex gap-2 cursor-pointer' onClick={() => setStep(3)}>
                           <ArrowBack fontSize="small" className="text-gray-500" />
                           <span className="text-gray-500">Previous</span>
                         </div>
                         <span className="font-medium text-gray-800">Anamnesis Process (Feeding)</span>
-                      </div>
-                      &nbsp; | &nbsp;
+                      </div> */}
+                      {/* &nbsp; | &nbsp; */}
                       {/* Next Step */}
-                      <div className="flex items-center gap-2">
+                      {/* <div className="flex items-center gap-2">
                         <span className="font-medium text-gray-800">Anamnesis Process (Previous Diseases)</span>
                         <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
                           <span className="text-gray-500">Next</span>
                           <ArrowForward fontSize="small" className="text-gray-500" />
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                     <div className='flex gap-4'>
                       <button

@@ -854,11 +854,11 @@ const MedicationPlan = ({
                 <div className="bg-gray-50  px-6 py-4 border-t border-gray-200">
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-gray-800">Treatment Process (Regular Treatment Reminder)</span>
+                      {/* <span className="font-medium text-gray-800">Treatment Process (Regular Treatment Reminder)</span>
                       <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
                         <span className="text-gray-500">Next</span>
                         <ArrowForward fontSize="small" className="text-gray-500" />
-                      </div>
+                      </div> */}
                     </div>
                     <div className='flex gap-4'>
                       <button
