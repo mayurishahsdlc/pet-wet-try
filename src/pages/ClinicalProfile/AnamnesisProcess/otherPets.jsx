@@ -488,14 +488,14 @@ const OtherPets = ({
                   <div className="flex justify-between items-center">
                     <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
                       {/* Previous Step */}
-                      <div className="flex items-center gap-2">
+                      {/* <div className="flex items-center gap-2">
                         <div className='flex gap-2 cursor-pointer' onClick={() => setStep(5)}>
                           <ArrowBack fontSize="small" className="text-gray-500" />
                           <span className="text-gray-500">Previous</span>
                         </div>
                         <span className="font-medium text-gray-800">Anamnesis Process (Previous Diseases)</span>
-                      </div>
-                      &nbsp; | &nbsp;
+                      </div> */}
+                      {/* &nbsp; | &nbsp; */}
                       {/* Next Step */}
                       {/* <div className="flex items-center gap-2">
                         <span className="font-medium text-gray-800">Anamnesis Process (Other Pets)</span>

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import TriggerConditionBuilder from "./TriggerConditionBuilder";
+import { apiPOST } from "../../utils/apiHelper";
+import { toast } from "react-toastify";
 
 const NotificationForSuperAdmin = () => {
     const [formData, setFormData] = useState({
@@ -112,9 +114,19 @@ const NotificationForSuperAdmin = () => {
     };
 
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async(e) => {
         e.preventDefault();
-        console.log("Form Data:", formData);
+        try {
+            const response = await apiPOST(`/scenerios/create`,formData);
+            if (response.status === 200) {
+                toast.success('Data Save Successfully');
+            }
+            else{
+                toast.error('Something went wrong!!!');
+            }
+        } catch (error) {
+            console.error("Error fetching file details:", error.message);
+        }
     };
 
     return (
@@ -178,6 +190,7 @@ const NotificationForSuperAdmin = () => {
             </select>
 
             <TriggerConditionBuilder
+                formData={formData}
                 conditionData={formData.trigger_condition}
                 onChange={handleTriggerChange}
             />

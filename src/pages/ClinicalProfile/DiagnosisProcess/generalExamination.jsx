@@ -593,13 +593,13 @@ const GeneralExamination = ({
           <div className="flex justify-between items-center">
             <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
               {/* Next Step */}
-              <div className="flex items-center gap-2">
+              {/* <div className="flex items-center gap-2">
                 <span className="font-medium text-gray-800">Diagnosis Process (Further Examination)</span>
                 <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
                   <span className="text-gray-500">Next</span>
                   <ArrowForward fontSize="small" className="text-gray-500" />
                 </div>
-              </div>
+              </div> */}
             </div>
             <div className="flex gap-4">
               <button
