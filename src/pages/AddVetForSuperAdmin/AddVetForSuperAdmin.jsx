@@ -25,50 +25,79 @@ const AddVetForSuperAdmin = () => {
         'Paws & Relax',
         'Tail Waggers'
     ])
-    const [data, setData] = useState({
-        clinic_name: "",
-        email: "",
-        about: ""
-    })
+    
     const [service, setService] = useState([]);
     const [profile, setProfile] = useState("");
     const [bgImage, setBgImage] = useState("");
 
-    const handleChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setProfile({
-                file,
-                url: URL.createObjectURL(file),
-            });
+    const fileInputRef = useRef(null);
+    const bgFileInputRef = useRef(null);
+
+    const [adminDetails, setAdminDetails] = useState({
+        firstName: "",
+        lastName: "",
+        clinicname: "",
+        email: "",
+        profileImage: "",
+        coverImage: "",
+        services: [],
+        about: ""
+    });
+
+    // Function to reset all form fields
+    const resetForm = () => {
+        setAdminDetails({
+            firstName: "",
+            lastName: "",
+            clinicname: "",
+            email: "",
+            profileImage: "",
+            coverImage: "",
+            services: [],
+            about: ""
+        });
+        setService([]);
+        setProfile("");
+        setBgImage("");
+        
+        // Reset file input refs
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+        if (bgFileInputRef.current) {
+            bgFileInputRef.current.value = "";
         }
     };
 
-
-    // console.log("profile", profile)
-    const fileInputRef = useRef(null);
-    const handleRemove = () => {
-        setProfile(null);
+    const handleChanges = (e) => {
+        const { name, value } = e.target;
+        setAdminDetails((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
     };
 
-    const handleBgChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setBgImage({
-                file,
-                url: URL.createObjectURL(file),
-            });
+    const handleRemove = () => {
+        setProfile("");
+        setAdminDetails((prev) => ({
+            ...prev,
+            profileImage: '',
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
         }
     };
 
     const handleBgRemove = () => {
-        setBgImage(null);
+        setBgImage("");
         setAdminDetails((prev) => ({
             ...prev,
             coverImage: '',
         }));
+        if (bgFileInputRef.current) {
+            bgFileInputRef.current.value = "";
+        }
     };
-
 
     const handleSelectChange = (event) => {
         const {
@@ -80,83 +109,71 @@ const AddVetForSuperAdmin = () => {
         );
     };
 
-    const submitForm = async () => {
-        const payload = {
-            firstName: adminDetails.firstName,
-            lastName: adminDetails.lastName,
-            clinicname: adminDetails.clinicname,
-            email: adminDetails.email,
-            profileImage: adminDetails.profileImage,
-            coverImage: adminDetails.coverImage,
-            services: service,
-            about: adminDetails.about
-        };
-        const response = await apiPOST("admin/register-admin-by-superadmin", payload)
-        console.log(response)
-        if (response?.data?.code === 201) {
-            toast.success('Vet added successfully');
-        } else {
-            toast.error(response?.data?.data || 'Failed to add vet');
-        }
-    };
-
-
-    const validateForm = () => {
-        if (!data.clinic_name.trim()) {
-            return false;
-        }
-        if (!data.email.trim()) {
-            return false;
-        }
-        if (!data.about.trim()) {
-            return false;
-        }
-        if (service.length == 0) {
-            return false;
-        }
-        return true;
-    };
-
-
-
-    const [adminDetails, setAdminDetails] = useState({
-        firstName: "",
-        lastName: "",
-        clinicname: "",
-        email: "",
-        profileImage: "",
-        coverImage: "",
-        services: [],
-        about: ""
-
-
-    });
-
-    // console.log("adminDetails", adminDetails);
-
-
-    const handleChanges = (e) => {
-        const { name, value } = e.target;
-        setAdminDetails((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
-
-
     const handlePhotoUpload = async (file) => {
         const url = await uploadAssetToAWSWeb(file, 'profileImage');
-        // console.log("url::: response", url)
         return url;
     };
 
     const handleCoverUpload = async (file) => {
         const url = await uploadAssetToAWSWeb(file, 'coverImage');
-        // console.log("url::: response", url)
         return url;
     };
 
+    const validateForm = () => {
+        if (!adminDetails.firstName.trim()) {
+            return false;
+        }
+        if (!adminDetails.lastName.trim()) {
+            return false;
+        }
+        if (!adminDetails.clinicname.trim()) {
+            return false;
+        }
+        if (!adminDetails.email.trim()) {
+            return false;
+        }
+        if (!adminDetails.about.trim()) {
+            return false;
+        }
+        if (service.length === 0) {
+            return false;
+        }
+        return true;
+    };
 
+    const submitForm = async () => {
+        if (!validateForm()) {
+            toast.error('Please fill all required fields');
+            return;
+        }
+
+        try {
+            const payload = {
+                firstName: adminDetails.firstName,
+                lastName: adminDetails.lastName,
+                clinicname: adminDetails.clinicname,
+                email: adminDetails.email,
+                profileImage: adminDetails.profileImage,
+                coverImage: adminDetails.coverImage,
+                services: service,
+                about: adminDetails.about
+            };
+            
+            const response = await apiPOST("admin/register-admin-by-superadmin", payload);
+            console.log(response);
+            
+            if (response?.data?.code === 201) {
+                toast.success('Vet added successfully');
+                // Reset form after successful submission
+                resetForm();
+            } else {
+                toast.error(response?.data?.data || 'Failed to add vet');
+            }
+        } catch (error) {
+            console.error('Error submitting form:', error);
+            toast.error('An error occurred while submitting the form');
+        }
+    };
 
     return (
         <div>
@@ -176,7 +193,6 @@ const AddVetForSuperAdmin = () => {
                             placeholder="First Name"
                             value={adminDetails.firstName}
                             onChange={handleChanges}
-
                             className={`w-full border-2 rounded-xl p-2 outline-none  
                     ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
                                 }`}
@@ -195,7 +211,6 @@ const AddVetForSuperAdmin = () => {
                         placeholder="Last Name"
                         value={adminDetails.lastName}
                         onChange={handleChanges}
-
                         className={`w-full border-2 rounded-xl p-2 outline-none  
                     ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
                             }`}
@@ -214,7 +229,6 @@ const AddVetForSuperAdmin = () => {
                         placeholder="Clinic Name"
                         value={adminDetails.clinicname}
                         onChange={handleChanges}
-
                         className={`w-full border-2 rounded-xl p-2 outline-none  
                     ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
                             }`}
@@ -243,6 +257,7 @@ const AddVetForSuperAdmin = () => {
                 </h2>
                 <p className="text-[#838383] text-sm font-normal mb-6">
                     <textarea
+                        name="about"
                         className={`w-full border-2 rounded-xl p-2 outline-none
                         ${!true
                                 ? 'bg-gray-100 hover:bg-gray-200'
@@ -251,8 +266,8 @@ const AddVetForSuperAdmin = () => {
                         placeholder="write about your hospital"
                         rows={2}
                         required={true}
-                        value={data.about}
-                        onChange={(e) => setData({ ...data, 'about': e.target.value })}
+                        value={adminDetails.about}
+                        onChange={handleChanges}
                     />
                 </p>
                 <div>
@@ -264,7 +279,6 @@ const AddVetForSuperAdmin = () => {
                         multiple
                         value={service}
                         onChange={handleSelectChange}
-                        // input={<OutlinedInput label="Service" />}
                         renderValue={(selected) => selected.join(', ')}
                         MenuProps={MenuProps}
                     >
@@ -294,13 +308,6 @@ const AddVetForSuperAdmin = () => {
                                         <circle cx="8.5" cy="8.5" r="1.5" />
                                         <path d="M21 15l-5-5L5 21" />
                                     </svg>
-                                    {/* <input
-                                        id="imageUpload"
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={handleChange}
-                                    /> */}
                                     <input
                                         id="imageUpload"
                                         type="file"
@@ -311,19 +318,15 @@ const AddVetForSuperAdmin = () => {
                                         onChange={async (e) => {
                                             const file = e.target.files[0];
                                             if (file) {
-                                                // setLoading(true);
                                                 const url = await handlePhotoUpload(file);
                                                 setAdminDetails((prev) => ({
                                                     ...prev,
                                                     profileImage: url,
                                                 }));
-                                                setProfile(url)
+                                                setProfile(url);
                                             }
                                         }}
-
                                     />
-
-
                                 </label>
                             ) : (
                                 <>
@@ -343,7 +346,7 @@ const AddVetForSuperAdmin = () => {
                         </div>
                     </div>
                     <div className="space-y-3 w-1/2">
-                        <h2 className="font-medium text-black mb-[13px]">Select Backgroung Image</h2>
+                        <h2 className="font-medium text-black mb-[13px]">Select Background Image</h2>
                         <div className="w-11/12 h-50 relative border-2 border-dashed border-gray-500 rounded-md flex items-center justify-center">
                             {!bgImage ? (
                                 <label className="w-full h-full flex items-center justify-center cursor-pointer" htmlFor="imageBgUpload">
@@ -358,39 +361,30 @@ const AddVetForSuperAdmin = () => {
                                         <circle cx="8.5" cy="8.5" r="1.5" />
                                         <path d="M21 15l-5-5L5 21" />
                                     </svg>
-                                    {/* <input
-                                        id="imageBgUpload"
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={handleBgChange}
-                                    /> */}
                                     <input
                                         id="imageBgUpload"
                                         type="file"
                                         accept="image/*"
                                         name="photo"
                                         className='hidden'
-                                        ref={fileInputRef}
+                                        ref={bgFileInputRef}
                                         onChange={async (e) => {
                                             const file = e.target.files[0];
                                             if (file) {
-                                                // setLoading(true);
                                                 const url = await handleCoverUpload(file);
                                                 setAdminDetails((prev) => ({
                                                     ...prev,
                                                     coverImage: url,
                                                 }));
-                                                setBgImage({ file, url });
+                                                setBgImage(url);
                                             }
                                         }}
-
                                     />
                                 </label>
                             ) : (
                                 <>
                                     <img
-                                        src={bgImage.url}
+                                        src={bgImage}
                                         alt="Preview"
                                         className="object-cover rounded-md h-[98%]"
                                     />
@@ -407,15 +401,12 @@ const AddVetForSuperAdmin = () => {
                     <div className="mt-5 flex justify-end w-full">
                         <button
                             className="bg-secondary text-white font-semibold py-2 px-4 rounded flex items-center hover:bg-secondary/90 transition"
-                            onClick={() => {
-                                submitForm();
-                            }}
+                            onClick={submitForm}
                         >
                             Submit
                             {/* <PaperAirplaneIcon className="ml-2 w-4 h-4" /> */}
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>
