@@ -31,6 +31,8 @@ import { toast } from "react-toastify"
 import { useSelector } from "react-redux"
 import ClinicAdminHolidaySelector from "../components/ClinicAdminHolidaySelector"
 import ClinicHolidayList from "../components/ClinicHolidayList"
+import ClinicAdminWeeklyOffSelector from "../components/ClinicAdminWeeklyOffSelector"
+import ImportPatients from "../components/ImportPatients"
 
 const SettingPage = () => {
   const [activeTab, setActiveTab] = useState("profile")
@@ -787,7 +789,7 @@ const SettingPage = () => {
     // { id: "treatments", label: "Treatment Settings", icon: FiFileText },
     { id: "calendar", label: "Calendar Scheduler", icon: FiCalendar },
     { id: "payments", label: "Payment & SEPA", icon: FiCreditCard },
-    { id: "system", label: "System & Backup", icon: FiSettings },
+    // { id: "system", label: "System & Backup", icon: FiSettings },
     // { id: 'offers', label: 'Offers', icon: MdOutlineLocalOffer }
   ]
 
@@ -915,61 +917,7 @@ const SettingPage = () => {
           {activeTab === "security" && <SecurityTab handleChangePassword={handleChangePassword} />}
 
           {activeTab === "patients" && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-xl p-6 shadow-sm border">
-                <h3 className="text-xl font-semibold mb-6">Patient Management</h3>
-
-                <div className="mb-8">
-                  <h4 className="text-lg font-medium mb-4">Import Patients</h4>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-                    <input
-                      type="file"
-                      accept=".csv,.xlsx,.xls"
-                      onChange={(e) => handlePatientImport(e.target.files[0])}
-                      className="hidden"
-                      id="patient-import"
-                    />
-                    <label htmlFor="patient-import" className="cursor-pointer flex flex-col items-center">
-                      <FiUpload className="w-12 h-12 text-gray-400 mb-4" />
-                      <p className="text-gray-600">Click to upload patient list from excel</p>
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <h4 className="text-lg font-medium">Clinic Services</h4>
-                    <button
-                      onClick={() => setShowServiceModal(true)}
-                      className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center"
-                    >
-                      <FiPlus className="w-4 h-4 mr-2" />
-                      Add Service
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {clinicServices.map((service) => (
-                      <div key={service.id} className="border rounded-lg p-4">
-                        <h5 className="font-medium">{service.name}</h5>
-                        <p className="text-gray-600 text-sm">{service.description}</p>
-                        <div className="flex justify-between items-center mt-2">
-                          <span className="text-green-600 font-medium">${service.price}</span>
-                          <div className="flex space-x-2">
-                            <button className="text-blue-600 hover:text-blue-800">
-                              <FiEdit className="w-4 h-4" />
-                            </button>
-                            <button className="text-red-600 hover:text-red-800">
-                              <FiTrash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ImportPatients/>
           )}
 
           {activeTab === "treatments" && (
@@ -1102,6 +1050,7 @@ const SettingPage = () => {
 
           {activeTab === "calendar" && (
             <>
+             <ClinicAdminWeeklyOffSelector hospitalId={hospitalId} />
               <ClinicAdminHolidaySelector hospitalId={hospitalId} setIsClinicHolidayListChanged={setIsClinicHolidayListChanged} />
               <ClinicHolidayList hospitalId={hospitalId} isClinicHolidayListChanged={isClinicHolidayListChanged}/>
             </>

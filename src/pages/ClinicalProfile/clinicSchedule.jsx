@@ -31,8 +31,10 @@ const ClinicSchedule = () => {
   const [step, setStep] = useState(0);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const user = useSelector((state) => state.auth?.user || {});
-  const hospitalId = user?.hospitalId;
+  const user = useSelector((state) => state.auth?.user || {});  
+
+  const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
+  
   const [events, setEvents] = useState([
     {
       id: 1,
@@ -184,7 +186,8 @@ const ClinicSchedule = () => {
     data.forEach((vet) => {
       resources.push({
         id: vet.vetId,
-        title: vet.vetName,
+        firstName: vet.firstName,
+        surName: vet.surName,
         imageUrl: avatar,
       });
 
@@ -222,7 +225,7 @@ const ClinicSchedule = () => {
           id: appointment._id,
           petId: appointment.petId,
           petOwnerId: appointment.petOwnerId,
-          title: `Consultation with Vet ${vet.vetName}`,
+          title: `Consultation with Vet  ${vet.surName} ${vet.firstName}`,
           start: startDate,
           end: endDate,
           resourceId: vet.vetId,
@@ -310,14 +313,14 @@ const ClinicSchedule = () => {
             <div className="flex flex-col items-center p-5">
               <img
                 src={resource.imageUrl || avatar}
-                alt={resource.title}
+                alt={resource.firstName}
                 className="w-20 h-20 rounded-full object-cover mb-1 shadow-lg"
                 onError={(e) =>
                   (e.target.src = 'https://via.placeholder.com/50')
                 }
               />
               <span className="text-md font-medium text-center whitespace-nowrap">
-                Dr. {resource.title}
+                Dr. {resource.surName} {resource.firstName}
               </span>
             </div>
           )}
