@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { MdEdit, MdDelete } from 'react-icons/md';
 import examinationIcon from '../../images/services/examination.svg';
 import surgicalIcon from '../../images/services/surgical.svg';
 import protectionIcon from '../../images/services/protection.svg';
@@ -13,7 +14,7 @@ import cardiologistIcon from '../../images/serviceIcons/cardiologist.svg'
 import dentistIcon from '../../images/serviceIcons/dentist.svg'
 import neurologicIcon from '../../images/serviceIcons/neurologic.svg'
 import heartSrokeIcon from '../../images/serviceIcons/heart-stroke-icon.webp'
-import { apiPOST } from '../../utils/apiHelper';
+import { apiPOST, apiPUT, apiDELETE } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 
@@ -25,7 +26,10 @@ export const ServiceCard = ({
   icon,
   isSelected,
   selectService,
-  editMode
+  editMode,
+  isAdditional,
+  onEdit,
+  onDelete
 }) => {
   const isDisabled = !editMode;
 
@@ -33,6 +37,16 @@ export const ServiceCard = ({
     if (!isDisabled) {
       selectService(_id);
     }
+  };
+
+  const handleEdit = (e) => {
+    e.stopPropagation();
+    onEdit({ _id, title, description });
+  };
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    onDelete(_id, title);
   };
 
   return (
@@ -64,6 +78,25 @@ export const ServiceCard = ({
         </span>
       </div>
 
+      {isAdditional && editMode && (
+        <div className="absolute top-4 right-12 flex gap-2">
+          <button
+            onClick={handleEdit}
+            className="flex items-center justify-center transition-colors"
+            title="Edit Service"
+          >
+            <MdEdit size={18} />
+          </button>
+          <button
+            onClick={handleDelete}
+            className=" flex items-center justify-center transition-colors"
+            title="Delete Service"
+          >
+            <MdDelete size={18} />
+          </button>
+        </div>
+      )}
+
       <img
         src={
           title === "Examination Treatment" ? physiotherapistIcon
@@ -94,12 +127,25 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   const { user } = useSelector((state) => state.auth);
   const hospitalId = user.hospitalDetails._id
   const [addServiceModal, setAddServiceModal] = useState(false)
+  const [deleteServiceModal, setDeleteServiceModal] = useState(false)
+  const [serviceToDelete, setServiceToDelete] = useState(null)
+  const [isEditMode, setIsEditMode] = useState(false)
+  const [editingServiceId, setEditingServiceId] = useState(null)
   const [newService, setNewService] = useState({
     title: '',
     description: '',
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  
+  // Local state to manage services and keep them in sync
+  const [localServices, setLocalServices] = useState(services);
+
+  // Update local services when props change
+  useEffect(() => {
+    setLocalServices(services);
+  }, [services]);
+  
   const validateForm = () => {
     const newErrors = {};
     if (!newService.title) newErrors.title = 'Title is required';
@@ -116,8 +162,17 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
   const handleClose = () => {
     setAddServiceModal(false);
-    // setImageUrl(null);
+    setIsEditMode(false);
+    setEditingServiceId(null);
+    setNewService({ title: '', description: '' });
+    setErrors({});
   };
+
+  const handleCloseDelete = () => {
+    setDeleteServiceModal(false);
+    setServiceToDelete(null);
+  };
+
   const handleServiceChange = (e) => {
     const { name, value } = e.target;
     setNewService((prev) => ({
@@ -126,12 +181,46 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     }));
   };
 
-  const handleAddressChange = (e) => {
-    const { name, value } = e.target;
-    setVetLocation((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const handleEdit = (serviceData) => {
+    setNewService({
+      title: serviceData.title,
+      description: serviceData.description,
+    });
+    setEditingServiceId(serviceData._id);
+    setIsEditMode(true);
+    setAddServiceModal(true);
+  };
+
+  const handleDelete = (serviceId, serviceTitle) => {
+    setServiceToDelete({ id: serviceId, title: serviceTitle });
+    setDeleteServiceModal(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      setLoading(true);
+      const response = await apiPOST(`/services/delete-service/${serviceToDelete.id}`);
+      
+      if (response.status === 200) {
+        toast.success('Service deleted successfully!');
+        
+        // Update local services state immediately
+        setLocalServices(prevServices => 
+          prevServices.filter(service => service._id !== serviceToDelete.id)
+        );
+        
+        setIsNewServiceAdded(true); // Refresh the services list
+        // Remove from selected services if it was selected
+        setSelectedServiceIds(prev => prev.filter(id => id !== serviceToDelete.id));
+        handleCloseDelete();
+      }
+    } catch (error) {
+      toast.error('Error deleting service!');
+      handleCloseDelete();
+      console.error('Error deleting service:', error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAddService = async () => {
@@ -145,6 +234,15 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
       if (response.status === 201) {
         toast.success('Service added successfully!');
+        
+        // Add new service to local state immediately
+        const newServiceData = response.data.data || { 
+          ...newService, 
+          _id: Date.now().toString(), // Temporary ID until refresh
+          isAdditional: true 
+        };
+        setLocalServices(prevServices => [...prevServices, newServiceData]);
+        
         setNewService({ title: '', description: '' });
         setAddServiceModal(false);
         setIsNewServiceAdded(true)
@@ -157,6 +255,52 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
       toast.error('Network or server error!');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUpdateService = async () => {
+    if (!validateForm()) {
+      toast.error('Please fill in all required fields!');
+      return;
+    }
+    try {
+      setLoading(true);
+      const response = await apiPUT(`services/update-service/${editingServiceId}`, newService);
+
+      if (response.status === 200) {
+        toast.success('Service updated successfully!');
+        
+        // Update local services state immediately
+        setLocalServices(prevServices => 
+          prevServices.map(service => 
+            service._id === editingServiceId 
+              ? { ...service, title: newService.title, description: newService.description }
+              : service
+          )
+        );
+
+        setNewService({ title: '', description: '' });
+        setAddServiceModal(false);
+        setIsEditMode(false);
+        setEditingServiceId(null);
+        setIsNewServiceAdded(true);
+        setErrors({});
+      } else {
+        toast.error(response?.data?.message || 'Failed to update service!');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Network or server error!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (isEditMode) {
+      handleUpdateService();
+    } else {
+      handleAddService();
     }
   };
 
@@ -188,7 +332,9 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
             >
               &times;
             </button>
-            <h2 className="text-xl font-semibold mb-4">Add Your Service</h2>
+            <h2 className="text-xl font-semibold mb-4">
+              {isEditMode ? 'Edit Service' : 'Add Your Service'}
+            </h2>
             <p className="mb-2 mt-2 text-sm text-textColor2">
               <div className='flex flex-col gap-4'>
                 <input
@@ -210,12 +356,12 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                 />
                 {errors.description && <p className="text-red-500 text-xs">{errors.description}</p>}
 
-
                 <div
-                  onClick={handleAddService}
-                  className="px-5 py-2 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 cursor-pointer"
+                  onClick={handleSubmit}
+                  className={`px-5 py-2 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={loading}
                 >
-                  Add Service
+                  {loading ? 'Processing...' : (isEditMode ? 'Update Service' : 'Add Service')}
                 </div>
 
               </div>
@@ -226,14 +372,48 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         </div>
       )}
 
+      {deleteServiceModal && (
+        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
+            <button
+              onClick={handleCloseDelete}
+              className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
+            >
+              &times;
+            </button>
+            <h2 className="text-xl font-semibold mb-4">Delete Service</h2>
+            <p className="mb-6 text-sm text-textColor2">
+              Are you sure you want to delete "<span className="font-medium">{serviceToDelete?.title}</span>"? This action cannot be undone.
+            </p>
+            <div className='flex gap-4'>
+              <div
+                onClick={handleCloseDelete}
+                className="flex-1 px-5 py-2 rounded-xl text-sm text-center font-medium bg-gray-300 text-gray-700 hover:bg-gray-400 cursor-pointer"
+              >
+                Cancel
+              </div>
+              <div
+                onClick={confirmDelete}
+                className={`flex-1 px-5 py-2 rounded-xl text-sm text-center font-medium bg-red-500 text-white hover:bg-red-600 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                disabled={loading}
+              >
+                {loading ? 'Deleting...' : 'Delete Service'}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-        {services?.length > 0 && services.map((service, index) => (
+        {localServices?.length > 0 && localServices.map((service, index) => (
           <ServiceCard
-            key={index}
+            key={service._id || index}
             {...service}
             isSelected={selectedServiceIds.includes(service._id)}
             selectService={selectService}
             editMode={editMode}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
           />
         ))}
       </div>
