@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { apiGET, apiPOST } from '../../utils/apiHelper.js';
 import dayjs from 'dayjs';
 import moment from 'moment';
-import { FiCamera, FiUpload } from 'react-icons/fi';
+import { FiCamera, FiLock, FiUpload } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
+import PasswordModal from '../../components/Modals/PasswordModal.jsx';
+import PasswordModalVet from '../../components/Modals/PasswordModalVet.jsx';
 
 const VetProfile = () => {
 
@@ -19,6 +21,7 @@ const VetProfile = () => {
   const profileInputRef = useRef(null);
   const [showModal, setShowModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false); // Add password modal state
   const [editForm, setEditForm] = useState({});
 
   const getVetById = async (id) => {
@@ -274,18 +277,21 @@ const VetProfile = () => {
                 </div>
               ))}
             </div>
-            {/* <div className="mt-4">
-              <button
-                onClick={() => setShowEditModal(true)}
-                className="bg-secondary text-white px-4 py-2 rounded hover:bg-secondary2 transition"
-              >
-                Edit Info
-              </button>
-            </div> */}
           </div>
 
           {/* Certifications */}
           <div className="col-span-5">
+            {/* Change Password Button */}
+            <div className="mb-6">
+              <button
+                onClick={() => setShowPasswordModal(true)}
+                className="bg-secondary2 hover:bg-secondary2/90 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+              >
+                <FiLock size={16} />
+                Change Password
+              </button>
+            </div>
+
             <h2 className="text-texttertiary text-xl mb-4 font-semibold">
               Certification and Documents:
             </h2>
@@ -396,6 +402,12 @@ const VetProfile = () => {
           </div>
         </div>
       </div>
+
+      {/* Password Modal */}
+      <PasswordModalVet
+        isOpen={showPasswordModal}
+        onClose={() => setShowPasswordModal(false)}
+      />
 
       {showEditModal && (
         <div

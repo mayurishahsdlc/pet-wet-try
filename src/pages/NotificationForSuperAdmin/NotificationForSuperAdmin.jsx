@@ -118,7 +118,7 @@ const NotificationForSuperAdmin = () => {
         e.preventDefault();
         try {
             const response = await apiPOST(`/scenerios/create`,formData);
-            if (response.status === 200) {
+            if (response.status === 201) {
                 toast.success('Data Save Successfully');
             }
             else{
