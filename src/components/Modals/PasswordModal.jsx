@@ -60,7 +60,7 @@ const PasswordModal = ({ isOpen, onClose }) => {
     }
 
     if (newPassword !== confirmPassword) {
-      return toast.error('New passwords do not match');
+      return toast.error('New password and confirm password do not match');
     }
 
     if (!validatePassword(newPassword)) {

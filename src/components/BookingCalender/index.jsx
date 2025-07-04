@@ -21,9 +21,9 @@ const timeSlots = {
 
 const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) => {
   const { user } = useSelector((state) => state.auth);
-  const hospitalId = user.hospitalDetails._id;
-
-  const weeklyOffs = user.hospitalDetails.weeklyOffs || []; // ['Friday', 'Sunday']
+  const [adminProfile, setAdminProfile] = useState(null);
+  const hospitalId = user.hospitalDetails._id;  
+  const weeklyOffs = adminProfile?.hospitalDetails?.weeklyOffs || []; // ['Friday', 'Sunday']
   const weeklyOffDays = new Set(weeklyOffs);
 
   const today = new Date();
@@ -33,6 +33,25 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
   const [allHolidayList, setAllHolidayList] = useState([]);
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await apiGET(`/admin/profile/${user?._id}`);
+        if (response?.status === 200 && response?.data?.data) {
+          setAdminProfile(response.data.data);
+        } else {
+          setAdminProfile({});
+        }
+      } catch (error) {
+        console.error('Error fetching admin profile:', error);
+        setAdminProfile({});
+      }
+    };
+
+    if (user?._id) fetchData();
+  }, []);
 
   const fetchAllClinicHolidays = async () => {
     try {
@@ -156,8 +175,8 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
 
           const occasion = isPublicHoliday
             ? allHolidayList.find(
-                (h) => format(new Date(h.date), "yyyy-MM-dd") === formattedDay
-              )?.occasion
+              (h) => format(new Date(h.date), "yyyy-MM-dd") === formattedDay
+            )?.occasion
             : null;
 
           let cellClasses =
@@ -180,16 +199,15 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
                 isPublicHoliday
                   ? `Holiday: ${occasion}`
                   : isClinicWeeklyOff
-                  ? `Holiday: ${format(day, "EEEE")} (Weekly Off)`
-                  : ""
+                    ? `Holiday: ${format(day, "EEEE")} (Weekly Off)`
+                    : ""
               }
             >
               {format(day, "d")}
               {isHoliday && (
                 <span
-                  className={`absolute top-[2px] right-[2px] w-1.5 h-1.5 rounded-full ${
-                    isPublicHoliday ? "bg-red-500" : "bg-blue-500"
-                  }`}
+                  className={`absolute top-[2px] right-[2px] w-1.5 h-1.5 rounded-full ${isPublicHoliday ? "bg-red-500" : "bg-blue-500"
+                    }`}
                 />
               )}
             </div>
