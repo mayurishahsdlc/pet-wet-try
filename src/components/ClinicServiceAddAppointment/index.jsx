@@ -16,9 +16,10 @@ import heartSrokeIcon from '../../images/serviceIcons/heart-stroke-icon.webp'
 
 export const ServiceCard = ({
   _id,
-  title,
-  duration,
+  serviceName,
+  standardDuration,
   description,
+  isOnlineBookingAvailable,
   icon,
   isSelected,
   selectService
@@ -50,22 +51,33 @@ export const ServiceCard = ({
       </div>
 
       <img src={
-        title === "Examination Treatment" ? physiotherapistIcon
-          : title === "Surgical consultation" ? surgeryIcon
-            : title === "Others" ? othersIcon
-              : title === "Surger" ? othersIcon
-                : title === "Annual vaccination" ? cardiologistIcon
-                  : title === "Cardiologist" ? heartSrokeIcon
-                    : title === "Initial Vaccination/ Consultation" ? dentistIcon
-                      : title === "Geriatric examination" ? neurologicIcon
-                        : othersIcon
+        serviceName === "General Examination" ? physiotherapistIcon
+          : serviceName === "Pre-surgery consultation" ? surgeryIcon
+            : serviceName === "Soft tissue surgery" ? surgeryIcon
+              : serviceName === "Bone surgery" ? surgeryIcon
+                : serviceName === "Dental surgery" ? dentistIcon
+                  : serviceName === "Cat pension test" ? othersIcon
+                    : serviceName === "Vaccination" ? cardiologistIcon
+                      : serviceName === "Cardiological examination" ? heartSrokeIcon
+                        : serviceName === "Consultation" ? physiotherapistIcon
+                          : serviceName === "Parasite prophylaxis" ? neurologicIcon
+                            : serviceName === "AI - supported microscopy" ? othersIcon
+                              : othersIcon
+      } alt="" className={`${serviceName === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
 
-      } alt="" className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
-
-      <div>
-        <h3 className="text-sm font-medium text-gray-900">{title}</h3>
-        <p className="text-[0.7rem] mt-1 text-gray-500">{duration}</p>
+      <div className="flex-1 pr-16">
+        <h3 className="text-sm font-medium text-gray-900">{serviceName}</h3>
+        {standardDuration && (
+          <p className="text-xs text-gray-500 mt-1">Duration: {standardDuration} minutes</p>
+        )}
         <p className="text-xs mt-2 text-gray-700">{description}</p>
+        {isOnlineBookingAvailable && (
+          <div className="mt-2">
+            <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+              Online Booking Available
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
