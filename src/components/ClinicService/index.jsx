@@ -20,9 +20,10 @@ import { useSelector } from 'react-redux';
 
 export const ServiceCard = ({
   _id,
-  title,
-  duration,
+  serviceName,
+  standardDuration,
   description,
+  isOnlineBookingAvailable,
   icon,
   isSelected,
   selectService,
@@ -32,6 +33,7 @@ export const ServiceCard = ({
   onDelete
 }) => {
   const isDisabled = !editMode;
+  console.log(isOnlineBookingAvailable);
 
   const handleClick = () => {
     if (!isDisabled) {
@@ -41,12 +43,12 @@ export const ServiceCard = ({
 
   const handleEdit = (e) => {
     e.stopPropagation();
-    onEdit({ _id, title, description });
+    onEdit({ _id, serviceName, description, standardDuration, isOnlineBookingAvailable });
   };
 
   const handleDelete = (e) => {
     e.stopPropagation();
-    onDelete(_id, title);
+    onDelete(_id, serviceName);
   };
 
   return (
@@ -57,7 +59,7 @@ export const ServiceCard = ({
         ${isDisabled ? "opacity-90 cursor-not-allowed pointer-events-none" : "cursor-pointer"}
       `}
     >
-      <div className="absolute top-4 right-4">
+      <div className={`absolute top-4 right-4 ${!editMode ? "hidden" : ""}`}>
         <span className="relative block w-5 h-5">
           <input
             type="radio"
@@ -96,26 +98,39 @@ export const ServiceCard = ({
           </button>
         </div>
       )}
-
+      {/* dentistIcon */}
       <img
         src={
-          title === "Examination Treatment" ? physiotherapistIcon
-            : title === "Surgical consultation" ? surgeryIcon
-              : title === "Others" || title === "Surger" ? othersIcon
-                : title === "Annual vaccination" ? cardiologistIcon
-                  : title === "Cardiologist" ? heartSrokeIcon
-                    : title === "Initial Vaccination/ Consultation" ? dentistIcon
-                      : title === "Geriatric examination" ? neurologicIcon
-                        : othersIcon
+          serviceName === "General Examination" ? physiotherapistIcon
+            : serviceName === "Pre-surgery consultation" ? surgeryIcon
+              : serviceName === "Soft tissue surgery" ? surgeryIcon
+                : serviceName === "Bone surgery" ? surgeryIcon
+                  : serviceName === "Dental surgery" ? dentistIcon
+                    : serviceName === "Cat pension test" ? othersIcon
+                      : serviceName === "Vaccination" ? cardiologistIcon
+                        : serviceName === "Cardiological examination" ? heartSrokeIcon
+                          : serviceName === "Consultation" ? physiotherapistIcon
+                            : serviceName === "Parasite prophylaxis" ? neurologicIcon
+                              : serviceName === "AI - supported microscopy" ? othersIcon
+                                : othersIcon
         }
         alt=""
-        className={`${title === "Others" || title === "Surger" ? "w-6 h-6" : "w-9 h-9"} object-contain`}
+        className={`${serviceName === "Others" || serviceName === "Surger" ? "w-6 h-6" : "w-9 h-9"} object-contain`}
       />
 
-      <div>
-        <h3 className="text-sm font-medium text-gray-900">{title}</h3>
-        <p className="text-[0.7rem] mt-1 text-gray-500">{duration}</p>
+      <div className="flex-1 pr-16">
+        <h3 className="text-sm font-medium text-gray-900">{serviceName}</h3>
+        {standardDuration && (
+          <p className="text-xs text-gray-500 mt-1">Duration: {standardDuration} minutes</p>
+        )}
         <p className="text-xs mt-2 text-gray-700">{description}</p>
+        {isOnlineBookingAvailable && (
+          <div className="mt-2">
+            <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+              Online Booking Available
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -132,23 +147,23 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   const [isEditMode, setIsEditMode] = useState(false)
   const [editingServiceId, setEditingServiceId] = useState(null)
   const [newService, setNewService] = useState({
-    title: '',
+    serviceName: '',
     description: '',
+    standardDuration: '',
+    isOnlineBookingAvailable: false,
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
-  
-  // Local state to manage services and keep them in sync
+
   const [localServices, setLocalServices] = useState(services);
 
-  // Update local services when props change
   useEffect(() => {
     setLocalServices(services);
   }, [services]);
-  
+
   const validateForm = () => {
     const newErrors = {};
-    if (!newService.title) newErrors.title = 'Title is required';
+    if (!newService.serviceName) newErrors.serviceName = 'Service Name is required';
     if (!newService.description) newErrors.description = 'Description is required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -164,7 +179,7 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     setAddServiceModal(false);
     setIsEditMode(false);
     setEditingServiceId(null);
-    setNewService({ title: '', description: '' });
+    setNewService({ serviceName: '', description: '', standardDuration: '', isOnlineBookingAvailable: false });
     setErrors({});
   };
 
@@ -174,25 +189,28 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   };
 
   const handleServiceChange = (e) => {
-    const { name, value } = e.target;
+    const { name, type, checked, value } = e.target;
     setNewService((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
+
   const handleEdit = (serviceData) => {
     setNewService({
-      title: serviceData.title,
+      serviceName: serviceData.serviceName,
       description: serviceData.description,
+      standardDuration: serviceData.standardDuration,
+      isOnlineBookingAvailable: serviceData.isOnlineBookingAvailable,
     });
     setEditingServiceId(serviceData._id);
     setIsEditMode(true);
     setAddServiceModal(true);
   };
 
-  const handleDelete = (serviceId, serviceTitle) => {
-    setServiceToDelete({ id: serviceId, title: serviceTitle });
+  const handleDelete = (serviceId, serviceName) => {
+    setServiceToDelete({ id: serviceId, serviceName: serviceName });
     setDeleteServiceModal(true);
   };
 
@@ -200,17 +218,15 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     try {
       setLoading(true);
       const response = await apiPOST(`/services/delete-service/${serviceToDelete.id}`);
-      
+
       if (response.status === 200) {
         toast.success('Service deleted successfully!');
-        
-        // Update local services state immediately
-        setLocalServices(prevServices => 
+
+        setLocalServices(prevServices =>
           prevServices.filter(service => service._id !== serviceToDelete.id)
         );
-        
-        setIsNewServiceAdded(true); // Refresh the services list
-        // Remove from selected services if it was selected
+
+        setIsNewServiceAdded(true);
         setSelectedServiceIds(prev => prev.filter(id => id !== serviceToDelete.id));
         handleCloseDelete();
       }
@@ -234,16 +250,15 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
       if (response.status === 201) {
         toast.success('Service added successfully!');
-        
-        // Add new service to local state immediately
-        const newServiceData = response.data.data || { 
-          ...newService, 
-          _id: Date.now().toString(), // Temporary ID until refresh
-          isAdditional: true 
+
+        const newServiceData = response.data.data || {
+          ...newService,
+          _id: Date.now().toString(),
+          isAdditional: true
         };
         setLocalServices(prevServices => [...prevServices, newServiceData]);
-        
-        setNewService({ title: '', description: '' });
+
+        setNewService({ serviceName: '', description: '', standardDuration: '', isOnlineBookingAvailable: false });
         setAddServiceModal(false);
         setIsNewServiceAdded(true)
         setErrors({});
@@ -269,17 +284,16 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
       if (response.status === 200) {
         toast.success('Service updated successfully!');
-        
-        // Update local services state immediately
-        setLocalServices(prevServices => 
-          prevServices.map(service => 
-            service._id === editingServiceId 
-              ? { ...service, title: newService.title, description: newService.description }
+
+        setLocalServices(prevServices =>
+          prevServices.map(service =>
+            service._id === editingServiceId
+              ? { ...service, serviceName: newService?.serviceName, description: newService?.description, standardDuration: newService?.standardDuration, isOnlineBookingAvailable: newService?.isOnlineBookingAvailable }
               : service
           )
         );
 
-        setNewService({ title: '', description: '' });
+        setNewService({ serviceName: '', description: '', standardDuration: '', isOnlineBookingAvailable: false });
         setAddServiceModal(false);
         setIsEditMode(false);
         setEditingServiceId(null);
@@ -337,25 +351,64 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
             </h2>
             <p className="mb-2 mt-2 text-sm text-textColor2">
               <div className='flex flex-col gap-4'>
-                <input
-                  name="title"
-                  className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.title ? 'border-red-500' : ''}`}
-                  onChange={handleServiceChange}
-                  value={newService.title}
-                  placeholder="Enter Title"
-                />
-                {errors.title && <p className="text-red-500 text-xs">{errors.title}</p>}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Service Name <span className='text-red-500'>*</span>
+                  </label>
+                  <input
+                    name="serviceName"
+                    className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.serviceName ? 'border-red-500' : ''}`}
+                    onChange={handleServiceChange}
+                    value={newService.serviceName}
+                    placeholder="Enter Service Name"
+                  />
+                  {errors.serviceName && <p className="text-red-500 text-xs">{errors.serviceName}</p>}
+                </div>
 
-                <textarea
-                  name="description"
-                  rows={4}
-                  className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.description ? 'border-red-500' : ''}`}
-                  onChange={handleServiceChange}
-                  value={newService.description}
-                  placeholder="Enter Description"
-                />
-                {errors.description && <p className="text-red-500 text-xs">{errors.description}</p>}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Description <span className='text-red-500'>*</span>
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={4}
+                    className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.description ? 'border-red-500' : ''}`}
+                    onChange={handleServiceChange}
+                    value={newService.description}
+                    placeholder="Enter Description"
+                  />
+                  {errors.description && <p className="text-red-500 text-xs">{errors.description}</p>}
+                </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Standard Duration (in minutes)  <span className='text-red-500'>*</span>
+                  </label>
+                  <input
+                    name="standardDuration"
+                    type="number"
+                    min="1"
+                    className={`w-full border-2 rounded-xl p-3 outline-none hover:border-[#0bd7ec] focus:border-[#0bd7ec] ${errors.standardDuration ? 'border-red-500' : 'border-gray-300'}`}
+                    onChange={handleServiceChange}
+                    value={newService.standardDuration}
+                    placeholder="Enter duration in minutes"
+                  />
+                  {errors.standardDuration && <p className="text-red-500 text-xs mt-1">{errors.standardDuration}</p>}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    name="isOnlineBookingAvailable"
+                    id="isOnlineBookingAvailable"
+                    checked={newService.isOnlineBookingAvailable}
+                    onChange={handleServiceChange}
+                    className="w-4 h-4 text-[#0bd7ec] border-2 border-gray-300 rounded focus:ring-[#0bd7ec] focus:ring-2"
+                  />
+                  <label htmlFor="isOnlineBookingAvailable" className="text-sm font-medium text-gray-700">
+                    Enable Online Booking
+                  </label>
+                </div>
                 <div
                   onClick={handleSubmit}
                   className={`px-5 py-2 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -383,7 +436,7 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
             </button>
             <h2 className="text-xl font-semibold mb-4">Delete Service</h2>
             <p className="mb-6 text-sm text-textColor2">
-              Are you sure you want to delete "<span className="font-medium">{serviceToDelete?.title}</span>"? This action cannot be undone.
+              Are you sure you want to delete "<span className="font-medium">{serviceToDelete?.serviceName}</span>"? This action cannot be undone.
             </p>
             <div className='flex gap-4'>
               <div
