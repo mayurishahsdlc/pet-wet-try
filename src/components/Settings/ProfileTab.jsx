@@ -27,8 +27,8 @@ const ProfileTab = ({
       type: 'text',
       required: true,
       validation: {
-        pattern: /^[A-Za-z\s]+$/,
-        message: 'First name should contain only letters',
+        pattern: /^[A-Za-z\s]{2,30}$/,
+        message: 'First name must be 2-30 letters only',
       },
     },
     {
@@ -37,8 +37,8 @@ const ProfileTab = ({
       type: 'text',
       required: true,
       validation: {
-        pattern: /^[A-Za-z\s]+$/,
-        message: 'Surname should contain only letters',
+        pattern: /^[A-Za-z\s]{2,30}$/,
+        message: 'Surname must be 2-30 letters only',
       },
     },
     {
@@ -85,21 +85,36 @@ const ProfileTab = ({
     },
     {
       key: 'street',
-      label: 'Street',  
+      label: 'Street',
       type: 'text',
       required: false,
+      validation: {
+        pattern: /^[A-Za-z0-9\s,\.\-]{3,100}$/,
+        message: 'Street should contain only letters, numbers, commas, dots, or hyphens (3–100 characters)',
+      }
+
     },
     {
       key: 'zipcode',
       label: 'Zip Code',
       type: 'text',
       required: false,
+      validation: {
+        pattern: /^\d{4,10}$/,
+        message: 'ZIP code should contain only numbers (4 to 10 digits)',
+
+      },
     },
     {
       key: 'city',
       label: 'City',
       type: 'text',
       required: false,
+      validation: {
+        pattern: /^[A-Za-z\s\-]{2,50}$/,
+        message: 'City name should contain only letters, spaces, or hyphens (2–50 characters)',
+      }
+
     },
   ];
 
@@ -108,13 +123,16 @@ const ProfileTab = ({
   const labelStyle = 'text-sm text-black font-medium';
 
   const validateField = (key, value, required, validation) => {
-    if (required && !value.trim()) return 'This field is required';
+    if (required && !value?.trim()) return 'This field is required';
     if (validation && !validation.pattern.test(value)) return validation.message;
     return '';
   };
 
-  const handleChange = (key, value) => {
-    setProfileData(prev => ({ ...prev, [key]: value }));
+  const handleChange = (key, value, validation) => {
+    // setProfileData(prev => ({ ...prev, [key]: value.test(validation.pattern) }));
+    if (validation?.pattern?.test(value)) {
+      setProfileData(prev => ({ ...prev, [key]: value }));
+    }
     const field = profileFormConfig.find(f => f.key === key);
     const errorMsg = validateField(key, value, field.required, field.validation);
     setErrors(prev => ({ ...prev, [key]: errorMsg }));
@@ -198,7 +216,7 @@ const ProfileTab = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-        {profileFormConfig.map(({ key, label, type, required, options }) => (
+        {profileFormConfig.map(({ key, label, type, required, options, validation }) => (
           <div key={key}>
             <label className={labelStyle}>
               {label}
@@ -219,7 +237,7 @@ const ProfileTab = ({
               <input
                 type={type}
                 value={profileData[key] || ''}
-                onChange={(e) => handleChange(key, e.target.value)}
+                onChange={(e) => handleChange(key, e.target.value, validation)}
                 className={styles}
               />
             )}

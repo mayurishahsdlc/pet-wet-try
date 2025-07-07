@@ -57,7 +57,7 @@ const FilterSearchBar = ({ onFilterChange, onSearch, onAdd }) => {
         <div className="flex justify-between items-center py-3 rounded-lg">
             <div className="flex space-x-3 items-center">
                 <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-gray-400">
+                    <span className="absolute left-3 top-2 text-gray-400">
                         <img src={searchIcon} alt="searchIcon" />
                     </span>
                     <input
