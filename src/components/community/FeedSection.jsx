@@ -1,72 +1,150 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import CreatePostCard from "./CreatePostCard";
-import { apiGET } from "../../utils/apiHelper";
+import { apiGET, apiPOST } from "../../utils/apiHelper";
+import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
+import { FaUserCircle } from "react-icons/fa";
 
 const FeedSection = () => {
     const [feed, setFeed] = useState([]);
     const [carouselIndex, setCarouselIndex] = useState({});
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+    const loaderRef = useRef(null);
+    const [likedPosts, setLikedPosts] = useState({});
 
-    const getFeed = async () => {
+    const handleToggleLikePost = async (postId, index) => {
         try {
-            const response = await apiGET("/posts/admin-feed");
-            if (response.status === 200) {
-                setFeed(response.data.data.data);
+            const payload = {
+                postId,
+                entityType: "image",
+            };
+
+            const response = await apiPOST("/like/add-like-admin", payload);
+
+            if (response?.status === 201) {
+                setFeed(prevFeed =>
+                    prevFeed.map((item, idx) =>
+                        idx === index
+                            ? {
+                                ...item,
+                                likes: likedPosts[postId]
+                                    ? item.likes - 1 // Unlike
+                                    : item.likes + 1 // Like
+                            }
+                            : item
+                    )
+                );
+
+                // Toggle like state
+                setLikedPosts(prev => ({ ...prev, [postId]: !prev[postId] }));
+            } else {
+                toast.error(response?.message || "Failed to like/unlike post");
             }
-        } catch (error) {
-            console.error("Error fetching file details:", error.message);
+        } catch (err) {
+            console.error("Error toggling like:", err);
+            toast.error("An error occurred. Try again.");
         }
     };
 
+    const getFeed = async (currentPage = 1) => {
+        try {
+            const response = await apiGET(`/posts/admin-feed?page=${currentPage}&limit=10`);
+            if (response.status === 200) {
+                const newData = response.data.data.data;
+
+                // Update feed
+                setFeed(prev => [...prev, ...newData]);
+
+                // Set likedPosts map
+                const likedMap = {};
+                newData.forEach(post => {
+                    likedMap[post._id] = post.isLiked;
+                });
+                setLikedPosts(prev => ({ ...prev, ...likedMap }));
+
+                setHasMore(response.data.data.totalPages > currentPage);
+            }
+        } catch (error) {
+            console.error("Error fetching feed:", error.message);
+        }
+    };
+
+
     useEffect(() => {
-        getFeed();
-    }, []);
+        getFeed(page);
+    }, [page]);
+
+    // Intersection Observer for Lazy Loading
+    const observer = useRef();
+    const lastFeedRef = useCallback(
+        node => {
+            if (observer.current) observer.current.disconnect();
+            observer.current = new IntersectionObserver(entries => {
+                if (entries[0].isIntersecting && hasMore) {
+                    setPage(prev => prev + 1);
+                }
+            });
+            if (node) observer.current.observe(node);
+        },
+        [hasMore]
+    );
 
     const handleNext = (postId, length) => {
-        setCarouselIndex((prev) => {
-            const current = prev[postId] ?? 0;
-            return {
-                ...prev,
-                [postId]: (current + 1) % length,
-            };
-        });
+        setCarouselIndex(prev => ({
+            ...prev,
+            [postId]: (prev[postId] ?? 0 + 1) % length,
+        }));
     };
 
     const handlePrev = (postId, length) => {
-        setCarouselIndex((prev) => {
-            const current = prev[postId] ?? 0;
-            return {
-                ...prev,
-                [postId]: (current - 1 + length) % length,
-            };
-        });
+        setCarouselIndex(prev => ({
+            ...prev,
+            [postId]: (prev[postId] ?? 0 - 1 + length) % length,
+        }));
     };
-
 
     return (
         <div className="p-4 space-y-4">
-            <CreatePostCard onPost={getFeed} />
+            <CreatePostCard onPost={() => {
+                setFeed([]); setPage(1); setHasMore(true);
+                getFeed(1);
+            }} />
 
             {feed.map((post, idx) => {
                 const currentIdx = carouselIndex[post._id] || 0;
                 const media = post?.images?.[currentIdx];
+                const isLast = idx === feed.length - 1;
 
                 return (
-                    <div key={idx} className="bg-white p-4 rounded-lg shadow">
+                    <div
+                        key={post._id}
+                        ref={isLast ? lastFeedRef : null}
+                        className="bg-white p-4 rounded-lg shadow"
+                    >
                         <div className="flex items-center space-x-3 mb-2">
-                            <img
-                                src={post?.user?.profileUrl || "/placeholder.svg"}
-                                alt={post?.user?.firstName}
-                                className="w-10 h-10 rounded-full"
-                            />
+                            {post?.user?.profileUrl ? (
+                                <img
+                                    src={post.user.profileUrl}
+                                    alt={post?.user?.firstName || "User"}
+                                    className="w-10 h-10 rounded-full object-cover"
+                                />
+                            ) : (
+                                <FaUserCircle className="w-10 h-10 text-gray-400" />
+                            )}
+
                             <div>
                                 <h3 className="font-semibold text-gray-900">
                                     {post?.user?.firstName} {post?.user?.surName}
                                 </h3>
-                                <p className="text-sm text-gray-500">@{post?.user?.username}</p>
+                                <p className="text-sm text-gray-500">
+                                    @{post?.user?.username || "clinic_admin"}
+                                </p>
                             </div>
                         </div>
 
-                        <p className="text-gray-800 font-medium mb-2">{post.caption}</p>
+                        {post.caption && (
+                            <p className="text-gray-800 font-medium mb-2">{post.caption}</p>
+                        )}
 
                         {post?.images?.length > 0 && media && (
                             <div className="relative w-full h-96 rounded-lg overflow-hidden">
@@ -115,7 +193,19 @@ const FeedSection = () => {
                         )}
 
                         <div className="flex justify-between mt-3 text-sm text-gray-500">
-                            <span>{post.likes} likes</span>
+                            <div className="flex items-center gap-4 mt-3">
+                                <button
+                                    onClick={() => handleToggleLikePost(post._id, idx)}
+                                    className="text-2xl transition-transform duration-200 active:scale-110"
+                                >
+                                    {likedPosts[post._id] ? (
+                                        <AiFillHeart className="text-red-500" />
+                                    ) : (
+                                        <AiOutlineHeart className="text-gray-700 hover:text-red-500" />
+                                    )}
+                                </button>
+                                <span className="text-sm text-gray-500">{post.likes} likes</span>
+                            </div>
                             <span>{post.comments} comments</span>
                         </div>
                     </div>

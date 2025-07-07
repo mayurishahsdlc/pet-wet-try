@@ -1,10 +1,11 @@
 
 import { useState } from "react"
 
-import { FiUser, FiHome, } from "react-icons/fi"
+import { FiUser, FiHome, FiUsers  } from "react-icons/fi"
 
 import ProfileSection from "../components/community/ProfileSection"
 import FeedSection from "../components/community/FeedSection"
+import CommunitySection from "../components/community/CommunitySection"
 
 function Post() {
   const [activeSection, setActiveSection] = useState("feed")
@@ -12,6 +13,7 @@ function Post() {
   const navigationItems = [
     { id: "feed", label: "Feed", icon: FiHome },
     { id: "profile", label: "Profile", icon: FiUser },
+    { id: "community", label: "Community", icon: FiUsers  },
   ]
 
   const renderActiveSection = () => {
@@ -20,6 +22,8 @@ function Post() {
         return <ProfileSection />
       case "feed":
         return <FeedSection />
+      case "community":
+        return <CommunitySection />
       default:
         return <FeedSection />
     }
@@ -65,11 +69,11 @@ function Post() {
       </div>
 
       <div className="flex-1 flex flex-col">
-        <header className="bg-white border-b border-gray-200 px-8 py-4">
+        {/* <header className="bg-white border-b border-gray-200 px-8 py-4">
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-semibold text-gray-900">{getSectionTitle()}</h1>
           </div>
-        </header>
+        </header> */}
         <main className="flex-1 overflow-auto">{renderActiveSection()}</main>
       </div>
     </div>

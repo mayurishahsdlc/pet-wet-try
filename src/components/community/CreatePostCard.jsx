@@ -231,12 +231,12 @@ function CreatePostCard() {
                     >
                         <HiOutlineVideoCamera className="w-5 h-5" />
                     </button>
-                    <button
+                    {/* <button
                         className="text-gray-500 hover:text-secondary2"
                         title=""
                     >
                         <HiOutlineLocationMarker className="w-5 h-5" />
-                    </button>
+                    </button> */}
                 </div>
 
                 <button

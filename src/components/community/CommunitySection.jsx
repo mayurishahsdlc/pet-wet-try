@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 function CommunitySection() {
   const [activeTab, setActiveTab] = useState("nearby")
   const [searchQuery, setSearchQuery] = useState("")
