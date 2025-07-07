@@ -17,7 +17,7 @@ const pageTitles = {
   '/nurse/add': 'Add Nurse',
   '/patients': 'Patients',
   '/settings': 'Settings',
-  '/schedule': 'Schedule',
+  '/vet-schedule': 'Schedule',
   '/reports': 'Reports',
   '/pet-patients': 'Pet List',
   '/employees': 'Employees',
