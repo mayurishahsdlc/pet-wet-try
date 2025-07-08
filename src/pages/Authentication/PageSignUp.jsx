@@ -159,8 +159,8 @@ const PageSignUp = () => {
 
   return (
     // <AuthBaseLayout>
-      <div className="relative flex flex-col items-center justify-center w-[414px] mx-auto h-screen">
-        <div className="text-start sm:text-center mb-[37px]">
+      <div className="relative flex flex-col items-center justify-center w-full max-w-[414px] mx-auto min-h-screen px-4 py-8 md:px-6 lg:px-8">
+        <div className="text-start sm:text-center mb-[37px] w-full">
           <h1 className="text-[32px] font-semibold mb-2 font-poppins text-textcolor tracking-[0.64px]">
             Create an account
           </h1>
@@ -168,7 +168,7 @@ const PageSignUp = () => {
            Create your FitPez account... it takes less than a minute
           </p>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="w-full">
           <input
             type="text"
             name="clinicname"

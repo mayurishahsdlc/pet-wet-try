@@ -1,4 +1,3 @@
-// ClinicAdminWeeklyOffSelector.jsx
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { apiPUT, apiGET } from '../utils/apiHelper';
@@ -62,6 +61,9 @@ const ClinicAdminWeeklyOffSelector = ({ hospitalId }) => {
     fetchWeekoffs();
   }, []);
 
+  // Check if button should be disabled
+  const isButtonDisabled = selectedWeekoffs.length === 0;
+
   return (
     <div className="p-6 bg-white border rounded-xl shadow-sm mb-8">
       <h3 className="text-xl font-semibold mb-4">Select Weekly Offs</h3>
@@ -87,7 +89,12 @@ const ClinicAdminWeeklyOffSelector = ({ hospitalId }) => {
       <div className="flex justify-end mt-4">
         <button
           onClick={updateHospitalWeekoffs}
-          className="bg-secondary text-white px-6 py-2 rounded-lg hover:bg-secondary-dark"
+          disabled={isButtonDisabled}
+          className={`px-6 py-2 rounded-lg transition-colors duration-150 ${
+            isButtonDisabled
+              ? 'bg-gray-400 text-white cursor-not-allowed'
+              : 'bg-secondary text-white hover:bg-secondary-dark'
+          }`}
         >
           Save Weekly Offs
         </button>

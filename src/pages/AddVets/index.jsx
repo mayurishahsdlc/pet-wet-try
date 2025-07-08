@@ -75,7 +75,7 @@ const validationRules = {
     required: true,
   },
   email: {
-    regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // Standard email format
+    regex:  /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, 
     error: 'Enter a valid email address',
     required: true,
   },

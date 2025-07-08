@@ -1,4 +1,3 @@
-// ClinicAdminHolidaySelector.jsx
 import React, { useEffect, useState } from 'react';
 import { apiGET, apiPOST } from '../utils/apiHelper';
 import moment from 'moment';
@@ -88,17 +87,19 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
         if (selectedState) fetchPublicHolidays(selectedState);
     }, [selectedState]);
 
- useEffect(() => {
-    if (!Array.isArray(savedHospitalHolidays)) return;
+    useEffect(() => {
+        if (!Array.isArray(savedHospitalHolidays)) return;
 
-    const preselected = publicHolidays.filter((h) =>
-        savedHospitalHolidays.some((s) =>
-            s.state === h.state && moment(s.date).isSame(h.date, 'day')
-        )
-    );
-    setSelectedHolidays(preselected);
-}, [publicHolidays, savedHospitalHolidays]);
+        const preselected = publicHolidays.filter((h) =>
+            savedHospitalHolidays.some((s) =>
+                s.state === h.state && moment(s.date).isSame(h.date, 'day')
+            )
+        );
+        setSelectedHolidays(preselected);
+    }, [publicHolidays, savedHospitalHolidays]);
 
+    // 🔥 CHANGE 1: Added disabled state check
+    const isButtonDisabled = selectedHolidays.length === 0;
 
     return (
         <div className="p-6 bg-white border rounded-xl shadow-sm">
@@ -162,7 +163,12 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
             <div className="flex justify-end mt-6">
                 <button
                     onClick={handleSave}
-                    className="bg-secondary text-white px-6 py-2 rounded-lg hover:bg-secondary-dark"
+                    disabled={isButtonDisabled} 
+                    className={`px-6 py-2 rounded-lg transition-colors duration-150 ${
+                        isButtonDisabled
+                            ? 'bg-gray-400 text-white cursor-not-allowed'
+                            : 'bg-secondary text-white hover:bg-secondary-dark'
+                    }`}
                 >
                     Save Selected Holidays
                 </button>
