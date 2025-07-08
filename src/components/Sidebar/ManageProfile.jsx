@@ -8,6 +8,7 @@ import Notification from "../../images/icon/Notification_icon.svg"
 import arrowDown from "../../images/icon/arrow_down.svg"
 import { apiGET } from '../../utils/apiHelper';
 import veterinaryWithPaw from "../../images/authentication/veterinary-with-paw.svg";
+import { IoIosArrowDown } from "react-icons/io";
 
 const ManageProfile = () => {
     const navigate = useNavigate();
@@ -55,27 +56,31 @@ const ManageProfile = () => {
     return (
         <div className='relative' ref={dropdownRef}>
             <div className='flex gap-2'>
-                <div className='bg-[#F0F0F0] flex justify-center px-[1.1rem] cursor-pointer rounded-xl'>
+                <div className='bg-[#F0F0F0] flex justify-center px-2 md:px-[1.1rem] py-2 cursor-pointer rounded-xl'>
                     <img src={Notification} alt="bellIcon" className='w-4' />
                 </div>
-                <div className='min-w-[200px]'>
+                <div className='md:min-w-[200px]'>
                     <div
                         // onClick={() => navigate('/clinic-profile')}
-                        className="bg-[#F0F0F0] cursor-pointer rounded-lg py-[5px] flex items-center justify-between pl-1 pr-2 gap-3 w-full"
+                        className="bg-[#F0F0F0] cursor-pointer rounded-xl px-1 py-2 md:py-[5px] flex items-center justify-between md:pl-1 md:pr-2 gap-3 w-full"
                     >
-                        <img
-                            src={adminProfile?.profileUrl?.trim() ? adminProfile?.profileUrl : veterinaryWithPaw}
-                            alt="userPic"
-                            className="w-10 h-10 object-cover rounded-full"
-                        />                        <span className='text-textsecondary whitespace-nowrap text-xs   '>{adminProfile?.surName} {" "} {adminProfile?.firstName}</span>
-                        <img src={arrowDown} onClick={toggleOptions} alt="arrowDown" />
+                        <div className='hidden md:flex items-center gap-2'>
+                            <img
+                                src={adminProfile?.profileUrl?.trim() ? adminProfile?.profileUrl : veterinaryWithPaw}
+                                alt="userPic"
+                                className="w-10 h-10 object-cover rounded-full"
+                            />
+                            <span className='text-textsecondary whitespace-nowrap text-xs'>{adminProfile?.surName} {" "} {adminProfile?.firstName}</span>
+                        </div>
+                        <IoIosArrowDown size={22} onClick={toggleOptions} />
+                        {/* <img src={arrowDown} onClick={toggleOptions} alt="arrowDown" /> */}
                     </div>
                 </div>
             </div>
             {
                 isOptionsOpen &&
                 <div
-                    className="absolute mt-1 mx-24 w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
+                    className="absolute mt-1 md:px-1 right-0.5 md:w-[140px] z-30 rounded-xl bg-primary text-textcolor border border-gray-200 shadow-lg p-1"
                 >
                     {/* <button
                         className="font-medium w-full text-left  py-2 text-sm hover:bg-secondary   hover:text-white  cursor-pointer  rounded-lg"
@@ -87,7 +92,7 @@ const ManageProfile = () => {
                         </span>
                     </button> */}
                     <button
-                        className="font-medium w-full  py-2 text-sm hover:bg-secondary hover:text-white cursor-pointer  rounded-lg"
+                        className="font-medium w-full px-4 md:mx-0 py-2 text-sm hover:bg-secondary hover:text-white cursor-pointer  rounded-lg"
                         onClick={() => {
                             toast.success("Logout successfully!");
                             dispatch(logoutAction());
