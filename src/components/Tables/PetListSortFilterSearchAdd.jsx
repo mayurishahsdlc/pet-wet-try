@@ -170,22 +170,23 @@ const PetListSortFilterSearchAdd = ({
   };
 
   return (
-    <div>
-      <div className="flex justify-between my-4">
-        <div className="flex items-center gap-4 rounded-2xl relative">
+    <div className="px-2 sm:px-0">
+      <div className="flex flex-col lg:flex-row lg:justify-between gap-4 my-4">
+        {/* Filters Section */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 rounded-2xl relative">
           {/* Date Range Picker */}
-          <div className="relative" ref={datePickerRef}>
+          <div className="relative w-full sm:w-auto" ref={datePickerRef}>
             <button
               onClick={() => setDatePickerOpen(!datePickerOpen)}
-              className="flex gap-2 py-2 px-4 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 transition-colors"
+              className="flex gap-2 py-2 px-4 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 transition-colors w-full sm:w-auto justify-center sm:justify-start"
             >
               <img src={calendarIcon} alt="calendarIcon" />
-              <span>{dateRange.displayText}</span>
+              <span className="truncate">{dateRange.displayText}</span>
             </button>
 
             {datePickerOpen && (
-              <div className="absolute z-40 left-0 mt-2 p-4 bg-white border rounded-lg shadow-lg min-w-[300px]">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="absolute z-40 left-0 right-0 sm:left-0 sm:right-auto mt-2 p-4 bg-white border rounded-lg shadow-lg sm:min-w-[300px] sm:max-w-[90vw] sm:max-w-none">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Start Date
@@ -228,20 +229,20 @@ const PetListSortFilterSearchAdd = ({
           </div>
 
           {/* Treatment Filter */}
-          <div className="relative" ref={treatmentRef}>
+          <div className="relative w-full sm:w-auto" ref={treatmentRef}>
             <button
               onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
-              className={`w-42 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors ${selectedTreatment !== 'All Treatments'
+              className={`w-full sm:w-42 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors justify-center sm:justify-start ${selectedTreatment !== 'All Treatments'
                   ? 'text-blue-600 border-blue-300 bg-blue-50'
                   : 'text-textsecondary hover:bg-gray-50'
                 }`}
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
-              {selectedTreatment}
+              <span className="truncate">{selectedTreatment}</span>
               <img src={arrowDown} alt="arrowDown" />
             </button>
             {treatmentDropdownOpen && (
-              <div className="absolute z-30 left-0 mt-2 w-42 bg-white border rounded-lg shadow-lg">
+              <div className="absolute z-30 left-0 right-0 sm:left-0 sm:right-auto mt-2 w-full sm:w-42 bg-white border rounded-lg shadow-lg">
                 <ul>
                   {treatmentOptions.map((treatment) => (
                     <li
@@ -262,20 +263,20 @@ const PetListSortFilterSearchAdd = ({
           </div>
 
           {/* Status Filter */}
-          <div className="relative" ref={statusRef}>
+          <div className="relative w-full sm:w-auto" ref={statusRef}>
             <button
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className={`w-36 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors ${selectedStatus !== 'All Status'
+              className={`w-full sm:w-36 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors justify-center sm:justify-start ${selectedStatus !== 'All Status'
                   ? 'text-blue-600 border-blue-300 bg-blue-50'
                   : 'text-textsecondary hover:bg-gray-50'
                 }`}
             >
               <img src={filterIcon} alt="filterIcon" className="w-3" />
-              {selectedStatus}
+              <span className="truncate">{selectedStatus}</span>
               <img src={arrowDown} alt="arrowDown" />
             </button>
             {statusDropdownOpen && (
-              <div className="absolute z-30 left-0 mt-2 w-36 bg-white border rounded-lg shadow-lg">
+              <div className="absolute z-30 left-0 right-0 sm:left-0 sm:right-auto mt-2 w-full sm:w-36 bg-white border rounded-lg shadow-lg">
                 <ul>
                   {statusOptions.map((status) => (
                     <li
@@ -299,16 +300,17 @@ const PetListSortFilterSearchAdd = ({
           {getActiveFilterCount() > 0 && (
             <button
               onClick={clearAllFilters}
-              className="text-xs text-red-600 hover:text-red-800 px-2 py-1 hover:bg-red-50 rounded transition-colors"
+              className="text-xs text-red-600 hover:text-red-800 px-2 py-1 hover:bg-red-50 rounded transition-colors w-full sm:w-auto text-center sm:text-left"
             >
               Clear All ({getActiveFilterCount()})
             </button>
           )}
         </div>
 
-        <div className="flex gap-3">
+        {/* Search and Add Section */}
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
           {/* Search Input */}
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <span className="absolute left-3 top-2 text-gray-400">
               <img src={searchIcon} alt="searchIcon" className="w-4" />
             </span>
@@ -317,7 +319,7 @@ const PetListSortFilterSearchAdd = ({
               placeholder="Search pets, owners, or ID"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 pr-4 w-55 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2"
+              className="pl-10 pr-4 w-full sm:w-55 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2"
             />
             {searchQuery && (
               <button
@@ -332,7 +334,7 @@ const PetListSortFilterSearchAdd = ({
           {/* Add Patient Button */}
           {isSearchButtonDisable && (
             <button
-              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center px-4 py-2 rounded-xl text-xs transition"
+              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2 rounded-xl text-xs transition w-full sm:w-auto whitespace-nowrap"
               onClick={onAdd}
             >
               <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />

@@ -31,10 +31,10 @@ const ClinicSchedule = () => {
   const [step, setStep] = useState(0);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const user = useSelector((state) => state.auth?.user || {});  
+  const user = useSelector((state) => state.auth?.user || {});
 
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
-  
+
   const [events, setEvents] = useState([
     {
       id: 1,
@@ -283,8 +283,8 @@ const ClinicSchedule = () => {
 
   const renderDateHeader = () => {
     return (
-      <div className="flex justify-center items-center mb-4">
-        <span className="text-lg font-bold">
+      <div className="flex justify-center items-center mb-4 px-2 sm:px-4">
+        <span className="text-base sm:text-lg md:text-xl font-bold text-center break-words">
           {selectedDate.toLocaleDateString('en-US', {
             weekday: 'long',
             year: 'numeric',
@@ -293,15 +293,16 @@ const ClinicSchedule = () => {
           })}
         </span>
       </div>
+
     );
   };
   return (
     <div className="m-5 relative">
-      <div className="flex justify-between absolute items-center">
+      <div className="flex flex-wrap sm:justify-between w-full px-2 sm:px-4 py-2 sm:absolute items-center">
         <DatePicker
           selected={selectedDate}
           onChange={(date) => setSelectedDate(date)}
-          dateFormat="MMMM d, yyyy"
+          dateFormat="MMMM d, yyyy" 
           className="border rounded-md p-2"
         />
       </div>
@@ -310,16 +311,16 @@ const ClinicSchedule = () => {
         <Calendar
           resourceIdAccessor="id"
           resourceTitleAccessor={(resource) => (
-            <div className="flex flex-col items-center p-5">
+            <div className="flex flex-col items-center p-3 sm:p-5">
               <img
                 src={resource.imageUrl || avatar}
                 alt={resource.firstName}
-                className="w-20 h-20 rounded-full object-cover mb-1 shadow-lg"
+                className="sm:w-20 sm:h-20 w-10 h-10 rounded-full object-cover mb-1 shadow-lg"
                 onError={(e) =>
                   (e.target.src = 'https://via.placeholder.com/50')
                 }
               />
-              <span className="text-md font-medium text-center whitespace-nowrap">
+              <span className=" text-sm sm:text-md font-medium text-center whitespace-nowrap">
                 Dr. {resource.surName} {resource.firstName}
               </span>
             </div>
@@ -335,7 +336,7 @@ const ClinicSchedule = () => {
           resizable={false}
           toolbar={false}
           onSelectEvent={handleEventClick}
-          onNavigate={() => {}}
+          onNavigate={() => { }}
         />
       </div>
 
@@ -364,7 +365,7 @@ const ClinicSchedule = () => {
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -377,7 +378,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -387,10 +388,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-              // petId={selectedEvent?.petId}
-              // ownerId={selectedEvent?.petOwnerId}
-              // vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // petId={selectedEvent?.petId}
+            // ownerId={selectedEvent?.petOwnerId}
+            // vetId={selectedEvent?.resourceId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -400,10 +401,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-              // petId={selectedEvent?.petId}
-              // ownerId={selectedEvent?.petOwnerId}
-              // vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // petId={selectedEvent?.petId}
+            // ownerId={selectedEvent?.petOwnerId}
+            // vetId={selectedEvent?.resourceId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -416,7 +417,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 
@@ -429,7 +430,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-              // hospitalId={hospitalId}
+            // hospitalId={hospitalId}
             />
           )}
 

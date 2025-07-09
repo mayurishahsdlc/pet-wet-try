@@ -68,7 +68,7 @@ const SearchBar = ({ hospitalId, selectedPetInfo, setSelectedPetInfo }) => {
   };
 
   return (
-    <div className='col-span-6'>
+    <div className='col-span-12 md:col-span-6'>
       <div className="relative">
         <span className="absolute text-gray-500 font-bold top-2 left-4">
           <IoSearchOutline />
@@ -92,12 +92,12 @@ const SearchBar = ({ hospitalId, selectedPetInfo, setSelectedPetInfo }) => {
       {!loading && searchedUsers?.length > 0 && (
         <div className="mt-2 rounded-xl bg-primary text-sm">
           {searchedUsers.map((user) => (
-            <div key={user._id} className="py-2 px-4 flex items-center gap-3 rounded-md  shadow-sm">
+            <div key={user._id} className="py-2 px-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-md shadow-sm">
               <div className="font-semibold whitespace-nowrap">{user?.firstName} {" "} {user?.surName}</div>
 
               {user?.petDetails?.length > 0 ? (
                 <select
-                  className="w-full py-1 px-2 rounded-xl border text-sm"
+                  className="w-full sm:w-auto py-1 px-2 rounded-xl border text-sm"
                   value={
                     selectedPetInfo.userId === user._id
                       ? selectedPetInfo.petId
@@ -127,9 +127,9 @@ const PatientNotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="col-span-6 flex items-center">
+    <div className="col-span-12 md:col-span-6 flex flex-col sm:flex-row items-start sm:items-center mt-2 md:mt-0">
       <span className="text-gray-500 text-xs">Patient Not Found. </span>
-      <button onClick={() => navigate("/pet-patients/add")} className="text-secondary text-sm ml-1">Create New Pet Patient</button>
+      <button onClick={() => navigate("/pet-patients/add")} className="text-secondary text-sm ml-0 sm:ml-1 mt-1 sm:mt-0">Create New Pet Patient</button>
     </div>
   )
 }
@@ -160,28 +160,28 @@ const VetSelection = ({ selectedVet, setSelectedVet }) => {
   return (
     <div className="mt-8">
       <SectionTitle title="Select Employee" />
-      <div className="mt-6 flex flex-wrap gap-6">
+      <div className="mt-6 flex flex-wrap gap-3 sm:gap-6 justify-center sm:justify-start">
         {vetsProfile.length > 0 ? vetsProfile?.map((vet, index) => (
           <figure
             key={index}
-            className="flex flex-col px-4 pb-2 cursor-pointer"
+            className="flex flex-col px-2 sm:px-4 pb-2 cursor-pointer"
             onClick={() => setSelectedVet(vet._id)}
           >
             <div className={`${selectedVet === vet._id ? "border-2 border-secondary2" : ""} rounded-full`}>
               {vet.profilePic ? (
                 <img
                   src={vet.profilePic}
-                  className={`${selectedVet === vet._id ? "w-26 h-26" : "w-24 h-24"} rounded-full `}
+                  className={`${selectedVet === vet._id ? "w-20 h-20 sm:w-26 sm:h-26" : "w-18 h-18 sm:w-24 sm:h-24"} rounded-full `}
                   alt={vet.firstName + vet.surName || vet.firstName || vet.surName}
                 />
               ) : (
                 <FaUserDoctor
-                  className={`${selectedVet === vet._id ? "w-26 h-26" : "w-24 h-24"
+                  className={`${selectedVet === vet._id ? "w-20 h-20 sm:w-26 sm:h-26" : "w-18 h-18 sm:w-24 sm:h-24"
                     } rounded-full border p-1 text-black`}
                 />
               )}
             </div>
-            <figcaption className="text-center mt-2 text-textColor4 font-medium text-xs">
+            <figcaption className="text-center mt-2 text-textColor4 font-medium text-xs max-w-[80px] sm:max-w-none">
               {vet.surName}  {" "} {vet.firstName}
             </figcaption>
           </figure>
@@ -227,7 +227,7 @@ const ServiceSelection = ({ selectedServiceIds, setSelectedServiceIds }) => {
   return (
     <div className="mt-8">
       <SectionTitle title="Select Service" />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         {services.map((service, index) => (
           <ServiceCard key={index}
             {...service}
