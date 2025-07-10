@@ -185,7 +185,7 @@ const PetListSortFilterSearchAdd = ({
             </button>
 
             {datePickerOpen && (
-              <div className="absolute z-40 left-0 right-0 sm:left-0 sm:right-auto mt-2 p-4 bg-white border rounded-lg shadow-lg sm:min-w-[300px] sm:max-w-[90vw] sm:max-w-none">
+              <div className="absolute z-40 left-0 right-0 sm:left-0 sm:right-auto mt-2 p-4 bg-white border rounded-lg shadow-lg sm:min-w-[300px] max-w-[90vw] sm:max-w-none">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">

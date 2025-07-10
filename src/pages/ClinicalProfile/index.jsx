@@ -147,34 +147,13 @@ const ClinicalProfile = () => {
       // Create FormData for proper file upload handling
       const formData = new FormData();
 
-      // Add text fields
-      // formData.append('hospitalName', hospitalName);
-      // formData.append('about', aboutClinic);
-      // formData.append('news', news);
-      // formData.append('location', JSON.stringify(vetLocation));
-      // formData.append('services', JSON.stringify(selectedServiceIds));
-
-      // Add profile image if it's a file object
-      // if (profileImage && typeof profileImage === 'object' && profileImage instanceof File) {
-      //   formData.append('profileImage', profileImage);
-      // } else if (profileImage && typeof profileImage === 'string') {
-      //   formData.append('profileImage', profileImage);
-      // }
-
-      // Add background image if it's a file object
-      // if (backgroundImage && typeof backgroundImage === 'object' && backgroundImage instanceof File) {
-      //   formData.append('coverImage', backgroundImage);
-      // } else if (backgroundImage && typeof backgroundImage === 'string') {
-      //   formData.append('coverImage', backgroundImage);
-      // }
-
       // Add news images
-
       newsImages.forEach((image, index) => {
         if (image.file) {
           formData.append(`newsImages`, image.file);
         }
       });
+      
       const response = await apiPUT(
         `/hospital/update-hospital/${hospitalId}`,
         {
@@ -214,30 +193,30 @@ const ClinicalProfile = () => {
       lat: initialHospitalDetails?.location?.lat || '',
       lng: initialHospitalDetails?.location?.lng || '',
     });
-    setSelectedServiceIds(initialHospitalDetails.services || []);
+    setSelectedServiceIds(initialHospitalDetails?.services || []);
     setEditMode(false);
   };
 
   const hasChanges = () => {
     return (
-      hospitalName !== initialHospitalDetails.hospitalName ||
-      aboutClinic !== initialHospitalDetails.about ||
-      news !== initialHospitalDetails.news ||
-      profileImage !== initialHospitalDetails.profileImage ||
-      backgroundImage !== initialHospitalDetails.coverImage ||
+      hospitalName !== initialHospitalDetails?.hospitalName ||
+      aboutClinic !== initialHospitalDetails?.about ||
+      news !== initialHospitalDetails?.news ||
+      profileImage !== initialHospitalDetails?.profileImage ||
+      backgroundImage !== initialHospitalDetails?.coverImage ||
       vetLocation.street !== initialHospitalDetails?.location?.street ||
       vetLocation.zipcode !== initialHospitalDetails?.location?.zipcode ||
       vetLocation.city !== initialHospitalDetails?.location?.city ||
       vetLocation.lat !== initialHospitalDetails?.location?.lat ||
       vetLocation.lng !== initialHospitalDetails?.location?.lng ||
       !selectedServiceIds.every(
-        (service, index) => service === initialHospitalDetails.services[index],
+        (service, index) => service === initialHospitalDetails?.services[index],
       )
     );
   };
 
   return (
-    <div className="bg-white p-[30px] pb-[90px]">
+    <div className="bg-white p-4 sm:p-[30px] pb-16 sm:pb-[90px]">
       <ProfileBanner
         hospitalName={hospitalName}
         editMode={editMode}
@@ -247,20 +226,24 @@ const ClinicalProfile = () => {
         backgroundImage={backgroundImage}
         setBackgroundImage={setBackgroundImage}
       />
+      
       <div className="px-4">
-        <div className="mb-3 flex justify-between items-center">
+        {/* Header Section */}
+        <div className="mb-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0">
           <div>
             <h2 className="text-lg font-medium">Clinic Profile</h2>
             <p className="text-[#838383] text-sm mt-1 font-normal">
               Update your clinic photo and profile
             </p>
           </div>
-          <div className='flex gap-2'>
+          
+          {/* Action Buttons */}
+          <div className='flex flex-col sm:flex-row gap-2'>
             <div>
               {!editMode ? (
                 <button
                   onClick={() => setEditMode(true)}
-                  className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium"
+                  className="w-full sm:w-auto px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium"
                 >
                   Edit
                 </button>
@@ -290,48 +273,59 @@ const ClinicalProfile = () => {
             </div>
           </div>
         </div>
+
         <Separator />
+        
         <GenerateQR openScanModal={openScanModal} setOpenScanModal={setOpenScanModal} />
-        <AboutClinic
-          aboutClinic={aboutClinic}
-          setAboutClinic={setAboutClinic}
-          editMode={editMode}
-        />
-        <VetAddress
-          vetLocation={vetLocation}
-          setVetLocation={setVetLocation}
-          editMode={editMode}
-        />
-        <ClinicService
-          services={services}
-          selectedServiceIds={selectedServiceIds}
-          setSelectedServiceIds={setSelectedServiceIds}
-          editMode={editMode}
-          setIsNewServiceAdded={setIsNewServiceAdded}
-        />
+        
+        {/* Main Content Sections */}
+        <div className="space-y-6 sm:space-y-8">
+          <AboutClinic
+            aboutClinic={aboutClinic}
+            setAboutClinic={setAboutClinic}
+            editMode={editMode}
+          />
+          
+          <VetAddress
+            vetLocation={vetLocation}
+            setVetLocation={setVetLocation}
+            editMode={editMode}
+          />
+          
+          <ClinicService
+            services={services}
+            selectedServiceIds={selectedServiceIds}
+            setSelectedServiceIds={setSelectedServiceIds}
+            editMode={editMode}
+            setIsNewServiceAdded={setIsNewServiceAdded}
+          />
+        </div>
+
         <Separator />
 
-        {/* News Section with Independent Image Upload */}
-        <div className="my-6">
-          <p className="font-medium mb-3">News</p>
+        {/* News Section with Responsive Image Upload */}
+        <div className="my-6 sm:my-8">
+          <p className="font-medium text-base sm:text-lg mb-3 sm:mb-4 text-gray-900">
+            News
+          </p>
 
-          <div className="space-y-4">
-            {/* Text Area */}
+          <div className="space-y-4 sm:space-y-6">
+            {/* Text Area with Responsive Height */}
             <div className="relative">
               <textarea
-                className={`w-full border-2 rounded-xl p-3 outline-none resize-none h-30
+                className={`w-full border-2 rounded-xl p-3 sm:p-4 outline-none resize-none min-h-[120px] sm:min-h-[140px] text-sm sm:text-base
                   ${!editMode
-                    ? 'bg-gray-100 hover:bg-gray-200'
-                    : 'hover:border-secondary2 focus:border-secondary2'
-                  }`}
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                  } transition-colors`}
                 value={news}
                 onChange={(e) => setNews(e.target.value)}
-                placeholder="Enter news here"
+                placeholder="Enter news here..."
                 disabled={!editMode}
               />
 
-              {/* Image Upload Icon in Textarea */}
-              <div className="absolute top-3 right-3">
+              {/* Responsive Image Upload Icon */}
+              <div className="absolute top-3 sm:top-4 right-3 sm:right-4">
                 <input
                   type="file"
                   multiple
@@ -343,51 +337,61 @@ const ClinicalProfile = () => {
                 />
                 <label
                   htmlFor="news-image-upload"
-                  className="cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center"
+                  className={`cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center
+                    ${!editMode ? 'cursor-not-allowed opacity-50' : ''}`}
                   title="Upload images"
                 >
-                  <FiImage className="text-xl text-gray-400 hover:text-secondary2 transition-colors" />
+                  <FiImage className="text-lg sm:text-xl text-gray-400 hover:text-secondary2 transition-colors" />
                 </label>
               </div>
             </div>
 
-            {/* Image Preview Grid */}
+            {/* Responsive Image Preview Grid */}
             {newsImages.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                 {newsImages.map((image) => (
                   <div key={image.id} className="relative group">
-                    <div className="aspect-square rounded-lg overflow-hidden border-2 border-gray-200">
+                    <div className="aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-gray-300 transition-colors">
                       <img
                         src={image.preview}
                         alt={image.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
                       />
                     </div>
-                    <button
-                      onClick={() => removeImage(image.id)}
-                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
-                      title="Remove image"
-                    >
-                      <FaTrash />
-                    </button>
-                    <p className="text-xs text-gray-500 mt-1 truncate flex justify-between" title={image.name}>
-                      <span>{image.name}</span>
+                    
+                    {editMode && (
+                      <button
+                        onClick={() => removeImage(image.id)}
+                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 sm:p-1.5 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 z-10"
+                        title="Remove image"
+                      >
+                        <FaTrash className="text-xs sm:text-sm" />
+                      </button>
+                    )}
+                    
+                    {/* Responsive filename display */}
+                    <div className="mt-2 px-1">
+                      <p className="text-xs sm:text-sm text-gray-500 truncate" title={image.name}>
+                        {image.name}
+                      </p>
                       {image.compressedSize && (
-                        <span className="text-green-600 font-medium">
+                        <p className="text-xs text-green-600 font-medium">
                           {Math.round(image.compressedSize / 1024)}KB
-                        </span>
+                        </p>
                       )}
-                    </p>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Upload instruction text */}
+            {/* Upload instruction text - responsive */}
             {newsImages.length === 0 && editMode && (
-              <p className="text-gray-400 text-sm text-right">
-                Click the image icon above to upload multiple images
-              </p>
+              <div className="text-center sm:text-right">
+                <p className="text-gray-400 text-sm sm:text-base">
+                  Click the image icon above to upload multiple images
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -395,7 +399,5 @@ const ClinicalProfile = () => {
     </div>
   );
 }
-
-
 
 export default ClinicalProfile;
