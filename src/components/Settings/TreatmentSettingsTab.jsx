@@ -283,23 +283,23 @@ const TreatmentSettingsTab = () => {
     }
 
     return (
-        <>
-            <div className="space-y-8">
-                <div className="bg-white rounded-xl p-6 shadow-sm border">
-                    <h3 className="text-xl font-semibold mb-6">Treatment Settings</h3>
-                    <p className="text-gray-600 mb-8">Manage predefined texts and options for treatment screens per clinic</p>
+       <>
+            <div className="space-y-4 sm:space-y-8 px-2 sm:px-0">
+                <div className="bg-white rounded-xl p-3 sm:p-6 shadow-sm border">
+                    <h3 className="text-lg sm:text-xl font-semibold mb-4 sm:mb-6">Treatment Settings</h3>
+                    <p className="text-gray-600 mb-4 sm:mb-8 text-sm sm:text-base">Manage predefined texts and options for treatment screens per clinic</p>
 
                     {/* Treatment Process Texts */}
-                    <div className="mb-8">
-                        <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-lg font-medium">Treatment Process Texts</h4>
+                    <div className="mb-6 sm:mb-8">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 sm:gap-0">
+                            <h4 className="text-base sm:text-lg font-medium">Treatment Process Texts</h4>
                             <button
                                 onClick={() => {
                                     setNewTreatmentText({ category: "", subcategory: "", content: "" })
                                     setEditingItem(null)
                                     setShowTreatmentTextModal(true)
                                 }}
-                                className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors"
+                                className="bg-secondary2 text-white px-3 sm:px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors text-sm sm:text-base w-full sm:w-auto justify-center sm:justify-start"
                             >
                                 <FiPlus className="w-4 h-4 mr-2" />
                                 Add Treatment Text
@@ -308,23 +308,23 @@ const TreatmentSettingsTab = () => {
 
                         {/* Display treatment texts by category */}
                         {Object.entries(treatmentTexts).map(([mainCategory, subcategories]) => (
-                            <div key={mainCategory} className="mb-6">
-                                <h5 className="text-md font-medium mb-3 text-secondary2 capitalize">
+                            <div key={mainCategory} className="mb-4 sm:mb-6">
+                                <h5 className="text-sm sm:text-md font-medium mb-2 sm:mb-3 text-secondary2 capitalize">
                                     {mainCategory.replace("Texts", " Process Texts")}
                                 </h5>
                                 {Object.entries(subcategories).map(([subcategory, texts]) => (
-                                    <div key={subcategory} className="mb-4 ml-4">
-                                        <h6 className="text-sm font-medium mb-2 capitalize text-gray-700">{subcategory}</h6>
+                                    <div key={subcategory} className="mb-3 sm:mb-4 ml-2 sm:ml-4">
+                                        <h6 className="text-xs sm:text-sm font-medium mb-2 capitalize text-gray-700">{subcategory}</h6>
                                         <div className="space-y-2">
                                             {texts.map((text) => (
-                                                <div key={text.id} className="border rounded-lg p-3 hover:shadow-sm transition-shadow">
-                                                    <div className="flex justify-between items-start">
-                                                        <div className="flex-1">
-                                                            <div className="text-sm text-gray-800 whitespace-pre-line font-mono">
+                                                <div key={text.id} className="border rounded-lg p-2 sm:p-3 hover:shadow-sm transition-shadow">
+                                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-0">
+                                                        <div className="flex-1 pr-0 sm:pr-4">
+                                                            <div className="text-xs sm:text-sm text-gray-800 whitespace-pre-line font-mono break-words">
                                                                 {stripHtmlTags(text.content)}
                                                             </div>
                                                         </div>
-                                                        <div className="flex space-x-2 ml-4">
+                                                        <div className="flex space-x-2 flex-shrink-0">
                                                             <button
                                                                 onClick={() => editTreatmentText(mainCategory, subcategory, text)}
                                                                 className="text-blue-600 hover:text-blue-800 p-1 hover:bg-blue-50 rounded transition-colors"
@@ -342,7 +342,7 @@ const TreatmentSettingsTab = () => {
                                                 </div>
                                             ))}
                                             {texts.length === 0 && (
-                                                <p className="text-gray-400 text-sm italic">No texts added for {subcategory}</p>
+                                                <p className="text-gray-400 text-xs sm:text-sm italic">No texts added for {subcategory}</p>
                                             )}
                                         </div>
                                     </div>
@@ -352,9 +352,9 @@ const TreatmentSettingsTab = () => {
                     </div>
 
                     {/* Further Examination Options */}
-                    <div className="mb-8">
-                        <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-lg font-medium">Further Examination Options</h4>
+                    <div className="mb-6 sm:mb-8">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 sm:gap-0">
+                            <h4 className="text-base sm:text-lg font-medium">Further Examination Options</h4>
                             <button
                                 onClick={() => {
                                     setNewFurtherExamOption({
@@ -367,18 +367,18 @@ const TreatmentSettingsTab = () => {
                                     setEditingItem(null)
                                     setShowFurtherExamModal(true)
                                 }}
-                                className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors"
+                                className="bg-secondary2 text-white px-3 sm:px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors text-sm sm:text-base w-full sm:w-auto justify-center sm:justify-start"
                             >
                                 <FiPlus className="w-4 h-4 mr-2" />
                                 Add Examination Option
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                             {furtherExaminationOptions.map((option) => (
-                                <div key={option.id} className="border rounded-lg p-4 hover:shadow-sm transition-shadow">
+                                <div key={option.id} className="border rounded-lg p-3 sm:p-4 hover:shadow-sm transition-shadow">
                                     <div className="flex justify-between items-start mb-2">
-                                        <h5 className="font-medium text-sm">{option.name}</h5>
-                                        <div className="flex space-x-2">
+                                        <h5 className="font-medium text-xs sm:text-sm pr-2 flex-1">{option.name}</h5>
+                                        <div className="flex space-x-2 flex-shrink-0">
                                             <button
                                                 onClick={() => editFurtherExamOption(option)}
                                                 className="text-blue-600 hover:text-blue-800 p-1 hover:bg-blue-50 rounded transition-colors"
@@ -404,9 +404,9 @@ const TreatmentSettingsTab = () => {
                     </div>
 
                     {/* Surgery Options */}
-                    <div className="mb-8">
-                        <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-lg font-medium">Surgery Options</h4>
+                    <div className="mb-6 sm:mb-8">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 sm:gap-0">
+                            <h4 className="text-base sm:text-lg font-medium">Surgery Options</h4>
                             <button
                                 onClick={() => {
                                     setNewSurgeryOption({
@@ -421,18 +421,18 @@ const TreatmentSettingsTab = () => {
                                     setEditingItem(null)
                                     setShowSurgeryModal(true)
                                 }}
-                                className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors"
+                                className="bg-secondary2 text-white px-3 sm:px-4 py-2 rounded-lg flex items-center hover:bg-opacity-90 transition-colors text-sm sm:text-base w-full sm:w-auto justify-center sm:justify-start"
                             >
                                 <FiPlus className="w-4 h-4 mr-2" />
                                 Add Surgery Option
                             </button>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                             {surgeryOptions.map((option) => (
-                                <div key={option.id} className="border rounded-lg p-4 hover:shadow-sm transition-shadow">
+                                <div key={option.id} className="border rounded-lg p-3 sm:p-4 hover:shadow-sm transition-shadow">
                                     <div className="flex justify-between items-start mb-2">
-                                        <h5 className="font-medium text-sm">{option.name}</h5>
-                                        <div className="flex space-x-2">
+                                        <h5 className="font-medium text-xs sm:text-sm pr-2 flex-1">{option.name}</h5>
+                                        <div className="flex space-x-2 flex-shrink-0">
                                             <button
                                                 onClick={() => editSurgeryOption(option)}
                                                 className="text-blue-600 hover:text-blue-800 p-1 hover:bg-blue-50 rounded transition-colors"
@@ -464,10 +464,10 @@ const TreatmentSettingsTab = () => {
 
             {/* Treatment Text Modal */}
             {showTreatmentTextModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-lg mx-4 shadow-2xl">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-semibold">{editingItem ? "Edit Treatment Text" : "Add Treatment Text"}</h3>
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl p-4 sm:p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="flex justify-between items-center mb-4 sm:mb-6">
+                            <h3 className="text-lg sm:text-xl font-semibold">{editingItem ? "Edit Treatment Text" : "Add Treatment Text"}</h3>
                             <button
                                 onClick={() => {
                                     setShowTreatmentTextModal(false)
@@ -475,7 +475,7 @@ const TreatmentSettingsTab = () => {
                                 }}
                                 className="text-gray-400 hover:text-gray-600 transition-colors"
                             >
-                                <FiX className="w-6 h-6" />
+                                <FiX className="w-5 h-5 sm:w-6 sm:h-6" />
                             </button>
                         </div>
 
@@ -551,13 +551,13 @@ const TreatmentSettingsTab = () => {
                             </div>
                         </div>
 
-                        <div className="flex justify-end space-x-3 mt-6">
+                        <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 mt-6">
                             <button
                                 onClick={() => {
                                     setShowTreatmentTextModal(false)
                                     setEditingItem(null)
                                 }}
-                                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                className="px-4 py-2 mt-2 sm:mt-0 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors order-2 sm:order-1"
                             >
                                 Cancel
                             </button>
@@ -568,7 +568,7 @@ const TreatmentSettingsTab = () => {
                                     !newTreatmentText.subcategory ||
                                     !newTreatmentText.content
                                 }
-                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors order-1 sm:order-2"
                             >
                                 {editingItem ? "Update" : "Add"} Text
                             </button>
@@ -579,10 +579,10 @@ const TreatmentSettingsTab = () => {
 
             {/* Further Examination Modal */}
             {showFurtherExamModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-semibold">
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl p-4 sm:p-6 w-full max-w-md mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="flex justify-between items-center mb-4 sm:mb-6">
+                            <h3 className="text-lg sm:text-xl font-semibold">
                                 {editingItem ? "Edit Further Examination" : "Add Further Examination"}
                             </h3>
                             <button
@@ -592,7 +592,7 @@ const TreatmentSettingsTab = () => {
                                 }}
                                 className="text-gray-400 hover:text-gray-600 transition-colors"
                             >
-                                <FiX className="w-6 h-6" />
+                                <FiX className="w-5 h-5 sm:w-6 sm:h-6" />
                             </button>
                         </div>
 
@@ -619,7 +619,7 @@ const TreatmentSettingsTab = () => {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
                                     <input
@@ -652,20 +652,20 @@ const TreatmentSettingsTab = () => {
                             </div>
                         </div>
 
-                        <div className="flex justify-end space-x-3 mt-6">
+                        <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 mt-6">
                             <button
                                 onClick={() => {
                                     setShowFurtherExamModal(false)
                                     setEditingItem(null)
                                 }}
-                                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                className="px-4 py-2 mt-2 sm:mt-0 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors order-2 sm:order-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleFurtherExamOptionCreate}
                                 disabled={!newFurtherExamOption.name || !newFurtherExamOption.description}
-                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors order-1 sm:order-2"
                             >
                                 {editingItem ? "Update" : "Add"} Option
                             </button>
@@ -676,10 +676,10 @@ const TreatmentSettingsTab = () => {
 
             {/* Surgery Modal */}
             {showSurgeryModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-lg mx-4 shadow-2xl">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-semibold">{editingItem ? "Edit Surgery Option" : "Add Surgery Option"}</h3>
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl p-4 sm:p-6 w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="flex justify-between items-center mb-4 sm:mb-6">
+                            <h3 className="text-lg sm:text-xl font-semibold">{editingItem ? "Edit Surgery Option" : "Add Surgery Option"}</h3>
                             <button
                                 onClick={() => {
                                     setShowSurgeryModal(false)
@@ -687,7 +687,7 @@ const TreatmentSettingsTab = () => {
                                 }}
                                 className="text-gray-400 hover:text-gray-600 transition-colors"
                             >
-                                <FiX className="w-6 h-6" />
+                                <FiX className="w-5 h-5 sm:w-6 sm:h-6" />
                             </button>
                         </div>
 
@@ -714,7 +714,7 @@ const TreatmentSettingsTab = () => {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
                                     <input
@@ -772,20 +772,20 @@ const TreatmentSettingsTab = () => {
                             </div>
                         </div>
 
-                        <div className="flex justify-end space-x-3 mt-6">
+                        <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 mt-6">
                             <button
                                 onClick={() => {
                                     setShowSurgeryModal(false)
                                     setEditingItem(null)
                                 }}
-                                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                className="px-4 py-2 mt-2 sm:mt-0 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors order-2 sm:order-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSurgeryOptionCreate}
                                 disabled={!newSurgeryOption.name || !newSurgeryOption.description}
-                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-2 bg-secondary2 text-white rounded-lg hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors order-1 sm:order-2"
                             >
                                 {editingItem ? "Update" : "Add"} Surgery
                             </button>

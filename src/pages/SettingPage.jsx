@@ -684,11 +684,10 @@ const SettingPage = () => {
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`w-full whitespace-nowrap flex items-center px-4 py-3 rounded-xl transition-all duration-300 group ${
-                  activeTab === id
+                className={`w-full whitespace-nowrap flex items-center px-4 py-3 rounded-xl transition-all duration-300 group ${activeTab === id
                     ? "bg-secondary2 text-white shadow-lg transform translate-x-1"
                     : "text-gray-600 hover:bg-white/80 hover:text-gray-800 hover:shadow-md"
-                }`}
+                  }`}
               >
                 <Icon className="w-5 h-5 md:mr-2" />
                 <span className="hidden md:block font-medium text-start text-sm">{label}</span>
@@ -715,30 +714,30 @@ const SettingPage = () => {
           {activeTab === "security" && <SecurityTab handleChangePassword={handleChangePassword} />}
 
           {activeTab === "patients" && (
-            <ImportPatients/>
+            <ImportPatients />
           )}
 
           {activeTab === "treatments" && (
-            <TreatmentSettingsTab/>
+            <TreatmentSettingsTab />
           )}
 
 
           {activeTab === "calendar" && (
             <>
-             <ClinicAdminWeeklyOffSelector hospitalId={hospitalId} />
+              <ClinicAdminWeeklyOffSelector hospitalId={hospitalId} />
               <ClinicAdminHolidaySelector hospitalId={hospitalId} setIsClinicHolidayListChanged={setIsClinicHolidayListChanged} />
-              <ClinicHolidayList hospitalId={hospitalId} isClinicHolidayListChanged={isClinicHolidayListChanged}/>
+              <ClinicHolidayList hospitalId={hospitalId} isClinicHolidayListChanged={isClinicHolidayListChanged} />
             </>
           )}
 
           {activeTab === "payments" && (
             <div className="space-y-8">
-              <div className="bg-white rounded-xl p-6 shadow-sm border">
+              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border">
                 <h3 className="text-xl font-semibold mb-6">Payment & SEPA Settings</h3>
 
                 <div className="mb-8">
                   <h4 className="text-lg font-medium mb-4">SEPA Configuration</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Creditor ID</label>
                       <input
@@ -777,17 +776,17 @@ const SettingPage = () => {
                     </div>
                   </div>
 
-                  <div className="flex space-x-4 mt-4">
+                  <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 mt-4">
                     <button
                       onClick={handleSepaSettingsSave}
-                      className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center"
+                      className="bg-secondary2 text-white px-4 py-2 rounded-lg flex items-center justify-center"
                     >
                       <FiSave className="w-4 h-4 mr-2" />
                       Save SEPA Settings
                     </button>
                     <button
                       onClick={handleSepaExport}
-                      className="bg-secondary text-white px-4 py-2 rounded-lg flex items-center"
+                      className="bg-secondary text-white px-4 py-2 rounded-lg flex items-center justify-center"
                     >
                       <FiDownload className="w-4 h-4 mr-2" />
                       Export SEPA XML
@@ -798,16 +797,15 @@ const SettingPage = () => {
                 <div className="mb-8">
                   <h4 className="text-lg font-medium mb-4">Security Features</h4>
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 border rounded-lg space-y-3 sm:space-y-0">
                       <div>
                         <h5 className="font-medium">Two-Factor Authentication</h5>
                         <p className="text-gray-600 text-sm">Secure login with email verification</p>
                       </div>
                       <button
                         onClick={handle2FAToggle}
-                        className={`px-4 py-2 rounded-lg flex items-center ${
-                          twoFactorEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                        }`}
+                        className={`px-4 py-2 rounded-lg flex items-center justify-center ${twoFactorEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                          }`}
                       >
                         {twoFactorEnabled ? (
                           <FiShield className="w-4 h-4 mr-2" />
@@ -818,16 +816,15 @@ const SettingPage = () => {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 border rounded-lg space-y-3 sm:space-y-0">
                       <div>
                         <h5 className="font-medium">Double Opt-in Contact Form</h5>
                         <p className="text-gray-600 text-sm">Patient consent management with email verification</p>
                       </div>
                       <button
                         onClick={() => setDoubleOptInEnabled(!doubleOptInEnabled)}
-                        className={`px-4 py-2 rounded-lg flex items-center ${
-                          doubleOptInEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                        }`}
+                        className={`px-4 py-2 rounded-lg flex items-center justify-center ${doubleOptInEnabled ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                          }`}
                       >
                         <FiMail className="w-4 h-4 mr-2" />
                         {doubleOptInEnabled ? "Enabled" : "Disabled"}
@@ -839,38 +836,39 @@ const SettingPage = () => {
                 <div>
                   <h4 className="text-lg font-medium mb-4">Direct Debit Authorizations</h4>
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse border border-gray-300">
+                    <table className="w-full border-collapse border border-gray-300 min-w-max">
                       <thead>
                         <tr className="bg-gray-50">
-                          <th className="border border-gray-300 px-4 py-2 text-left">Patient Name</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">IBAN</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Date Authorized</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Status</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Actions</th>
+                          <th className="border border-gray-300 px-2 sm:px-4 py-2 text-left text-xs sm:text-sm">Patient Name</th>
+                          <th className="border border-gray-300 px-2 sm:px-4 py-2 text-left text-xs sm:text-sm">IBAN</th>
+                          <th className="border border-gray-300 px-2 sm:px-4 py-2 text-left text-xs sm:text-sm">Date Authorized</th>
+                          <th className="border border-gray-300 px-2 sm:px-4 py-2 text-left text-xs sm:text-sm">Status</th>
+                          <th className="border border-gray-300 px-2 sm:px-4 py-2 text-left text-xs sm:text-sm">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
                         {directDebitAuthorizations.map((auth) => (
                           <tr key={auth.id}>
-                            <td className="border border-gray-300 px-4 py-2">{auth.patientName}</td>
-                            <td className="border border-gray-300 px-4 py-2">{auth.iban}</td>
-                            <td className="border border-gray-300 px-4 py-2">{auth.dateAuthorized}</td>
-                            <td className="border border-gray-300 px-4 py-2">
+                            <td className="border border-gray-300 px-2 sm:px-4 py-2 text-xs sm:text-sm">{auth.patientName}</td>
+                            <td className="border border-gray-300 px-2 sm:px-4 py-2 text-xs sm:text-sm">{auth.iban}</td>
+                            <td className="border border-gray-300 px-2 sm:px-4 py-2 text-xs sm:text-sm">{auth.dateAuthorized}</td>
+                            <td className="border border-gray-300 px-2 sm:px-4 py-2">
                               <span
-                                className={`px-2 py-1 rounded-full text-xs ${
-                                  auth.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
-                                }`}
+                                className={`px-2 py-1 rounded-full text-xs ${auth.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+                                  }`}
                               >
                                 {auth.status}
                               </span>
                             </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              <button className="text-blue-600 hover:text-blue-800 mr-2">
-                                <FiEdit className="w-4 h-4" />
-                              </button>
-                              <button className="text-red-600 hover:text-red-800">
-                                <FiTrash2 className="w-4 h-4" />
-                              </button>
+                            <td className="border border-gray-300 px-2 sm:px-4 py-2">
+                              <div className="flex space-x-1 sm:space-x-2">
+                                <button className="text-blue-600 hover:text-blue-800">
+                                  <FiEdit className="w-3 h-3 sm:w-4 sm:h-4" />
+                                </button>
+                                <button className="text-red-600 hover:text-red-800">
+                                  <FiTrash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -959,9 +957,8 @@ const SettingPage = () => {
                     </div>
                     <button
                       onClick={() => setOfflineMode(!offlineMode)}
-                      className={`px-4 py-2 rounded-lg flex items-center ${
-                        offlineMode ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
-                      }`}
+                      className={`px-4 py-2 rounded-lg flex items-center ${offlineMode ? "bg-secondary text-white" : "bg-gray-300 text-gray-700"
+                        }`}
                     >
                       <MdOfflinePin className="w-4 h-4 mr-2" />
                       {offlineMode ? "Enabled" : "Disabled"}
@@ -1001,11 +998,10 @@ const SettingPage = () => {
               <button
                 onClick={handleSave}
                 disabled={!isProfileValid || !profileData}
-                className={`flex items-center px-8 py-3 rounded-xl shadow-lg font-semibold transition-all duration-300 transform ${
-                  isProfileValid && profileData
+                className={`flex items-center px-8 py-3 rounded-xl shadow-lg font-semibold transition-all duration-300 transform ${isProfileValid && profileData
                     ? "bg-secondary2 text-white hover:shadow-xl hover:-translate-y-1"
                     : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
+                  }`}
               >
                 Save Changes
               </button>

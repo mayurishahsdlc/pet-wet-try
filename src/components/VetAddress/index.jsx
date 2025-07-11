@@ -60,6 +60,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
                 <span className='text-black font-medium'>Zip Code :</span>
                 <input
                   name="zipcode"
+                  type="number"
                   className={`w-full border-2 rounded-xl p-2 outline-none  
                   ${!editMode ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
                   disabled={!editMode}
@@ -81,7 +82,6 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
                 />
               </div>
             </div>
-
           </p>
         </div>
 
