@@ -129,16 +129,22 @@ const Dashboard = () => {
 
   return (
     <>
-      <div className="px-[20px] py-[20px] bg-primary rounded-lg ">
-        <div className="grid grid-cols-[70%_30%] gap-[10px]">
-          <div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+      <div className="px-[20px] py-[20px] bg-primary rounded-lg">
+        {/* Mobile Layout - Single column with Employee Appointment at bottom */}
+        <div className="block lg:hidden">
+          <div className="space-y-4">
+            {/* Cards Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               <EmpBirth />
               <PetsCard />
               <AppointmentCard />
             </div>
+            
+            {/* Pet Chart */}
             <PetChart />
-            <div className="mt-4">
+            
+            {/* Connection Requests Table */}
+            <div>
               {loading ? (
                 <div>Loading connection requests...</div>
               ) : (
@@ -154,21 +160,72 @@ const Dashboard = () => {
                       Connection Requests
                     </div>
                   </TableProvider>
-                  <PaginationProvider
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalItems={totalItems}
-                    itemsPerPage={itemsPerPage}
-                    onPageChange={handlePageChange}
-                    tableName="connectionRequests"
-                  />
+                  <div className="hidden sm:block">
+                    <div className="hidden sm:block">
+                      <PaginationProvider
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={totalItems}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={handlePageChange}
+                        tableName="connectionRequests"
+                      />
+                    </div>
+                  </div>
                 </>
               )}
             </div>
+            
+            {/* Employee sections at bottom on mobile */}
+            <div className="space-y-4">
+              <EmployeeBarChart />
+              <EmployeeAbsence />
+            </div>
           </div>
-          <div>
-            <EmployeeBarChart />
-            <EmployeeAbsence />
+        </div>
+
+        {/* Desktop Layout - Two column layout */}
+        <div className="hidden lg:block">
+          <div className="grid grid-cols-[70%_30%] gap-[10px]">
+            <div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <EmpBirth />
+                <PetsCard />
+                <AppointmentCard />
+              </div>
+              <PetChart />
+              <div className="mt-4">
+                {loading ? (
+                  <div>Loading connection requests...</div>
+                ) : (
+                  <>
+                    <TableProvider
+                      tableName="connectionRequests"
+                      columnNames={columnNames}
+                      tableData={tableData}
+                      acceptRequest={acceptRequest}
+                      rejectRequest={rejectRequest}
+                    >
+                      <div className="font-semibold mt-4 mb-2 ml-5 text-black">
+                        Connection Requests
+                      </div>
+                    </TableProvider>
+                    <PaginationProvider
+                      currentPage={currentPage}
+                      totalPages={totalPages}
+                      totalItems={totalItems}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={handlePageChange}
+                      tableName="connectionRequests"
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+            <div>
+              <EmployeeBarChart />
+              <EmployeeAbsence />
+            </div>
           </div>
         </div>
       </div>

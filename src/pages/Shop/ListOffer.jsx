@@ -163,7 +163,7 @@ const ListOffer = () => {
                                             </span>
                                         )}
                                     </h3>
-                                    <div>{offer?._id}</div>
+                                    {/* <div>{offer?._id}</div> */}
                                     <div className='my-4'>
                                         Price :
                                         <span className='text-4xl px-4 py-2 rounded relative overflow-hidden'>

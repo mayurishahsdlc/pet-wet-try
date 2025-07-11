@@ -13,7 +13,7 @@ import { useSelector } from "react-redux";
 const statusOptions = ["Public", "Friends Only", "Private"];
 
 
-function CreatePostCard() {
+function CreatePostCard({ onPost }) {
     const fileInputRef = useRef(null);
     const statusRef = useRef(null);
     const { user } = useSelector((state) => state.auth);
@@ -102,6 +102,9 @@ function CreatePostCard() {
 
             if (response?.status === 201 || response?.success) {
                 toast.success("Post created successfully");
+                if (typeof onPost === "function") {
+                    onPost(); // calls setFeed([]), setPage(1), getFeed(1), etc. from FeedSection
+                }
             } else {
                 toast.error(response?.message || "Failed to create post");
             }

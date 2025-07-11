@@ -676,10 +676,10 @@ const SettingPage = () => {
   ]
 
   return (
-    <div className="my-3 mx-6 rounded-2xl h-[85vh] overflow-hidden relative">
-      <div className="relative bg-white z-10 h-full flex">
-        <div className="w-64 bg-white/70 backdrop-blur-sm border-r border-gray-200/50 p-6">
-          <nav className="space-y-2">
+    <div className="my-3 mx-2 md:mx-6 rounded-2xl h-[85vh] md:h-[85vh] overflow-hidden relative">
+      <div className="relative bg-white z-10 h-full flex flex-col md:flex-row">
+        <div className="fixed md:relative bottom-0 md:bottom-auto left-0 right-0 md:left-auto md:right-auto w-full md:w-64 bg-white/70 backdrop-blur-sm border-t md:border-t-0 md:border-r border-gray-200/50 p-2 md:p-6 z-20">
+          <nav className="flex md:flex-col justify-around md:justify-start space-x-0 md:space-x-0 md:space-y-2">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -690,14 +690,14 @@ const SettingPage = () => {
                     : "text-gray-600 hover:bg-white/80 hover:text-gray-800 hover:shadow-md"
                 }`}
               >
-                <Icon className="w-5 h-5 mr-2" />
-                <span className="font-medium text-start text-sm">{label}</span>
+                <Icon className="w-5 h-5 md:mr-2" />
+                <span className="hidden md:block font-medium text-start text-sm">{label}</span>
               </button>
             ))}
           </nav>
         </div>
 
-        <div className="flex-1 p-8 overflow-y-auto">
+        <div className="flex-1 p-4 md:p-8 pb-20 md:pb-8 overflow-y-auto">
           {activeTab === "profile" && profileData && (
             <ProfileTab
               profileData={profileData}
@@ -997,7 +997,7 @@ const SettingPage = () => {
           )}
 
           {activeTab === "profile" && (
-            <div className="mt-12 flex justify-end">
+            <div className="mt-12 flex justify-center md:justify-end">
               <button
                 onClick={handleSave}
                 disabled={!isProfileValid || !profileData}
@@ -1018,7 +1018,7 @@ const SettingPage = () => {
 
       {showServiceModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md">
+          <div className="bg-white rounded-xl p-4 md:p-6 w-full max-w-md mx-4 md:mx-0">
             <h3 className="text-lg font-semibold mb-4">Add New Service</h3>
             <div className="space-y-4">
               <div>
@@ -1063,7 +1063,7 @@ const SettingPage = () => {
               </div>
             </div>
 
-            <div className="flex justify-end space-x-4 mt-6">
+            <div className="flex flex-col md:flex-row justify-end space-y-2 md:space-y-0 md:space-x-4 mt-6">
               <button
                 onClick={() => setShowServiceModal(false)}
                 className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
@@ -1307,7 +1307,7 @@ const SettingPage = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Duration (min) *</label>
                   <input
