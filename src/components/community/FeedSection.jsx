@@ -3,6 +3,8 @@ import CreatePostCard from "./CreatePostCard";
 import { apiGET, apiPOST } from "../../utils/apiHelper";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
 import { FaUserCircle } from "react-icons/fa";
+import { GoDotFill } from "react-icons/go";
+import { formatDistanceToNow } from "date-fns";
 
 const FeedSection = () => {
     const [feed, setFeed] = useState([]);
@@ -138,6 +140,12 @@ const FeedSection = () => {
                                 </h3>
                                 <p className="text-sm text-gray-500">
                                     @{post?.user?.username || "clinic_admin"}
+                                </p>
+                            </div>
+                            <div className="flex justify-center items-center gap-2">
+                                <GoDotFill className="text-[0.5rem] text-gray-500" />
+                                <p className="text-xs text-gray-500">
+                                    {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
                                 </p>
                             </div>
                         </div>
