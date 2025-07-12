@@ -104,9 +104,9 @@ const ListOffer = () => {
     };
 
     return (
-        <div className="p-6 grid gap-6">
+        <div className="p-3 md:p-6 grid gap-4 md:gap-6">
             {/* Search and Add Offer */}
-            <div className='flex justify-between items-center'>
+            <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4'>
                 <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm">
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
                     <input
@@ -118,7 +118,7 @@ const ListOffer = () => {
                 </div>
                 <button
                     onClick={handleClick}
-                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md'
+                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -138,12 +138,12 @@ const ListOffer = () => {
                 offerList.map((offer) => (
                     <div
                         key={offer?._id}
-                        className="flex items-center justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
+                        className="flex flex-col lg:flex-row lg:items-center lg:justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
                     >
-                        <div className='flex space-x-4 '>
-                            <img src={offer?.aw_image_url} className="w-20 h-20 object-cover rounded-md" />
+                        <div className='flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 w-full lg:w-auto'>
+                            <img src={offer?.aw_image_url} className="w-full sm:w-20 h-48 sm:h-20 object-cover rounded-md mx-auto sm:mx-0" />
                             <div className="flex flex-col w-full gap-2">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
                                         {offer?.isActive ? 'Active' : 'Inactive'}
                                     </span>
@@ -166,7 +166,7 @@ const ListOffer = () => {
                                     {/* <div>{offer?._id}</div> */}
                                     <div className='my-4'>
                                         Price :
-                                        <span className='text-4xl px-4 py-2 rounded relative overflow-hidden'>
+                                        <span className='text-2xl sm:text-4xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
                                             <span className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-300/80 via-green-200/50 to-green-100/0'></span>
                                             <span className='relative z-10'>{offer?.display_price}</span>
                                         </span>
@@ -184,7 +184,7 @@ const ListOffer = () => {
                                 )}
                             </div>
                         </div>
-                        <div className="flex flex-col items-end justify-between h-full ml-4 min-w-[120px]">
+                        <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-between h-full mt-4 lg:mt-0 lg:ml-4 lg:min-w-[120px]">
                             <div className="flex gap-2">
                                 {/* <button
                                     className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"

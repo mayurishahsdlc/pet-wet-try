@@ -105,10 +105,10 @@ const B2bOfferList = () => {
     };
 
     return (
-        <div className="p-6 grid gap-6">
+        <div className="p-3 sm:p-6 grid gap-4 sm:gap-6">
             {/* Search and Add Offer */}
-            <div className='flex justify-between items-center'>
-                <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm">
+            <div className='flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-0'>
+                <div className="flex items-center w-full sm:max-w-md bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm">
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
                     <input
                         type="text"
@@ -119,7 +119,7 @@ const B2bOfferList = () => {
                 </div>
                 <button
                     onClick={handleClick}
-                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md'
+                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -139,12 +139,12 @@ const B2bOfferList = () => {
                 offerList.map((offer) => (
                     <div
                         key={offer?._id}
-                        className="flex items-center justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
                     >
-                        <div className='flex space-x-4 '>
-                            <img src={offer?.aw_image_url} className="w-20 h-20 object-cover rounded-md" />
+                        <div className='flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0'>
+                            <img src={offer?.aw_image_url} className="w-full sm:w-20 h-48 sm:h-20 object-cover rounded-md mx-auto sm:mx-0" />
                             <div className="flex flex-col w-full gap-2">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
                                         {offer?.isActive ? 'Active' : 'Inactive'}
                                     </span>
@@ -164,10 +164,10 @@ const B2bOfferList = () => {
                                             </span>
                                         )}
                                     </h3>
-                                    <div>{offer?._id}</div>
+                                    <div className="text-sm sm:text-base break-all sm:break-normal">{offer?._id}</div>
                                     <div className='my-4'>
                                         Price :
-                                        <span className='text-4xl px-4 py-2 rounded relative overflow-hidden'>
+                                        <span className='text-2xl sm:text-4xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
                                             <span className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-300/80 via-green-200/50 to-green-100/0'></span>
                                             <span className='relative z-10'>{offer?.display_price}</span>
                                         </span>
@@ -185,8 +185,8 @@ const B2bOfferList = () => {
                                 )}
                             </div>
                         </div>
-                        <div className="flex flex-col items-end justify-between h-full ml-4 min-w-[120px]">
-                            <div className="flex gap-2">
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-between h-full mt-4 sm:mt-0 sm:ml-4 sm:min-w-[120px]">
+                            <div className="flex flex-row sm:flex-col gap-2">
                                 {/* <button
                                     className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
                                     onClick={() => navigate(`/superadmin-offer-details/${offer?._id}`)}
@@ -199,17 +199,19 @@ const B2bOfferList = () => {
                                 >
                                     <FaEdit />
                                 </button> */}
-                                <Switch
-                                    checked={offer?.isActive}
-                                    onChange={(e)=>{onHandleChangeStatus(offer?._id,e.target.checked)}}
-                                    inputProps={{ 'aria-label': 'controlled' }}
-                                />
-                                <button
-                                    className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
-                                    onClick={() => onHandleDelete(offer)}
-                                >
-                                    <FaTrash />
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <Switch
+                                        checked={offer?.isActive}
+                                        onChange={(e)=>{onHandleChangeStatus(offer?._id,e.target.checked)}}
+                                        inputProps={{ 'aria-label': 'controlled' }}
+                                    />
+                                    <button
+                                        className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
+                                        onClick={() => onHandleDelete(offer)}
+                                    >
+                                        <FaTrash />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

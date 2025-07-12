@@ -177,7 +177,7 @@ const AddVetForSuperAdmin = () => {
 
     return (
         <div>
-            <div className="m-4 p-4 bg-white rounded-xl shadow-md space-y-4">
+            <div className="m-2 sm:m-4 p-3 sm:p-4 bg-white rounded-xl shadow-md space-y-4">
                 <h2 className="font-medium text-black mb-[13px]">
                     Admin Details <span className="text-red-600">*</span>
                 </h2>
@@ -275,7 +275,7 @@ const AddVetForSuperAdmin = () => {
                     <Select
                         labelId="demo-multiple-checkbox-label"
                         id="demo-multiple-checkbox"
-                        className='w-1/2 border-2 rounded-xl outline-none '
+                        className='w-full sm:w-1/2 border-2 rounded-xl outline-none'
                         multiple
                         value={service}
                         onChange={handleSelectChange}
@@ -291,10 +291,10 @@ const AddVetForSuperAdmin = () => {
                     </Select>
                 </div>
 
-                <div className='flex flex-wrap'>
-                    <div className="space-y-3 w-1/2">
+                <div className='flex flex-col lg:flex-row lg:flex-wrap gap-4 lg:gap-0'>
+                    <div className="space-y-3 w-full lg:w-1/2">
                         <h2 className="font-medium text-black mb-[13px]">Select Profile Image</h2>
-                        <div className="w-11/12 h-50 relative border-2 border-dashed border-gray-500 rounded-md flex items-center justify-center">
+                        <div className="w-full lg:w-11/12 h-50 relative border-2 border-dashed border-gray-500 rounded-md flex items-center justify-center">
                             {!profile ? (
                                 <label className="w-full h-full flex items-center justify-center cursor-pointer" htmlFor="imageUpload">
                                     <svg
@@ -345,9 +345,9 @@ const AddVetForSuperAdmin = () => {
                             )}
                         </div>
                     </div>
-                    <div className="space-y-3 w-1/2">
+                    <div className="space-y-3 w-full lg:w-1/2">
                         <h2 className="font-medium text-black mb-[13px]">Select Background Image</h2>
-                        <div className="w-11/12 h-50 relative border-2 border-dashed border-gray-500 rounded-md flex items-center justify-center">
+                        <div className="w-full lg:w-11/12 h-50 relative border-2 border-dashed border-gray-500 rounded-md flex items-center justify-center">
                             {!bgImage ? (
                                 <label className="w-full h-full flex items-center justify-center cursor-pointer" htmlFor="imageBgUpload">
                                     <svg
