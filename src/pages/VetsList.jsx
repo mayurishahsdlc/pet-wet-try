@@ -33,6 +33,7 @@ const VetsList = () => {
     { key: 'specialist', name: 'Specialist' },
     { key: 'workingHours', name: 'Working Hours' },
     { key: 'status', name: 'Availability' },
+    { key: 'role', name: 'Role' },
     { key: 'action', name: 'Action' },
     { key: 'id' },
   ];
@@ -84,6 +85,7 @@ const VetsList = () => {
         id: emp?._id,
         department: "OPD",
         specialist: emp?.specialization,
+        role: emp?.role ? emp.role.charAt(0).toUpperCase() + emp.role.slice(1).toLowerCase() : '',
         status: emp?.isActive === true ? "active" : false,
         workingHours: formatWeeklySchedule(emp?.regularDaysWorkingHrs?.weeklySchedule),
         action: true,

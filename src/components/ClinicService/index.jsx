@@ -54,12 +54,12 @@ export const ServiceCard = ({
   return (
     <div
       onClick={handleClick}
-      className={`relative flex items-start gap-4 p-4 rounded-xl transition-all border-2
+      className={`relative flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl transition-all border-2
         ${isSelected ? "border-[#0bd7ec] bg-[#e5fcff]" : "border-transparent bg-bg2 hover:border-gray-300"}
         ${isDisabled ? "opacity-90 cursor-not-allowed pointer-events-none" : "cursor-pointer"}
       `}
     >
-      <div className={`absolute top-4 right-4 ${!editMode ? "hidden" : ""}`}>
+      <div className={`absolute top-3 sm:top-4 right-3 sm:right-4 ${!editMode ? "hidden" : ""}`}>
         <span className="relative block w-5 h-5">
           <input
             type="radio"
@@ -81,24 +81,24 @@ export const ServiceCard = ({
       </div>
 
       {isAdditional && editMode && (
-        <div className="absolute top-4 right-12 flex gap-2">
+        <div className="absolute top-3 sm:top-4 right-10 sm:right-12 flex gap-1 sm:gap-2">
           <button
             onClick={handleEdit}
-            className="flex items-center justify-center transition-colors"
+            className="flex items-center justify-center transition-colors p-1"
             title="Edit Service"
           >
-            <MdEdit size={18} />
+            <MdEdit size={16} className="sm:w-[18px] sm:h-[18px]" />
           </button>
           <button
             onClick={handleDelete}
-            className=" flex items-center justify-center transition-colors"
+            className="flex items-center justify-center transition-colors p-1"
             title="Delete Service"
           >
-            <MdDelete size={18} />
+            <MdDelete size={16} className="sm:w-[18px] sm:h-[18px]" />
           </button>
         </div>
       )}
-      {/* dentistIcon */}
+      
       <img
         src={
           serviceName === "General Examination" ? physiotherapistIcon
@@ -115,15 +115,15 @@ export const ServiceCard = ({
                                 : othersIcon
         }
         alt=""
-        className={`${serviceName === "Others" || serviceName === "Surger" ? "w-6 h-6" : "w-9 h-9"} object-contain`}
+        className={`${serviceName === "Others" || serviceName === "Surger" ? "w-5 h-5 sm:w-6 sm:h-6" : "w-7 h-7 sm:w-9 sm:h-9"} object-contain flex-shrink-0`}
       />
 
-      <div className="flex-1 pr-16">
-        <h3 className="text-sm font-medium text-gray-900">{serviceName}</h3>
+      <div className="flex-1 pr-12 sm:pr-16">
+        <h3 className="text-sm font-medium text-gray-900 leading-tight">{serviceName}</h3>
         {standardDuration && (
           <p className="text-xs text-gray-500 mt-1">Duration: {standardDuration} minutes</p>
         )}
-        <p className="text-xs mt-2 text-gray-700">{description}</p>
+        <p className="text-xs mt-2 text-gray-700 leading-relaxed">{description}</p>
         {isOnlineBookingAvailable && (
           <div className="mt-2">
             <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
@@ -319,16 +319,16 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   };
 
   return (
-    <div className="mt-6">
-      <div className="flex justify-between mb-4">
+    <div className="mt-4 sm:mt-6 px-2 sm:px-0">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-0 mb-4">
         <div>
           <h2 className="font-medium mb-[7px]">Services</h2>
           <p className="text-textColor2 text-sm">Select your Service</p>
         </div>
-        <div>
+        <div className="sm:flex-shrink-0">
           <div
             onClick={() => { if (editMode) setAddServiceModal(true); }}
-            className={`px-5 py-2 rounded-xl text-xs font-medium  bg-secondary text-white hover:opacity-90
+            className={`px-4 sm:px-5 py-2 rounded-xl text-xs font-medium bg-secondary text-white hover:opacity-90 text-center
                   ${editMode ? 'cursor-pointer' : 'cursor-default'}
               `}
           >
@@ -338,15 +338,15 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
       </div>
 
       {addServiceModal && (
-        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
+        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-2xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={handleClose}
               className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
             >
               &times;
             </button>
-            <h2 className="text-xl font-semibold mb-4">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4 pr-6">
               {isEditMode ? 'Edit Service' : 'Add Your Service'}
             </h2>
             <p className="mb-2 mt-2 text-sm text-textColor2">
@@ -357,12 +357,12 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                   </label>
                   <input
                     name="serviceName"
-                    className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.serviceName ? 'border-red-500' : ''}`}
+                    className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm ${errors.serviceName ? 'border-red-500' : ''}`}
                     onChange={handleServiceChange}
                     value={newService.serviceName}
                     placeholder="Enter Service Name"
                   />
-                  {errors.serviceName && <p className="text-red-500 text-xs">{errors.serviceName}</p>}
+                  {errors.serviceName && <p className="text-red-500 text-xs mt-1">{errors.serviceName}</p>}
                 </div>
 
                 <div>
@@ -372,23 +372,23 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                   <textarea
                     name="description"
                     rows={4}
-                    className={`w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2 ${errors.description ? 'border-red-500' : ''}`}
+                    className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm resize-none ${errors.description ? 'border-red-500' : ''}`}
                     onChange={handleServiceChange}
                     value={newService.description}
                     placeholder="Enter Description"
                   />
-                  {errors.description && <p className="text-red-500 text-xs">{errors.description}</p>}
+                  {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Standard Duration (in minutes)  <span className='text-red-500'>*</span>
+                    Standard Duration (in minutes) <span className='text-red-500'>*</span>
                   </label>
                   <input
                     name="standardDuration"
                     type="number"
                     min="1"
-                    className={`w-full border-2 rounded-xl p-3 outline-none hover:border-[#0bd7ec] focus:border-[#0bd7ec] ${errors.standardDuration ? 'border-red-500' : 'border-gray-300'}`}
+                    className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-[#0bd7ec] focus:border-[#0bd7ec] text-sm ${errors.standardDuration ? 'border-red-500' : 'border-gray-300'}`}
                     onChange={handleServiceChange}
                     value={newService.standardDuration}
                     placeholder="Enter duration in minutes"
@@ -403,51 +403,49 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                     id="isOnlineBookingAvailable"
                     checked={newService.isOnlineBookingAvailable}
                     onChange={handleServiceChange}
-                    className="w-4 h-4 text-[#0bd7ec] border-2 border-gray-300 rounded focus:ring-[#0bd7ec] focus:ring-2"
+                    className="w-4 h-4 text-[#0bd7ec] border-2 border-gray-300 rounded focus:ring-[#0bd7ec] focus:ring-2 flex-shrink-0"
                   />
                   <label htmlFor="isOnlineBookingAvailable" className="text-sm font-medium text-gray-700">
                     Enable Online Booking
                   </label>
                 </div>
+                
                 <div
                   onClick={handleSubmit}
-                  className={`px-5 py-2 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`px-4 sm:px-5 py-2 sm:py-3 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 cursor-pointer mt-2 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   disabled={loading}
                 >
                   {loading ? 'Processing...' : (isEditMode ? 'Update Service' : 'Add Service')}
                 </div>
-
               </div>
-
             </p>
-
           </div>
         </div>
       )}
 
       {deleteServiceModal && (
-        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
+        <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="bg-white p-4 sm:p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
             <button
               onClick={handleCloseDelete}
               className="absolute top-2 right-3 text-gray-500 hover:text-black text-xl font-bold"
             >
               &times;
             </button>
-            <h2 className="text-xl font-semibold mb-4">Delete Service</h2>
-            <p className="mb-6 text-sm text-textColor2">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4 pr-6">Delete Service</h2>
+            <p className="mb-4 sm:mb-6 text-sm text-textColor2">
               Are you sure you want to delete "<span className="font-medium">{serviceToDelete?.serviceName}</span>"? This action cannot be undone.
             </p>
-            <div className='flex gap-4'>
+            <div className='flex flex-col sm:flex-row gap-3 sm:gap-4'>
               <div
                 onClick={handleCloseDelete}
-                className="flex-1 px-5 py-2 rounded-xl text-sm text-center font-medium bg-gray-300 text-gray-700 hover:bg-gray-400 cursor-pointer"
+                className="flex-1 px-4 sm:px-5 py-2 rounded-xl text-sm text-center font-medium bg-gray-300 text-gray-700 hover:bg-gray-400 cursor-pointer"
               >
                 Cancel
               </div>
               <div
                 onClick={confirmDelete}
-                className={`flex-1 px-5 py-2 rounded-xl text-sm text-center font-medium bg-red-500 text-white hover:bg-red-600 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`flex-1 px-4 sm:px-5 py-2 rounded-xl text-sm text-center font-medium bg-red-500 text-white hover:bg-red-600 cursor-pointer ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 disabled={loading}
               >
                 {loading ? 'Deleting...' : 'Delete Service'}
@@ -457,7 +455,7 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mb-8 sm:mb-10">
         {localServices?.length > 0 && localServices.map((service, index) => (
           <ServiceCard
             key={service._id || index}
@@ -470,7 +468,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
           />
         ))}
       </div>
-
     </div>
   );
 };
