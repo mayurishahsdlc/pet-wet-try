@@ -47,7 +47,8 @@ const TreatmentPop = ({
   const [selectedSubProcesses, setSelectedSubProcesses] = useState([]);
   const [selectedSubProcessesForTreatment, setSelectedSubProcessesForTreatment] = useState([]);
   const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['medicationPlan', 'regularAppointments']);
-  const [shareLoadingGroup, setShareLoadingGroup] = useState(null); // can be 'anamnesis', 'diagnosis', 'treatment', or null
+  const [shareLoadingGroup, setShareLoadingGroup] = useState(null);
+  const [showCompletionPopup, setShowCompletionPopup] = useState(false); // can be 'anamnesis', 'diagnosis', 'treatment', or null
 
   const subprocessFormatters = {
     prophylaxis: formatProphylaxis,
@@ -266,6 +267,37 @@ const TreatmentPop = ({
     }
   };
 
+  const handleEndTreatmentAPI = async () => {
+    try {
+      const payload = {
+        status: 'completed',
+        completedAt: new Date().toISOString(),
+        isTreatmentEnded: true
+      };
+
+      const response = await apiPOST(
+        `/treatment/update-treatment/${appointmentId}`,
+        payload
+      );
+
+      if (response.status === 200) {
+        toast.success('Treatment completed successfully!');
+        setShowCompletionPopup(true);
+      } else {
+        toast.error('Failed to complete treatment');
+      }
+    } catch (error) {
+      console.error('Error ending treatment:', error);
+      toast.error('Failed to complete treatment');
+    }
+  };
+
+  const isAllTreatmentProcessComplete = () => {
+    return isAnamnesisProcessComplete() &&
+      isDiagnosisProcessComplete() &&
+      isTreatmentProcessComplete();
+  };
+
 
   const updateTreatment = async (treatmentPDFUrl) => {
     const payload = {
@@ -478,8 +510,8 @@ const TreatmentPop = ({
   };
 
   const handleEndTreatment = () => {
-    onClose()
-  }
+    handleEndTreatmentAPI();
+  };
 
   const isAnamnesisProcessComplete = () => {
     const anamnesisItems = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'];
@@ -493,7 +525,7 @@ const TreatmentPop = ({
 
   const isTreatmentProcessComplete = () => {
     const treatmentItems = ['medicationPlan', 'regularAppointments', 'surgery'];
-    return treatmentItems.every(item => isTreatmentItemCompleted(item));
+    return treatmentItems.some(item => isTreatmentItemCompleted(item));
   };
 
 
@@ -1090,7 +1122,6 @@ const TreatmentPop = ({
                                     {ownerAndPetData?.petDetails?.currentMedications || 'None'}
                                   </span>
                                 </div>
-                               
                               </div>
                             </div>
                           </div>
@@ -1102,7 +1133,7 @@ const TreatmentPop = ({
                 <div className='flex justify-center items-center'>
                   <button
                     onClick={handleEndTreatment}
-                    className="w-70  bg-buttonPrimary  text-white py-2 rounded-lg "
+                    className="w-70 bg-buttonPrimary text-white py-2 rounded-lg hover:bg-buttonPrimary transition"
                   >
                     End Treatment
                   </button>
