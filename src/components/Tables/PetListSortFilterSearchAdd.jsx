@@ -332,7 +332,7 @@ const PetListSortFilterSearchAdd = ({
           </div>
 
           {/* Add Patient Button */}
-          {isSearchButtonDisable && (
+          {/* {isSearchButtonDisable && ( */}
             <button
               className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2 rounded-xl text-xs transition w-full sm:w-auto whitespace-nowrap"
               onClick={onAdd}
@@ -340,7 +340,7 @@ const PetListSortFilterSearchAdd = ({
               <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
               <span>Add Patient</span>
             </button>
-          )}
+          {/* )} */}
         </div>
       </div>
     </div>

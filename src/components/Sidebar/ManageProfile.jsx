@@ -15,6 +15,8 @@ const ManageProfile = () => {
     const dispatch = useDispatch();
     const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     const { user } = useSelector(state => state.auth)
+    console.log("User Role:", user?.role);
+    console.log("User ID:", user);
     const dropdownRef = useRef(null);
 
     const [adminProfile, setAdminProfile] = useState(null);
@@ -62,7 +64,7 @@ const ManageProfile = () => {
                 <div className='md:min-w-[200px]'>
                     <div
                         // onClick={() => navigate('/clinic-profile')}
-                        className="bg-[#F0F0F0] cursor-pointer rounded-xl px-1 py-2 md:py-[5px] flex items-center justify-between md:pl-1 md:pr-2 gap-3 w-full"
+                        className="bg-[#F0F0F0] rounded-xl px-1 py-2 md:py-[5px] flex items-center justify-between md:pl-1 md:pr-2 gap-3 w-full"
                     >
                         <div className='hidden md:flex items-center gap-2'>
                             <img
@@ -70,9 +72,11 @@ const ManageProfile = () => {
                                 alt="userPic"
                                 className="w-10 h-10 object-cover rounded-full"
                             />
-                            <span className='text-textsecondary whitespace-nowrap text-xs'>{adminProfile?.surName} {" "} {adminProfile?.firstName}</span>
+                            {user?.role === "admin" && <span className='text-textsecondary whitespace-nowrap text-xs'>{adminProfile?.surName} {" "} {adminProfile?.firstName}</span>}
+                            {(user?.role === "vet" || user?.role === "nurse") && <span className='text-textsecondary whitespace-nowrap text-xs'>{user?.surName} {" "} {user?.firstName}</span>}
+                            {user?.role === "superadmin" && <span className='text-textsecondary whitespace-nowrap text-xs'>{user?.username}</span>}
                         </div>
-                        <IoIosArrowDown size={22} onClick={toggleOptions} />
+                        <IoIosArrowDown className='cursor-pointer' size={22} onClick={toggleOptions} />
                         {/* <img src={arrowDown} onClick={toggleOptions} alt="arrowDown" /> */}
                     </div>
                 </div>
@@ -96,7 +100,7 @@ const ManageProfile = () => {
                         onClick={() => {
                             toast.success("Logout successfully!");
                             dispatch(logoutAction());
-                            navigate(`/login/${adminProfile?.role || "admin"}`)
+                            navigate(`/login/${ user?.role || "admin"}`)
                         }}
                     >
                         Logout

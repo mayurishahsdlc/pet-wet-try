@@ -14,69 +14,78 @@ import dentistIcon from '../../images/serviceIcons/dentist.svg'
 import neurologicIcon from '../../images/serviceIcons/neurologic.svg'
 import heartSrokeIcon from '../../images/serviceIcons/heart-stroke-icon.webp'
 
-export const ServiceCard = ({
-  _id,
-  title,
-  duration,
-  description,
-  icon,
-  isSelected,
-  selectService
-}) => {
+const getServiceIcon = (name) => {
+  switch (name) {
+    case "General Examination":
+    case "Consultation":
+      return physiotherapistIcon;
+    case "Pre-surgery consultation":
+    case "Soft tissue surgery":
+    case "Bone surgery":
+      return surgeryIcon;
+    case "Dental surgery":
+      return dentistIcon;
+    case "Vaccination":
+      return cardiologistIcon;
+    case "Cardiological examination":
+      return heartSrokeIcon;
+    case "Parasite prophylaxis":
+      return neurologicIcon;
+    case "Cat pension test":
+    case "AI - supported microscopy":
+    default:
+      return othersIcon;
+  }
+};
 
+export const ServiceCard = ({
+  serviceName,
+  standardDuration,
+  description,
+  isOnlineBookingAvailable,
+  isSelected = false,
+}) => {
   return (
     <div
-
-      className={`relative flex items-start gap-4 p-4 rounded-xl transition-all border-2 ${isSelected ? "border-[#0bd7ec] bg-[#e5fcff]" : "border-transparent bg-bg2 hover:border-gray-300"
-        }`}
+      className={`relative flex items-start gap-4 p-4 rounded-xl transition-all border-2 ${
+        isSelected
+          ? "border-[#0bd7ec] bg-[#e5fcff]"
+          : "border-transparent bg-bg2 hover:border-gray-300"
+      }`}
     >
-      {/* <div className="absolute top-4 right-4">
-        <span className="relative block w-5 h-5">
-          <input
-            type="radio"
-            checked={isSelected}
-            readOnly
-            className="opacity-0 w-full h-full absolute inset-0 cursor-pointer"
-          />
-          <span
-            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${isSelected ? "border-[#0bd7ec]" : "border-gray-400"
-              }`}
-          >
-            {isSelected && (
-              <span className="w-2 h-2 bg-[#0bd7ec] rounded-full" />
-            )}
-          </span>
-        </span>
-      </div> */}
-
-      <img src={
-        title === "Examination Treatment" ? physiotherapistIcon
-          : title === "Surgical consultation" ? surgeryIcon
-            : title === "Others" ? othersIcon
-              : title === "Annual vaccination" ? cardiologistIcon
-                : title === "Cardiologist" ? heartSrokeIcon
-                  : title === "Initial Vaccination/ Consultation" ? dentistIcon
-                    : title === "Geriatric examination" ? neurologicIcon
-                      : ""
-
-      } alt="" className={`${title === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
-
-      <div>
-        <h3 className="text-sm font-medium text-gray-900">{title}</h3>
-        <p className="text-[0.7rem] mt-1 text-gray-500">{duration}</p>
-        <p className="text-xs mt-2 text-gray-700">{description}</p>
+      <img
+        src={getServiceIcon(serviceName)}
+        alt=""
+        className={`${
+          serviceName === "Others" ? "w-6 h-6" : "w-9 h-9"
+        } object-contain flex-shrink-0`}
+      />
+      <div className="flex-1 pr-10">
+        <h3 className="text-sm font-medium text-gray-900 leading-tight">
+          {serviceName}
+        </h3>
+        {standardDuration && (
+          <p className="text-xs text-gray-500 mt-1">
+            Duration: {standardDuration} minutes
+          </p>
+        )}
+        <p className="text-xs mt-2 text-gray-700 leading-relaxed">
+          {description}
+        </p>
+        {isOnlineBookingAvailable && (
+          <div className="mt-2">
+            <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+              Online Booking Available
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 
-const ClinicServiceViewOnly = ({ services, selectedServiceIds, setSelectedServiceIds }) => {
-  const selectService = (id) => {
-    setSelectedServiceIds(prev =>
-      prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]
-    );
-  };
+const ClinicServiceViewOnly = ({ services }) => {
 
 
 
@@ -94,7 +103,6 @@ const ClinicServiceViewOnly = ({ services, selectedServiceIds, setSelectedServic
           <ServiceCard
             key={index}
             {...service}
-            isSelected={selectedServiceIds.includes(service._id)}
           />
         ))}
       </div>

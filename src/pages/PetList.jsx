@@ -16,7 +16,7 @@ const PetList = () => {
     { key: "species", name: "Species", },
     { key: 'ownername', name: 'Owner Name' },
     // { key: "status", name: "Patient Status" },
-    { key: "history", name: "Details/ History" }
+    { key: "history", name: "Treatment History" }
   ]
   const { user } = useSelector((state) => state.auth);
   const [petPatientsList, setPetPatientsList] = useState(null);
@@ -51,7 +51,7 @@ const PetList = () => {
       history: (
         <div className='flex gap-2'>
           <button
-            onClick={() => navigate(`/pet-patients/${petPatient?.petId}`)}
+            onClick={() => navigate(`/treatment-history/${petPatient?.petId}`)}
             className='text-[#4F46E5] text-[14px] font-[500]'
           >
             View Treatment History

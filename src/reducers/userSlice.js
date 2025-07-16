@@ -78,13 +78,22 @@ export const fetchCurrentUser = createAsyncThunk(
     if (!token || !role) return rejectWithValue('No token or role found');
 
     try {
-      const endpoint = role === 'admin' ? '/auth/get-current-admin' : '/auth/get-current-vet';
+      // const endpoint = role === 'admin' ? '/auth/get-current-admin' : '/auth/get-current-vet';
+      let endpoint = '';
+
+      if (role === 'admin') {
+        endpoint = '/auth/get-current-admin';
+      } else if (role === 'vet' || role === 'nurse') {
+        endpoint = '/auth/get-current-vet';
+      }
       const response = await axiosApi.get(endpoint, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
       });
+      
+      console.log(response);
 
       return { ...response.data.data, role };
     } catch (error) {

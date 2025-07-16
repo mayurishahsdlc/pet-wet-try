@@ -128,7 +128,7 @@ const mainRoutes = {
         </Permissionlayout>
       ),
     },
-      {
+    {
       path: '/superadmin-holiday-add',
       element: (
         <Permissionlayout role={['superadmin']}>
@@ -193,7 +193,7 @@ const mainRoutes = {
       ),
     },
     {
-      path: '/vets/vet-profile/:id',
+      path: '/vet-profile/:id',
       element: (
         <Permissionlayout role={['admin', 'vet']}>
           <VetProfile />
@@ -225,6 +225,14 @@ const mainRoutes = {
       ),
     },
     {
+      path: '/pet-patients/add',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddPatient />
+        </Permissionlayout>
+      ),
+    },
+    {
       path: '/employees',
       element: (
         <Permissionlayout role={['admin']}>
@@ -241,7 +249,7 @@ const mainRoutes = {
       ),
     },
     {
-      path: '/pet-patients/:id',
+      path: '/treatment-history/:id',
       element: (
         <Permissionlayout role={['admin']}>
           <ViewPetTreatmentHistory />
@@ -275,7 +283,7 @@ const mainRoutes = {
     {
       path: '/vet-schedule',
       element: (
-        <Permissionlayout role={['admin','vet']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <ClinicSchedule />
         </Permissionlayout>
       ),

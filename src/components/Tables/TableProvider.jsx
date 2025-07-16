@@ -215,7 +215,7 @@ const TableProvider = ({
                     ) : column.key === 'history' && tableName === 'petlist' ? (
                       <div className="flex justify-center gap-3 text-xl">
                         <IoEyeOutline
-                          onClick={() => navigate(`/pet-patients/${tableRow.petId}`)}
+                          onClick={() => navigate(`/treatment-history/${tableRow.petId}`)}
                           className="cursor-pointer"
                           title="View"
                         />
@@ -259,7 +259,7 @@ const TableProvider = ({
                           title="Delete"
                         />
                         <IoEyeOutline
-                          onClick={() => navigate(`/vets/vet-profile/${tableRow.id}`)}
+                          onClick={() => navigate(`/vet-profile/${tableRow.id}`)}
                           className="cursor-pointer"
                           title="View"
                         />

@@ -256,7 +256,7 @@ const AddPatient = () => {
   return (
     <div className="p-6 bg-primary pt-0 pb-[22px]">
       <form onSubmit={handleSubmit}>
-        <div className="">
+        <div className="mt-4">
           <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           <div className="">
             <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">

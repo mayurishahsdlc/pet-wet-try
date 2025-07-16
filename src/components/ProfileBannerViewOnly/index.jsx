@@ -4,7 +4,7 @@ const ProfileBannerViewOnly = ({ clinicDetails }) => {
   const backgroundImage = clinicDetails?.coverImage;
 
   return (
-    <div className="relative w-full -mx-4 sm:-mx-[30px] -mt-6 sm:-mt-[30px] mb-10 sm:mb-[40px]">
+    <div className="relative w-[calc(100%+60px)]  sm:-mx-[30px]  sm:-mt-[30px] mb-10 sm:mb-[40px]">
       {/* Background */}
       <div
         className="bg-gray-200 relative h-40 sm:h-48 w-full"

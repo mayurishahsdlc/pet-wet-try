@@ -84,7 +84,7 @@ const ProfileBanner = ({
 
             {editMode && (
               <button
-                className="absolute bottom-2 right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors"
+                className="absolute bottom-5 right-5 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors"
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current.click();

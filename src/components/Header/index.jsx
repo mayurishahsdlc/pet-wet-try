@@ -24,15 +24,17 @@ const pageTitles = {
   '/vet-Schedule': 'Patient Schedule',
   '/post': 'Vet Community Feed',
   '/clinic-profile': 'Clinic Profile',
+  '/vet-profile/:id': 'Vet Profile',
+  '/treatment-history/:id': 'Pet Treatment History',
 };
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isProfile =
-    matchPath('/clinic-profile', location.pathname) ||
-    matchPath('/vets/vet-profile/:id', location.pathname);
+  // const isProfile =
+  //   matchPath('/clinic-profile', location.pathname) ||
+  //   matchPath('/vet-profile/:id', location.pathname);
   const isDashboard = location.pathname === DASHBOARD_PATH;
 
   const matchRoute = (pathname) => {
@@ -47,9 +49,9 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
   const title = matchRoute(location.pathname);
   let isSubpage = location.pathname.split('/').length > 2;
-  if (isProfile) {
-    isSubpage = false;
-  }
+  // if (isProfile) {
+  //   isSubpage = false;
+  // }
 
   return (
     <header className="flex items-center justify-between py-2 px-5 bg-white">
@@ -67,22 +69,23 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         {/* Search bar or Title */}
         {isDashboard ? (
           <div className="relative">
-            <span className="absolute text-textsecondary text-[15px] font-bold top-[9px] left-[15px]">
+            <span className='text-textsecondary2 font-bold text-lg'>Dashboard</span>
+            {/* <span className="absolute text-textsecondary text-[15px] font-bold top-[9px] left-[15px]">
               <IoSearchOutline />
             </span>
             <input
               type="text"
               className="py-2 pl-10.5 text-xs w-[9.5rem] md:w-full rounded-xl bg-[#F0F0F0] text-textsecondary outline-none focus:ring-2 focus:ring-secondary2"
               placeholder="Search Anything"
-            />
+            /> */}
           </div>
         ) : (
           <h2 className="text-textsecondary2 font-bold text-lg flex items-center gap-x-4">
-            {isSubpage && (
+            {/* {isSubpage && (
               <button onClick={() => navigate(-1)} className="">
                 <img src={backArrowicon} alt="back" className="w-5" />
               </button>
-            )}
+            )} */}
             {title}
           </h2>
         )}
