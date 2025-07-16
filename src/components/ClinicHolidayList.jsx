@@ -42,6 +42,8 @@ const ClinicHolidayList = ({ hospitalId, isClinicHolidayListChanged }) => {
               <th className="px-4 py-2 text-left">Date</th>
               <th className="px-4 py-2 text-left">State</th>
               <th className="px-4 py-2 text-left">Created At</th>
+              <th className="px-4 py-2 text-left">Opening Time</th>
+              <th className="px-4 py-2 text-left">Closing Time</th>
             </tr>
           </thead>
           <tbody>
@@ -51,6 +53,8 @@ const ClinicHolidayList = ({ hospitalId, isClinicHolidayListChanged }) => {
                 <td className="px-4 py-2">{moment(holiday.date).format("DD MMM YYYY")}</td>
                 <td className="px-4 py-2">{holiday.state}</td>
                 <td className="px-4 py-2">{moment(holiday.createdAt).format("DD/MM/YYYY")}</td>
+                <td className="px-4 py-2">{holiday.openTime}</td>
+                <td className="px-4 py-2">{holiday.closeTime}</td>
               </tr>
             ))}
             {holidayList.length === 0 && !loading && (

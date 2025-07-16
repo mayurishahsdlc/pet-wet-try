@@ -11,7 +11,7 @@ const BackToLogin = ({ text = 'Already have an account?' }) => {
         onClick={() => navigate('/login/admin')}
         className="text-secondary underline cursor-pointer ml-1"
       >
-        Login In
+        Login
       </span>
     </div>
   );

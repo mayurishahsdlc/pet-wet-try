@@ -46,18 +46,52 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
                 (h) => !(h.date === holiday.date && h.state === holiday.state)
             ));
         } else {
-            setSelectedHolidays([...selectedHolidays, holiday]);
+            setSelectedHolidays([
+                ...selectedHolidays,
+                {
+                    ...holiday,
+                    openTime: '',
+                    closeTime: ''
+                }
+            ]);
         }
     };
 
+    const updateHolidayTime = (date, state, field, value) => {
+        setSelectedHolidays((prev) =>
+            prev.map((h) =>
+                h.date === date && h.state === state
+                    ? { ...h, [field]: value }
+                    : h
+            )
+        );
+    };
+
     const handleSave = async () => {
-        if (!selectedHolidays.length) return toast.warning('Please select at least one holiday');
+        if (!selectedHolidays.length) {
+            return toast.warning('Please select at least one holiday');
+        }
+
+        for (let item of selectedHolidays) {
+            if (item.openTime && item.closeTime) {
+                const open = moment(item.openTime, "HH:mm");
+                const close = moment(item.closeTime, "HH:mm");
+
+                if (close.isSameOrBefore(open)) {
+                    return toast.warning(
+                        `Closing time must be after opening time for ${item.occasion} (${moment(item.date).format("DD MMM")})`
+                    );
+                }
+            }
+        }
 
         const payload = selectedHolidays.map((item) => ({
             state: item.state,
             date: item.date,
             occasion: item.occasion,
-            hospitalId: hospitalId
+            hospitalId: hospitalId,
+            openTime: item.openTime || null,
+            closeTime: item.closeTime || null
         }));
 
         try {
@@ -78,6 +112,8 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
         }
     };
 
+
+
     useEffect(() => {
         fetchStates();
         fetchHospitalHolidays();
@@ -90,20 +126,33 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
     useEffect(() => {
         if (!Array.isArray(savedHospitalHolidays)) return;
 
-        const preselected = publicHolidays.filter((h) =>
-            savedHospitalHolidays.some((s) =>
-                s.state === h.state && moment(s.date).isSame(h.date, 'day')
+        const preselected = publicHolidays
+            .filter((h) =>
+                savedHospitalHolidays.some((s) =>
+                    s.state === h.state && moment(s.date).isSame(h.date, 'day')
+                )
             )
-        );
+            .map((h) => {
+                const saved = savedHospitalHolidays.find((s) =>
+                    s.state === h.state && moment(s.date).isSame(h.date, 'day')
+                );
+                return {
+                    ...h,
+                    openTime: saved?.openTime || '',
+                    closeTime: saved?.closeTime || ''
+                };
+            });
+
         setSelectedHolidays(preselected);
     }, [publicHolidays, savedHospitalHolidays]);
 
-    // 🔥 CHANGE 1: Added disabled state check
     const isButtonDisabled = selectedHolidays.length === 0;
 
     return (
         <div className="p-6 bg-white border rounded-xl shadow-sm">
-            <h3 className="text-xl font-semibold mb-4">Select Public Holidays for Your Clinic</h3>
+            <h3 className="text-xl font-semibold mb-4">
+                Set your clinic’s opening hours for public holidays
+            </h3>
 
             <div className="mb-6">
                 <label className="block text-sm font-medium mb-2">Select State</label>
@@ -127,11 +176,16 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
                             <th className="px-4 py-2">Occasion</th>
                             <th className="px-4 py-2">Date</th>
                             <th className="px-4 py-2">State</th>
+                            <th className="px-4 py-2">Opening Time</th>
+                            <th className="px-4 py-2">Closing Time</th>
                         </tr>
                     </thead>
                     <tbody>
                         {publicHolidays.map((holiday) => {
                             const isChecked = selectedHolidays.some(
+                                (h) => h.date === holiday.date && h.state === holiday.state
+                            );
+                            const selected = selectedHolidays.find(
                                 (h) => h.date === holiday.date && h.state === holiday.state
                             );
                             return (
@@ -146,12 +200,38 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
                                     <td className="px-4 py-2">{holiday.occasion}</td>
                                     <td className="px-4 py-2">{moment(holiday.date).format('DD MMM YYYY')}</td>
                                     <td className="px-4 py-2">{holiday.state}</td>
+                                    <td className="px-4 py-2">
+                                        {isChecked && (
+                                            <input
+                                                type="time"
+                                                className="border rounded px-2 py-1"
+                                                value={selected?.closeTime || ''}
+                                                min={selected?.openTime || ''}
+                                                onChange={(e) =>
+                                                    updateHolidayTime(holiday.date, holiday.state, 'closeTime', e.target.value)
+                                                }
+                                            />
+                                        )}
+                                    </td>
+
+                                    <td className="px-4 py-2">
+                                        {isChecked && (
+                                            <input
+                                                type="time"
+                                                className="border rounded px-2 py-1"
+                                                value={selected?.closeTime || ''}
+                                                onChange={(e) =>
+                                                    updateHolidayTime(holiday.date, holiday.state, 'closeTime', e.target.value)
+                                                }
+                                            />
+                                        )}
+                                    </td>
                                 </tr>
                             );
                         })}
                         {publicHolidays.length === 0 && (
                             <tr>
-                                <td colSpan="4" className="text-center py-4 text-gray-500">
+                                <td colSpan="6" className="text-center py-4 text-gray-500">
                                     No holidays found for selected state
                                 </td>
                             </tr>
@@ -163,12 +243,11 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
             <div className="flex justify-end mt-6">
                 <button
                     onClick={handleSave}
-                    disabled={isButtonDisabled} 
-                    className={`px-6 py-2 rounded-lg transition-colors duration-150 ${
-                        isButtonDisabled
-                            ? 'bg-gray-400 text-white cursor-not-allowed'
-                            : 'bg-secondary text-white hover:bg-secondary-dark'
-                    }`}
+                    disabled={isButtonDisabled}
+                    className={`px-6 py-2 rounded-lg transition-colors duration-150 ${isButtonDisabled
+                        ? 'bg-gray-400 text-white cursor-not-allowed'
+                        : 'bg-secondary text-white hover:bg-secondary-dark'
+                        }`}
                 >
                     Save Selected Holidays
                 </button>

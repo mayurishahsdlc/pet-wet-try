@@ -714,7 +714,7 @@ const TreatmentSettingsTab = () => {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
                                     <input
@@ -733,7 +733,7 @@ const TreatmentSettingsTab = () => {
                                         className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Anesthesia Type</label>
@@ -743,6 +743,8 @@ const TreatmentSettingsTab = () => {
                                     className="w-full py-2 text-sm pl-4 pr-5 rounded-xl bg-primary text-textColor2 outline-none focus:ring-2 focus:ring-secondary"
                                 >
                                     <option value="">Select Anesthesia Type</option>
+                                    <option value="General">Inhalation anesthesia</option>
+                                    <option value="General">Inhalation anesthesia</option>
                                     <option value="General">General Anesthesia</option>
                                     <option value="Local">Local Anesthesia</option>
                                     <option value="Sedation">Sedation</option>
