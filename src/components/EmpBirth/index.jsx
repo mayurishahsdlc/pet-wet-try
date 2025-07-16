@@ -46,7 +46,7 @@ const EmpBirth = () => {
           employeeBirthdays.map((emp, index) => {
             const isBdayToday = isToday(emp.birthDate);
             const displayDate = dayjs(emp.birthDate).format("D MMM YYYY");
-            const fullName = emp.fullName || emp.fullname || "Unknown";
+            const fullName = `${emp.surName || ""} ${emp.firstName || ""}`.trim();
             const showName =
               fullName.length > 12 ? `${fullName.slice(0, 12)}...` : fullName;
 

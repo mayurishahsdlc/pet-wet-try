@@ -31,39 +31,32 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(false);
 
   // Check if connectionRequestsList is null or empty before mapping
-  const tableData = connectionRequestsList?.length > 0 
+  const tableData = connectionRequestsList?.length > 0
     ? connectionRequestsList.map((connectionRequest) => {
-        return {
-          username: connectionRequest?.username,
-          date: moment(connectionRequest?.createdAt).format('MM/DD/YYYY'),
-          status: connectionRequest?.status,
-          id: connectionRequest?._id,
-        };
-      })
+      return {
+        username: connectionRequest?.username,
+        date: moment(connectionRequest?.createdAt).format('MM/DD/YYYY'),
+        status: connectionRequest?.status,
+        id: connectionRequest?._id,
+      };
+    })
     : [];
 
   const getPetConnectionRequests = async (page = currentPage) => {
     try {
       setLoading(true);
       const response = await apiGET(
-        `/hospital-request/get-hospital-requests/?page=${page}&limit=${itemsPerPage}&sort[createdAt]=${sortOrder}`
+        `/hospital-request/get-hospital-requests/?page=${page}&limit=${itemsPerPage}`
       );
 
       if (response.status === 200) {
-        setConnectionRequestsList(response.data.data.data);
-        // Check response structure and extract pagination data
-        console.log('API Response:', response.data);
-        
-        // Access pagination data correctly based on your API structure
-        const total = response.data.data.total || 0;
-        setTotalItems(total);
-        
-        // Calculate total pages properly
-        const calculatedTotalPages = Math.ceil(total / itemsPerPage) || 1;
-        setTotalPages(calculatedTotalPages);
-        
-        // Set current page from response or use passed page
-        setCurrentPage(page);
+        const { data, pagination } = response.data.data;
+
+        setConnectionRequestsList(data || []);
+
+        setTotalItems(pagination?.totalResults || 0);
+        setTotalPages(pagination?.totalPages || 1);
+        setCurrentPage(pagination?.currentPage || page);
       }
     } catch (error) {
       console.error('Error fetching connection requests:', error.message);
@@ -72,10 +65,11 @@ const Dashboard = () => {
     }
   };
 
+
   useEffect(() => {
     getPetConnectionRequests(currentPage);
   }, [currentPage, itemsPerPage, sortOrder]);
-  
+
   // For debugging
   useEffect(() => {
     console.log('Pagination State:', {
@@ -86,11 +80,8 @@ const Dashboard = () => {
     });
   }, [currentPage, totalPages, totalItems, itemsPerPage]);
 
-  // Ensure we're passing currentPage correctly to handlePageChange
   const handlePageChange = (newPage) => {
-    console.log('Page change requested:', newPage, 'Current page:', currentPage);
     if (newPage !== currentPage && newPage >= 1 && newPage <= totalPages) {
-      console.log('Setting new page to:', newPage);
       setCurrentPage(newPage);
     }
   };
@@ -122,7 +113,7 @@ const Dashboard = () => {
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
-    } catch (error) { 
+    } catch (error) {
       console.error('Reset password error', error);
     }
   };
@@ -139,10 +130,10 @@ const Dashboard = () => {
               <PetsCard />
               <AppointmentCard />
             </div>
-            
+
             {/* Pet Chart */}
             <PetChart />
-            
+
             {/* Connection Requests Table */}
             <div>
               {loading ? (
@@ -175,7 +166,7 @@ const Dashboard = () => {
                 </>
               )}
             </div>
-            
+
             {/* Employee sections at bottom on mobile */}
             <div className="space-y-4">
               <EmployeeBarChart />

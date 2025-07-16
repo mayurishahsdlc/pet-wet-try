@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ToggleMenuIcon } from '../../images/icon/Icon.jsx';
-import logoInside from '../../images/icon/fitPezForVets.svg';
+import logoInside from '../../images/icon/FitPez_For_Vets.png';
 import dashboardWhite from '../../images/sidebarIcons/dashboard_white.svg';
 import dashboardDark from '../../images/sidebarIcons/dashboard_dark.svg';
 import appointmentsWhite from '../../images/sidebarIcons/appointments_white.svg';
@@ -64,6 +64,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const sidebarRef = useRef(null);
   const [hovered, setHovered] = useState(null);
   const user = useSelector((state) => state.auth?.user);
+  console.log("User Role:", user?.role);
   const role = user?.role;
   const sidebarLinks = (sidebarConfig[role] || []).map((link) => ({
     ...link,
@@ -91,12 +92,22 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         `}
         ref={sidebarRef}
       >
-        <div className={`flex flex-col h-full py-12 ${sidebarOpen ? 'pl-6 pr-6 min-w-70' : 'px-[15px]'}`}>
+        <div className={`flex flex-col h-full py-8 ${sidebarOpen ? 'pl-6 pr-6 min-w-70' : 'px-[15px]'}`}>
           {/* Sidebar Header */}
-          <div className={`flex items-center ${sidebarOpen ? 'gap-6 justify-end' : 'justify-center'}`}>
-            {sidebarOpen && (
+          <div className={`flex items-center ${sidebarOpen ? 'gap- justify-center' : 'justify-center'}`}>
+            {user?.role === "admin" && (
               <NavLink to="/dashboard">
-                <img src={logoInside} alt="logo" className="w-50" />
+                <img src={logoInside} alt="logo" className="w-20" />
+              </NavLink>
+            )}
+            {user?.role === "superadmin" && (
+              <NavLink to="/superadmin-dashboard">
+                <img src={logoInside} alt="logo" className="w-20" />
+              </NavLink>
+            )}
+            {(user?.role === "vet" || user?.role === "nurse") && (
+              <NavLink to="/vet-schedule">
+                <img src={logoInside} alt="logo" className="w-20" />
               </NavLink>
             )}
             <button onClick={() => setSidebarOpen(!sidebarOpen)} className='lg:hidden'>

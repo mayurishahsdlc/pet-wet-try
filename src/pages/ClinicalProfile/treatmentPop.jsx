@@ -29,6 +29,7 @@ import { formatMedicationPlan } from "../../utils/subprocessFormatters/formatMed
 import { formatRegularAppointments } from "../../utils/subprocessFormatters/formatRegularAppointments";
 import { formatSurgery } from "../../utils/subprocessFormatters/formatSurgery";
 import { Navigate, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const TreatmentPop = ({
   open,
@@ -49,6 +50,7 @@ const TreatmentPop = ({
   const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['medicationPlan', 'regularAppointments']);
   const [shareLoadingGroup, setShareLoadingGroup] = useState(null);
   const [showCompletionPopup, setShowCompletionPopup] = useState(false); // can be 'anamnesis', 'diagnosis', 'treatment', or null
+  const { user } = useSelector((state) => state.auth);
 
   const subprocessFormatters = {
     prophylaxis: formatProphylaxis,
@@ -1130,14 +1132,16 @@ const TreatmentPop = ({
                     )}
                   </div>
                 </div>
-                <div className='flex justify-center items-center'>
+                {
+                  user?.role === "vet" && 
+                  <div className='flex justify-center items-center'>
                   <button
                     onClick={handleEndTreatment}
                     className="w-70 bg-buttonPrimary text-white py-2 rounded-lg hover:bg-buttonPrimary transition"
                   >
                     End Treatment
                   </button>
-                </div>
+                </div>}
               </Dialog.Panel>
             </Transition.Child>
           </div>

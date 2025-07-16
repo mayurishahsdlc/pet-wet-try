@@ -57,6 +57,16 @@ import arrowLeft from "../../images/icon/arrow_left.svg"
 import arrowRight from "../../images/icon/arrow_right.svg"
 
 const PaginationProvider = ({ currentPage, totalPages, totalItems, itemsPerPage, onPageChange, tableName = "" }) => {
+  
+  console.log("PaginationProvider rendered with:", {
+    currentPage,
+    totalPages,
+    totalItems, 
+    itemsPerPage,
+    tableName
+
+  });
+  
   const getPageNumbers = () => {
     const pages = [];
     if (totalPages <= 5) {

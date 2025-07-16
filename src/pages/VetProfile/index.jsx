@@ -8,35 +8,46 @@ import { FiCamera, FiLock, FiUpload } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
 import PasswordModal from '../../components/Modals/PasswordModal.jsx';
 import PasswordModalVet from '../../components/Modals/PasswordModalVet.jsx';
+import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
 
 const VetProfile = () => {
+  const { id } = useParams();
 
   const user = useSelector((state) => state.auth?.user || {});
 
-  const id = user?._id;
+  const vetId = id || user?._id;
   const [vetDetails, setVetDetails] = useState(null);
+
+  console.log(vetDetails);
+
   const [backgroundImage, setBackgroundImage] = useState(null);
   const [backgroundImageLoading, setBackgroundImageLoading] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
+
+  console.log(profileImage);
+  console.log(backgroundImage);
+
   const profileInputRef = useRef(null);
   const [showModal, setShowModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false); // Add password modal state
   const [editForm, setEditForm] = useState({});
 
-  const getVetById = async (id) => {
+  const getVetById = async (vetId) => {
     try {
-      const response = await apiGET(`/vet/get-vet-by-id/${id}`);
+      const response = await apiGET(`/vet/get-vet-by-id/${vetId}`);
       if (response.status === 200) {
         const data = response.data.data;
 
         setProfileImage(data.profilePic || null);
-        setBackgroundImage(data.backgroundImage || null);
+        setBackgroundImage(data.coverPic || null);
 
         const vetData = {
           profilePic: data.profilePic || null,
+          coverPic: data.coverPic || null,
           title: data.title || '',
-          fullname: data.fullname || '',
+          surName: data.surName || '',
+          firstName: data.firstName || '',
           email: data.email || '',
           gender: data.gender || '',
           role: data.role || 'vet',
@@ -84,47 +95,91 @@ const VetProfile = () => {
   };
 
   useEffect(() => {
-    if (id) getVetById(id);
-  }, [id]);
+    if (vetId) getVetById(vetId);
+  }, [vetId]);
 
-  const handleBackgroundImageChange = (e) => {
+  const handleBackgroundImageChange = async (e) => {
     setBackgroundImageLoading(true);
     const file = e.target.files[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBackgroundImage(reader.result);
+      try {
+        const url = await uploadAssetToAWSWeb(file, "background");
+        setBackgroundImage(url);
         setBackgroundImageLoading(false);
-      };
-      reader.readAsDataURL(file);
+
+        await apiPOST('/vet/update-vet-profile', {
+          coverPic: url,
+        });
+
+      } catch (err) {
+        console.error("Upload error:", err);
+        setBackgroundImageLoading(false);
+      }
     }
   };
 
-  const handleProfileImageChange = (e) => {
+
+  // const handleBackgroundImageChange = (e) => {
+  //   setBackgroundImageLoading(true);
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //       setBackgroundImage(reader.result);
+  //       setBackgroundImageLoading(false);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
+
+  const handleProfileImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64Image = reader.result;
-        setProfileImage(base64Image);
+      try {
+        const url = await uploadAssetToAWSWeb(file, "photo");
+        setProfileImage(url);
 
-        try {
-          const response = await apiPOST('/user/update-user-profile', {
-            profilePic: base64Image,
-          });
+        const response = await apiPOST('/vet/update-vet-profile', {
+          profilePic: url,
+        });
 
-          if (response.status === 200) {
-            console.log('Profile picture updated successfully');
-          } else {
-            console.error('Failed to update profile picture:', response.message);
-          }
-        } catch (error) {
-          console.error('Error while uploading profile picture:', error.message);
+        if (response.status === 200) {
+          console.log('Profile picture updated successfully');
+        } else {
+          console.error('Failed to update profile picture:', response.message);
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (error) {
+        console.error('Error while uploading profile picture:', error.message);
+      }
     }
   };
+
+
+  // const handleProfileImageChange = (e) => {
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onloadend = async () => {
+  //       const base64Image = reader.result;
+  //       setProfileImage(base64Image);
+
+  //       try {
+  //         const response = await apiPOST('/user/update-user-profile', {
+  //           profilePic: base64Image,
+  //         });
+
+  //         if (response.status === 200) {
+  //           console.log('Profile picture updated successfully');
+  //         } else {
+  //           console.error('Failed to update profile picture:', response.message);
+  //         }
+  //       } catch (error) {
+  //         console.error('Error while uploading profile picture:', error.message);
+  //       }
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   if (!vetDetails) {
     return (
@@ -136,7 +191,7 @@ const VetProfile = () => {
     <div className="bg-white">
       {/* Background Banner */}
       <div
-        className="relative w-full h-48 bg-gray-200 mt-2"
+        className="relative w-full h-48 bg-gray-200"
         style={
           backgroundImage
             ? {
@@ -147,19 +202,20 @@ const VetProfile = () => {
             : {}
         }
       >
-        <label className="absolute top-4 right-4 cursor-pointer bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors">
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleBackgroundImageChange}
-          />
-          {backgroundImageLoading ? (
-            <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full"></div>
-          ) : (
-            <FiUpload size={20} />
-          )}
-        </label>
+        {(user?.role === "vet" || user?.role === "nurse") &&
+          <label className="absolute bottom-4 right-4 cursor-pointer bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors">
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleBackgroundImageChange}
+            />
+            {backgroundImageLoading ? (
+              <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+            ) : (
+              <FiUpload size={20} />
+            )}
+          </label>}
       </div>
 
       {/* Profile Image */}
@@ -179,22 +235,23 @@ const VetProfile = () => {
               <FiCamera size={20} />
             </div>
           )}
-          <div
-            className="absolute bottom-1 right-5 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors"
-            onClick={(e) => {
-              e.stopPropagation();
-              profileInputRef.current.click();
-            }}
-          >
-            <FiUpload size={16} />
-            <input
-              type="file"
-              accept="image/*"
-              ref={profileInputRef}
-              onChange={handleProfileImageChange}
-              className="hidden"
-            />
-          </div>
+          {(user?.role === "vet" || user?.role === "nurse") &&
+            <div
+              className="absolute bottom-5 right-5 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                profileInputRef.current.click();
+              }}
+            >
+              <FiUpload size={16} />
+              <input
+                type="file"
+                accept="image/*"
+                ref={profileInputRef}
+                onChange={handleProfileImageChange}
+                className="hidden"
+              />
+            </div>}
         </div>
       </div>
 
@@ -225,7 +282,7 @@ const VetProfile = () => {
             <div className="space-y-2 text-gray-700 mb-20">
               {[
                 { label: 'Title:', value: vetDetails?.title },
-                { label: 'Full Name:', value: vetDetails?.fullname },
+                { label: 'Full Name:', value: (vetDetails?.surName + " " + vetDetails?.firstName) },
                 { label: 'Email Address:', value: vetDetails?.email },
                 { label: 'Contact Number:', value: vetDetails?.contactNumber },
                 { label: 'Gender:', value: vetDetails?.gender },
@@ -237,7 +294,10 @@ const VetProfile = () => {
                 { label: 'Individual Vet Services:', value: vetDetails?.indivisualVetServices },
                 { label: 'Specialization:', value: vetDetails?.specialization },
                 { label: 'Contract Base:', value: vetDetails?.contractBase },
-                { label: 'Contract Start Date:', value: vetDetails?.contractStartDate },
+                {
+                  label: 'Contract Start Date:',
+                  value: vetDetails?.contractStartDate ? new Date(vetDetails.contractStartDate).toLocaleDateString() : 'N/A',
+                },
                 { label: 'Contract End Date:', value: vetDetails?.contractEndDate },
                 {
                   label: 'Birthday:',
@@ -279,21 +339,22 @@ const VetProfile = () => {
             </div>
           </div>
 
-          {/* Certifications */}
           <div className="col-span-5">
-            {/* Change Password Button */}
-            <div className="mb-6">
-              <button
-                onClick={() => setShowPasswordModal(true)}
-                className="bg-secondary2 hover:bg-secondary2/90 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-              >
-                <FiLock size={16} />
-                Change Password
-              </button>
-            </div>
+            {
+              (user?.role === "vet" || user?.role === "nurse") &&
+              <div className="mb-6">
+                <button
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-secondary2 hover:bg-secondary2/90 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                >
+                  <FiLock size={16} />
+                  Change Password
+                </button>
+              </div>
+            }
 
             <h2 className="text-texttertiary text-xl mb-4 font-semibold">
-              Certification and Documents:
+              Documents:
             </h2>
             {console.log('Documents:', vetDetails?.documents)}
             {vetDetails?.documents && vetDetails.documents.length > 0 ? (
@@ -392,7 +453,116 @@ const VetProfile = () => {
                 })}
               </div>
             ) : (
-              <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+              <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-300">
+                <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <p className="mt-2 text-sm text-gray-500">No documents have been uploaded yet.</p>
+              </div>
+            )}
+
+
+            <h2 className="text-texttertiary text-xl my-4 font-semibold">
+              Certification:
+            </h2>
+            {console.log('Documents:', vetDetails?.certificationDocument)}
+            {vetDetails?.certificationDocument && vetDetails.certificationDocument.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {vetDetails.certificationDocument.map((doc, index) => {
+                  // Helper function to get document name (shortened)
+                  const getDocumentName = (document, index) => {
+                    let fullName = '';
+
+                    if (typeof document === 'object' && document.name) {
+                      fullName = document.name;
+                    } else if (typeof document === 'string') {
+                      // Extract filename from URL
+                      const urlParts = document.split('/');
+                      const filename = urlParts[urlParts.length - 1];
+                      // Remove query parameters if any
+                      fullName = filename.split('?')[0] || `Document ${index + 1}`;
+                    } else {
+                      return `Document ${index + 1}`;
+                    }
+
+                    // Shorten the name if it's too long
+                    const maxLength = 20;
+                    if (fullName.length > maxLength) {
+                      const extension = fullName.split('.').pop();
+                      const nameWithoutExt = fullName.substring(0, fullName.lastIndexOf('.'));
+                      const shortenedName = nameWithoutExt.substring(0, maxLength - extension.length - 4);
+                      return `${shortenedName}...${extension}`;
+                    }
+
+                    return fullName;
+                  };
+
+                  // Helper function to get document URL
+                  const getDocumentUrl = (document) => {
+                    if (typeof document === 'object' && document.url) {
+                      return document.url;
+                    }
+                    if (typeof document === 'string') {
+                      return document;
+                    }
+                    return null;
+                  };
+
+                  const documentName = getDocumentName(doc, index);
+                  const documentUrl = getDocumentUrl(doc);
+
+                  return (
+                    <div key={index} className="border rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                      {documentUrl && (documentUrl.startsWith('http') || documentUrl.startsWith('data:image') || documentUrl.startsWith('/')) ? (
+                        <a
+                          href={documentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block"
+                        >
+                          <img
+                            src={documentUrl}
+                            alt={documentName}
+                            className="w-full h-32 object-cover rounded-t-lg"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'flex';
+                            }}
+                          />
+                          <div
+                            className="hidden h-32 items-center justify-center bg-gray-100 rounded-t-lg"
+                          >
+                            <span className="text-gray-500">{documentName}</span>
+                          </div>
+                          <div className="p-3">
+                            <p className="text-sm text-gray-600 truncate" title={documentName}>
+                              {documentName}
+                            </p>
+                          </div>
+                        </a>
+                      ) : (
+                        <div className="p-4 bg-gray-50 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                              <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900" title={documentName}>
+                                {documentName}
+                              </p>
+                              <p className="text-xs text-gray-500">Click to view</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-300">
                 <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                   <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

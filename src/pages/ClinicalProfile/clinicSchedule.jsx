@@ -315,7 +315,7 @@ const ClinicSchedule = () => {
               <img
                 src={resource.imageUrl || avatar}
                 alt={resource.firstName}
-                className="sm:w-20 sm:h-20 w-10 h-10 rounded-full object-cover mb-1 shadow-lg"
+                className="sm:w-20 sm:h-20 w-10 h-10 rounded-full object-contain  mb-1 shadow-lg"
                 onError={(e) =>
                   (e.target.src = 'https://via.placeholder.com/50')
                 }

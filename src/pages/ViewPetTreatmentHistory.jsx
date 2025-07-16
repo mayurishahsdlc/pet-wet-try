@@ -24,7 +24,6 @@ const ViewPetTreatmentHistory = () => {
 
   return (
     <div className="p-6 space-y-8 max-w-6xl mx-auto">
-      <h2 className="text-3xl font-bold mb-4">Pet Treatment History</h2>
 
       {treatmentList.map((treatment, index) => (
         <div key={index} className="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-200">
