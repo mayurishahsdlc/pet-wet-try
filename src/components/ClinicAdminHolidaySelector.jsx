@@ -205,10 +205,9 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
                                             <input
                                                 type="time"
                                                 className="border rounded px-2 py-1"
-                                                value={selected?.closeTime || ''}
-                                                min={selected?.openTime || ''}
+                                                value={selected?.openTime || ''}
                                                 onChange={(e) =>
-                                                    updateHolidayTime(holiday.date, holiday.state, 'closeTime', e.target.value)
+                                                    updateHolidayTime(holiday.date, holiday.state, 'openTime', e.target.value)
                                                 }
                                             />
                                         )}
@@ -220,12 +219,14 @@ const ClinicAdminHolidaySelector = ({ hospitalId, setIsClinicHolidayListChanged 
                                                 type="time"
                                                 className="border rounded px-2 py-1"
                                                 value={selected?.closeTime || ''}
+                                                min={selected?.openTime || ''}
                                                 onChange={(e) =>
                                                     updateHolidayTime(holiday.date, holiday.state, 'closeTime', e.target.value)
                                                 }
                                             />
                                         )}
                                     </td>
+
                                 </tr>
                             );
                         })}
