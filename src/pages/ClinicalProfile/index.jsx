@@ -4,15 +4,18 @@ import ClinicService from '../../components/ClinicService/index.jsx';
 import VetAddress from '../../components/VetAddress/index.jsx';
 import Separator from '../../components/Seperator/index.jsx';
 import UpdateProfile from '../../components/ClinicalProfile/index.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiGET, apiPUT } from '../../utils/apiHelper.js';
 import { toast } from 'react-toastify';
 import { FiUpload, FiX, FiImage } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
 import GenerateQR from '../../components/GenerateQR/index.jsx';
+import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb.js';
 
 const ClinicalProfile = () => {
   const [hospitalDetails, setHospitalDetails] = useState(null);
+  console.log(hospitalDetails);
+  
   const [services, setServices] = useState(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [hospitalName, setHospitalName] = useState('');
@@ -32,13 +35,26 @@ const ClinicalProfile = () => {
   const [initialHospitalDetails, setInitialHospitalDetails] = useState(null);
   const [profileImage, setProfileImage] = useState("");
   const [backgroundImage, setBackgroundImage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const newsFileInputRef = useRef(null);
+
+ const handlePhotoUpload = async (file) => {
+    try {
+        const url = await uploadAssetToAWSWeb(file, 'photo');
+        console.log("url::: response", url);
+        return url;
+    } catch (error) {
+        console.error('Error in handlePhotoUpload:', error);
+        throw error;
+    }
+};
 
   useEffect(() => {
     if (hospitalDetails) {
       setHospitalName(hospitalDetails.hospitalName || '');
       setAboutClinic(hospitalDetails.about || '');
-      setNews(hospitalDetails.news || '');
-      setNewsImages(hospitalDetails.newsImages || []);
+      setNews(hospitalDetails.news.news || '');
+      setNewsImages(hospitalDetails.news.newsImages || []);
       setVetLocation({
         street: hospitalDetails?.location?.street || '',
         zipcode: hospitalDetails?.location?.zipcode || '',
@@ -153,7 +169,14 @@ const ClinicalProfile = () => {
           formData.append(`newsImages`, image.file);
         }
       });
+
+      const newsObject =  {
+        news,
+        newsImages
+      }
+      console.log("newsObject", newsObject);
       
+
       const response = await apiPUT(
         `/hospital/update-hospital/${hospitalId}`,
         {
@@ -163,7 +186,7 @@ const ClinicalProfile = () => {
           hospitalName,
           location: vetLocation,
           services: selectedServiceIds,
-          news,
+          news: newsObject,
         },
       );
 
@@ -184,8 +207,8 @@ const ClinicalProfile = () => {
   const handleCancel = () => {
     setHospitalName(initialHospitalDetails?.hospitalName || '');
     setAboutClinic(initialHospitalDetails?.about || '');
-    setNews(initialHospitalDetails?.news || '');
-    setNewsImages(initialHospitalDetails?.newsImages || []);
+    setNews(initialHospitalDetails?.news.news || '');
+    setNewsImages(initialHospitalDetails?.news.newsImages || []);
     setVetLocation({
       street: initialHospitalDetails?.location?.street || '',
       zipcode: initialHospitalDetails?.location?.zipcode || '',
@@ -202,6 +225,7 @@ const ClinicalProfile = () => {
       hospitalName !== initialHospitalDetails?.hospitalName ||
       aboutClinic !== initialHospitalDetails?.about ||
       news !== initialHospitalDetails?.news ||
+      newsImages !== initialHospitalDetails?.newsImages ||
       profileImage !== initialHospitalDetails?.profileImage ||
       backgroundImage !== initialHospitalDetails?.coverImage ||
       vetLocation.street !== initialHospitalDetails?.location?.street ||
@@ -226,7 +250,7 @@ const ClinicalProfile = () => {
         backgroundImage={backgroundImage}
         setBackgroundImage={setBackgroundImage}
       />
-      
+
       <div className="px-4">
         {/* Header Section */}
         <div className="mb-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0">
@@ -236,7 +260,7 @@ const ClinicalProfile = () => {
               Update your clinic photo and profile
             </p>
           </div>
-          
+
           {/* Action Buttons */}
           <div className='flex flex-col sm:flex-row gap-2'>
             <div>
@@ -275,9 +299,9 @@ const ClinicalProfile = () => {
         </div>
 
         <Separator />
-        
+
         <GenerateQR openScanModal={openScanModal} setOpenScanModal={setOpenScanModal} />
-        
+
         {/* Main Content Sections */}
         <div className="space-y-6 sm:space-y-8">
           <AboutClinic
@@ -285,13 +309,13 @@ const ClinicalProfile = () => {
             setAboutClinic={setAboutClinic}
             editMode={editMode}
           />
-          
+
           <VetAddress
             vetLocation={vetLocation}
             setVetLocation={setVetLocation}
             editMode={editMode}
           />
-          
+
           <ClinicService
             services={services}
             selectedServiceIds={selectedServiceIds}
@@ -330,7 +354,56 @@ const ClinicalProfile = () => {
                   type="file"
                   multiple
                   accept="image/*"
-                  onChange={handleImageUpload}
+                  name="photo"
+                  ref={newsFileInputRef}
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files);
+
+                    if (files.length === 0) return;
+
+                    // Validate file types
+                    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                    const invalidFiles = files.filter(file => !validTypes.includes(file.type));
+
+                    if (invalidFiles.length > 0) {
+                      toast.error('Please upload only image files (JPEG, PNG, GIF)');
+                      return;
+                    }
+
+                    // Check file sizes (limit to 5MB per file)
+                    const oversizedFiles = files.filter(file => file.size > 5 * 1024 * 1024);
+
+                    if (oversizedFiles.length > 0) {
+                      toast.error('Please upload images smaller than 5MB');
+                      return;
+                    }
+
+                    setLoading(true);
+
+                    try {
+                      // Upload all files
+                      for (const file of files) {
+                        console.log('Uploading file:', file.name); // Debug log
+
+                        const url = await handlePhotoUpload(file);
+                        console.log('Upload successful, URL:', url); // Debug log
+
+                        // Add the uploaded image to newsImages array
+                        const newImage = {
+                          id: Date.now() + Math.random(),
+                          file: file,
+                          preview: url,
+                          name: file.name
+                        };
+                        setNewsImages(prev => [...prev, newImage]);
+                      }
+                    } catch (error) {
+                      console.error('Upload error:', error); // Debug log
+                      toast.error(`Failed to upload images: ${error.message}`);
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
                   className="hidden"
                   id="news-image-upload"
                   disabled={!editMode}
@@ -338,10 +411,14 @@ const ClinicalProfile = () => {
                 <label
                   htmlFor="news-image-upload"
                   className={`cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center
-                    ${!editMode ? 'cursor-not-allowed opacity-50' : ''}`}
+    ${!editMode ? 'cursor-not-allowed opacity-50' : ''}`}
                   title="Upload images"
                 >
-                  <FiImage className="text-lg sm:text-xl text-gray-400 hover:text-secondary2 transition-colors" />
+                  {loading ? (
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-secondary2"></div>
+                  ) : (
+                    <FiImage className="text-lg sm:text-xl text-gray-400 hover:text-secondary2 transition-colors" />
+                  )}
                 </label>
               </div>
             </div>
@@ -358,7 +435,7 @@ const ClinicalProfile = () => {
                         className="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
                       />
                     </div>
-                    
+
                     {editMode && (
                       <button
                         onClick={() => removeImage(image.id)}
@@ -368,7 +445,7 @@ const ClinicalProfile = () => {
                         <FaTrash className="text-xs sm:text-sm" />
                       </button>
                     )}
-                    
+
                     {/* Responsive filename display */}
                     <div className="mt-2 px-1">
                       <p className="text-xs sm:text-sm text-gray-500 truncate" title={image.name}>

@@ -8,6 +8,7 @@ import 'react-quill/dist/quill.snow.css';
 import backArrow from "../../../images/icon/backarrow.svg"
 import { TbRulerMeasure } from 'react-icons/tb';
 import { ArrowBack, ArrowForward } from '@mui/icons-material';
+import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
@@ -15,12 +16,12 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
       <div className="flex items-center justify-between relative">
         {/* Progress Line Background */}
         <div className="absolute top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
-        
+
         {/* Active Progress Line */}
-        <div 
+        <div
           className="absolute top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
-          style={{ 
-            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` 
+          style={{
+            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
           }}
         ></div>
 
@@ -28,20 +29,20 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           const stepNumber = index + 1;
           const isCompleted = stepNumber < currentStep;
           const isActive = stepNumber === currentStep;
-          
+
           return (
-            <div 
-              key={stepNumber} 
+            <div
+              key={stepNumber}
               className="flex flex-col items-center relative z-10 cursor-pointer"
-              // onClick={() => onStepClick && onStepClick(stepNumber)}
+            // onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               {/* Step Circle */}
               <div className={`
                 w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300
-                ${isCompleted 
-                  ? 'bg-secondary2 text-white' 
-                  : isActive 
-                    ? 'bg-secondary2 text-white' 
+                ${isCompleted
+                  ? 'bg-secondary2 text-white'
+                  : isActive
+                    ? 'bg-secondary2 text-white'
                     : 'bg-gray-400 text-white'
                 }
               `}>
@@ -51,12 +52,12 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
                   stepNumber
                 )}
               </div>
-              
+
               {/* Step Label */}
               <span className={`
                 mt-2 text-xs font-semibold transition-all duration-300
-                ${isCompleted || isActive 
-                  ? 'text-black' 
+                ${isCompleted || isActive
+                  ? 'text-black'
                   : 'text-gray-500'
                 }
               `}>
@@ -88,13 +89,16 @@ const OtherPets = ({
   anamnesisData = {},
 }) => {
 
-   const steps = [
+  const steps = [
     'Prophylaxis',
     'Feeding',
     'Symptoms',
     'Previous Diseases',
     'Other Pets'
   ];
+
+  const { user } = useSelector((state) => state.auth);
+
   const [otherPetsEffected, setOtherPetsEffected] = useState(null);
   const [editorContent, setEditorContent] = useState(
     'Other pets who are living in the same household "are" / "are not" effected.',
@@ -325,7 +329,7 @@ const OtherPets = ({
                       as="h3"
                       className="text-xl font-bold leading-6 text-gray-900"
                     >
-                      Anamnesis Process 
+                      Anamnesis Process
                     </Dialog.Title>
                     <div className="flex gap-4 items-center">
                       {/* Owner Info */}
@@ -505,29 +509,40 @@ const OtherPets = ({
                         </div>
                       </div> */}
                     </div>
-                    <div className='flex gap-4'>
-                      <button
-                        type="button"
-                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                        onClick={handleSkip}
-                      >
-                        Skip
-                      </button>
-                      {/* <button
+                    {
+                      user?.role === "vet" ?
+                        <div className='flex gap-4'>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                            onClick={handleSkip}
+                          >
+                            Skip
+                          </button>
+                          {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep(4)}
                       >
                         Back
                       </button> */}
-                      <button
-                        type="button"
-                        className="inline-flex justify-center rounded border border-transparent bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-600"
-                        onClick={handleSubmit}
-                      >
-                        Save and Next
-                      </button>
-                    </div>
+                          <button
+                            type="button"
+                            className="inline-flex justify-center rounded border border-transparent bg-cyan-500 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-600"
+                            onClick={handleSubmit}
+                          >
+                            Save and Next
+                          </button>
+                        </div>
+                        :
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                          onClick={handleSkip}
+                        >
+                          Next
+                        </button>
+                    }
                   </div>
                 </div>
               </Dialog.Panel>

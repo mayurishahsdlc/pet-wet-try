@@ -9,6 +9,7 @@ import { FaUserAlt, FaTimes, FaCheck } from 'react-icons/fa';
 import backArrow from "../../../images/icon/backarrow.svg"
 import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import { TbRulerMeasure } from 'react-icons/tb';
+import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
@@ -93,6 +94,8 @@ const FurtherExamination = ({
     'Further Examination',
     'Diagnosis Process',
   ];
+
+  const { user } = useSelector((state) => state.auth);
 
   const [form, setForm] = useState({
     suspectedDiagnosis: '',
@@ -551,6 +554,8 @@ const FurtherExamination = ({
                 <span className="font-medium text-gray-800">Diagnosis Process</span>
               </div> */}
             </div>
+            {
+                      user?.role === "vet" ?
             <div className="flex gap-4">
               <button
                 type="button"
@@ -574,6 +579,15 @@ const FurtherExamination = ({
                 {isLoading ? 'Saving...' : 'Save and Next'}
               </button>
             </div>
+            :
+                    <button
+                          type="button"
+                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                          onClick={handleSkip}
+                        >
+                          Next
+                        </button>
+}
           </div>
         </div>
       </div>

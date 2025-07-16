@@ -160,8 +160,8 @@ const MapPost = () => {
   return (
     <>
       <div className="m-4 p-4 bg-white rounded-xl shadow-md space-y-4">
-        <div className="grid grid-cols-12 gap-4 mt-7 mb-7">
-          <div className="col-span-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-7 mb-7">
+          <div className="lg:col-span-8">
             <div className="relative w-full max-w-xl mb-2">
               <input
                 type="text"
@@ -184,7 +184,7 @@ const MapPost = () => {
                 </ul>
               )}
             </div>
-            <div className="relative h-[500px] rounded-xl border shadow-md">
+            <div className="relative h-[300px] sm:h-[500px] rounded-xl border shadow-md">
               <div ref={mapContainerRef} className="w-full h-full" />
               {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 z-10">
@@ -194,7 +194,7 @@ const MapPost = () => {
             </div>
           </div>
 
-          <div className="col-span-4 flex flex-col justify-center p-4 bg-gray-50 rounded-lg">
+          <div className="lg:col-span-4 flex flex-col justify-center p-4 bg-gray-50 rounded-lg">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">
               Location Details
             </h2>

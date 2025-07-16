@@ -8,6 +8,7 @@ import 'react-quill/dist/quill.snow.css';
 import backArrow from "../../../images/icon/backarrow.svg"
 import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import { TbRulerMeasure } from 'react-icons/tb';
+import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
@@ -92,6 +93,8 @@ const PrevDisease = ({
     'Previous Diseases',
     'Other Pets'
   ];
+
+  const { user } = useSelector((state) => state.auth);
 
   const bodyAreas = [
     {
@@ -752,29 +755,40 @@ const PrevDisease = ({
                     {/* <div className="text-sm text-gray-600">
                       Step {currentStep} of {totalSteps}
                     </div> */}
-                    <div className='flex gap-4'>
-                      <button
-                        type="button"
-                        className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                        onClick={handleSkip}
-                      >
-                        Skip
-                      </button>
-                      {/* <button
+                    {
+                      user?.role === "vet" ?
+                        <div className='flex gap-4'>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                            onClick={handleSkip}
+                          >
+                            Skip
+                          </button>
+                          {/* <button
                         type="button"
                         className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
                         onClick={() => setStep(4)}
                       >
                         Back
                       </button> */}
-                      <button
-                        type="button"
-                        className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
-                        onClick={handleSubmit}
-                      >
-                        Save and Next
-                      </button>
-                    </div>
+                          <button
+                            type="button"
+                            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                            onClick={handleSubmit}
+                          >
+                            Save and Next
+                          </button>
+                        </div>
+                        :
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                          onClick={handleSkip}
+                        >
+                          Next
+                        </button>
+                    }
                   </div>
                 </div>
               </Dialog.Panel>

@@ -39,7 +39,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
   return (
     <>
       <div className="grid grid-cols-12 gap-4 mt-6 mb-6">
-        <div className="col-span-4">
+        <div className="col-span-12 md:col-span-4">
           <h2 className="font-medium">Address</h2>
 
           <p className="mb-2 mt-2 text-sm text-textColor2">
@@ -60,6 +60,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
                 <span className='text-black font-medium'>Zip Code :</span>
                 <input
                   name="zipcode"
+                  type="number"
                   className={`w-full border-2 rounded-xl p-2 outline-none  
                   ${!editMode ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
                   disabled={!editMode}
@@ -81,11 +82,10 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
                 />
               </div>
             </div>
-
           </p>
         </div>
 
-        <div className="col-span-8 flex items-center justify-center h-[196px]">
+        <div className="col-span-12 md:col-span-8 flex items-center justify-center h-[196px] mt-4 md:mt-0">
           <LocateAddress
             coordinates={{ lat: vetLocation?.lat, lng: vetLocation?.lng }}
           />

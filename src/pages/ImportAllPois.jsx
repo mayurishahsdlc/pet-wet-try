@@ -80,14 +80,14 @@ const ImportAllPois = () => {
     };
 
     return (
-        <div className="p-8 bg-white rounded-2xl shadow-xl w-full max-w-4xl mx-auto mt-8">
-            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 mb-6">
+        <div className="p-4 sm:p-8 bg-white rounded-2xl shadow-xl w-full max-w-4xl mx-auto mt-4 sm:mt-8">
+            <div className="bg-gray-50 p-4 sm:p-6 rounded-xl border border-gray-200 mb-6">
                 <h3 className="text-xl font-semibold mb-3 text-gray-700">
                     📁 Bulk Upload from Excel
                 </h3>
-                <div className="flex gap-3 mb-3">
+                <div className="flex flex-col sm:flex-row gap-3 mb-3">
                     <select
-                        className="py-2 px-3 rounded-md border border-gray-300 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        className="py-2 px-3 rounded-md border border-gray-300 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full sm:w-auto"
                         value={selectedType}
                         onChange={(e) => setSelectedType(e.target.value)}
                     >
@@ -98,23 +98,23 @@ const ImportAllPois = () => {
                         <option value="pet-shops">Pet Shops POIs</option>
                         <option value="vet-list">Vet List POIs</option>
                     </select>
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-3 w-full sm:w-auto">
                         <input
                             type="file"
                             accept=".xlsx, .xls, .csv"
                             onChange={handleExcelUpload}
-                            className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer"
+                            className="file:mr-2 sm:file:mr-4 file:py-2 file:px-3 sm:file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
                         />
                     </div>
                 </div>
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-gray-500 block">
                     Upload an Excel file with proper column headers.
                 </span>
             </div>
 
             {extracting && (
                 <div className="p-4 bg-white border border-yellow-100 rounded-xl shadow-sm flex items-center space-x-3">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500 flex-shrink-0"></div>
                     <span className="text-yellow-700 font-medium text-base">
                         Extracting data from Excel file...
                     </span>
@@ -122,8 +122,8 @@ const ImportAllPois = () => {
             )}
 
             {status === "uploading" || status === "completed" || status === "failed" ? (
-                <div className="p-6 mt-4 bg-white border border-teal-100 rounded-xl shadow-sm">
-                    <div className="flex items-center justify-between mb-2">
+                <div className="p-4 sm:p-6 mt-4 bg-white border border-teal-100 rounded-xl shadow-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2">
                         <span className="font-medium text-gray-700">
                             {status === "uploading" && "🚀 Uploading records..."}
                             {status === "completed" && "✅ Upload Complete!"}

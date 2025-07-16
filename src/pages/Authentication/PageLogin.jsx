@@ -90,7 +90,7 @@ const PageLogin = () => {
         setLoading(true);
         const response = await dispatch(loginUser({ userDetails })).unwrap();
         if (response.status === "success") {
-          
+
           if (response?.role === 'superadmin') navigate('/superadmin-dashboard');
           else if (response?.role === 'admin') navigate('/dashboard');
           else if (response?.role === 'vet') navigate('/vet-schedule');
@@ -103,6 +103,10 @@ const PageLogin = () => {
       } catch (errorMessage) {
         console.error(errorMessage);
         toast.error(errorMessage || 'Failed to Sign In');
+        setUserDetails(prevDetails => ({
+          ...prevDetails,
+          password: ''
+        }));
       } finally {
         setLoading(false);
       }
@@ -131,11 +135,10 @@ const PageLogin = () => {
         ) : (
           <div className="relative flex items-center justify-center w-full mb-8 bg-primary rounded-full p-1">
             <button
-              className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${
-                role === 'vet'
+              className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${role === 'vet'
                   ? 'bg-secondary text-white shadow-md'
                   : 'text-textTertiary hover:text-textcolor'
-              }`}
+                }`}
               onClick={() => {
                 setRole('vet');
                 navigate('/login/vet');
@@ -144,11 +147,10 @@ const PageLogin = () => {
               Veterinarian
             </button>
             <button
-              className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${
-                role === 'nurse'
+              className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${role === 'nurse'
                   ? 'bg-secondary text-white shadow-md'
                   : 'text-textTertiary hover:text-textcolor'
-              }`}
+                }`}
               onClick={() => {
                 setRole('nurse');
                 navigate('/login/nurse');
@@ -170,9 +172,8 @@ const PageLogin = () => {
               minLength={5}
               value={userDetails.email}
               onChange={handleChange}
-              className={`w-full px-4 py-3 text-sm sm:text-sm font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary transition-all duration-200 ${
-                errorState.email.hasError ? 'border-2 border-red-500 focus:border-red-500' : 'border-2 border-transparent'
-              }`}
+              className={`w-full px-4 py-3 text-sm sm:text-sm font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary transition-all duration-200 ${errorState.email.hasError ? 'border-2 border-red-500 focus:border-red-500' : 'border-2 border-transparent'
+                }`}
             />
             {errorState.email.hasError && (
               <p className="text-red-600 text-sm mt-1">
@@ -190,9 +191,8 @@ const PageLogin = () => {
               maxLength={30}
               minLength={5}
               onChange={handleChange}
-              className={`w-full pr-12 px-4 py-3 text-sm sm:text-base font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary transition-all duration-200 ${
-                errorState.password.hasError ? 'border-2 border-red-500 focus:border-red-500' : 'border-2 border-transparent'
-              }`}
+              className={`w-full pr-12 px-4 py-3 text-sm sm:text-base font-medium rounded-lg bg-primary text-textcolor outline-none focus:ring-2 focus:ring-secondary transition-all duration-200 ${errorState.password.hasError ? 'border-2 border-red-500 focus:border-red-500' : 'border-2 border-transparent'
+                }`}
             />
             <button
               type="button"

@@ -14,13 +14,13 @@ const ConfirmationPopup = ({
         <div className="flex justify-center gap-4">
           <button
             onClick={onConfirm}
-            className="px-4 py-2 bg-buttonPrimary text-white rounded hover:bg-blue-600 transition"
+            className="px-4 py-2 bg-buttonPrimary text-white rounded  transition"
           >
             {btnMessage1}
           </button>
           <button
             onClick={onCancel}
-            className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 transition"
+            className="px-4 py-2 bg-gray-300 text-gray-800 rounded transition"
           >
             {btnMessage2}
           </button>
