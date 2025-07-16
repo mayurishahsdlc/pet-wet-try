@@ -51,10 +51,10 @@ const ClinicalProfile = () => {
 
   useEffect(() => {
     if (hospitalDetails) {
-      setHospitalName(hospitalDetails.hospitalName || '');
-      setAboutClinic(hospitalDetails.about || '');
-      setNews(hospitalDetails.news.news || '');
-      setNewsImages(hospitalDetails.news.newsImages || []);
+      setHospitalName(hospitalDetails?.hospitalName || '');
+      setAboutClinic(hospitalDetails?.about || '');
+      setNews(hospitalDetails?.news?.news || '');
+      setNewsImages(hospitalDetails?.news?.newsImages || []);
       setVetLocation({
         street: hospitalDetails?.location?.street || '',
         zipcode: hospitalDetails?.location?.zipcode || '',
@@ -62,10 +62,10 @@ const ClinicalProfile = () => {
         lat: hospitalDetails?.location?.lat || '',
         lng: hospitalDetails?.location?.lng || '',
       });
-      setSelectedServiceIds(hospitalDetails.services || []);
+      setSelectedServiceIds(hospitalDetails?.services || []);
       setInitialHospitalDetails(hospitalDetails);
-      setProfileImage(hospitalDetails.profileImage);
-      setBackgroundImage(hospitalDetails.coverImage);
+      setProfileImage(hospitalDetails?.profileImage);
+      setBackgroundImage(hospitalDetails?.coverImage);
     }
   }, [hospitalDetails]);
 
