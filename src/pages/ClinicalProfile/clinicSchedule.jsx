@@ -298,7 +298,7 @@ const ClinicSchedule = () => {
   };
   return (
     <div className="m-5 relative">
-      <div className="flex flex-wrap sm:justify-between w-full px-2 sm:px-4 py-2 sm:absolute items-center">
+      <div className="flex flex-wrap sm:justify-between w-full sm:absolute items-center">
         <DatePicker
           selected={selectedDate}
           onChange={(date) => setSelectedDate(date)}
@@ -307,7 +307,7 @@ const ClinicSchedule = () => {
         />
       </div>
       {renderDateHeader()}
-      <div className="z-0 relative">
+      <div className="z-0 relative mt-6">
         <Calendar
           resourceIdAccessor="id"
           resourceTitleAccessor={(resource) => (
