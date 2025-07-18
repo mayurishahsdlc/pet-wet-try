@@ -47,20 +47,19 @@ export const ServiceCard = ({
 }) => {
   return (
     <div
-      className={`relative flex items-start gap-4 p-4 rounded-xl transition-all border-2 ${
-        isSelected
+      className={`relative flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl transition-all border-2 ${isSelected
           ? "border-[#0bd7ec] bg-[#e5fcff]"
           : "border-transparent bg-bg2 hover:border-gray-300"
-      }`}
+        }`}
     >
       <img
         src={getServiceIcon(serviceName)}
         alt=""
-        className={`${
-          serviceName === "Others" ? "w-6 h-6" : "w-9 h-9"
-        } object-contain flex-shrink-0`}
+        className={`${serviceName === "Others" ? "w-6 h-6" : "w-9 h-9"
+          } object-contain flex-shrink-0`}
       />
-      <div className="flex-1 pr-10">
+
+      <div className="flex-1 pr-0 sm:pr-10">
         <h3 className="text-sm font-medium text-gray-900 leading-tight">
           {serviceName}
         </h3>
@@ -81,6 +80,7 @@ export const ServiceCard = ({
         )}
       </div>
     </div>
+
   );
 };
 
@@ -94,7 +94,6 @@ const ClinicServiceViewOnly = ({ services }) => {
       <div className="flex justify-between mb-4">
         <div>
           <h2 className="font-medium mb-[7px]">Services</h2>
-          <p className="text-textColor2 text-sm">Select your Services</p>
         </div>
       </div>
 

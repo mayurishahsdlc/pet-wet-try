@@ -7,31 +7,43 @@ const VetAddressViewOnly = ({ clinicDetails }) => {
 
   return (
     <>
-      <div className="grid grid-cols-12 gap-4 mt-7 mb-7">
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mt-7 mb-7">
         {/* Left Column (35%) */}
-        <div className="col-span-4">
+        <div className="sm:col-span-4">
           <h2 className="font-medium">Location</h2>
-          <div className='flex flex-col gap-2 mt-4'>
+          <div className="flex flex-col gap-4 mt-6">
             <p>
-              <span className='text-sm font-medium'>Street Name :</span> <span className='text-textsecondary'>{clinicDetails?.location?.street}</span>
+              <span className="text-sm font-medium">Street Name :</span>{" "}
+              <span className="text-textsecondary">
+                {clinicDetails?.location?.street}
+              </span>
             </p>
             <p>
-              <span className='text-sm font-medium'>Zip Code :</span> <span className='text-textsecondary'>{clinicDetails?.location?.city}</span>
+              <span className="text-sm font-medium">Zip Code :</span>{" "}
+              <span className="text-textsecondary">
+                {clinicDetails?.location?.city}
+              </span>
             </p>
             <p>
-              <span className='text-sm font-medium'>City :</span> <span className='text-textsecondary'>{clinicDetails?.location?.zipcode}</span>
+              <span className="text-sm font-medium">City :</span>{" "}
+              <span className="text-textsecondary">
+                {clinicDetails?.location?.zipcode}
+              </span>
             </p>
           </div>
-          {/* <p className="mb-0 mt-2 text-[16px] text-textColor2 text-sm font-normal">Enter your location</p> */}
         </div>
 
         {/* Right Column (65%) */}
-        <div className="col-span-8 flex items-center justify-center h-[196px]">
-          <LocateAddressViewOnly 
-          coordinates={{ lat: clinicDetails?.location?.lat, lng: clinicDetails?.location?.lng }}
+        <div className="sm:col-span-8 flex items-center justify-center h-[196px]">
+          <LocateAddressViewOnly
+            coordinates={{
+              lat: clinicDetails?.location?.lat,
+              lng: clinicDetails?.location?.lng,
+            }}
           />
         </div>
       </div>
+
       <Separator />
     </>
   );

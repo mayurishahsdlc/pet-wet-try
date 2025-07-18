@@ -39,7 +39,7 @@ function CommunitySection() {
     try {
       const response = await apiPOST(`/follow-request/unfollow-admin/${id}`);
       console.log(response);
-      
+
       if (response?.status === 200) {
         toast.success("Unfollowed successfully");
         fetchFollowingList();
@@ -124,78 +124,78 @@ function CommunitySection() {
   };
 
 
-const renderUsers = () => {
-  if (activeTab !== "nearby") {
-    return <p className="text-center text-sm text-gray-500">No users found</p>;
-  }
-
-  const filtered = getFilteredNearbyUsers();
-  if (filtered.length === 0) {
-    return <p className="text-center text-sm text-gray-500">No users found</p>;
-  }
-
-  return filtered.map((user) => {
-    const status = user.followRequestStatus;
-
-    let buttonText = "Follow";
-    let disabled = false;
-    let buttonClass = "bg-secondary text-white";
-
-    if (status === "pending") {
-      buttonText = "Request Sent";
-      disabled = true;
-      buttonClass = "bg-gray-100 text-gray-500 cursor-not-allowed";
-    } else if (status === "approved") {
-      buttonText = "Following";
-      disabled = true;
-      buttonClass = "bg-gray-100 text-gray-600";
+  const renderUsers = () => {
+    if (activeTab !== "nearby") {
+      return <p className="text-center text-sm text-gray-500">No users found</p>;
     }
 
-    const displayName = user.username?.trim()
-      ? user.username
-      : `${user.surName || ""} ${user.firstName || ""}`.trim() || "Unnamed";
+    const filtered = getFilteredNearbyUsers();
+    if (filtered.length === 0) {
+      return <p className="text-center text-sm text-gray-500">No users found</p>;
+    }
 
-    return (
-      <div key={user._id} className="flex items-center justify-between py-2">
-        <div className="flex items-center space-x-3">
-          {user.profileUrl ? (
-            <img
-              src={user.profileUrl}
-              alt={displayName}
-              className="w-12 h-12 rounded-full object-cover"
-            />
-          ) : (
-            <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
-              <FiUser size={20} />
+    return filtered.map((user) => {
+      const status = user.followRequestStatus;
+
+      let buttonText = "Follow";
+      let disabled = false;
+      let buttonClass = "bg-secondary text-white";
+
+      if (status === "pending") {
+        buttonText = "Request Sent";
+        disabled = true;
+        buttonClass = "bg-gray-100 text-gray-500 cursor-not-allowed";
+      } else if (status === "approved") {
+        buttonText = "Following";
+        disabled = true;
+        buttonClass = "bg-gray-100 text-gray-600";
+      }
+
+      const displayName = user.username?.trim()
+        ? user.username
+        : `${user.surName || ""} ${user.firstName || ""}`.trim() || "Unnamed";
+
+      return (
+        <div key={user._id} className="flex items-center justify-between py-2">
+          <div className="flex items-center space-x-3">
+            {user.profileUrl ? (
+              <img
+                src={user.profileUrl}
+                alt={displayName}
+                className="w-12 h-12 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                <FiUser size={20} />
+              </div>
+            )}
+            <div>
+              <h3 className="font-medium text-gray-900 text-sm flex items-center gap-2">
+                {displayName}
+                {user.role === "admin" && (
+                  <span className="text-[10px] px-2 bg-blue-100 text-blue-700 rounded-full">
+                    Clinic Profile
+                  </span>
+                )}
+              </h3>
+              <p className="text-gray-500 text-xs">{user.email}</p>
             </div>
-          )}
-          <div>
-            <h3 className="font-medium text-gray-900 text-sm flex items-center gap-2">
-              {displayName}
-              {user.role === "admin" && (
-                <span className="text-[10px] px-2 bg-blue-100 text-blue-700 rounded-full">
-                  Clinic Profile
-                </span>
-              )}
-            </h3>
-            <p className="text-gray-500 text-xs">{user.email}</p>
           </div>
+          <button
+            disabled={disabled}
+            onClick={() => sendFollowRequest(user._id)}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${buttonClass}`}
+          >
+            {buttonText}
+          </button>
         </div>
-        <button
-          disabled={disabled}
-          onClick={() => sendFollowRequest(user._id)}
-          className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${buttonClass}`}
-        >
-          {buttonText}
-        </button>
-      </div>
-    );
-  });
-};
+      );
+    });
+  };
 
 
   return (
-    <div className="max-w-[40vw] mx-auto bg-white min-h-screen rounded-lg border my-4">
+    <div className="w-full max-w-[95vw] sm:max-w-[80vw] md:max-w-[60vw] lg:max-w-[40vw] mx-auto bg-white min-h-screen rounded-lg border my-4">
       <div className="p-4">
         <div className="relative">
           <input
@@ -209,12 +209,12 @@ const renderUsers = () => {
       </div>
 
       <div className="px-4 mb-4">
-        <div className="relative flex justify-around border-b">
+        <div className="relative flex justify-around border-b overflow-x-auto">
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-3 text-sm font-medium relative transition-colors duration-300 ${activeTab === tab.id
+              className={`pb-3 text-sm font-medium relative whitespace-nowrap transition-colors duration-300 ${activeTab === tab.id
                 ? "text-secondary"
                 : "text-gray-500 hover:text-gray-700"
                 }`}
@@ -241,6 +241,7 @@ const renderUsers = () => {
         )}
       </div>
     </div>
+
   );
 }
 

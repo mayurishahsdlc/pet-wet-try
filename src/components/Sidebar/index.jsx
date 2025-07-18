@@ -71,9 +71,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     to: typeof link.to === 'function' ? link.to(user?.id) : link.to,
   }));
 
+  const handleLinkClick = () => {
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
+
   return (
     <>
-      {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
@@ -83,8 +88,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
 
       <motion.div
         animate={{ width: sidebarOpen ? (window.innerWidth >= 1024 ? '270px' : '270px') : (window.innerWidth >= 1024 ? '7.5rem' : '7.5rem') }}
+        transition={{ duration: 0.6, ease: "easeInOut" }}
         className={`
-          h-screen bg-white shadow-lg transition-all duration-300
+          h-screen bg-white shadow-lg transition-all duration-600
           fixed top-0 left-0 z-50
           ${sidebarOpen ? 'block' : 'hidden'} w-[250px]
           lg:block lg:static
@@ -96,17 +102,17 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
           {/* Sidebar Header */}
           <div className={`flex items-center ${sidebarOpen ? 'gap- justify-center' : 'justify-center'}`}>
             {user?.role === "admin" && (
-              <NavLink to="/dashboard">
+              <NavLink to="/dashboard" onClick={handleLinkClick}>
                 <img src={logoInside} alt="logo" className="w-20" />
               </NavLink>
             )}
             {user?.role === "superadmin" && (
-              <NavLink to="/superadmin-dashboard">
+              <NavLink to="/superadmin-dashboard" onClick={handleLinkClick}>
                 <img src={logoInside} alt="logo" className="w-20" />
               </NavLink>
             )}
             {(user?.role === "vet" || user?.role === "nurse") && (
-              <NavLink to="/vet-schedule">
+              <NavLink to="/vet-schedule" onClick={handleLinkClick}>
                 <img src={logoInside} alt="logo" className="w-20" />
               </NavLink>
             )}
@@ -127,6 +133,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 }
                 onMouseEnter={() => setHovered(to)}
                 onMouseLeave={() => setHovered(null)}
+                onClick={handleLinkClick}
               >
                 {({ isActive }) => (
                   <>
