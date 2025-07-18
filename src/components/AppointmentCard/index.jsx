@@ -43,7 +43,7 @@ const AppointmentCard = () => {
             <img src={pawAppointment} alt="appointment icon" />
             <span>Total Appointments</span>
           </div>
-          <img src={optionsVertical} alt="" className="cursor-pointer" />
+          {/* <img src={optionsVertical} alt="" className="cursor-pointer" /> */}
         </div>
       </h3>
       <div className="flex flex-col">
