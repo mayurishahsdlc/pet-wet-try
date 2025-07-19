@@ -22,6 +22,7 @@ import avatar from '../../images/authentication/adminIcon.svg';
 import { useSelector } from 'react-redux';
 import Surgery from './TreatmentProcess/surgery';
 import { FaRegCalendarAlt } from 'react-icons/fa';
+import HealthRecommendations from './TreatmentProcess/healthRecommendations';
 
 const localizer = momentLocalizer(moment);
 
@@ -503,6 +504,14 @@ const ClinicSchedule = () => {
           )}
           {step === 'surgery' && (
             <Surgery
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              setStep={setStep}
+              appointmentId={selectedEvent?.id}
+            />
+          )}
+          {step === 'healthRecommendations' && (
+            <HealthRecommendations
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
