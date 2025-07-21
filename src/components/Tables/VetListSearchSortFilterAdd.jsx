@@ -52,8 +52,8 @@ const VetListSearchSortFilterAdd = ({
   }, []);
 
   return (
-    <div className="flex justify-between items-center gap-3 my-4">
-      <div className="flex gap-3 items-center">
+    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 my-4 w-full">
+      <div className="flex gap-3 items-center w-full md:w-auto">
         {/* Role Filter */}
         <div className="relative" ref={roleRef}>
           <button
@@ -83,9 +83,9 @@ const VetListSearchSortFilterAdd = ({
         </div>
       </div>
 
-      <div className="flex gap-3 items-center" ref={addOptionsRef}>
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center w-full md:w-auto" ref={addOptionsRef}>
         {/* Search Input */}
-        <div className="relative flex items-center bg-white rounded-xl w-60">
+        <div className="relative flex items-center bg-white rounded-xl w-full sm:w-60">
           <img src={searchIcon} alt="Search Icon" className="pl-3 w-7" />
           <input
             type="text"

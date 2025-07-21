@@ -277,7 +277,7 @@ const AddPatient = () => {
             <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           </div>
           <div className="">
-            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               <div className="w-full relative " ref={dropdownRef}>
                 <label
                   htmlFor="salutation"
@@ -348,7 +348,7 @@ const AddPatient = () => {
               ))}
             </div>
             <h2 className="text-texttertiary my-4 font-medium">Pet Detail</h2>
-            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               {formFieldsPet.map((field) => (
                 <div key={field.name}>
                   <label
@@ -422,7 +422,7 @@ const AddPatient = () => {
                 <h2 className="text-sm text-black font-medium">
                   Upload Documents
                 </h2>
-                <label className="mt-2 p-[12px] relative flex flex-col items-center justify-center w-73 h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
+                <label className="mt-2 p-[12px] relative flex flex-col items-center justify-center w-full sm:w-72 h-56 sm:h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
                   {/* Hidden File Input */}
                   <input
                     type="file"

@@ -638,7 +638,7 @@ const HealthRecommendations = ({
                             value={customInputs.dietDetails}
                             onChange={(e) => handleCustomInputChange("dietDetails", e.target.value)}
                             placeholder="Additional diet notes..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
@@ -669,7 +669,7 @@ const HealthRecommendations = ({
                             value={customInputs.exerciseDetails}
                             onChange={(e) => handleCustomInputChange("exerciseDetails", e.target.value)}
                             placeholder="Additional exercise notes..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
@@ -700,7 +700,7 @@ const HealthRecommendations = ({
                             value={customInputs.supplementDetails}
                             onChange={(e) => handleCustomInputChange("supplementDetails", e.target.value)}
                             placeholder="Additional supplement notes..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
@@ -731,7 +731,7 @@ const HealthRecommendations = ({
                             value={customInputs.behaviorDetails}
                             onChange={(e) => handleCustomInputChange("behaviorDetails", e.target.value)}
                             placeholder="Additional behavioral notes..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
@@ -762,7 +762,7 @@ const HealthRecommendations = ({
                             value={customInputs.groomingDetails}
                             onChange={(e) => handleCustomInputChange("groomingDetails", e.target.value)}
                             placeholder="Additional grooming notes..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
@@ -793,7 +793,7 @@ const HealthRecommendations = ({
                             value={customInputs.additionalDetails}
                             onChange={(e) => handleCustomInputChange("additionalDetails", e.target.value)}
                             placeholder="Additional recommendations..."
-                            className="w-full border p-2 rounded text-sm"
+                            className="w-full border border-gray-300 focus:border-secondary2 focus:outline-none p-2 rounded text-sm"
                             rows="2"
                           />
                         </div>
