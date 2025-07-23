@@ -218,7 +218,9 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
   };
 
   return (
-    <div className="mt-9">
+    <div>
+
+    <div className="mt-9 hidden lg:block">
       <h2 className="font-semibold text-gray-800">Select Timeslot</h2>
       <div className="mt-2 max-w-full">
         <div className="grid grid-cols-12 gap-15">
@@ -304,6 +306,94 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
         </div>
       </div>
     </div>
+    <div className="mt-9 lg:hidden">
+      <h2 className="font-semibold text-gray-800">Select Timeslot</h2>
+      <div className="mt-2 max-w-full">
+        <div className="space-y-6">
+          <div>
+            <select
+              className="border mt-2 text-sm border-gray-300 w-full sm:w-[180px] text-[17px] font-medium text-gray-700 rounded"
+              value={selectedMonth}
+              onChange={handleChange}
+            >
+              {generateMonths().map((month) => (
+                <option key={month} value={month}>
+                  {month}
+                </option>
+              ))}
+            </select>
+
+            {renderCalendar()}
+          </div>
+
+          {selectedDate &&
+            !holidayDateStrings.has(format(selectedDate, "yyyy-MM-dd")) &&
+            !isWeeklyOff(selectedDate) && (
+              <div className="pt-2">
+                {Object.entries(timeSlots).map(([period, slots]) => (
+                  <div key={period} className="mb-4 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+                    <div
+                      className={[
+                        "p-2 pl-3 text-sm flex items-center justify-between w-full sm:w-auto sm:min-w-[120px] border rounded-[12px] cursor-pointer",
+                        selectedTimeSlot?.period === period
+                          ? "bg-secondary2 text-white"
+                          : "bg-white text-gray-800"
+                      ].join(" ")}
+                      onClick={() => setSelectedTimeSlot({ period, time: null })}
+                    >
+                      {period} <RxCaretRight className="text-[24px]" />
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2 flex-1">
+                      {slots.map((slot) => (
+                        <div
+                          key={slot}
+                          className={[
+                            "p-2 flex items-center justify-center border rounded-[12px] cursor-pointer text-sm",
+                            selectedTimeSlot?.time === slot
+                              ? "bg-secondary2 text-white"
+                              : "bg-white text-gray-800 hover:bg-bg3 hover:text-secondary2"
+                          ].join(" ")}
+                          onClick={() => setSelectedTimeSlot({ period, time: slot })}
+                        >
+                          {slot}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+        </div>
+
+        <div className="mt-6 text-sm sm:text-base text-gray-700">
+          {selectedDate && selectedTimeSlot?.time ? (
+            <p>
+              You have chosen{" "}
+              <span className="font-semibold">
+                {format(selectedDate, "MMMM d, yyyy")}
+              </span>{" "}
+              at{" "}
+              <span className="font-semibold">
+                {selectedTimeSlot.period} – {selectedTimeSlot.time}
+              </span>
+              .
+            </p>
+          ) : selectedDate ? (
+            <p>
+              You have selected{" "}
+              <span className="font-semibold">
+                {format(selectedDate, "MMMM d, yyyy")}
+              </span>
+              . Please pick a time slot.
+            </p>
+          ) : (
+            <p>Please select a date and time slot.</p>
+          )}
+        </div>
+      </div>
+    </div>
+        </div>
+
   );
 };
 

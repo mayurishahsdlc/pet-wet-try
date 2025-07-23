@@ -94,10 +94,11 @@ const Surgery = ({
     'Medication Plan',
     'Regular Treatment Reminder',
     'Surgery',
+    'HealthRecommendations',
   ];
+console.log(appointmentId);
 
   const { user } = useSelector((state) => state.auth);
-
   const [sections, setSections] = useState({
     preConsultation: false,
     surgery: false,
@@ -618,7 +619,7 @@ const Surgery = ({
   };
 
   const handleSkip = () => {
-    setStep('treatmentPopup');
+    setStep('healthRecommendations');
   }
 
   const modules = {

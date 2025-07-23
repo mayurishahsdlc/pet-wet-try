@@ -50,7 +50,7 @@ const PetsCard = () => {
             <img src={pawAppointment} alt="pet appointment icon" />
             <span>Total Pets</span>
           </div>
-          <img src={optionsVertical} alt="" className="cursor-pointer" />
+          {/* <img src={optionsVertical} alt="" className="cursor-pointer" /> */}
         </div>
       </h3>
       <div className="flex flex-col">

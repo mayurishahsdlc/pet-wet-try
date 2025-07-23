@@ -114,7 +114,7 @@ const PageLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 bg-gray-50  max-w-[414px]">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 max-w-[414px]">
       <div className="">
         <div className="text-center mb-8">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold font-poppins text-textcolor tracking-wide mb-2">

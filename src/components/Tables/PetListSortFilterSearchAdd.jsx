@@ -12,15 +12,26 @@ const PetListSortFilterSearchAdd = ({
   onSort,
   onAdd,
   isSearchButtonDisable,
-  petData = [], // Add petData prop to receive the full dataset
+  petData = [], 
 }) => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateRange, setDateRange] = useState({
-    start: '2025-07-01',
-    end: '2025-07-20',
-    displayText: '1 July - 20 July 2025'
+  
+  // Default date range - will be cleared when "Clear All" is clicked
+  const defaultDateRange = {
+    start: '',
+    end: '',
+    displayText: 'Select Date Range'
+  };
+  
+  const [dateRange, setDateRange] = useState(defaultDateRange);
+  
+  // Add temporary date range state for the picker
+  const [tempDateRange, setTempDateRange] = useState({
+    start: '',
+    end: ''
   });
+  
   const [selectedTreatment, setSelectedTreatment] = useState('All Treatments');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
   const [treatmentDropdownOpen, setTreatmentDropdownOpen] = useState(false);
@@ -49,7 +60,7 @@ const PetListSortFilterSearchAdd = ({
         datePickerRef.current &&
         !datePickerRef.current.contains(event.target)
       ) {
-        setDatePickerOpen(false);
+        handleDatePickerCancel(); // Use cancel logic when clicking outside
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -93,7 +104,7 @@ const PetListSortFilterSearchAdd = ({
       );
     }
 
-    // Apply date range filter
+    // Apply date range filter - only if both dates are set
     if (dateRange.start && dateRange.end) {
       const startDate = new Date(dateRange.start);
       const endDate = new Date(dateRange.end);
@@ -112,14 +123,44 @@ const PetListSortFilterSearchAdd = ({
     }
   };
 
-  const handleDateRangeChange = (start, end) => {
-    const startFormatted = formatDateForDisplay(start);
-    const endFormatted = formatDateForDisplay(end);
+  // Handle opening the date picker
+  const handleDatePickerOpen = () => {
+    // Initialize temp dates with current actual dates
+    setTempDateRange({
+      start: dateRange.start,
+      end: dateRange.end
+    });
+    setDatePickerOpen(!datePickerOpen);
+  };
 
-    setDateRange({
-      start,
-      end,
-      displayText: `${startFormatted} - ${endFormatted}`
+  // Handle date changes in the picker (don't close picker)
+  const handleTempDateChange = (field, value) => {
+    setTempDateRange(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // Handle Apply button - update actual dates and close picker
+  const handleDatePickerApply = () => {
+    if (tempDateRange.start && tempDateRange.end) {
+      const startFormatted = formatDateForDisplay(tempDateRange.start);
+      const endFormatted = formatDateForDisplay(tempDateRange.end);
+
+      setDateRange({
+        start: tempDateRange.start,
+        end: tempDateRange.end,
+        displayText: `${startFormatted} - ${endFormatted}`
+      });
+    }
+    setDatePickerOpen(false);
+  };
+
+  // Handle Cancel button - reset temp dates and close picker
+  const handleDatePickerCancel = () => {
+    setTempDateRange({
+      start: dateRange.start,
+      end: dateRange.end
     });
     setDatePickerOpen(false);
   };
@@ -153,194 +194,220 @@ const PetListSortFilterSearchAdd = ({
     setSearchQuery('');
     setSelectedTreatment('All Treatments');
     setSelectedStatus('All Status');
-    setDateRange({
-      start: '2025-07-01',
-      end: '2025-07-20',
-      displayText: '1 July - 20 July 2025'
+    // Clear date range as well
+    setDateRange(defaultDateRange);
+    setTempDateRange({
+      start: '',
+      end: ''
     });
   };
 
-  // Get active filter count for display
+  // Get active filter count for display (including date range)
   const getActiveFilterCount = () => {
     let count = 0;
     if (searchQuery.trim()) count++;
     if (selectedTreatment !== 'All Treatments') count++;
     if (selectedStatus !== 'All Status') count++;
+    if (dateRange.start && dateRange.end) count++; // Count date range as active filter
     return count;
   };
 
   return (
-    <div className="px-2 sm:px-0">
-      <div className="flex flex-col lg:flex-row lg:justify-between gap-4 my-4">
-        {/* Filters Section */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 rounded-2xl relative">
-          {/* Date Range Picker */}
-          <div className="relative w-full sm:w-auto" ref={datePickerRef}>
-            <button
-              onClick={() => setDatePickerOpen(!datePickerOpen)}
-              className="flex gap-2 py-2 px-4 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 transition-colors w-full sm:w-auto justify-center sm:justify-start"
-            >
-              <img src={calendarIcon} alt="calendarIcon" />
-              <span className="truncate">{dateRange.displayText}</span>
-            </button>
+    <div className="px-2 sm:px-4 lg:px-0">
+      <div className="flex flex-col gap-4 my-4">
+        {/* Mobile: Stack everything vertically, Desktop: Two-column layout */}
+        <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
+          
+          {/* Filters Section */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+            
+            {/* Mobile: Stack filters in rows of 2, Desktop: Single row */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:flex gap-2 lg:gap-3">
+              
+              {/* Date Range Picker */}
+              <div className="relative" ref={datePickerRef}>
+                <button
+                  onClick={handleDatePickerOpen}
+                  className="flex items-center justify-center lg:justify-start gap-2 py-2.5 px-3 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 transition-colors w-full min-h-[38px]"
+                >
+                  <img src={calendarIcon} alt="calendarIcon" className="flex-shrink-0 w-4 h-4" />
+                  <span className="truncate text-center lg:text-left">{dateRange.displayText}</span>
+                </button>
 
-            {datePickerOpen && (
-              <div className="absolute z-40 left-0 right-0 sm:left-0 sm:right-auto mt-2 p-4 bg-white border rounded-lg shadow-lg sm:min-w-[300px] max-w-[90vw] sm:max-w-none">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Start Date
-                    </label>
-                    <input
-                      type="date"
-                      value={dateRange.start}
-                      onChange={(e) => handleDateRangeChange(e.target.value, dateRange.end)}
-                      className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
+                {datePickerOpen && (
+                  <div className="absolute z-40 left-0 right-0 lg:left-0 lg:right-auto mt-2 mx-2 lg:mx-0 p-4 bg-white border rounded-lg shadow-lg lg:min-w-[320px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Start Date
+                        </label>
+                        <input
+                          type="date"
+                          value={tempDateRange.start}
+                          onChange={(e) => handleTempDateChange('start', e.target.value)}
+                          className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          End Date
+                        </label>
+                        <input
+                          type="date"
+                          value={tempDateRange.end}
+                          onChange={(e) => handleTempDateChange('end', e.target.value)}
+                          min={tempDateRange.start}
+                          className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end mt-4 gap-2">
+                      <button
+                        onClick={handleDatePickerCancel}
+                        className="px-4 py-2 text-xs text-gray-600 hover:text-gray-800 border rounded-lg hover:bg-gray-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleDatePickerApply}
+                        disabled={!tempDateRange.start || !tempDateRange.end}
+                        className="px-4 py-2 text-xs bg-secondary text-white rounded-lg hover:bg-secondary disabled:bg-gray-300 disabled:cursor-not-allowed"
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      End Date
-                    </label>
-                    <input
-                      type="date"
-                      value={dateRange.end}
-                      onChange={(e) => handleDateRangeChange(dateRange.start, e.target.value)}
-                      className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
+                )}
+              </div>
+
+              {/* Treatment Filter */}
+              <div className="relative" ref={treatmentRef}>
+                <button
+                  onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
+                  className={`w-full bg-white text-xs border flex items-center justify-center lg:justify-start gap-2 rounded-xl px-3 py-2.5 transition-colors min-h-[38px] ${
+                    selectedTreatment !== 'All Treatments'
+                      ? 'text-secondary2 border-secondary2 bg-blue-50'
+                      : 'text-textsecondary hover:bg-gray-50'
+                  }`}
+                >
+                  <img src={filterIcon} alt="filterIcon" className="flex-shrink-0 w-3 h-3" />
+                  <span className="truncate flex-1 text-center lg:text-left">{selectedTreatment}</span>
+                  <img src={arrowDown} alt="arrowDown" className="flex-shrink-0 w-3 h-3" />
+                </button>
+                {treatmentDropdownOpen && (
+                  <div className="absolute z-30 left-0 right-0 lg:left-0 lg:right-auto mt-1 bg-white border rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    <ul>
+                      {treatmentOptions.map((treatment) => (
+                        <li
+                          key={treatment}
+                          className={`px-4 py-3 text-xs hover:bg-gray-100 cursor-pointer border-b border-gray-50 last:border-b-0 ${
+                            selectedTreatment === treatment ? 'bg-blue-50 text-secondary2' : ''
+                          }`}
+                          onClick={() => handleTreatmentChange(treatment)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span>{treatment}</span>
+                            {selectedTreatment === treatment && (
+                              <span className="text-secondary2 font-bold">✓</span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-                <div className="flex justify-end mt-3 gap-2">
+                )}
+              </div>
+            </div>
+
+            {/* Second row on mobile */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:flex gap-2 lg:gap-3">
+              
+              {/* Status Filter */}
+              <div className="relative" ref={statusRef}>
+                <button
+                  onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
+                  className={`w-full bg-white text-xs border flex items-center justify-center lg:justify-start gap-2 rounded-xl px-3 py-2.5 transition-colors min-h-[38px] ${
+                    selectedStatus !== 'All Status'
+                      ? 'text-secondary2 border-secondary2 bg-blue-50'
+                      : 'text-textsecondary hover:bg-gray-50'
+                  }`}
+                >
+                  <img src={filterIcon} alt="filterIcon" className="flex-shrink-0 w-3 h-3" />
+                  <span className="truncate flex-1 text-center lg:text-left">{selectedStatus}</span>
+                  <img src={arrowDown} alt="arrowDown" className="flex-shrink-0 w-3 h-3" />
+                </button>
+                {statusDropdownOpen && (
+                  <div className="absolute z-30 left-0 right-0 lg:left-0 lg:right-auto mt-1 bg-white border rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    <ul>
+                      {statusOptions.map((status) => (
+                        <li
+                          key={status}
+                          className={`px-4 py-3 text-xs hover:bg-gray-100 cursor-pointer border-b border-gray-50 last:border-b-0 ${
+                            selectedStatus === status ? 'bg-blue-50 text-secondary2' : ''
+                          }`}
+                          onClick={() => handleStatusChange(status)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span>{status}</span>
+                            {selectedStatus === status && (
+                              <span className="text-secondary2 font-bold">✓</span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Clear Filters Button */}
+              {getActiveFilterCount() > 0 && (
+                <div className="flex items-center justify-center xs:justify-start">
                   <button
-                    onClick={() => setDatePickerOpen(false)}
-                    className="px-3 py-1 text-xs text-gray-600 hover:text-gray-800"
+                    onClick={clearAllFilters}
+                    className="text-xs text-red-600 hover:text-red-800 px-3 py-2 hover:bg-red-50 rounded-xl transition-colors whitespace-nowrap border border-red-200 hover:border-red-300"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => setDatePickerOpen(false)}
-                    className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
-                  >
-                    Apply
+                    Clear All ({getActiveFilterCount()})
                   </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          {/* Treatment Filter */}
-          <div className="relative w-full sm:w-auto" ref={treatmentRef}>
-            <button
-              onClick={() => setTreatmentDropdownOpen(!treatmentDropdownOpen)}
-              className={`w-full sm:w-42 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors justify-center sm:justify-start ${selectedTreatment !== 'All Treatments'
-                  ? 'text-blue-600 border-blue-300 bg-blue-50'
-                  : 'text-textsecondary hover:bg-gray-50'
-                }`}
-            >
-              <img src={filterIcon} alt="filterIcon" className="w-3" />
-              <span className="truncate">{selectedTreatment}</span>
-              <img src={arrowDown} alt="arrowDown" />
-            </button>
-            {treatmentDropdownOpen && (
-              <div className="absolute z-30 left-0 right-0 sm:left-0 sm:right-auto mt-2 w-full sm:w-42 bg-white border rounded-lg shadow-lg">
-                <ul>
-                  {treatmentOptions.map((treatment) => (
-                    <li
-                      key={treatment}
-                      className={`px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer ${selectedTreatment === treatment ? 'bg-blue-50 text-blue-600' : ''
-                        }`}
-                      onClick={() => handleTreatmentChange(treatment)}
-                    >
-                      {treatment}
-                      {selectedTreatment === treatment && (
-                        <span className="float-right text-blue-600">✓</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+          {/* Search and Add Section */}
+          <div className="flex flex-col sm:flex-row gap-3 lg:min-w-0 lg:flex-shrink-0">
+            
+            {/* Search Input */}
+            <div className="relative w-full sm:flex-1 lg:w-64">
+              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                <img src={searchIcon} alt="searchIcon" className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                placeholder="Search pets, owners, or ID"
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="pl-10 pr-10 w-full py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2 min-h-[38px]"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => handleSearchChange('')}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 text-lg leading-none"
+                >
+                  ×
+                </button>
+              )}
+            </div>
 
-          {/* Status Filter */}
-          <div className="relative w-full sm:w-auto" ref={statusRef}>
+            {/* Add Patient Button */}
             <button
-              onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className={`w-full sm:w-36 bg-white text-xs border flex gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left transition-colors justify-center sm:justify-start ${selectedStatus !== 'All Status'
-                  ? 'text-blue-600 border-blue-300 bg-blue-50'
-                  : 'text-textsecondary hover:bg-gray-50'
-                }`}
-            >
-              <img src={filterIcon} alt="filterIcon" className="w-3" />
-              <span className="truncate">{selectedStatus}</span>
-              <img src={arrowDown} alt="arrowDown" />
-            </button>
-            {statusDropdownOpen && (
-              <div className="absolute z-30 left-0 right-0 sm:left-0 sm:right-auto mt-2 w-full sm:w-36 bg-white border rounded-lg shadow-lg">
-                <ul>
-                  {statusOptions.map((status) => (
-                    <li
-                      key={status}
-                      className={`px-3 py-2 text-xs hover:bg-gray-100 cursor-pointer ${selectedStatus === status ? 'bg-blue-50 text-blue-600' : ''
-                        }`}
-                      onClick={() => handleStatusChange(status)}
-                    >
-                      {status}
-                      {selectedStatus === status && (
-                        <span className="float-right text-blue-600">✓</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Clear Filters Button - only show if filters are active */}
-          {getActiveFilterCount() > 0 && (
-            <button
-              onClick={clearAllFilters}
-              className="text-xs text-red-600 hover:text-red-800 px-2 py-1 hover:bg-red-50 rounded transition-colors w-full sm:w-auto text-center sm:text-left"
-            >
-              Clear All ({getActiveFilterCount()})
-            </button>
-          )}
-        </div>
-
-        {/* Search and Add Section */}
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          {/* Search Input */}
-          <div className="relative w-full sm:w-auto">
-            <span className="absolute left-3 top-2 text-gray-400">
-              <img src={searchIcon} alt="searchIcon" className="w-4" />
-            </span>
-            <input
-              type="text"
-              placeholder="Search pets, owners, or ID"
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 pr-4 w-full sm:w-55 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => handleSearchChange('')}
-                className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          {/* Add Patient Button */}
-          {/* {isSearchButtonDisable && ( */}
-            <button
-              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2 rounded-xl text-xs transition w-full sm:w-auto whitespace-nowrap"
+              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2.5 rounded-xl text-xs transition w-full sm:w-auto whitespace-nowrap min-h-[38px] font-medium"
               onClick={onAdd}
             >
-              <img src={plusIcon} alt="plusIcon" className="mr-2 w-3" />
+              <img src={plusIcon} alt="plusIcon" className="mr-2 w-3 h-3 flex-shrink-0" />
               <span>Add Patient</span>
             </button>
-          {/* )} */}
+          </div>
         </div>
       </div>
     </div>

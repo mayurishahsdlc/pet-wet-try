@@ -28,7 +28,9 @@ export const ServiceCard = ({
   return (
     <div
       onClick={() => selectService(_id)}
-      className={`relative flex items-start gap-4 p-4 rounded-xl cursor-pointer transition-all border-2 ${isSelected ? "border-[#0bd7ec] bg-[#e5fcff]" : "border-transparent bg-bg2 hover:border-gray-300"
+      className={`relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 rounded-xl cursor-pointer transition-all border-2 ${isSelected
+          ? "border-[#0bd7ec] bg-[#e5fcff]"
+          : "border-transparent bg-bg2 hover:border-gray-300"
         }`}
     >
       <div className="absolute top-4 right-4">
@@ -65,7 +67,7 @@ export const ServiceCard = ({
                               : othersIcon
       } alt="" className={`${serviceName === "Others" ? "w-6 h-6" : "w-9 h-9"} object-contain`} />
 
-      <div className="flex-1 pr-16">
+      <div className="flex-1 w-full sm:pr-16">
         <h3 className="text-sm font-medium text-gray-900">{serviceName}</h3>
         {standardDuration && (
           <p className="text-xs text-gray-500 mt-1">Duration: {standardDuration} minutes</p>

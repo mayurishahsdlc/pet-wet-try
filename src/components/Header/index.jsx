@@ -24,7 +24,9 @@ const pageTitles = {
   '/vet-Schedule': 'Patient Schedule',
   '/post': 'Vet Community Feed',
   '/clinic-profile': 'Clinic Profile',
+  '/clinic-profile-vet' : 'Clinic Profile',
   '/vet-profile/:id': 'Vet Profile',
+  '/vet-profile':'Vet Profile',
   '/treatment-history/:id': 'Pet Treatment History',
 };
 

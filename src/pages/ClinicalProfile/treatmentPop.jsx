@@ -692,6 +692,11 @@ const TreatmentPop = ({
                                 Surgery
                               </span>
                             </li>
+                            <li>
+                              <span onClick={() => setStep("healthRecommendations")} className="text-secondary2 hover:underline  cursor-pointer">
+                                Health Recommendations
+                              </span>
+                            </li>
                           </ul>
 
 

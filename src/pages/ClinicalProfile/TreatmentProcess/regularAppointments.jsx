@@ -304,6 +304,7 @@ const RegularAppointments = ({
     'Medication Plan',
     'Regular Treatment Reminder',
     'Surgery',
+    'HealthRecommendations',
   ];
 
   const { user } = useSelector((state) => state.auth);

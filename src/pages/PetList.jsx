@@ -21,8 +21,13 @@ const PetList = () => {
   const { user } = useSelector((state) => state.auth);
   const [petPatientsList, setPetPatientsList] = useState(null);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   const formatFullName = (userDetails) => {
-    
+
     const firstName = userDetails?.firstName?.trim();
     const surName = userDetails?.surName?.trim();
 
@@ -34,6 +39,12 @@ const PetList = () => {
       return firstName;
     } else {
       return "-";
+    }
+  };
+
+  const handlePageChange = (newPage) => {
+    if (newPage !== currentPage && newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
     }
   };
 
@@ -92,10 +103,18 @@ const PetList = () => {
       </div>
       <div>
         <PaginationProvider
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={itemsPerPage}
+          onPageChange={handlePageChange}
+          tableName="vetlist"
+        />
+        {/* <PaginationProvider
           currentPage={3}
           totalPages={13}
         // onPageChange = {}
-        />
+        /> */}
       </div>
     </div>
   )

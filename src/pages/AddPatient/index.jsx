@@ -5,6 +5,8 @@ import { apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
+import { IoArrowBackOutline } from "react-icons/io5";
+import { Navigate, useNavigate } from 'react-router-dom';
 
 const initialFormData = {
   salutation: '',
@@ -243,7 +245,7 @@ const AddPatient = () => {
   // 🔹 CLOSE DROPDOWN WHEN CLICKING OUTSIDE
   useEffect(() => {
     const handleClickOutside = (event) => {
-      console.log(dropdownRef.current,"abc", event.target, "check data")
+      console.log(dropdownRef.current, "abc", event.target, "check data")
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         console.log("click outside the dropdown")
         setIsOpen(false);
@@ -253,13 +255,29 @@ const AddPatient = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
+
   return (
     <div className="p-6 bg-primary pt-0 pb-[22px]">
       <form onSubmit={handleSubmit}>
         <div className="mt-4">
-          <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
+          <div className='flex items-center gap-2'>
+            <button
+              type="button"  
+              onClick={handleBack}
+              className="text-lg text-gray-600 hover:text-black"
+            >
+              <IoArrowBackOutline />
+            </button>
+            <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
+          </div>
           <div className="">
-            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               <div className="w-full relative " ref={dropdownRef}>
                 <label
                   htmlFor="salutation"
@@ -268,9 +286,8 @@ const AddPatient = () => {
                   Salutation <span className="text-red-500">*</span>
                 </label>
                 <div
-                  className={`relative w-full py-2 px-3 cursor-pointer text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none ${
-                    isOpen ? '!border-2 border-secondary2' : ''
-                  } mt-[6px]`}
+                  className={`relative w-full py-2 px-3 cursor-pointer text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none ${isOpen ? '!border-2 border-secondary2' : ''
+                    } mt-[6px]`}
                   onClick={() => setIsOpen(!isOpen)}
                 >
                   <span>{selected?.label || 'Select'}</span>
@@ -331,7 +348,7 @@ const AddPatient = () => {
               ))}
             </div>
             <h2 className="text-texttertiary my-4 font-medium">Pet Detail</h2>
-            <div className="grid grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
               {formFieldsPet.map((field) => (
                 <div key={field.name}>
                   <label
@@ -405,7 +422,7 @@ const AddPatient = () => {
                 <h2 className="text-sm text-black font-medium">
                   Upload Documents
                 </h2>
-                <label className="mt-2 p-[12px] relative flex flex-col items-center justify-center w-73 h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
+                <label className="mt-2 p-[12px] relative flex flex-col items-center justify-center w-full sm:w-72 h-56 sm:h-56 border-2 border-gray-200 border-dashed rounded-xl bg-white cursor-pointer">
                   {/* Hidden File Input */}
                   <input
                     type="file"
@@ -443,9 +460,8 @@ const AddPatient = () => {
                   <button
                     type="submit"
                     disabled={buttonDisabled}
-                    className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${
-                      loading ? 'opacity-80' : ''
-                    }`}
+                    className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? 'opacity-80' : ''
+                      }`}
                   >
                     <span>Add</span>
                     {loading && (

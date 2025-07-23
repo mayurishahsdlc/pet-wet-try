@@ -50,7 +50,7 @@ const AllHospitalPageSuperAdmin = () => {
                         <thead className="bg-teal-600 text-white sticky top-0 z-10">
                             <tr>
                                 <th className="text-left p-4 min-w-[200px]">Hospital Name</th>
-                                <th className="text-left p-4 min-w-[150px]">Clinic Name</th>
+                                {/* <th className="text-left p-4 min-w-[150px]">Clinic Name</th> */}
                                 <th className="text-left p-4 min-w-[200px]">Admin Email</th>
                                 <th className="text-left p-4 min-w-[120px]">Email Verified</th>
                                 <th className="text-left p-4 min-w-[120px]">Created At</th>
@@ -74,7 +74,7 @@ const AllHospitalPageSuperAdmin = () => {
                                                 .join(' ')}
                                         </td>
 
-                                        <td className="p-4">{hospital.adminInfo?.clinicname || 'N/A'}</td>
+                                        {/* <td className="p-4">{hospital.adminInfo?.clinicname || 'N/A'}</td> */}
                                         <td className="p-4 break-all">{hospital.adminInfo?.email || 'N/A'}</td>
                                         <td className="p-4">
                                             {hospital.adminInfo?.isEmailVerified ? (
@@ -168,10 +168,10 @@ const AllHospitalPageSuperAdmin = () => {
                                     )}
                                 </div>
                                 <div className="space-y-2">
-                                    <div className="flex flex-col">
+                                    {/* <div className="flex flex-col">
                                         <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Clinic Name</span>
                                         <span className="text-sm text-gray-800">{hospital.adminInfo?.clinicname || 'N/A'}</span>
-                                    </div>
+                                    </div> */}
                                     <div className="flex flex-col">
                                         <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Admin Email</span>
                                         <span className="text-sm text-gray-800 break-all">{hospital.adminInfo?.email || 'N/A'}</span>

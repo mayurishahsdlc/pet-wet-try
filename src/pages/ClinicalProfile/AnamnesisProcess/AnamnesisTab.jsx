@@ -635,15 +635,20 @@ const AnamnesisTab = ({
                                   Months ago:
                                 </label>
                                 <input
-                                  type="text"
+                                  type="number"
+                                  min="0"
                                   value={formData[item.title]?.months || ''}
-                                  onChange={(e) =>
-                                    handleChange(
-                                      item.title,
-                                      'months',
-                                      e.target.value,
-                                    )
-                                  }
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Only allow numbers and empty string
+                                    if (value === '' || /^\d+$/.test(value)) {
+                                      handleChange(
+                                        item.title,
+                                        'months',
+                                        value,
+                                      );
+                                    }
+                                  }}
                                   className="block w-16 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border"
                                   placeholder="0"
                                 />

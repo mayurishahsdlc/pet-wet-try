@@ -160,23 +160,29 @@ const OtherPets = ({
     setEditorContent(content);
   };
 
-  const handleCopyText = () => {
-    const strippedText = consolidatedNotes.replace(/<[^>]*>/g, '');
-    navigator.clipboard.writeText(strippedText);
-    toast.success('Complete anamnesis copied to clipboard!');
-  };
+  const handleCopyText = async () => {
+  // Create a temporary div to extract plain text
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = consolidatedNotes;
+  const plainText = tempDiv.textContent || tempDiv.innerText || '';
+  
+  await navigator.clipboard.writeText(plainText);
+  toast.success('Complete anamnesis copied to clipboard!');
+};
 
-  const handleCopyForSharing = async () => {
-    const strippedText = consolidatedNotes.replace(/<[^>]*>/g, '');
-
-    try {
-      await navigator.clipboard.writeText(strippedText);
-      toast.success('Anamnesis copied for sharing!');
-    } catch (error) {
-      toast.error('Failed to copy text');
-    }
-  };
-
+const handleCopyForSharing = async () => {
+  // Create a temporary div to extract plain text
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = consolidatedNotes;
+  const plainText = tempDiv.textContent || tempDiv.innerText || '';
+  
+  try {
+    await navigator.clipboard.writeText(plainText);
+    toast.success('Anamnesis copied for sharing!');
+  } catch (error) {
+    toast.error('Failed to copy text');
+  }
+};
   const handleEmailShare = () => {
     const strippedText = consolidatedNotes.replace(/<[^>]*>/g, '');
     const subject = `Anamnesis Report - Pet ID: ${petId}`;
@@ -433,13 +439,13 @@ const OtherPets = ({
                             Copy
                           </button>
 
-                          <button
+                          {/* <button
                             onClick={handleEmailShare}
                             className="inline-flex items-center px-3 py-2 bg-cyan-400 text-white rounded hover:bg-cyan-500 transition-colors"
                           >
                             <FaEnvelope className="mr-2" />
                             Email
-                          </button>
+                          </button> */}
                         </div>
                       </div>
 

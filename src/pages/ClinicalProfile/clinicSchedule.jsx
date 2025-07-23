@@ -21,6 +21,8 @@ import { apiGET } from '../../utils/apiHelper';
 import avatar from '../../images/authentication/adminIcon.svg';
 import { useSelector } from 'react-redux';
 import Surgery from './TreatmentProcess/surgery';
+import { FaRegCalendarAlt } from 'react-icons/fa';
+import HealthRecommendations from './TreatmentProcess/healthRecommendations';
 
 const localizer = momentLocalizer(moment);
 
@@ -32,8 +34,11 @@ const ClinicSchedule = () => {
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
+  
 
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
+
+  const [isFocused, setIsFocused] = useState(false);
 
   const [events, setEvents] = useState([
     {
@@ -298,16 +303,25 @@ const ClinicSchedule = () => {
   };
   return (
     <div className="m-5 relative">
-      <div className="flex flex-wrap sm:justify-between w-full px-2 sm:px-4 py-2 sm:absolute items-center">
+      <div className="flex flex-wrap sm:justify-between w-full sm:absolute items-center">
+      <div
+        className={`relative w-fit border rounded-md p-2 flex items-center transition-colors duration-200 ${
+          isFocused ? 'border-secondary2' : 'border-gray-300'
+        }`}
+      >
         <DatePicker
           selected={selectedDate}
           onChange={(date) => setSelectedDate(date)}
-          dateFormat="MMMM d, yyyy" 
-          className="border rounded-md p-2"
+          dateFormat="MMMM d, yyyy"
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          className="outline-none w-full pr-6" 
         />
+        <FaRegCalendarAlt className="absolute right-2 text-gray-400 pointer-events-none" />
       </div>
+    </div>
       {renderDateHeader()}
-      <div className="z-0 relative">
+      <div className="z-0 relative mt-6">
         <Calendar
           resourceIdAccessor="id"
           resourceTitleAccessor={(resource) => (
@@ -490,6 +504,14 @@ const ClinicSchedule = () => {
           )}
           {step === 'surgery' && (
             <Surgery
+              open={openPopup}
+              onClose={() => setOpenPopup(false)}
+              setStep={setStep}
+              appointmentId={selectedEvent?.id}
+            />
+          )}
+          {step === 'healthRecommendations' && (
+            <HealthRecommendations
               open={openPopup}
               onClose={() => setOpenPopup(false)}
               setStep={setStep}

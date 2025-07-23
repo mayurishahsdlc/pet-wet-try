@@ -27,7 +27,7 @@ const ProfileTab = ({
       type: 'text',
       required: true,
       validation: {
-        pattern: /^[A-Za-z\s]{2,30}$/,
+        pattern: /^[A-Za-z\s]{0,30}$/,
         message: 'First name must be 2-30 letters only',
       },
     },
@@ -37,7 +37,7 @@ const ProfileTab = ({
       type: 'text',
       required: true,
       validation: {
-        pattern: /^[A-Za-z\s]{2,30}$/,
+        pattern: /^[A-Za-z\s]{0,30}$/,
         message: 'Surname must be 2-30 letters only',
       },
     },
@@ -92,7 +92,6 @@ const ProfileTab = ({
         pattern: /^[A-Za-z0-9\s,\.\-]{3,100}$/,
         message: 'Street should contain only letters, numbers, commas, dots, or hyphens (3–100 characters)',
       }
-
     },
     {
       key: 'zipcode',
@@ -102,7 +101,6 @@ const ProfileTab = ({
       validation: {
         pattern: /^\d{4,10}$/,
         message: 'ZIP code should contain only numbers (4 to 10 digits)',
-
       },
     },
     {
@@ -114,7 +112,6 @@ const ProfileTab = ({
         pattern: /^[A-Za-z\s\-]{2,50}$/,
         message: 'City name should contain only letters, spaces, or hyphens (2–50 characters)',
       }
-
     },
   ];
 
@@ -124,17 +121,41 @@ const ProfileTab = ({
 
   const validateField = (key, value, required, validation) => {
     if (required && !value?.trim()) return 'This field is required';
-    if (validation && !validation.pattern.test(value)) return validation.message;
+    if (validation && value && !validation.pattern.test(value)) return validation.message;
     return '';
   };
 
-  const handleChange = (key, value, validation) => {
-    // setProfileData(prev => ({ ...prev, [key]: value.test(validation.pattern) }));
-    if (validation?.pattern?.test(value)) {
-      setProfileData(prev => ({ ...prev, [key]: value }));
+  const handleChange = (key, value) => {
+    // Apply input restrictions based on field type
+    let filteredValue = value;
+    
+    // Fields that should only allow numbers (and + for phone fields)
+    if (key === 'phone' || key === 'emergencyPhone') {
+      filteredValue = value.replace(/[^0-9+]/g, '');
     }
+    // Fields that should only allow numbers
+    else if (key === 'zipcode') {
+      filteredValue = value.replace(/[^0-9]/g, '');
+    }
+    // Fields that should only allow letters and spaces
+    else if (key === 'firstName' || key === 'surName') {
+      filteredValue = value.replace(/[^A-Za-z\s]/g, '');
+    }
+    // City field - letters, spaces, and hyphens only
+    else if (key === 'city') {
+      filteredValue = value.replace(/[^A-Za-z\s\-]/g, '');
+    }
+    // Street field - letters, numbers, spaces, commas, dots, and hyphens
+    else if (key === 'street') {
+      filteredValue = value.replace(/[^A-Za-z0-9\s,.\-]/g, '');
+    }
+    
+    // Update the state with filtered value
+    setProfileData(prev => ({ ...prev, [key]: filteredValue }));
+    
+    // Then validate and show errors
     const field = profileFormConfig.find(f => f.key === key);
-    const errorMsg = validateField(key, value, field.required, field.validation);
+    const errorMsg = validateField(key, filteredValue, field.required, field.validation);
     setErrors(prev => ({ ...prev, [key]: errorMsg }));
   };
 
@@ -237,7 +258,7 @@ const ProfileTab = ({
               <input
                 type={type}
                 value={profileData[key] || ''}
-                onChange={(e) => handleChange(key, e.target.value, validation)}
+                onChange={(e) => handleChange(key, e.target.value)}
                 className={styles}
               />
             )}
