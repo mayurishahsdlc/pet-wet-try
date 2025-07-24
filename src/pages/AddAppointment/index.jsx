@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux';
 import { toast } from "react-toastify";
 import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
+import { IoArrowBack } from 'react-icons/io5';
 
 const vets = [
   { src: anyvet, name: 'Any Vet' },
@@ -303,10 +304,24 @@ const AddAppointment = () => {
     }
   };
 
+  const navigate = useNavigate();
+
+  const handleBackClick = () => {
+    navigate('/appointments');
+  };
+
   return (
     <div className="p-5 bg-primary rounded-lg pt-0">
       <div className="bg-white p-6 mt-5 rounded-xl">
-        <SectionTitle title="Select Patient" />
+        <div className="flex items-center gap-3 mb-3">
+          <button
+            onClick={handleBackClick}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+          >
+            <IoArrowBack className="text-xl text-gray-600" />
+          </button>
+          <SectionTitle title="Select Patient" />
+        </div>
         <div className="grid grid-cols-12 gap-4 mt-3">
           <SearchBar
             hospitalId={hospitalId}

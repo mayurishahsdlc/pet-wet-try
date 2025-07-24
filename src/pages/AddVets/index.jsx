@@ -304,11 +304,11 @@ const AddVets = () => {
 
   return (
     <>
-      <div className="p-6 bg-primary pt-0 pb-[22px]">
+      <div className="p-3 md:p-6 bg-primary pt-0 pb-[22px]">
         <form onSubmit={handleSubmit}>
-          <div className="bg-white p-[22px] rounded-[12px] mt-6">
-            <div className="grid grid-cols-12 gap-x-8 gap-y-7">
-              <div className="col-span-4">
+          <div className="bg-white p-4 md:p-[22px] rounded-[12px] mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-x-8 lg:gap-y-7">
+              <div className="lg:col-span-4">
                 <FileUploadToAWS
                   title="Profile Picture"
                   initialUrl={formData.profilePic}
@@ -319,7 +319,7 @@ const AddVets = () => {
                   error={errors.profilePic}
                 />
               </div>
-              <div className="col-span-8 grid grid-cols-2 gap-x-6">
+              <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-6">
                 {[
                   {
                     name: 'firstName',
@@ -384,7 +384,7 @@ const AddVets = () => {
                     </label>
                     {type === 'checkbox' ? (
 
-                      <div className="flex items-center gap-6 mt-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 mt-2">
                         <div className="flex items-center gap-2">
                           <input
                             type="checkbox"
@@ -460,7 +460,7 @@ const AddVets = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-x-6 gap-y-4 mt-[22px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-x-6 lg:gap-y-4 mt-[22px]">
               {[
 
                 {
@@ -563,7 +563,7 @@ const AddVets = () => {
                     {required && <span className="text-red-500 ml-1">*</span>}
                     {name === 'contractEndDate' && (
 
-                      <div className="inline-flex items-center ml-10 gap-2">
+                      <div className="inline-flex items-center ml-2 sm:ml-10 gap-2 mt-1 sm:mt-0">
                         <input
                           type="checkbox"
                           id="noContractEndDate"
@@ -610,8 +610,8 @@ const AddVets = () => {
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-7">
-              <div className="col-span-8 grid grid-cols-2 gap-x-8 relative z-0">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-x-8 lg:gap-y-7 mt-7">
+              <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-x-8 relative z-0">
                 <FileUploadToAWS
                   title="Upload Certification"
                   initialUrl={formData.certificationDocument}
@@ -633,8 +633,8 @@ const AddVets = () => {
                   error={errors.documents}
                 />
               </div>
-              <div className="col-span-4 relative z-0 -mt-4">
-                <div className="p-6 mt-4">
+              <div className="lg:col-span-4 relative z-0 -mt-0 lg:-mt-4">
+                <div className="p-3 md:p-6 mt-4">
                   <span
                     onClick={() => setModalOpen('regular')}
                     className="py-4 px-4 flex text-sm items-center cursor-pointer gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl"
@@ -651,7 +651,7 @@ const AddVets = () => {
 
                 </div>
 
-                <div className="px-6">
+                <div className="px-3 md:px-6">
                   <span
                     onClick={() => setModalOpen('certain')}
                     className="py-4 px-4 flex text-sm items-center cursor-pointer gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl"
@@ -667,8 +667,8 @@ const AddVets = () => {
                   />
                 </div>
               </div>
-              <div className="col-span-12 flex justify-between gap-8">
-                <div className='w-1/3'>
+              <div className="lg:col-span-12 flex flex-col lg:flex-row justify-between gap-4 lg:gap-8">
+                <div className='w-full lg:w-1/3'>
                   <label htmlFor="street" className={labelStyle}>
                     Street <span className="text-red-500 ml-1">*</span>
                   </label>
@@ -686,7 +686,7 @@ const AddVets = () => {
                     <p className="text-red-500 text-xs mt-1">{errors.street}</p>
                   )} */}
                 </div>
-                <div className='w-1/3'>
+                <div className='w-full lg:w-1/3'>
                   <label htmlFor="zipcode" className={labelStyle}>
                     Zip Code <span className="text-red-500 ml-1">*</span>
                   </label>
@@ -704,7 +704,7 @@ const AddVets = () => {
                     <p className="text-red-500 text-xs mt-1">{errors.zipcode}</p>
                   )} */}
                 </div>
-                <div className='w-1/3'>
+                <div className='w-full lg:w-1/3'>
                   <label htmlFor="city" className={labelStyle}>
                     City <span className="text-red-500 ml-1">*</span>
                   </label>
@@ -724,8 +724,8 @@ const AddVets = () => {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-12 gap-x-8 gap-y-7 mt-4">
-              <div className="col-span-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-x-8 lg:gap-y-7 mt-4">
+              <div className="lg:col-span-8">
                 <label htmlFor="notes" className={labelStyle}>
                   Notes
                 </label>
@@ -743,11 +743,11 @@ const AddVets = () => {
                 )}
               </div>
             </div>
-            <div className="pr-4 flex items-center justify-end mt-[20px]">
+            <div className="pr-0 md:pr-4 flex items-center justify-center md:justify-end mt-[20px]">
               <button
                 type="submit"
                 disabled={buttonDisabled}
-                className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? 'opacity-80' : ''
+                className={`py-3 px-12 md:px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? 'opacity-80' : ''
                   }`}
               >
                 <span>{id ? 'Update' : 'Add'}</span>

@@ -13,7 +13,7 @@ const AuthBaseLayout = () => {
         className="hidden md:block md:w-1/2 bg-cover bg-top"
         style={{ backgroundImage: `url(${authBanner})` }}
       >
-        <div className="pt-3 pl-16 flex items-center gap-2">
+        <div className="pt-3 pl-16 flex items-center gap-2"> 
           <img src={FitPez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
           <p className="font-semibold text-base"></p>
         </div>
