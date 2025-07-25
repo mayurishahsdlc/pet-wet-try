@@ -5,6 +5,7 @@ import { loginUser } from '../../reducers/userSlice';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import adminIcon from '../../images/authentication/adminIcon.svg';
+import Fitpez from '../../images/icon/FitPez_For_Vets.png';
 
 const PageLogin = () => {
   const { pathname } = useLocation();
@@ -117,6 +118,10 @@ const PageLogin = () => {
     <div className="min-h-screen flex items-center justify-center px-4 py-8 max-w-[414px]">
       <div className="">
         <div className="text-center mb-8">
+          <div className="pt-3 pl-12 sm:hidden flex items-center justify-center gap-2 mb-4">
+            <img src={Fitpez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
+            <p className="font-semibold text-base"></p>
+          </div>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold font-poppins text-textcolor tracking-wide mb-2">
             Welcome to the FitPez Portal
           </h1>
@@ -136,8 +141,8 @@ const PageLogin = () => {
           <div className="relative flex items-center justify-center w-full mb-8 bg-primary rounded-full p-1">
             <button
               className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${role === 'vet'
-                  ? 'bg-secondary text-white shadow-md'
-                  : 'text-textTertiary hover:text-textcolor'
+                ? 'bg-secondary text-white shadow-md'
+                : 'text-textTertiary hover:text-textcolor'
                 }`}
               onClick={() => {
                 setRole('vet');
@@ -148,8 +153,8 @@ const PageLogin = () => {
             </button>
             <button
               className={`w-1/2 py-2 sm:py-3 text-center text-xs sm:text-sm font-medium rounded-full transition-all duration-300 ${role === 'nurse'
-                  ? 'bg-secondary text-white shadow-md'
-                  : 'text-textTertiary hover:text-textcolor'
+                ? 'bg-secondary text-white shadow-md'
+                : 'text-textTertiary hover:text-textcolor'
                 }`}
               onClick={() => {
                 setRole('nurse');
