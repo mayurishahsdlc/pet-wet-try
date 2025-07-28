@@ -667,7 +667,7 @@ const SettingPage = () => {
   const tabs = [
     { id: "profile", label: "Profile", icon: FiUser },
     { id: "security", label: "Security", icon: FiShield },
-    { id: "patients", label: "Patient Management", icon: FiUsers },
+    // { id: "patients", label: "Patient Management", icon: FiUsers },
     { id: "treatments", label: "Treatment Settings", icon: FiFileText },
     { id: "calendar", label: "Calendar Scheduler", icon: FiCalendar },
     { id: "payments", label: "Payment & SEPA", icon: FiCreditCard },

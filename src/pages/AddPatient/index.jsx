@@ -7,6 +7,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import { IoArrowBackOutline } from "react-icons/io5";
 import { Navigate, useNavigate } from 'react-router-dom';
+import ImportPatients from '../../components/ImportPatients';
 
 const initialFormData = {
   salutation: '',
@@ -266,14 +267,20 @@ const AddPatient = () => {
     <div className="p-6 bg-primary pt-0 pb-[22px]">
       <form onSubmit={handleSubmit}>
         <div className="mt-4">
+
           <div className='flex items-center gap-2'>
             <button
-              type="button"  
+              type="button"
               onClick={handleBack}
               className="text-lg text-gray-600 hover:text-black"
             >
               <IoArrowBackOutline />
             </button>
+            <p className='font-semibold text-center'>Import Patients from Excel or create one</p>
+
+          </div>
+          <div className='flex flex-col gap-4 mt-4'>
+            <ImportPatients />
             <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           </div>
           <div className="">

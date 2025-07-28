@@ -12,6 +12,7 @@ import Post from '../pages/Post';
 
 
 import PetList from '../pages/PetList';
+import PatientManagement from '../pages/PatientManagement.jsx';
 import AddAppointment from '../pages/AddAppointment/index.jsx';
 import AddPatient from '../pages/AddPatient/index.jsx';
 import AddVets from '../pages/AddVets/index.jsx';
@@ -221,6 +222,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['admin', 'vet']}>
           <PetList />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/patient-management',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <PatientManagement />
         </Permissionlayout>
       ),
     },

@@ -39,6 +39,7 @@ const sidebarConfig = {
     { to: '/vet-schedule', iconWhite: scheduleWhite, iconDark: scheduleDark, label: 'Schedule' },
     { to: '/appointments', iconWhite: appointmentsWhite, iconDark: appointmentsDark, label: 'Appointments' },
     { to: '/pet-patients', iconWhite: petPatientsWhite, iconDark: petPateintsDark, label: 'Pet Patients' },
+    { to: '/patient-management', iconWhite: petPatientsWhite, iconDark: petPateintsDark, label: 'Patient Manag...' },
     { to: '/employees', iconWhite: vetsWhite, iconDark: vetsDark, label: 'Employees' },
     { to: '/clinic-profile', iconWhite: clinicProfileWhite, iconDark: clinicProfileDark, label: 'Clinic Profile' },
     { to: '/post', icon: FiMessageSquare, label: 'Community' },

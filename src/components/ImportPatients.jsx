@@ -81,7 +81,7 @@ const ImportPatients = () => {
     return (
         <div className="p-4 sm:p-8 bg-white rounded-2xl border w-full max-w-4xl mx-auto">
             <div className="bg-gray-50 p-4 sm:p-6 rounded-xl border border-gray-200 mb-6">
-                <h3 className="text-lg sm:text-xl font-semibold mb-3 text-gray-700">
+                <h3 className="font-semibold mb-3 text-gray-700">
                     📁 Import Patients from Excel
                 </h3>
                 <input

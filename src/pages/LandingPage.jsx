@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { FaPaw, FaUserMd, FaUserNurse } from "react-icons/fa";
 import { FaUserShield } from "react-icons/fa6";
+import Fitpez from '../images/icon/FitPez_For_Vets.png'
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -33,6 +34,10 @@ const LandingPage = () => {
     <div className="relative min-h-screen bg-gradient-to-br from-white to-blue-50 flex flex-col items-center justify-center px-6">
       {isLoginRoot ? (
         <div className="text-center space-y-8">
+          <div className="pt-3 pl-12 sm:hidden flex items-center justify-center gap-2 mb-4">
+                      <img src={Fitpez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
+                      <p className="font-semibold text-base"></p>
+                    </div>
           <div className="flex items-center justify-center space-x-3 text-[#30d5c8]">
             <FaPaw 
               size={40} 
@@ -40,15 +45,15 @@ const LandingPage = () => {
               className="cursor-pointer select-none transition-transform hover:scale-110"
               title={clickCount > 0 && clickCount < 7 ? `${7 - clickCount} more clicks` : ""}
             />
-            <h1 className="text-4xl font-bold text-gray-800">Welcome to FitPez</h1>
+            <h1 className="text-xl sm:text-4xl font-bold text-gray-800">Welcome to FitPez</h1>
           </div>
 
-          <p className="text-gray-600 max-w-md mx-auto text-lg">
+          <p className="text-gray-600 max-w-md mx-auto text-base sm:text-lg">
             A smart platform for veterinary clinics to manage staff, appointments,
             and patients with ease. Join us today and simplify your workflow.
           </p>
 
-          <div className="grid gap-4 md:grid-cols-2 max-w-xl mx-auto">
+          <div className="grid gap-4 md:grid-cols-2 max-w-screen-md sm:max-w-xl mx-auto">
             <button
               onClick={() => navigate("/login/vet")}
               className="flex items-center justify-center gap-2 px-6 py-3 bg-[#30d5c8] text-white font-semibold rounded-lg shadow hover:bg-[#28b3a6] transition whitespace-nowrap"

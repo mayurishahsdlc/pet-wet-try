@@ -195,27 +195,27 @@ const ProfileTab = ({
 
   return (
     <div className="max-w-3xl">
-      <div className="flex items-center mb-6 gap-6 border-b pb-6 border-gray-100">
-        <div className="relative">
-          <div className="w-20 h-20 rounded-2xl bg-gray-200 border overflow-hidden relative flex justify-center items-center">
+      <div className="flex items-center mb-4 sm:mb-6 gap-4 sm:gap-6 border-b pb-4 sm:pb-6 border-gray-100 px-2 sm:px-0">
+        <div className="relative flex-shrink-0">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gray-200 border overflow-hidden relative flex justify-center items-center">
             {loading ? (
-              <div className="text-sm text-gray-500">Uploading...</div>
+              <div className="text-xs sm:text-sm text-gray-500">Uploading...</div>
             ) : profileImage ? (
               <img src={URL.createObjectURL(profileImage)} className="w-full h-full object-cover" alt="preview" />
             ) : profileData.profileUrl ? (
               <img src={profileData.profileUrl} className="w-full h-full object-cover" alt="uploaded" />
             ) : (
-              <FiUser className="w-10 h-10 text-gray-500" />
+              <FiUser className="w-8 h-8 sm:w-10 sm:h-10 text-gray-500" />
             )}
             <button
-              className="absolute bottom-1 right-1 bg-white rounded-full p-1 shadow hover:bg-gray-100"
+              className="absolute bottom-1 right-1 bg-white rounded-full p-1 shadow hover:bg-gray-100 touch-manipulation"
               onClick={() => fileInputRef.current.click()}
             >
-              <FiUpload className="w-4 h-4 text-gray-500" />
+              <FiUpload className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
             </button>
             {profileData.profileUrl && (
               <button
-                className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex justify-center items-center"
+                className="absolute -top-0 sm:-top-0 -right-0 sm:right-0 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex justify-center items-center touch-manipulation"
                 onClick={removeImage}
                 title="Remove"
               >
@@ -231,7 +231,7 @@ const ProfileTab = ({
             />
           </div>
         </div>
-        <div>
+        <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-gray-800">Admin</p>
         </div>
       </div>

@@ -292,7 +292,7 @@ const ClinicalProfile = () => {
 
             <div
               onClick={() => setOpenScanModal(true)}
-              className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium cursor-pointer">
+              className="px-5 py-2 bg-secondary rounded-xl text-white text-xs font-medium text-center cursor-pointer">
               Generate QR Code
             </div>
           </div>

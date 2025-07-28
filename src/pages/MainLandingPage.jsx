@@ -1,6 +1,7 @@
 import React from "react";
 import { FaPaw, FaStethoscope, FaUserShield } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import FitPez from '../images/icon/FitPez_For_Vets.png';
 
 
 const MainLandingPage = () => {
@@ -11,7 +12,11 @@ const MainLandingPage = () => {
 
             {/* Right Side - Content */}
             <div className=" p-10 flex flex-col justify-center items-start text-left space-y-6">
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-800">
+                <div className="pt-3 pl-20 sm:hidden flex items-center justify-center gap-2">
+                    <img src={FitPez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
+                    <p className="font-semibold text-base"></p>
+                </div>
+                <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-800">
                     Welcome to <span className="text-[#30d5c8]">FitPez</span>
                 </h1>
                 <p className="text-gray-600 text-lg">

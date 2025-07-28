@@ -200,8 +200,8 @@ const FeedSection = () => {
                             </div>
                         )}
 
-                        <div className="flex justify-between mt-3 text-sm text-gray-500">
-                            <div className="flex items-center gap-4 mt-3">
+                        <div className="flex justify-between items-center mt-4 text-sm text-gray-500">
+                            <div className="flex gap-4 mt-3">
                                 <button
                                     onClick={() => handleToggleLikePost(post._id, idx)}
                                     className="text-2xl transition-transform duration-200 active:scale-110"
