@@ -1,45 +1,98 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import TableProvider from "../components/Tables/TableProvider";
 import PaginationProvider from "../components/Tables/PaginationProvider";
-import PetListSortFilterSearchAdd from "../components/Tables/PetListSortFilterSearchAdd";
 import { useNavigate } from 'react-router-dom';
 import { apiGET } from '../utils/apiHelper';
-import dayjs from 'dayjs';
+import { useSelector } from 'react-redux';
+import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import duration from "dayjs/plugin/duration";
-import { useSelector } from 'react-redux';
+import PetListSortFilterSearch from '../components/Tables/PetListSortFilterSearch';
+
+dayjs.extend(relativeTime);
+dayjs.extend(duration);
+
 const PetList = () => {
   const navigate = useNavigate();
+  const { user } = useSelector((state) => state.auth);
+
   const columnNames = [
     { key: "fitpezPetId", name: "Fitpez Pet ID" },
-    { key: "name", name: "Pet Name", },
-    { key: "species", name: "Species", },
-    { key: 'ownername', name: 'Owner Name' },
-    // { key: "status", name: "Patient Status" },
-    { key: "history", name: "Treatment History" }
-  ]
-  const { user } = useSelector((state) => state.auth);
-  const [petPatientsList, setPetPatientsList] = useState(null);
+    { key: "name", name: "Pet Name" },
+    { key: "species", name: "Species" },
+    { key: "ownername", name: "Owner Name" },
+    { key: "history", name: "Treatment History" },
+  ];
+
+  const [petPatientsList, setPetPatientsList] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDateRange, setSelectedDateRange] = useState(null);
+  const [selectedSpecies, setSelectedSpecies] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [loading, setLoading] = useState(false);
 
   const formatFullName = (userDetails) => {
-
     const firstName = userDetails?.firstName?.trim();
     const surName = userDetails?.surName?.trim();
+    return [surName, firstName].filter(Boolean).join(' ') || '-';
+  };
 
-    if (firstName && surName) {
-      return `${surName} ${firstName}`;
-    } else if (surName) {
-      return surName;
-    } else if (firstName) {
-      return firstName;
-    } else {
-      return "-";
+  const fetchPetPatients = async () => {
+    try {
+      setLoading(true);
+
+      let url = `/doctor-appointment/get-all-patient-by-hospital/${user?.hospitalDetails?._id}?limit=${itemsPerPage}&page=${currentPage}`;
+      if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
+      if (selectedSpecies && selectedSpecies !== "All Species") url += `&species=${encodeURIComponent(selectedSpecies)}`;
+      if (selectedDateRange?.start && selectedDateRange?.end) {
+        url += `&fromDate=${dayjs(selectedDateRange.start).toISOString()}`;
+        url += `&toDate=${dayjs(selectedDateRange.end).toISOString()}`;
+      }
+      console.log("Selected Date Range:", selectedDateRange);
+
+
+      const response = await apiGET(url);
+      if (response.status === 200) {
+        const { patients, pagination } = response.data.data;
+
+        console.log("Pagination Info:", pagination);
+
+        setPetPatientsList(patients);
+        setTotalItems(pagination?.totalResults || 0);
+        setTotalPages(pagination?.totalPages || 1);
+        setCurrentPage(pagination?.currentPage || 1);
+        setItemsPerPage(pagination?.limit || 10);
+      }
+    } catch (error) {
+      console.error("Error fetching patient list:", error.message);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (user?.hospitalDetails?._id) {
+      fetchPetPatients();
+    }
+  }, [currentPage, searchQuery, selectedSpecies, selectedDateRange]);
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
+  };
+
+  const handleFilterByDateRange = (dateRange) => {
+    setSelectedDateRange(dateRange);
+    setCurrentPage(1);
+  };
+
+  const handleFilterBySpecies = (species) => {
+    setSelectedSpecies(species);
+    setCurrentPage(1);
   };
 
   const handlePageChange = (newPage) => {
@@ -48,83 +101,55 @@ const PetList = () => {
     }
   };
 
-  const tableData = petPatientsList?.map((petPatient) => {
-    console.log(petPatient);
-    dayjs.extend(relativeTime);
-    dayjs.extend(duration);
-    return {
-      fitpezPetId: petPatient?.petId,
-      name: petPatient?.petDetail?.petName || "-",
-      species: petPatient?.petDetail?.petType || "-",
-      petId: petPatient?.petId,
-      ownername: formatFullName(petPatient?.petOwner),
-      status: petPatient?.isActive === true ? "active" : false,
-      history: (
-        <div className='flex gap-2'>
-          <button
-            onClick={() => navigate(`/treatment-history/${petPatient?.petId}`)}
-            className='text-[#4F46E5] text-[14px] font-[500]'
-          >
-            View Treatment History
-          </button>
-        </div>
-      ),
-    }
-  })
-  console.log(tableData);
-  const getPetPatientList = async () => {
-    try {
-      const response = await apiGET(`/doctor-appointment/get-all-patient-by-hospital/${user?.hospitalDetails?._id}`);
-      console.log(response?.data?.data);
-      if (response.status == 200) {
-        setPetPatientsList(response.data.data.patients);
-      }
-    } catch (error) {
-      console.error("Error fetching file details:", error.message);
-    }
-  };
-  useEffect(() => {
-    getPetPatientList();
-  }, []);
-  console.log(tableData)
+  const tableData = petPatientsList?.map((petPatient) => ({
+    fitpezPetId: petPatient?.petId,
+    name: petPatient?.petDetail?.petName || '-',
+    species: petPatient?.petDetail?.petType || '-',
+    petId: petPatient?.petId,
+    ownername: formatFullName(petPatient?.petOwner),
+    history: (
+      <button
+        onClick={() => navigate(`/treatment-history/${petPatient?.petId}`)}
+        className='text-[#4F46E5] text-[14px] font-[500]'
+      >
+        View Treatment History
+      </button>
+    ),
+  }));
+
   return (
     <div className='px-[20px]'>
-      <div>
-        <PetListSortFilterSearchAdd
-          onAdd={() => navigate("/pet-patients/add")}
-        />
-      </div>
-      <div>
-        <TableProvider
-          tableName="petlist"
-          columnNames={columnNames}
-          tableData={tableData}
-        />
-      </div>
-      <div>
-        <PaginationProvider
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          itemsPerPage={itemsPerPage}
-          onPageChange={handlePageChange}
-          tableName="vetlist"
-        />
-        {/* <PaginationProvider
-          currentPage={3}
-          totalPages={13}
-        // onPageChange = {}
-        /> */}
-      </div>
+      <PetListSortFilterSearch
+        onSearch={handleSearch}
+        onFilterByDateRange={handleFilterByDateRange}
+        onFilterBySpecies={handleFilterBySpecies}
+      />
+      {loading ? (
+        <div>Loading Patients...</div>
+      ) : (
+        <>
+          <TableProvider
+            tableName="petlist"
+            columnNames={columnNames}
+            tableData={tableData}
+          />
+
+          <PaginationProvider
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+            onPageChange={handlePageChange}
+            tableName="petlist"
+          />
+        </>
+      )
+      }
     </div>
-  )
-}
-export default PetList
+  );
+};
 
-
-
-
-
+export default PetList;
 
 
 

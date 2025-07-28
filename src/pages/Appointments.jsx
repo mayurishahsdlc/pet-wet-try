@@ -211,7 +211,7 @@ const Appointments = () => {
       />
 
       {loading ? (
-        <div>Loading appointments...</div>
+        <div>Loading Appointments...</div>
       ) : (
         <>
           <TableProvider
