@@ -41,25 +41,23 @@ const PetList = () => {
     return [surName, firstName].filter(Boolean).join(' ') || '-';
   };
 
-  const fetchPetPatients = async () => {
+  const fetchPetPatients = async (hospitalId) => {
     try {
+
+      if (!hospitalId) return console.error("Hospital ID is not available");
       setLoading(true);
 
-      let url = `/doctor-appointment/get-all-patient-by-hospital/${user?.hospitalDetails?._id}?limit=${itemsPerPage}&page=${currentPage}`;
+      let url = `/doctor-appointment/get-all-patient-by-hospital/${hospitalId}?limit=${itemsPerPage}&page=${currentPage}`;
       if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
       if (selectedSpecies && selectedSpecies !== "All Species") url += `&species=${encodeURIComponent(selectedSpecies)}`;
       if (selectedDateRange?.start && selectedDateRange?.end) {
         url += `&fromDate=${dayjs(selectedDateRange.start).toISOString()}`;
         url += `&toDate=${dayjs(selectedDateRange.end).toISOString()}`;
       }
-      console.log("Selected Date Range:", selectedDateRange);
-
 
       const response = await apiGET(url);
       if (response.status === 200) {
         const { patients, pagination } = response.data.data;
-
-        console.log("Pagination Info:", pagination);
 
         setPetPatientsList(patients);
         setTotalItems(pagination?.totalResults || 0);
@@ -75,8 +73,18 @@ const PetList = () => {
   };
 
   useEffect(() => {
-    if (user?.hospitalDetails?._id) {
-      fetchPetPatients();
+
+    let hospitalId = "";
+
+    if (user?.role === "admin") {
+      hospitalId = user?.hospitalDetails?._id;
+    }
+    else if (user?.role === "vet") {
+      hospitalId = user?.hospitalId
+    }
+
+    if (hospitalId) {
+      fetchPetPatients(hospitalId);
     }
   }, [currentPage, searchQuery, selectedSpecies, selectedDateRange]);
 

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import ProfileBanner from '../../components/ProfileBanner/index.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { apiGET, apiPOST } from '../../utils/apiHelper.js';
@@ -9,9 +9,11 @@ import { useSelector } from 'react-redux';
 import PasswordModal from '../../components/Modals/PasswordModal.jsx';
 import PasswordModalVet from '../../components/Modals/PasswordModalVet.jsx';
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
+import { IoArrowBackOutline } from 'react-icons/io5';
 
 const VetProfile = () => {
   const { id } = useParams();
+   const navigate = useNavigate();
 
   const user = useSelector((state) => state.auth?.user || {});
 
@@ -187,9 +189,23 @@ const VetProfile = () => {
     );
   }
 
+  
+    const handleBack = () => {
+      navigate(-1);
+    };
+
   return (
     <div className="bg-white">
       {/* Background Banner */}
+      <div className='flex items-center gap-2'>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="text-lg px-3 absolute top-20 z-99 text-gray-600 hover:text-black"
+          >
+            <IoArrowBackOutline />
+          </button>
+        </div>
       <div
         className="relative w-full h-48 bg-gray-200"
         style={

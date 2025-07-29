@@ -11,9 +11,10 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TextField } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import FileUploadToAWS from '../../components/FileUploadToAWS/index.jsx';
 import WorkingTimeModal from '../../components/WorkingTimeModal';
+import { IoArrowBackOutline } from 'react-icons/io5';
 
 const initialFormData = {
   profilePic: null,
@@ -75,7 +76,7 @@ const validationRules = {
     required: true,
   },
   email: {
-    regex:  /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, 
+    regex: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     error: 'Enter a valid email address',
     required: true,
   },
@@ -302,9 +303,24 @@ const AddVets = () => {
     'w-full py-2 px-2 rounded-[10px] bg-white text-textsecondary text-sm border-[1.5px] border-[#F2F2F6]  outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
   const labelStyle = 'text-sm text-black font-medium';
 
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <>
       <div className="p-3 md:p-6 bg-primary pt-0 pb-[22px]">
+        <div className='flex items-center gap-2'>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="text-lg absolute text-gray-600 hover:text-black"
+          >
+            <IoArrowBackOutline />
+          </button>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="bg-white p-4 md:p-[22px] rounded-[12px] mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-x-8 lg:gap-y-7">

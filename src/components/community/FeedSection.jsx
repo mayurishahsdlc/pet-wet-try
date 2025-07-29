@@ -4,6 +4,7 @@ import { apiGET, apiPOST } from "../../utils/apiHelper";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
 import { FaUserCircle } from "react-icons/fa";
 import { GoDotFill } from "react-icons/go";
+import { BiComment, BiSend } from "react-icons/bi";
 import { formatDistanceToNow } from "date-fns";
 
 const FeedSection = () => {
@@ -13,6 +14,12 @@ const FeedSection = () => {
     const [hasMore, setHasMore] = useState(true);
     const loaderRef = useRef(null);
     const [likedPosts, setLikedPosts] = useState({});
+
+    // New states for comments
+    const [showComments, setShowComments] = useState({});
+    const [postComments, setPostComments] = useState({});
+    const [newComment, setNewComment] = useState({});
+    const [loadingComments, setLoadingComments] = useState({});
 
     const handleToggleLikePost = async (postId, index) => {
         try {
@@ -48,6 +55,77 @@ const FeedSection = () => {
         }
     };
 
+    // New function to toggle comments visibility
+    const handleToggleComments = async (postId) => {
+        setShowComments(prev => ({ ...prev, [postId]: !prev[postId] }));
+
+        // Load comments if not already loaded
+        if (!postComments[postId] && !showComments[postId]) {
+            await loadComments(postId);
+        }
+    };
+
+    // New function to load comments
+    const loadComments = async (postId) => {
+        try {
+            setLoadingComments(prev => ({ ...prev, [postId]: true }));
+            const response = await apiGET(`/comments/${postId}?page=1&limit=10`);
+
+            if (response.status === 200) {
+                setPostComments(prev => ({
+                    ...prev,
+                    [postId]: response.data.data || []
+                }));
+            }
+        } catch (error) {
+            console.error("Error loading comments:", error);
+            toast.error("Failed to load comments");
+        } finally {
+            setLoadingComments(prev => ({ ...prev, [postId]: false }));
+        }
+    };
+
+    // New function to add comment
+    const handleAddComment = async (postId) => {
+        const commentText = newComment[postId]?.trim();
+        if (!commentText) return;
+
+        try {
+            const payload = {
+                postId,
+                comment: commentText,
+                entityType: "image"
+            };
+
+            const response = await apiPOST("/comments/add-comment", payload);
+
+            if (response?.status === 201) {
+                // Add new comment to the list
+                setPostComments(prev => ({
+                    ...prev,
+                    [postId]: [response.data.data, ...(prev[postId] || [])]
+                }));
+
+                // Update comment count in feed
+                setFeed(prevFeed =>
+                    prevFeed.map(item =>
+                        item._id === postId
+                            ? { ...item, comments: item.comments + 1 }
+                            : item
+                    )
+                );
+
+                // Clear input
+                setNewComment(prev => ({ ...prev, [postId]: "" }));
+            } else {
+                toast.error(response?.message || "Failed to add comment");
+            }
+        } catch (error) {
+            console.error("Error adding comment:", error);
+            toast.error("Failed to add comment");
+        }
+    };
+
     const getFeed = async (currentPage = 1) => {
         try {
             const response = await apiGET(`/posts/admin-feed?page=${currentPage}&limit=10`);
@@ -70,7 +148,6 @@ const FeedSection = () => {
             console.error("Error fetching feed:", error.message);
         }
     };
-
 
     useEffect(() => {
         getFeed(page);
@@ -200,7 +277,7 @@ const FeedSection = () => {
                             </div>
                         )}
 
-                        <div className="flex justify-between items-center mt-4 text-sm text-gray-500">
+                        <div className="flex  items-center mt-4 text-sm text-gray-500">
                             <div className="flex gap-4 mt-3">
                                 <button
                                     onClick={() => handleToggleLikePost(post._id, idx)}
@@ -213,9 +290,100 @@ const FeedSection = () => {
                                     )}
                                 </button>
                                 <span className="text-sm text-gray-500">{post.likes} likes</span>
+
+                                {/* New Comment Button */}
+                                <button
+                                    onClick={() => handleToggleComments(post._id)}
+                                    className="text-2xl transition-transform duration-200 active:scale-110"
+                                >
+                                    <BiComment className="text-gray-700 hover:text-secondary2" />
+                                </button>
+                                <button
+                                    onClick={() => handleToggleComments(post._id)}
+                                    className="text-sm text-gray-500"
+                                >
+                                    {post.comments} comments
+                                </button>
                             </div>
-                            <span>{post.comments} comments</span>
+
                         </div>
+
+                        {/* Comments Section */}
+                        {showComments[post._id] && (
+                            <div className="mt-4 border-t pt-4">
+                                {/* Add Comment Input */}
+                                <div className="flex items-center space-x-2 mb-4">
+                                    <FaUserCircle className="w-8 h-8 text-gray-400 flex-shrink-0" />
+                                    <div className="flex-1 flex items-center space-x-2">
+                                        <input
+                                            type="text"
+                                            placeholder="Write a comment..."
+                                            value={newComment[post._id] || ""}
+                                            onChange={(e) => setNewComment(prev => ({
+                                                ...prev,
+                                                [post._id]: e.target.value
+                                            }))}
+                                            onKeyPress={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    handleAddComment(post._id);
+                                                }
+                                            }}
+                                            className="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-secondary2"
+                                        />
+                                        <button
+                                            onClick={() => handleAddComment(post._id)}
+                                            disabled={!newComment[post._id]?.trim()}
+                                            className="text-secondary2 hover:text-secondary2 disabled:text-gray-400 transition-colors"
+                                        >
+                                            <BiSend className="w-5 h-5" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Comments List */}
+                                {loadingComments[post._id] ? (
+                                    <div className="flex justify-center py-4">
+                                        <div className="text-gray-500">Loading comments...</div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3 max-h-96 overflow-y-auto">
+                                        {postComments[post._id]?.length > 0 ? (
+                                            postComments[post._id].map((comment) => (
+                                                <div key={comment._id} className="flex items-start space-x-3">
+                                                    {/* Updated profile picture logic */}
+                                                    {comment?.user?.profileUrl ? (
+                                                        <img
+                                                            src={comment.user.profileUrl}
+                                                            alt={comment?.user?.firstName || "User"}
+                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <FaUserCircle className="w-8 h-8 text-gray-400 flex-shrink-0" />
+                                                    )}
+                                                    <div className="flex-1">
+                                                        <div className="bg-gray-100 rounded-lg px-3 py-2">
+                                                            <div className="flex items-center space-x-2 mb-1">
+                                                                <span className="font-semibold text-sm text-gray-900">
+                                                                    {comment?.user?.firstName} {comment?.user?.surName}
+                                                                </span>
+                                                                <span className="text-xs text-gray-500">
+                                                                    {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-sm text-gray-800">{comment.comment}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-center text-gray-500 py-4">
+                                                No comments yet. Be the first to comment!
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 );
             })}

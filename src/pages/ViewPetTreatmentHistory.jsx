@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { apiGET } from '../utils/apiHelper';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { IoArrowBackOutline } from 'react-icons/io5';
 
 const ViewPetTreatmentHistory = () => {
   const { id } = useParams();
@@ -8,7 +9,7 @@ const ViewPetTreatmentHistory = () => {
 
   const getEmployeeList = async () => {
     try {
-      const response = await apiGET(`/treatment/get-all-treatment-for-admin/${id}`);
+      const response = await apiGET(`/treatment/get-all-treatment/${id}`);
       console.log(response?.data?.data);
       if (response?.data?.code === 200) {
         setTreatmentList(response?.data?.data?.treatment || []);
@@ -22,9 +23,25 @@ const ViewPetTreatmentHistory = () => {
     getEmployeeList();
   }, [id]);
 
-  return (
-    <div className="p-6 space-y-8 max-w-6xl mx-auto">
+  const navigate = useNavigate();
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
+  return (
+    <div className="p-6 space-y-4 max-w-6xl mx-auto">
+      <div className='flex items-center gap-2'>
+        <button
+          type="button"
+          onClick={handleBack}
+          className="text-lg text-gray-600 hover:text-black"
+        >
+          <IoArrowBackOutline />
+        </button>
+        <p className='font-semibold text-center'>Treatment History</p>
+
+      </div>
       {treatmentList.map((treatment, index) => (
         <div key={index} className="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-200">
           {/* Header */}
