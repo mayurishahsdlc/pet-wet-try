@@ -448,9 +448,9 @@ const ClinicalProfile = () => {
 
                     {/* Responsive filename display */}
                     <div className="mt-2 px-1">
-                      <p className="text-xs sm:text-sm text-gray-500 truncate" title={image.name}>
+                      {/* <p className="text-xs sm:text-sm text-gray-500 truncate" title={image.name}>
                         {image.name}
-                      </p>
+                      </p> */}
                       {image.compressedSize && (
                         <p className="text-xs text-green-600 font-medium">
                           {Math.round(image.compressedSize / 1024)}KB

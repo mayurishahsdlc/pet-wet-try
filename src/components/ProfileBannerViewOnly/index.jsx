@@ -33,8 +33,8 @@ const ProfileBannerViewOnly = ({ clinicDetails }) => {
     </div>
 
     {/* Hospital Name */}
-    <div className="mt-20 sm:mt-3 sm:ml-[221px] ml-4">
-      <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
+    <div className="mt-12 sm:mt-3 sm:ml-[221px] ml-4">
+      <h2 className="text-sm sm:text-2xl font-semibold text-gray-900">
         {hospitalName}
       </h2>
     </div>

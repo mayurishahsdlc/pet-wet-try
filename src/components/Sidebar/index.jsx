@@ -18,7 +18,7 @@ import clinicProfileDark from '../../images/sidebarIcons/clinicProfile_dark.svg'
 import settingsWhite from '../../images/sidebarIcons/settings_white.svg';
 import settingsDark from '../../images/sidebarIcons/settings_dark.svg';
 import { useSelector } from 'react-redux';
-import { FiMessageSquare, FiGift, FiUsers, FiCalendar, FiUserPlus, FiBell } from 'react-icons/fi';
+import { FiMessageSquare, FiGift, FiUsers, FiCalendar, FiUserPlus, FiBell, FiClipboard } from 'react-icons/fi';
 import { CiImport } from "react-icons/ci";
 
 const sidebarConfig = {
@@ -39,7 +39,7 @@ const sidebarConfig = {
     { to: '/vet-schedule', iconWhite: scheduleWhite, iconDark: scheduleDark, label: 'Schedule' },
     { to: '/appointments', iconWhite: appointmentsWhite, iconDark: appointmentsDark, label: 'Appointments' },
     { to: '/pet-patients', iconWhite: petPatientsWhite, iconDark: petPateintsDark, label: 'Pet Patients' },
-    { to: '/patient-management', iconWhite: petPatientsWhite, iconDark: petPateintsDark, label: 'Patient Manag...' },
+    { to: '/patient-management', icon: FiClipboard, label: 'Patient Manag...' },
     { to: '/employees', iconWhite: vetsWhite, iconDark: vetsDark, label: 'Employees' },
     { to: '/clinic-profile', iconWhite: clinicProfileWhite, iconDark: clinicProfileDark, label: 'Clinic Profile' },
     { to: '/post', icon: FiMessageSquare, label: 'Community' },
