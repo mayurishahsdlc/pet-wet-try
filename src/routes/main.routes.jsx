@@ -260,7 +260,7 @@ const mainRoutes = {
     {
       path: '/treatment-history/:id',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <ViewPetTreatmentHistory />
         </Permissionlayout>
       ),

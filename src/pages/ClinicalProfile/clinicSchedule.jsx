@@ -315,7 +315,7 @@ const ClinicSchedule = () => {
           dateFormat="MMMM d, yyyy"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className="outline-none w-full pr-6" 
+          className="outline-none w-full pr-6 bg-gray-100" 
         />
         <FaRegCalendarAlt className="absolute right-2 text-gray-400 pointer-events-none" />
       </div>

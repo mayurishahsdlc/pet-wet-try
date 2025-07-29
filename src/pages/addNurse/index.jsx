@@ -11,9 +11,10 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TextField } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import FileUploadToAWS from '../../components/FileUploadToAWS/index.jsx';
 import WorkingTimeModal from '../../components/WorkingTimeModal';
+import { IoArrowBackOutline } from 'react-icons/io5';
 
 const initialFormData = {
   profilePic: null,
@@ -302,11 +303,27 @@ const AddNurse = () => {
     'w-full py-2 px-2 rounded-[10px] bg-white text-textsecondary text-sm border-[1.5px] border-[#F2F2F6]  outline-none focus:ring-2 focus:ring-secondary2 mt-[6px]';
   const labelStyle = 'text-sm text-black font-medium';
 
+
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   return (
     <>
       <div className="p-6 bg-primary pt-0 pb-[22px] px-3 sm:px-6">
+        <div className='flex items-center my-4 gap-2'>
+          <button
+            type="button"
+            onClick={handleBack}
+            className="text-lg text-gray-600 hover:text-black"
+          >
+            <IoArrowBackOutline />
+          </button>
+        </div>
         <form onSubmit={handleSubmit}>
-          <div className="bg-white p-4 sm:p-[22px] rounded-[12px] mt-6">
+          <div className="bg-white p-4 sm:p-[22px] rounded-[12px]">
             <div className="grid grid-cols-12 gap-x-4 sm:gap-x-8 gap-y-7">
               <div className="col-span-12 md:col-span-4">
                 <FileUploadToAWS
