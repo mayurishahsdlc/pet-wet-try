@@ -221,7 +221,7 @@ const AnamnesisTab = ({
     },
     {
       id: 6,
-      title: 'Outdoor Cat',
+      title: 'Outdoor Patient',
       subText: 'Outdoor patient?',
       check: true,
       date: false,
@@ -245,7 +245,7 @@ const AnamnesisTab = ({
 
     if (formData.Deworming.check) {
       let point = `${formData.Deworming.type} deworming "necessary"`;
-      if (formData.Deworming.months) {
+      if (formData.Deworming.months && formData.Deworming.months !== '') {
         point += ` Last deworming took place ${formData.Deworming.months} months ago.`;
       }
       bulletPoints.push(point);
@@ -255,7 +255,7 @@ const AnamnesisTab = ({
 
     if (formData.Ectoparasites.check) {
       let point = `${formData.Ectoparasites.type} ectoparasite treatment "necessary"`;
-      if (formData.Ectoparasites.months) {
+      if (formData.Ectoparasites.months && formData.Ectoparasites.months !== '') {
         point += ` Last ectoparasite treatment took place ${formData.Ectoparasites.months} months ago.`;
       }
       bulletPoints.push(point);
@@ -283,6 +283,7 @@ const AnamnesisTab = ({
   }, [formData])
 
   const handleChange = (title, field, value) => {
+    console.log(`Updating ${title} - ${field}: ${value}`); 
     setFormData({
       ...formData,
       [title]: { ...formData[title], [field]: value },
@@ -331,12 +332,12 @@ const AnamnesisTab = ({
         deworming: {
           performed: formData.Deworming.check,
           type: formData.Deworming.type,
-          monthsAgo: formData.Deworming.months,
+          monthsAgo: formData.Deworming.months ? parseInt(formData.Deworming.months) : null,
         },
         ectoparasites: {
           performed: formData.Ectoparasites.check,
           type: formData.Ectoparasites.type,
-          monthsAgo: formData.Ectoparasites.months,
+          monthsAgo: formData.Ectoparasites.months ? parseInt(formData.Ectoparasites.months) : null,
         },
         outdoorCat: formData['Outdoor Cat'].check,
         notes: editorContent,
