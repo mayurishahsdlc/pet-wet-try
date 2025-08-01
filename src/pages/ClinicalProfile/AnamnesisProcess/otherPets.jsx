@@ -509,7 +509,7 @@ const handleCopyForSharing = async () => {
                                 </div>
 
                 {/* Main Content */}
-                <div className="sm:overflow-y-auto flex-grow px-6 py-6">
+                <div className="lg:overflow-y-auto flex-grow px-6 py-6">
                   <div className="space-y-6">
 
                     {/* Other Pets Question Section */}

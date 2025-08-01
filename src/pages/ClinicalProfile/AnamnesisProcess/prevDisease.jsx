@@ -580,7 +580,7 @@ const PrevDisease = ({
                 </div>
 
                 {/* Main Content */}
-                <div className="sm:overflow-y-auto flex-grow sm:px-6 py-4">
+                <div className="lg:overflow-y-auto flex-grow sm:px-6 py-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Disease Selection Area */}
                     <div className="md:col-span-2 p-4 rounded-lg">

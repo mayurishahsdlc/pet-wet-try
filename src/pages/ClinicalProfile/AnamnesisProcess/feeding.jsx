@@ -623,7 +623,7 @@ const AnamnesisProcessTab = ({
                 </div>
 
                 {/* Main Content Section */}
-                <div className="px-6 py-4 flex-grow sm:overflow-y-auto">
+                <div className="px-6 py-4 flex-grow lg:overflow-y-auto">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="p-2 sm:p-4 rounded-lg">
                       <div className="space-y-3 sm:space-y-4">
