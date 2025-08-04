@@ -153,7 +153,7 @@ const BookingCalender = ({ setAppointmentDateTime, clearAppointmentDateTime }) =
     const offset = getDay(start) === 0 ? 6 : getDay(start) - 1;
 
     return (
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-3 mt-4 text-center w-70 sm:w-90">
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-3 mt-4 text-center w-60 sm:w-90">
         {weekDays.map((day) => (
           <div key={day} className="text-sm text-gray-600 uppercase font-semibold">
             {day}

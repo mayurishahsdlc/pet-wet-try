@@ -16,14 +16,14 @@ import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
-    <div className="w-full px-6 py-4 bg-white border-b border-gray-200">
+    <div className="w-full px-3 sm:px-6 py-3 sm:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative">
         {/* Progress Line Background */}
-        <div className="absolute top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
+        <div className="absolute top-[14px] sm:top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
 
         {/* Active Progress Line */}
         <div
-          className="absolute top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
+          className="absolute top-[14px] sm:top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
             width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
           }}
@@ -37,21 +37,21 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           return (
             <div
               key={stepNumber}
-              className="flex flex-col items-center relative z-10 cursor-pointer"
+              className="flex flex-col items-center relative z-10 cursor-pointer min-w-0 flex-1"
             // onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               {/* Step Circle */}
               <div className={`
-                w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300
-                ${isCompleted
+                                w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 flex-shrink-0
+                                ${isCompleted
                   ? 'bg-secondary2 text-white'
                   : isActive
                     ? 'bg-secondary2 text-white'
                     : 'bg-gray-400 text-white'
                 }
-              `}>
+                              `}>
                 {isCompleted ? (
-                  <FaCheck className="w-3 h-3" />
+                  <FaCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 ) : (
                   stepNumber
                 )}
@@ -59,13 +59,15 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
 
               {/* Step Label */}
               <span className={`
-                mt-2 text-xs font-semibold transition-all duration-300
-                ${isCompleted || isActive
+                  mt-1.5 sm:mt-2 text-[8px] xs:text-[9px] sm:text-xs font-semibold transition-all duration-300 text-center leading-tight 
+                  px-1 max-w-[60px] xs:max-w-[70px] sm:max-w-full overflow-hidden
+                  ${isCompleted || isActive
                   ? 'text-black'
                   : 'text-gray-500'
                 }
-              `}>
-                {step}
+                `}>
+                <span className="block sm:hidden">{step.split(' ')[0]}</span>
+                <span className="hidden sm:block">{step}</span>
               </span>
             </div>
           );
@@ -96,7 +98,7 @@ const Surgery = ({
     'Surgery',
     'HealthRecommendations',
   ];
-console.log(appointmentId);
+  console.log(appointmentId);
 
   const { user } = useSelector((state) => state.auth);
   const [sections, setSections] = useState({
@@ -467,86 +469,95 @@ console.log(appointmentId);
 
   const renderToothSelection = (type, title) => {
     return (
-      <div className="mt-4 bg-gray-50 p-4 rounded-lg">
-        <h3 className="text-lg font-semibold mb-4 text-center">{title}</h3>
-        <div className="mb-6">
-          <h4 className="text-center font-medium mb-3">Upper Jaw</h4>
-          <div className="flex justify-center">
-            <div className="mr-4">
-              <div className="grid grid-cols-5 gap-1 mb-2">
-                {upperRightTeeth.map((tooth) => (
-                  <button
-                    key={`${type}-${tooth}`}
-                    onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
-                      ? 'bg-secondary text-white'
-                      : 'bg-white hover:bg-gray-100'
-                      }`}
-                  >
-                    {tooth}
-                  </button>
-                ))}
-              </div>
-            </div>
+      <div className="mt-4 bg-gray-50 p-3 sm:p-4 rounded-lg">
+        <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-center">{title}</h3>
 
-            <div>
-              <div className="grid grid-cols-5 gap-1 mb-2">
-                {upperLeftTeeth.map((tooth) => (
-                  <button
-                    key={`${type}-${tooth}`}
-                    onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
-                      ? 'bg-secondary text-white'
-                      : 'bg-white hover:bg-gray-100'
-                      }`}
-                  >
-                    {tooth}
-                  </button>
-                ))}
+        <div className="mb-4 sm:mb-6">
+          <h4 className="text-center font-medium mb-2 sm:mb-3 text-sm sm:text-base">Upper Jaw</h4>
+          <div className="flex justify-center">
+            <div className="flex flex-col sm:flex-row items-center">
+              {/* Upper Right Teeth */}
+              <div className="mb-2 sm:mb-0 sm:mr-4">
+                <div className="grid grid-cols-5 gap-1 sm:gap-1">
+                  {upperRightTeeth.map((tooth) => (
+                    <button
+                      key={`${type}-${tooth}`}
+                      onClick={() => handleToothSelection(tooth, type)}
+                      className={`border rounded-md p-1 text-xs flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 transition-colors ${selectedTeeth[type].includes(tooth)
+                        ? 'bg-secondary text-white'
+                        : 'bg-white hover:bg-gray-100 active:bg-gray-200'
+                        }`}
+                    >
+                      {tooth}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Upper Left Teeth */}
+              <div>
+                <div className="grid grid-cols-5 gap-1 sm:gap-1">
+                  {upperLeftTeeth.map((tooth) => (
+                    <button
+                      key={`${type}-${tooth}`}
+                      onClick={() => handleToothSelection(tooth, type)}
+                      className={`border rounded-md p-1 text-xs flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 transition-colors ${selectedTeeth[type].includes(tooth)
+                        ? 'bg-secondary text-white'
+                        : 'bg-white hover:bg-gray-100 active:bg-gray-200'
+                        }`}
+                    >
+                      {tooth}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <div className="flex justify-center">
-            <div className="mr-4">
-              <div className="grid grid-cols-5 gap-1 mb-2">
-                {lowerRightTeeth.map((tooth) => (
-                  <button
-                    key={`${type}-${tooth}`}
-                    onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
-                      ? 'bg-secondary text-white'
-                      : 'bg-white hover:bg-gray-100'
-                      }`}
-                  >
-                    {tooth}
-                  </button>
-                ))}
+            <div className="flex flex-col sm:flex-row items-center">
+              {/* Lower Right Teeth */}
+              <div className="mb-2 sm:mb-0 sm:mr-4">
+                <div className="grid grid-cols-5 gap-1 sm:gap-1">
+                  {lowerRightTeeth.map((tooth) => (
+                    <button
+                      key={`${type}-${tooth}`}
+                      onClick={() => handleToothSelection(tooth, type)}
+                      className={`border rounded-md p-1 text-xs flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 transition-colors ${selectedTeeth[type].includes(tooth)
+                        ? 'bg-secondary text-white'
+                        : 'bg-white hover:bg-gray-100 active:bg-gray-200'
+                        }`}
+                    >
+                      {tooth}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div>
-              <div className="grid grid-cols-5 gap-1 mb-2">
-                {lowerLeftTeeth.map((tooth) => (
-                  <button
-                    key={`${type}-${tooth}`}
-                    onClick={() => handleToothSelection(tooth, type)}
-                    className={`border rounded-md p-1 text-xs flex items-center justify-center h-8 w-8 ${selectedTeeth[type].includes(tooth)
-                      ? 'bg-secondary text-white'
-                      : 'bg-white hover:bg-gray-100'
-                      }`}
-                  >
-                    {tooth}
-                  </button>
-                ))}
+              {/* Lower Left Teeth */}
+              <div>
+                <div className="grid grid-cols-5 gap-1 sm:gap-1">
+                  {lowerLeftTeeth.map((tooth) => (
+                    <button
+                      key={`${type}-${tooth}`}
+                      onClick={() => handleToothSelection(tooth, type)}
+                      className={`border rounded-md p-1 text-xs flex items-center justify-center h-7 w-7 sm:h-8 sm:w-8 transition-colors ${selectedTeeth[type].includes(tooth)
+                        ? 'bg-secondary text-white'
+                        : 'bg-white hover:bg-gray-100 active:bg-gray-200'
+                        }`}
+                    >
+                      {tooth}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
           <div className="flex justify-center mt-2">
-            <h4 className="font-medium">Lower Jaw</h4>
+            <h4 className="font-medium text-sm sm:text-base">Lower Jaw</h4>
           </div>
         </div>
       </div>
@@ -693,18 +704,16 @@ console.log(appointmentId);
                   totalSteps={totalSteps}
                   steps={steps}
                 />
-                <div className="relative bg-gray-100">
-                  <div className="flex justify-between items-center px-6 py-4 border-b">
+                <div className="bg-gray-50 px-3 sm:px-6 py-4 border-b border-gray-200">
+                  {/* Desktop Layout */}
+                  <div className="hidden lg:flex items-center justify-between">
                     <span onClick={() => setStep("treatmentPopup")}>
                       <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
                     </span>
 
-                    <Dialog.Title
-                      as="h2"
-                      className="text-2xl text-center font-bold text-gray-800"
-                    >
+                    <h3 className="text-xl font-bold leading-6 text-gray-900">
                       Treatment Process
-                    </Dialog.Title>
+                    </h3>
                     <div className="flex gap-4 items-center">
                       {/* Owner Info */}
                       <div className="">
@@ -715,7 +724,6 @@ console.log(appointmentId);
                           </div>
                         </div>
                       </div>
-
 
                       {/* Pet Info */}
                       <div className="">
@@ -734,9 +742,9 @@ console.log(appointmentId);
                             <span>{ownerAndPetData?.petDetails?.weight} kg</span>
                           </div>
                           {/* <div className="flex items-center gap-2">
-                            <TbRulerMeasure className="text-gray-600" />
-                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
-                          </div> */}
+                                                            <TbRulerMeasure className="text-gray-600" />
+                                                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                                                            </div> */}
                         </div>
                       </div>
                     </div>
@@ -744,9 +752,180 @@ console.log(appointmentId);
                       <FaTimes className="h-5 w-5" />
                     </button>
                   </div>
+
+                  {/* Mobile/Tablet Layout */}
+                  <div className="block lg:hidden">
+                    {/* Header Row */}
+                    <div className="flex items-center justify-between mb-3">
+                      <span onClick={() => setStep("treatmentPopup")}>
+                        <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-bold leading-6 text-gray-900">
+                        Treatment Process
+                      </h3>
+                      <button onClick={onClose} className="text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <FaTimes className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    {/* Info Sections */}
+                    <div className="space-y-3">
+                      {/* Owner Info */}
+                      <div className="bg-white p-3 rounded border">
+                        <div className="text-sm text-gray-800">
+                          <span className="font-semibold">Owner:</span>{' '}
+                          {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                        </div>
+                      </div>
+
+                      {/* Pet Info */}
+                      <div className="bg-white p-3 rounded border">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-start text-sm text-gray-800">
+                          <div>
+                            <span className="font-semibold">PetId:</span>
+                            <span className="break-all ml-1">{ownerAndPetData?.petDetails?._id}</span>
+                          </div>
+                          <div>
+                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
+                          </div>
+                          <div>
+                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaWeight className="text-gray-600" />
+                            <span>{ownerAndPetData?.petDetails?.weight} kg</span>
+                          </div>
+                          {/* <div className="flex items-center gap-2">
+                                                          <TbRulerMeasure className="text-gray-600" />
+                                                          <span>{ownerAndPetData?.petDetails?.height} cm</span>
+                                                          </div> */}
+                        </div>
+                      </div>
+                      <div className="flex justify-center">
+                        <button
+                          onClick={togglePatientInfo}
+                          className="inline-flex items-center px-4 py-2 bg-secondary2 text-white rounded text-sm"
+                        >
+                          <FaUserAlt className="mr-2" />
+                          {showPatientInfo ? "Hide Patient Info" : "View Patient Info"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {showPatientInfo && (
+                    <div className="lg:hidden mt-4 bg-white rounded-lg shadow-lg p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h1 className="text-black font-semibold text-base">
+                          Base Info
+                        </h1>
+                        <button
+                          onClick={togglePatientInfo}
+                          className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                        >
+                          <FaTimes className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3 text-start text-sm">
+                        <div>
+                          <h2 className="text-black font-medium break-words">
+                            Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium break-words">
+                            FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium break-words">
+                            FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium">
+                            Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium">
+                            Breed: {ownerAndPetData?.petDetails?.petBreed}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium">
+                            Sex: {ownerAndPetData?.petDetails?.gender}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium">
+                            Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                          </h2>
+                        </div>
+                        <div>
+                          <h2 className="text-black font-medium">
+                            Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                          </h2>
+                        </div>
+
+                        <div className="mt-4">
+                          <h2 className="text-black text-center font-medium mb-3">
+                            Appointments History
+                          </h2>
+                          <div className="bg-gray-50 p-3 rounded-lg max-h-32 overflow-y-auto">
+                            {appointments.length > 0 ? (
+                              appointments.map((appointment, index) => (
+                                <div key={index} className="text-sm mb-2 p-2 bg-white rounded border-l-4 border-secondary2">
+                                  <div className="flex justify-between gap-1">
+                                    <span className="font-medium">{new Date(appointment.date).toLocaleDateString()}</span>
+                                    <span className="text-gray-600 text-xs">{appointment.status}</span>
+                                  </div>
+                                  <div className="text-gray-600 text-xs mt-1">{appointment.reason || 'Regular checkup'}</div>
+                                </div>
+                              ))
+                            ) : (
+                              <div className="text-gray-500 text-sm text-center py-2">No previous appointments</div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-4">
+                          <h2 className="text-black text-center font-medium mb-3">
+                            Patient Medical History
+                          </h2>
+                          <div className="bg-gray-50 p-3 rounded-lg space-y-2">
+                            <div className="text-sm space-y-1">
+                              <div className="flex justify-between">
+                                <span className="font-medium">Previous Visits:</span>
+                                <span className="font-medium">5</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="font-medium">Last Vaccination:</span>
+                                <span className="font-medium text-right">
+                                  {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="font-medium">Medical Conditions:</span>
+                                <span className="font-medium text-right">
+                                  {ownerAndPetData?.petDetails?.medicalConditions || 'None'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="font-medium">Current Medications:</span>
+                                <span className="font-medium text-right">
+                                  {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex flex-col lg:flex-row gap-6 p-6 flex-grow overflow-auto">
+                <div className="flex flex-col lg:flex-row gap-6 p-6 flex-grow bg-white lg:overflow-auto">
                   <div className="w-full mt-5 mx-5 lg:w-2/3">
                     <div className="space-y-4 mb-6">
                       <label className="flex items-center space-x-2">
@@ -787,8 +966,8 @@ console.log(appointmentId);
                     </div>
 
                     {sections.preConsultation && (
-                      <div className="mt-4 space-y-2 pl-6 mb-6">
-                        <h3 className="font-medium mb-2">Pre-consultation Options</h3>
+                      <div className="mt-4 space-y-3 sm:space-y-2 px-4 sm:px-6 mb-6">
+                        <h3 className="font-medium mb-3 sm:mb-2 text-base sm:text-sm">Pre-consultation Options</h3>
                         {[
                           { id: 'informedExams', label: 'Informed about further examinations' },
                           { id: 'informedRisks', label: 'Informed about risks during and after anaesthesia' },
@@ -796,24 +975,29 @@ console.log(appointmentId);
                           { id: 'informedSober', label: 'Informed to be sober' },
                           { id: 'petAggressive', label: 'Pet is aggressive' },
                         ].map((option) => (
-                          <div key={option.id} className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              checked={subOptions[option.id]}
-                              onChange={() => handleSubOptionChange(option.id)}
-                              className="h-4 w-4 text-blue-600 rounded"
-                            />
-                            <span className="text-sm">{option.label}</span>
-
-                            {/* Price input field conditionally shown */}
-                            {option.id === 'informedPricing' && subOptions.informedPricing && (
+                          <div key={option.id} className="space-y-2">
+                            {/* Main checkbox and label row */}
+                            <div className="flex items-start sm:items-center space-x-3 sm:space-x-2">
                               <input
-                                type="text"
-                                value={priceRange}
-                                onChange={(e) => setPriceRange(e.target.value)}
-                                placeholder="Enter price range"
-                                className="ml-2 border p-1 rounded text-sm"
+                                type="checkbox"
+                                checked={subOptions[option.id]}
+                                onChange={() => handleSubOptionChange(option.id)}
+                                className="h-4 w-4 text-blue-600 rounded mt-0.5 sm:mt-0 flex-shrink-0"
                               />
+                              <span className="text-sm leading-relaxed flex-grow">{option.label}</span>
+                            </div>
+
+                            {/* Price input field conditionally shown - now on separate line on mobile */}
+                            {option.id === 'informedPricing' && subOptions.informedPricing && (
+                              <div className="ml-7 sm:ml-0 sm:inline-block">
+                                <input
+                                  type="text"
+                                  value={priceRange}
+                                  onChange={(e) => setPriceRange(e.target.value)}
+                                  placeholder="Enter price range"
+                                  className="w-full sm:w-auto sm:ml-2 border p-2 sm:p-1 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                              </div>
                             )}
                           </div>
                         ))}
@@ -931,81 +1115,169 @@ console.log(appointmentId);
 
                     {sections.protocol && (
                       <div className="mt-6">
-                        <h3 className="text-lg font-semibold mb-3">
+                        <h3 className="text-base sm:text-lg font-semibold mb-3">
                           Surgery Protocol
                         </h3>
-                        <div className="overflow-x-auto">
-                          <table className="w-full border-collapse">
-                            <thead>
-                              <tr className="bg-gray-100">
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Time
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  ECG/Pulse (bpm)
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Respiratory Rate (rpm)
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Oxygen Saturation (%)
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Capnography (%)
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Temperature (°C)
-                                </th>
-                                <th className="border px-3 py-2 text-sm font-semibold text-gray-700">
-                                  Anaesthesia (level %)
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {protocolRows.map((row, index) => (
-                                <tr
-                                  key={index}
-                                  className="border-b hover:bg-gray-50"
-                                >
-                                  {Object.keys(row).map((field) => (
-                                    <td key={field} className="p-1">
-                                      {field === 'time' ? (
-                                        <input
-                                          type="datetime-local"
-                                          value={row[field]}
-                                          onChange={(e) =>
-                                            handleProtocolRowChange(
-                                              index,
-                                              field,
-                                              e.target.value,
-                                            )
-                                          }
-                                          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                                        />
-                                      ) : (
-                                        <input
-                                          type="text"
-                                          value={row[field]}
-                                          onChange={(e) =>
-                                            handleProtocolRowChange(
-                                              index,
-                                              field,
-                                              e.target.value,
-                                            )
-                                          }
-                                          className="border w-full p-1 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
-                                        />
-                                      )}
-                                    </td>
-                                  ))}
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+
+                        {/* Mobile Card View */}
+                        <div className="block sm:hidden">
+                          <div className="space-y-4">
+                            {protocolRows.map((row, index) => (
+                              <div key={index} className="bg-white border rounded-lg p-3 shadow-sm">
+                                <div className="text-xs font-semibold text-gray-600 mb-2">Entry #{index + 1}</div>
+
+                                <div className="space-y-3">
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Time</label>
+                                    <input
+                                      type="datetime-local"
+                                      value={row.time}
+                                      onChange={(e) => handleProtocolRowChange(index, 'time', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">ECG/Pulse (bpm)</label>
+                                    <input
+                                      type="text"
+                                      value={row.ecgPulse || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'ecgPulse', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Respiratory Rate (rpm)</label>
+                                    <input
+                                      type="text"
+                                      value={row.respiratoryRate || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'respiratoryRate', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Oxygen Saturation (%)</label>
+                                    <input
+                                      type="text"
+                                      value={row.oxygenSaturation || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'oxygenSaturation', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Capnography (%)</label>
+                                    <input
+                                      type="text"
+                                      value={row.capnography || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'capnography', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Temperature (°C)</label>
+                                    <input
+                                      type="text"
+                                      value={row.temperature || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'temperature', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Anaesthesia (level %)</label>
+                                    <input
+                                      type="text"
+                                      value={row.anaesthesia || ''}
+                                      onChange={(e) => handleProtocolRowChange(index, 'anaesthesia', e.target.value)}
+                                      className="border w-full p-2 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
+
+                        {/* Desktop/Tablet Table View */}
+                        <div className="hidden sm:block">
+                          <div className="overflow-x-auto">
+                            <table className="w-full border-collapse min-w-[800px]">
+                              <thead>
+                                <tr className="bg-gray-100">
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Time
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    ECG/Pulse (bpm)
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Respiratory Rate (rpm)
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Oxygen Saturation (%)
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Capnography (%)
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Temperature (°C)
+                                  </th>
+                                  <th className="border px-2 md:px-3 py-2 text-xs md:text-sm font-semibold text-gray-700">
+                                    Anaesthesia (level %)
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {protocolRows.map((row, index) => (
+                                  <tr
+                                    key={index}
+                                    className="border-b hover:bg-gray-50"
+                                  >
+                                    {Object.keys(row).map((field) => (
+                                      <td key={field} className="p-1">
+                                        {field === 'time' ? (
+                                          <input
+                                            type="datetime-local"
+                                            value={row[field]}
+                                            onChange={(e) =>
+                                              handleProtocolRowChange(
+                                                index,
+                                                field,
+                                                e.target.value,
+                                              )
+                                            }
+                                            className="border w-full p-1 text-xs md:text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded min-w-[140px]"
+                                          />
+                                        ) : (
+                                          <input
+                                            type="text"
+                                            value={row[field]}
+                                            onChange={(e) =>
+                                              handleProtocolRowChange(
+                                                index,
+                                                field,
+                                                e.target.value,
+                                              )
+                                            }
+                                            className="border w-full p-1 text-xs md:text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none rounded min-w-[80px]"
+                                          />
+                                        )}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
                         <button
                           onClick={handleAddRow}
-                          className="mt-4 bg-secondary p-2 rounded-md text-white text-md hover:bg-secondary/80"
+                          className="mt-4 bg-secondary p-2 rounded-md text-white text-sm md:text-base hover:bg-secondary/80 w-full sm:w-auto"
                         >
                           + Add Row
                         </button>
@@ -1015,7 +1287,7 @@ console.log(appointmentId);
 
                   <div className="p-2 flex flex-col h-full">
                     {showPatientInfo ? (
-                      <div className="bg-white rounded-lg shadow-lg w-95 p-5 h-full overflow-y-auto">
+                      <div className="hidden lg:block bg-white rounded-lg shadow-lg p-6">
                         <div className="flex justify-between items-center mb-4">
                           <h1 className="text-black  font-semibold">
                             Base Info
@@ -1137,7 +1409,7 @@ console.log(appointmentId);
                           </h2>
                           <button
                             onClick={togglePatientInfo}
-                            className="inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
+                            className="hidden lg:inline-flex items-center px-3 py-1 bg-secondary2 text-white rounded "
                           >
                             <FaUserAlt className="mr-2" />
                             {showPatientInfo
@@ -1165,14 +1437,14 @@ console.log(appointmentId);
                         </div>
 
                         <div className="bg-white rounded flex-1 flex flex-col">
-                          <div className="h-[300px]">
+                          <div className="sm:h-[300px]">
                             <ReactQuill
                               value={editableTreatmentText}
                               onChange={setEditableTreatmentText}
                               modules={modules}
                               formats={formats}
                               readOnly={!isEditing}
-                              className={`h-[100%] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
+                              className={`sm:h-[100%] border-0 ${isEditing ? 'bg-white' : 'bg-gray-100'
                                 }`}
                               theme="snow"
                             />
@@ -1183,9 +1455,9 @@ console.log(appointmentId);
                   </div>
                 </div>
 
-                <div className="w-full border-t bg-gray-100 p-6 mt-auto">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                <div className="bg-gray-50 px-3 sm:px-6 py-3 sm:py-4 border-t border-gray-200">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0">
+                    <div className="hidden lg:flex items-center justify-between bg-gray-100 p-2 sm:p-3 rounded-lg text-xs sm:text-sm text-gray-700 shadow-sm w-full sm:w-auto">
                       {/* Previous Step */}
                       {/* <div className="flex items-center gap-2">
                         <div className='flex gap-2 cursor-pointer' onClick={() => setStep('regularAppointment')}>
@@ -1197,10 +1469,10 @@ console.log(appointmentId);
                     </div>
                     {
                       user?.role === "vet" ?
-                        <div className='flex gap-4'>
+                        <div className='flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto'>
                           <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150 order-2 sm:order-1"
                             onClick={handleSkip}
                           >
                             Skip
@@ -1213,7 +1485,7 @@ console.log(appointmentId);
                       </button> */}
                           <button
                             onClick={handleSubmit}
-                            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                            className="inline-flex justify-center rounded border border-transparent bg-secondary px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-secondary/80 order-1 sm:order-2"
                           >
                             Save and Next
                           </button>
@@ -1221,7 +1493,7 @@ console.log(appointmentId);
                         :
                         <button
                           type="button"
-                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150 w-full sm:w-auto"
                           onClick={handleSkip}
                         >
                           Next

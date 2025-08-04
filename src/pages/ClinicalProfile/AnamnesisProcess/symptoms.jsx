@@ -24,14 +24,14 @@ import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
-    <div className="w-full px-6 py-4 bg-white border-b border-gray-200">
+    <div className="w-full px-3 sm:px-6 py-3 sm:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative">
         {/* Progress Line Background */}
-        <div className="absolute top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
+        <div className="absolute top-[14px] sm:top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
 
         {/* Active Progress Line */}
         <div
-          className="absolute top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
+          className="absolute top-[14px] sm:top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
             width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
           }}
@@ -45,21 +45,21 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           return (
             <div
               key={stepNumber}
-              className="flex flex-col items-center relative z-10 cursor-pointer"
+              className="flex flex-col items-center relative z-10 cursor-pointer min-w-0 flex-1"
             // onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               {/* Step Circle */}
               <div className={`
-                w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300
-                ${isCompleted
+                        w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 flex-shrink-0
+                        ${isCompleted
                   ? 'bg-secondary2 text-white'
                   : isActive
                     ? 'bg-secondary2 text-white'
                     : 'bg-gray-400 text-white'
                 }
-              `}>
+                      `}>
                 {isCompleted ? (
-                  <FaCheck className="w-3 h-3" />
+                  <FaCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 ) : (
                   stepNumber
                 )}
@@ -67,13 +67,15 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
 
               {/* Step Label */}
               <span className={`
-                mt-2 text-xs font-semibold transition-all duration-300
-                ${isCompleted || isActive
+          mt-1.5 sm:mt-2 text-[8px] xs:text-[9px] sm:text-xs font-semibold transition-all duration-300 text-center leading-tight 
+          px-1 max-w-[60px] xs:max-w-[70px] sm:max-w-full overflow-hidden
+          ${isCompleted || isActive
                   ? 'text-black'
                   : 'text-gray-500'
                 }
-              `}>
-                {step}
+        `}>
+                <span className="block sm:hidden">{step.split(' ')[0]}</span>
+                <span className="hidden sm:block">{step}</span>
               </span>
             </div>
           );
@@ -419,109 +421,243 @@ const Symptoms = ({
                 />
                 {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <span onClick={() => setStep("treatmentPopup")}>
-                      <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
-                    </span>
+                  <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
+                    {/* Top row - Back arrow, Title, Close button */}
+                    <div className="flex justify-between items-center w-full lg:w-auto">
+                      <span onClick={() => setStep("treatmentPopup")}>
+                        <img src={backArrow} alt="backArrow" className='w-5 cursor-pointer' />
+                      </span>
 
-                    <Dialog.Title
-                      as="h3"
-                      className="text-xl font-bold leading-6 text-gray-900"
-                    >
-                      Anamnesis Process
-                    </Dialog.Title>
-                    <div className="flex gap-4 items-center">
+                      <Dialog.Title
+                        as="h3"
+                        className="text-lg sm:text-xl font-bold leading-6 text-gray-900 mx-4 text-center"
+                      >
+                        Anamnesis Process
+                      </Dialog.Title>
+
+                      <div className="relative md:hidden">
+                        <button
+                          onClick={onClose}
+                          className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                        >
+                          <FaTimes className="" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Content row - Owner and Pet info */}
+                    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center">
                       {/* Owner Info */}
-                      <div className="">
+                      <div className="flex-shrink-0">
                         <div className="text-sm text-left text-gray-800">
                           <div>
                             <span className="font-semibold">Owner:</span>{' '}
-                            {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                            <span className="break-words">
+                              {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                            </span>
                           </div>
                         </div>
                       </div>
 
-
                       {/* Pet Info */}
-                      <div className="">
-                        <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
-                          <div>
-                            <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                      <div className="flex-1 min-w-0">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:justify-between lg:items-center gap-2 sm:gap-4 text-sm text-gray-800 text-left">
+                          <div className="break-words">
+                            <span className="font-semibold">PetId:</span>
+                            <span className="ml-1 break-all">{ownerAndPetData?.petDetails?._id}</span>
+                          </div>
+                          <div className="break-words">
+                            <span className="font-semibold">Pet:</span>
+                            <span className="ml-1">{ownerAndPetData?.petDetails?.petName}</span>
                           </div>
                           <div>
-                            <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
-                          </div>
-                          <div>
-                            <span className="font-semibold">Age:</span> {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                            <span className="font-semibold">Age:</span>
+                            <span className="ml-1">{getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <FaWeight className="text-gray-600" />
+                            <FaWeight className="text-gray-600 flex-shrink-0" />
                             <span>{ownerAndPetData?.petDetails?.weight} kg</span>
                           </div>
-                          {/* <div className="flex items-center gap-2">
-                            <TbRulerMeasure className="text-gray-600" />
-                            <span>{ownerAndPetData?.petDetails?.height} cm</span>
-                          </div> */}
+                        </div>
+
+                        {/* View Patient Info Button - Mobile/Tablet Only */}
+                        <div className="mt-3 lg:hidden">
+                          <button
+                            onClick={togglePatientInfo}
+                            className="inline-flex items-center justify-center px-3 py-2 bg-secondary2 text-white rounded-md transition-colors text-sm hover:bg-opacity-90 w-full sm:w-auto"
+                          >
+                            <FaUserAlt className="mr-2 text-xs" />
+                            <span className="whitespace-nowrap">
+                              {showPatientInfo ? 'Hide Patient Info' : 'View Patient Info'}
+                            </span>
+                          </button>
                         </div>
                       </div>
                     </div>
-                    <button
-                      onClick={onClose}
-                      className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                    >
-                      <FaTimes className="h-5 w-5" />
-                    </button>
+
+                    {/* Patient Info Section - Mobile/Tablet Only */}
+                    {showPatientInfo && (
+                      <div className="lg:hidden mt-4 bg-white rounded-lg shadow-lg p-4">
+                        <div className="flex justify-between items-center mb-4">
+                          <h1 className="text-black font-semibold text-base">
+                            Base Info
+                          </h1>
+                          <button
+                            onClick={togglePatientInfo}
+                            className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                          >
+                            <FaTimes className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="space-y-3 text-start text-sm">
+                          <div>
+                            <h2 className="text-black font-medium break-words">
+                              Clinic Pet ID: {ownerAndPetData?.petDetails?._id}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium break-words">
+                              FitPez Pet ID: {ownerAndPetData?.petDetails?._id}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium break-words">
+                              FitPez User ID: {ownerAndPetData?.petOwnerDetails?._id}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium">
+                              Age: {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium">
+                              Breed: {ownerAndPetData?.petDetails?.petBreed}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium">
+                              Sex: {ownerAndPetData?.petDetails?.gender}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium">
+                              Weight: {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                            </h2>
+                          </div>
+                          <div>
+                            <h2 className="text-black font-medium">
+                              Height: {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                            </h2>
+                          </div>
+
+                          <div className="mt-4">
+                            <h2 className="text-black text-center font-medium mb-3">
+                              Appointments History
+                            </h2>
+                            <div className="bg-gray-50 p-3 rounded-lg max-h-32 overflow-y-auto">
+                              {appointments.length > 0 ? (
+                                appointments.map((appointment, index) => (
+                                  <div key={index} className="text-sm mb-2 p-2 bg-white rounded border-l-4 border-secondary2">
+                                    <div className="flex justify-between gap-1">
+                                      <span className="font-medium">{new Date(appointment.date).toLocaleDateString()}</span>
+                                      <span className="text-gray-600 text-xs">{appointment.status}</span>
+                                    </div>
+                                    <div className="text-gray-600 text-xs mt-1">{appointment.reason || 'Regular checkup'}</div>
+                                  </div>
+                                ))
+                              ) : (
+                                <div className="text-gray-500 text-sm text-center py-2">No previous appointments</div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-4">
+                            <h2 className="text-black text-center font-medium mb-3">
+                              Patient Medical History
+                            </h2>
+                            <div className="bg-gray-50 p-3 rounded-lg space-y-2">
+                              <div className="text-sm space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="font-medium">Previous Visits:</span>
+                                  <span className="font-medium">5</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="font-medium">Last Vaccination:</span>
+                                  <span className="font-medium text-right">
+                                    {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="font-medium">Medical Conditions:</span>
+                                  <span className="font-medium text-right">
+                                    {ownerAndPetData?.petDetails?.medicalConditions || 'None'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="font-medium">Current Medications:</span>
+                                  <span className="font-medium text-right">
+                                    {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Main Content */}
-                <div className="overflow-y-auto flex-grow px-6 py-4">
+                <div className="lg:overflow-y-auto flex-grow py-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Left Column (2/3 width) */}
-                    <div className="md:col-span-2 p-4 rounded-lg">
+                    <div className="md:col-span-2 p-2 sm:p-4 rounded-lg">
                       {/* Body Areas */}
-                      <div className="mb-6">
-                        <h3 className="font-semibold text-start text-md mb-2">
+                      <div className="mb-4 sm:mb-6">
+                        <h3 className="font-semibold text-start text-sm sm:text-md mb-2">
                           Body Areas
                         </h3>
-                        <div className="grid grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
                           {bodyAreas.map((area) => (
                             <div key={area.id} className="relative">
                               <button
-                                className={`p-2 border-2 rounded-md font-medium  text-sm w-full h-20 ${selectedSymptoms[area.title]?.length > 0
+                                className={`p-2 border-2 rounded-md font-medium text-xs sm:text-sm w-full h-16 sm:h-20 ${selectedSymptoms[area.title]?.length > 0
                                   ? 'bg-[#0BD7EC] text-white'
                                   : 'bg-white text-black border-[#0BD7EC]'
                                   }`}
                                 onClick={() => toggleAreaSelection(area)}
                               >
-                                {area.title}
+                                <span className="block leading-tight">{area.title}</span>
                                 {selectedSymptoms[area.title]?.length > 0 && (
-                                  <span className="ml-1">
+                                  <span className="block text-xs mt-1">
                                     ({selectedSymptoms[area.title].length})
                                   </span>
                                 )}
                               </button>
 
                               {expandedArea === area.id && (
-                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg left-0">
-                                  <div className="p-2">
-                                    {/* ADD THIS SEARCH BAR */}
+                                <div className="absolute z-10 mt-1 w-full sm:w-80 bg-white border border-gray-200 rounded-md shadow-lg left-0 sm:left-auto">
+                                  <div className="p-2 sm:p-3">
+                                    {/* Search Bar */}
                                     <div className="relative mb-2">
                                       <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                        <FaSearch className="text-gray-400 h-4iksssssssssss1 w-4" />
+                                        <FaSearch className="text-gray-400 h-3 w-3 sm:h-4 sm:w-4" />
                                       </div>
                                       <input
                                         type="text"
                                         placeholder={`Search ${area.title.toLowerCase()} symptoms...`}
                                         value={areaSearchTerms[area.title] || ''}
                                         onChange={(e) => handleAreaSearchChange(area.title, e.target.value)}
-                                        className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:border-blue-500 focus:ring-blue-500"
+                                        className="w-full pl-8 sm:pl-10 pr-3 py-2 border border-gray-300 rounded-md text-xs sm:text-sm focus:border-blue-500 focus:ring-blue-500"
                                         onClick={(e) => e.stopPropagation()}
                                       />
                                     </div>
 
-                                    {/* Updated symptoms list to use filtered symptoms */}
-                                    <div className="max-h-60 overflow-auto">
+                                    {/* Symptoms list */}
+                                    <div className="max-h-48 sm:max-h-60 overflow-auto">
                                       {getFilteredSymptomsForArea(area).length > 0 ? (
                                         getFilteredSymptomsForArea(area).map((symptom) => (
                                           <div
@@ -541,13 +677,13 @@ const Symptoms = ({
                                                 selectedSymptoms[area.title]?.includes(symptom) || false
                                               }
                                               readOnly
-                                              className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                              className="mr-2 h-3 w-3 sm:h-4 sm:w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                                             />
-                                            <span className="text-sm text-start">{symptom}</span>
+                                            <span className="text-xs sm:text-sm text-start leading-tight">{symptom}</span>
                                           </div>
                                         ))
                                       ) : (
-                                        <div className="p-2 text-sm text-gray-500 text-center">
+                                        <div className="p-2 text-xs sm:text-sm text-gray-500 text-center">
                                           No symptoms found matching "{areaSearchTerms[area.title]}"
                                         </div>
                                       )}
@@ -562,74 +698,78 @@ const Symptoms = ({
 
                       {/* Selected Symptoms with Individual Frequencies */}
                       {Object.keys(selectedSymptoms).some(area => selectedSymptoms[area].length > 0) && (
-                        <div className="mb-6">
-                          <h3 className="font-semibold text-start text-md mb-2">
+                        <div className="mb-4 sm:mb-6">
+                          <h3 className="font-semibold text-start text-sm sm:text-md mb-2">
                             Selected Symptoms & Frequencies
                           </h3>
-                          <div className="space-y-4">
+                          <div className="space-y-3 sm:space-y-4">
                             {Object.keys(selectedSymptoms).map((area) => (
                               selectedSymptoms[area].length > 0 && (
-                                <div key={area} className="border border-gray-200 rounded-lg p-4">
-                                  <h4 className="font-medium text-gray-900 mb-3">{area}</h4>
-                                  <div className="space-y-3">
+                                <div key={area} className="border border-gray-200 rounded-lg p-3 sm:p-4">
+                                  <h4 className="font-medium text-gray-900 mb-2 sm:mb-3 text-sm sm:text-base">{area}</h4>
+                                  <div className="space-y-2 sm:space-y-3">
                                     {selectedSymptoms[area].map((symptom) => {
                                       const frequencyKey = `${area}-${symptom}`;
                                       const freq = symptomFrequencies[frequencyKey] || { value: '', unit: 'day' };
 
                                       return (
-                                        <div key={symptom} className="bg-gray-50 p-3 rounded">
-                                          <div className="flex justify-between items-center space-x-2">
-                                            <div className='flex flex-col gap-2 items-start'>
-                                              <div className='flex items-center gap-4 mr-4'>
-                                                <span className="text-sm font-medium text-gray-700">{symptom} :</span>
-                                                <input
-                                                  type="number"
-                                                  min="0"
-                                                  value={freq.value}
-                                                  onChange={(e) => updateSymptomFrequency(area, symptom, 'value', e.target.value)}
-                                                  className="w-16 p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
-                                                  placeholder="0"
-                                                />
-                                                <select
-                                                  value={freq.unit}
-                                                  onChange={(e) => updateSymptomFrequency(area, symptom, 'unit', e.target.value)}
-                                                  className="p-1 border border-gray-300 rounded text-sm focus:border-blue-500 focus:ring-blue-500"
-                                                >
-                                                  <option disabled value="">Select Repition</option>
-                                                  <option value="day">per day</option>
-                                                  <option value="week">per week</option>
-                                                  <option value="month">per month</option>
-                                                </select>
+                                        <div key={symptom} className="bg-gray-50 p-2 sm:p-3 rounded">
+                                          <div className="space-y-3">
+                                            <div className='flex flex-col gap-2 sm:gap-3 items-start'>
+                                              {/* Frequency Section */}
+                                              <div className='flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full'>
+                                                <span className="text-xs sm:text-sm font-medium text-gray-700 flex-shrink-0">{symptom} :</span>
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                  <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={freq.value}
+                                                    onChange={(e) => updateSymptomFrequency(area, symptom, 'value', e.target.value)}
+                                                    className="w-16 sm:w-20 p-1 sm:p-2 border border-gray-300 rounded text-xs sm:text-sm focus:border-blue-500 focus:ring-blue-500"
+                                                    placeholder="0"
+                                                  />
+                                                  <select
+                                                    value={freq.unit}
+                                                    onChange={(e) => updateSymptomFrequency(area, symptom, 'unit', e.target.value)}
+                                                    className="p-1 sm:p-2 border border-gray-300 rounded text-xs sm:text-sm focus:border-blue-500 focus:ring-blue-500 min-w-0"
+                                                  >
+                                                    <option disabled value="">Select Repition</option>
+                                                    <option value="day">per day</option>
+                                                    <option value="week">per week</option>
+                                                    <option value="month">per month</option>
+                                                  </select>
+                                                </div>
                                               </div>
-                                              <div className="flex items-center gap-4 ">
-                                                <h3 className="text-sm font-medium text-gray-700 ">
+
+                                              {/* Date Section */}
+                                              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full">
+                                                <h3 className="text-xs sm:text-sm font-medium text-gray-700 flex-shrink-0">
                                                   First Noticed :
                                                 </h3>
-                                                <div className="relative ">
-                                                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                                    <FaCalendarAlt className="text-gray-400" />
+                                                <div className="relative">
+                                                  <div className="absolute inset-y-0 left-0 flex items-center pl-2 sm:pl-3 pointer-events-none">
+                                                    <FaCalendarAlt className="text-gray-400 h-3 w-3 sm:h-4 sm:w-4" />
                                                   </div>
                                                   <DatePicker
                                                     selected={symptomDateTime}
                                                     onChange={handleDateTimeChange}
-                                                    // showTimeSelect
-                                                    // timeFormat="HH:mm"
-                                                    // timeIntervals={15}
                                                     dateFormat="MMMM d, yyyy"
-                                                    className="p-1 w-30 border text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
+                                                    className="p-1 sm:p-2 pl-6 sm:pl-8 w-32 sm:w-40 border text-xs sm:text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
                                                     placeholderText="Select date"
                                                   />
                                                 </div>
                                               </div>
-
                                             </div>
-                                            <button
-                                              onClick={() => toggleSymptomSelection(area, symptom)}
-                                              className="text-red-500 hover:text-red-700 text-xs"
-                                            >
-                                              Remove
-                                            </button>
 
+                                            {/* Remove Button */}
+                                            <div className="flex justify-end">
+                                              <button
+                                                onClick={() => toggleSymptomSelection(area, symptom)}
+                                                className="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded border border-red-200 hover:border-red-300"
+                                              >
+                                                Remove
+                                              </button>
+                                            </div>
                                           </div>
                                         </div>
                                       );
@@ -641,38 +781,6 @@ const Symptoms = ({
                           </div>
                         </div>
                       )}
-
-                      {/* General Frequency */}
-                      {/* <div className="mt-6">
-                        <h3 className="font-semibold text-start text-md mb-2">
-                          General Frequency (Optional)
-                        </h3>
-                        <div className="flex items-center space-x-4">
-                          <input
-                            type="number"
-                            min="0"
-                            value={frequency.value}
-                            onChange={handleFrequencyChange}
-                            className="p-2 border border-gray-300 rounded-md w-20 focus:border-blue-500 focus:ring-blue-500"
-                          />
-                          <div className="flex space-x-2">
-                            {['day', 'week', 'month'].map((unit) => (
-                              <button
-                                key={unit}
-                                className={`p-2 border rounded-md text-sm ${frequency.unit === unit
-                                  ? 'bg-[#0BD7EC] text-white'
-                                  : 'border-gray-300'
-                                  }`}
-                                onClick={() => handleUnitChange(unit)}
-                              >
-                                Times per {unit}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div> */}
-
-
                     </div>
 
                     <div className="p-4">
@@ -792,12 +900,12 @@ const Symptoms = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="p-4">
+                        <div className="">
                           <div className="mb-2">
                             <div className='flex flex-col'>
                               <button
                                 onClick={togglePatientInfo}
-                                className="inline-flex justify-center gap-4 items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
+                                className="hidden md:inline-flex justify-center gap-4 items-center px-3 py-1 bg-secondary2 text-white rounded transition-colors"
                               >
                                 <FaUserAlt className="" />
                                 {showPatientInfo
@@ -829,7 +937,7 @@ const Symptoms = ({
                               </div>
                             </div>
                           </div>
-                          <div className="h-[400px]">
+                          <div className="flex-grow h-[50vh] sm:h-[55vh] lg:h-[60vh]">
                             <ReactQuill
                               value={editorContent}
                               onChange={handleEditorChange}
@@ -849,7 +957,7 @@ const Symptoms = ({
                                 'list',
                                 'bullet',
                               ]}
-                              className={`h-full rounded-md ${isEditing
+                              className={`h-[calc(100%-60px)] sm:h-[calc(100%-40px)] rounded-md transition-colors ${isEditing
                                 ? 'border-white'
                                 : 'border-gray-300 bg-gray-100'
                                 }`}
@@ -863,56 +971,56 @@ const Symptoms = ({
                 </div>
 
                 {/* Footer */}
-                <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex-shrink-0">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center justify-between bg-gray-100 p-3 rounded-lg text-sm text-gray-700 shadow-sm">
+                <div className="bg-gray-50 px-3 sm:px-6 py-4 border-t border-gray-200">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
+                    <div className="hidden lg:flex items-center justify-center sm:justify-start bg-gray-100 p-2 sm:p-3 rounded-lg text-xs sm:text-sm text-gray-700 shadow-sm w-full sm:w-auto">
                       {/* Previous Step */}
                       {/* <div className="flex items-center gap-2">
-                        <div className='flex gap-2 cursor-pointer' onClick={() => setStep(3)}>
-                          <ArrowBack fontSize="small" className="text-gray-500" />
-                          <span className="text-gray-500">Previous</span>
-                        </div>
-                        <span className="font-medium text-gray-800">Anamnesis Process (Feeding)</span>
-                      </div> */}
+        <div className='flex gap-2 cursor-pointer' onClick={() => setStep(2)}>
+          <ArrowBack fontSize="small" className="text-gray-500" />
+          <span className="text-gray-500">Previous</span>
+        </div>
+        <span className="font-medium text-gray-800">Anamnesis Process (Prophylaxis)</span>
+      </div> */}
                       {/* &nbsp; | &nbsp; */}
                       {/* Next Step */}
                       {/* <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-800">Anamnesis Process (Previous Diseases)</span>
-                        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
-                          <span className="text-gray-500">Next</span>
-                          <ArrowForward fontSize="small" className="text-gray-500" />
-                        </div>
-                      </div> */}
+        <span className="font-medium text-gray-800">Anamnesis Process (Symptoms)</span>
+        <div className='flex gap-2 cursor-pointer' onClick={handleSkip}>
+          <span className="text-gray-500">Next</span>
+          <ArrowForward fontSize="small" className="text-gray-500" />
+        </div>
+      </div> */}
                     </div>
                     {
                       user?.role === "vet" ?
-                        <div className='flex gap-4'>
-                          <button
-                            type="button"
-                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
-                            onClick={handleSkip}
-                          >
-                            Skip
-                          </button>
+                        <div className='flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto'>
                           {/* <button
-                        type="button"
-                        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                        onClick={() => setStep(3)}
-                      >
-                        Back
-                      </button> */}
+        type="button"
+        className="inline-flex justify-center rounded-md border border-transparent bg-gray-500 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+        onClick={() => setStep(2)}
+      >
+        Back
+      </button> */}
                           <button
                             type="button"
-                            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80"
+                            className="inline-flex justify-center rounded border border-transparent bg-secondary px-4 py-2 text-sm font-medium text-white hover:bg-secondary/80 w-full sm:w-auto order-1 sm:order-2"
                             onClick={handleSubmit}
                           >
                             Save and Next
+                          </button>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150 w-full sm:w-auto order-2 sm:order-1"
+                            onClick={handleSkip}
+                          >
+                            Skip
                           </button>
                         </div>
                         :
                         <button
                           type="button"
-                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150"
+                          className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition duration-150 w-full sm:w-auto"
                           onClick={handleSkip}
                         >
                           Next
