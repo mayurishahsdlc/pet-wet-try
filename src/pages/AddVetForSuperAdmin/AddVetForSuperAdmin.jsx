@@ -25,7 +25,7 @@ const AddVetForSuperAdmin = () => {
         'Paws & Relax',
         'Tail Waggers'
     ])
-    
+
     const [service, setService] = useState([]);
     const [profile, setProfile] = useState("");
     const [bgImage, setBgImage] = useState("");
@@ -59,7 +59,7 @@ const AddVetForSuperAdmin = () => {
         setService([]);
         setProfile("");
         setBgImage("");
-        
+
         // Reset file input refs
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
@@ -158,10 +158,10 @@ const AddVetForSuperAdmin = () => {
                 services: service,
                 about: adminDetails.about
             };
-            
+
             const response = await apiPOST("admin/register-admin-by-superadmin", payload);
             console.log(response);
-            
+
             if (response?.data?.code === 201) {
                 toast.success('Vet added successfully');
                 // Reset form after successful submission
@@ -179,81 +179,110 @@ const AddVetForSuperAdmin = () => {
         <div>
             <div className="m-2 sm:m-4 p-3 sm:p-4 bg-white rounded-xl shadow-md space-y-4">
                 <h2 className="font-medium text-black mb-[13px]">
-                    Admin Details <span className="text-red-600">*</span>
+                    Admin Details 
                 </h2>
 
                 <div>
                     <h1 className='text-sm font-normal mb-2'>
-                        First Name <span className="text-red-600">*</span>
+                        First Name<span className="text-red-600">*</span>
                     </h1>
                     <p className="text-[#838383] text-sm font-normal mb-6">
                         <input
-                            name="firstName"
+                            name="firstName" // or "lastName"
                             type="text"
                             placeholder="First Name"
-                            value={adminDetails.firstName}
+                            value={adminDetails.firstName} // or adminDetails.lastName
                             onChange={handleChanges}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 30);
+                            }}
                             className={`w-full border-2 rounded-xl p-2 outline-none  
-                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-                                }`}
+    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            pattern="^[A-Za-z]{2,30}$"
+                            minLength={2}
+                            maxLength={30}
+                            title="Only letters allowed, 2–30 characters"
                         />
+
                     </p>
                 </div>
 
                 <div>
                     <h1 className='text-sm font-normal mb-2'>
-                        Last Name <span className="text-red-600">*</span>
+                        Last Name<span className="text-red-600">*</span>
                     </h1>
-                <p className="text-[#838383] text-sm font-normal mb-6">
-                    <input
-                        name="lastName"
-                        type="text"
-                        placeholder="Last Name"
-                        value={adminDetails.lastName}
-                        onChange={handleChanges}
-                        className={`w-full border-2 rounded-xl p-2 outline-none  
-                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-                            }`}
-                    />
-                </p>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <input
+                            name="lastName"
+                            type="text"
+                            placeholder="Last Name"
+                            value={adminDetails.lastName}
+                            onChange={handleChanges}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 30);
+                            }}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            pattern="^[A-Za-z]{2,30}$"
+                            minLength={2}
+                            maxLength={30}
+                            title="Only letters allowed, 2–30 characters"
+                        />
+
+                    </p>
                 </div>
 
                 <div>
-                <h1 className='text-sm font-normal mb-2'>
-                        Clinic Name <span className="text-red-600">*</span>
-                    </h1> 
-                <p className="text-[#838383] text-sm font-normal mb-6">
-                    <input
-                        name="clinicname"
-                        type="text"
-                        placeholder="Clinic Name"
-                        value={adminDetails.clinicname}
-                        onChange={handleChanges}
-                        className={`w-full border-2 rounded-xl p-2 outline-none  
-                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'
-                            }`}
-                    />
-                </p>
+                    <h1 className='text-sm font-normal mb-2'>
+                        Clinic Name<span className="text-red-600">*</span>
+                    </h1>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <input
+                            name="clinicname"
+                            type="text"
+                            placeholder="Clinic Name"
+                            value={adminDetails.clinicname}
+                            onChange={handleChanges}
+                            onInput={(e) => {
+                                e.target.value = e.target.value
+                                    .replace(/[^A-Za-z0-9\-\' ]/g, '') 
+                                    .slice(0, 50); 
+                            }}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                             ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            pattern="^[A-Za-z0-9\-\' ]{3,50}$"
+                            minLength={3}
+                            maxLength={50}
+                            title="Clinic name must be 3–50 characters and can include letters, numbers, spaces, hyphens (-), and apostrophes (')"
+                        />
+
+                    </p>
                 </div>
 
                 <div>
-                <h1 className='text-sm font-normal mb-2'>
-                        Email <span className="text-red-600">*</span>
+                    <h1 className='text-sm font-normal mb-2'>
+                        Email<span className="text-red-600">*</span>
                     </h1>
-                <p className="text-[#838383] text-sm font-normal mb-6">
-                    <input
-                        name="email"
-                        type="email"
-                        placeholder="Email"
-                        value={adminDetails.email}
-                        onChange={handleChanges}
-                        className="w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2"
-                    />
-                </p>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <input
+                            name="email"
+                            type="email"
+                            placeholder="Email"
+                            value={adminDetails.email}
+                            onChange={handleChanges}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.replace(/[^a-zA-Z0-9@._-]/g, '');
+                            }}
+                            className="w-full border-2 rounded-xl p-2 outline-none hover:border-secondary2"
+                            pattern="^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                            title="Enter a valid email like user@example.com. No spaces or special characters."
+                        />
+
+                    </p>
                 </div>
                 <hr className="h-px my-8 bg-gray-200 border-0 dark:bg-gray-700" />
                 <h2 className="font-medium text-black mb-[13px]">
-                    Hospital Details <span className="text-red-600">*</span>
+                    Hospital Details<span className="text-red-600">*</span>
                 </h2>
                 <p className="text-[#838383] text-sm font-normal mb-6">
                     <textarea
@@ -271,25 +300,31 @@ const AddVetForSuperAdmin = () => {
                     />
                 </p>
                 <div>
-                    <h1 className='font-medium text-black'>Services</h1>
-                    <Select
-                        labelId="demo-multiple-checkbox-label"
-                        id="demo-multiple-checkbox"
-                        className='w-full sm:w-1/2 border-2 rounded-xl outline-none'
-                        multiple
-                        value={service}
-                        onChange={handleSelectChange}
-                        renderValue={(selected) => selected.join(', ')}
-                        MenuProps={MenuProps}
-                    >
-                        {showService.map((name) => (
-                            <MenuItem key={name} value={name}>
-                                <Checkbox checked={service.includes(name)} />
-                                <ListItemText primary={name} />
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </div>
+    <h1 className='font-medium text-black'>Services</h1>
+    <Select
+        labelId="demo-multiple-checkbox-label"
+        id="demo-multiple-checkbox"
+        className='w-full sm:w-1/2 border-2 rounded-xl outline-none'
+        multiple
+        value={service}
+        onChange={handleSelectChange}
+        displayEmpty
+        renderValue={(selected) => {
+            if (selected.length === 0) {
+                return <span style={{ color: '#999' }}>Select services...</span>;
+            }
+            return selected.join(', ');
+        }}
+        MenuProps={MenuProps}
+    >
+        {showService.map((name) => (
+            <MenuItem key={name} value={name}>
+                <Checkbox checked={service.includes(name)} />
+                <ListItemText primary={name} />
+            </MenuItem>
+        ))}
+    </Select>
+</div>
 
                 <div className='flex flex-col lg:flex-row lg:flex-wrap gap-4 lg:gap-0'>
                     <div className="space-y-3 w-full lg:w-1/2">
