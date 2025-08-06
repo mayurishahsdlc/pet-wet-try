@@ -229,12 +229,30 @@ const MapPost = () => {
 
         <div className="mx-4 space-y-4">
           <input
-            type="text"
+            type="number"
             placeholder="Restricted Range in KM"
             value={distance}
-            onChange={(e) => setDistance(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === '') {
+                setDistance('');
+              } else {
+                const num = Number(val);
+                if (num >= 1 && num <= 1000) {
+                  setDistance(num);
+                }
+              }
+            }}
+            onKeyDown={(e) => {
+              if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
+            min="1"
+            max="1000"
             className="w-full border-2 rounded-xl p-2 outline-none"
           />
+
           <input
             type="text"
             placeholder="Caption"
@@ -246,9 +264,18 @@ const MapPost = () => {
             type="text"
             placeholder="#tags"
             value={tag}
-            onChange={(e) => setTag(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+
+              const isValid = /^#[a-zA-Z0-9]*$/.test(val);
+
+              if ((val === '' || isValid) && val.length <= 30) {
+                setTag(val);
+              }
+            }}
             className="w-full border-2 rounded-xl p-2 outline-none"
           />
+
           <button
             onClick={handlePost}
             className="w-full bg-buttonPrimary text-white py-2 rounded-lg"
