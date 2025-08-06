@@ -49,7 +49,7 @@ const AllAppUserlistPage = () => {
 
     return (
         <div className="p-6 max-w-7xl mx-auto">
-            <div className='flex justify-between items-center mb-4'>
+            <div className='flex flex-col md:flex-row gap-2 justify-between items-center mb-4'>
                 <h1 className="text-2xl font-bold text-gray-800">All Registered Users</h1>
                 <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500">
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
@@ -71,8 +71,8 @@ const AllAppUserlistPage = () => {
                                 <th className="text-left px-6 py-3">Email</th>
                                 <th className="text-left px-6 py-3">Active</th>
                                 <th className="text-left px-6 py-3">Pet Count</th>
-                                <th className="text-left px-6 py-3">Pet Names</th>
                                 <th className="text-left px-6 py-3">Has Added Pet</th>
+                                <th className="text-left px-6 py-3">Pet Names</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -100,8 +100,15 @@ const AllAppUserlistPage = () => {
                                             </td>
                                             <td className="px-6 py-4">{user.pets?.length || 0}</td>
                                             <td className="px-6 py-4">
+                                                {user.isPetAdded ? (
+                                                    <span className="text-green-600 font-semibold">Yes</span>
+                                                ) : (
+                                                    <span className="text-gray-500 font-semibold">No</span>
+                                                )}
+                                            </td>
+                                            <td className="px-6 py-4">
                                                 {petNames.length > 0 ? (
-                                                    <div className="flex flex-wrap gap-1">
+                                                    <div className="flex flex-nowrap gap-1">
                                                         {petNames.map((name, i) => (
                                                             <span key={i} className="bg-teal-100 text-teal-800 px-2 py-1 text-xs rounded-full">
                                                                 {name}
@@ -112,13 +119,7 @@ const AllAppUserlistPage = () => {
                                                     <span className="text-gray-400">N/A</span>
                                                 )}
                                             </td>
-                                            <td className="px-6 py-4">
-                                                {user.isPetAdded ? (
-                                                    <span className="text-green-600 font-semibold">Yes</span>
-                                                ) : (
-                                                    <span className="text-gray-500 font-semibold">No</span>
-                                                )}
-                                            </td>
+                                            
                                         </tr>
                                     );
                                 })

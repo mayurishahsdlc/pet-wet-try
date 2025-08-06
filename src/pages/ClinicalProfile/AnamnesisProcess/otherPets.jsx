@@ -112,6 +112,7 @@ const OtherPets = ({
   const [consolidatedNotes, setConsolidatedNotes] = useState('');
   const [isEditingNotes, setIsEditingNotes] = useState(false);
   const [doctorNotes, setDoctorNotes] = useState('');
+  const [appointments, setAppointments] = useState([]);
 
   // Generate simplified consolidated anamnesis summary
   useEffect(() => {
@@ -382,7 +383,7 @@ const handleCopyForSharing = async () => {
                                         <div className="mt-3 lg:hidden">
                                           <button
                                             onClick={togglePatientInfo}
-                                            className="inline-flex items-center justify-center px-3 py-2 bg-secondary2 text-white rounded-md transition-colors text-sm hover:bg-opacity-90 w-full sm:w-auto"
+                                            className="hidden items-center justify-center px-3 py-2 bg-secondary2 text-white rounded-md transition-colors text-sm hover:bg-opacity-90 w-full sm:w-auto"
                                           >
                                             <FaUserAlt className="mr-2 text-xs" />
                                             <span className="whitespace-nowrap">

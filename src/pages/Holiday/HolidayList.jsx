@@ -54,7 +54,7 @@ const HolidayList = () => {
 
     return (
         <div className="p-4">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-col gap-2 md:flex-row justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold">State-wise Holidays</h2>
                 <button
                     onClick={handleClick}

@@ -13,7 +13,7 @@ import { IoArrowBackOutline } from 'react-icons/io5';
 
 const VetProfile = () => {
   const { id } = useParams();
-   const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const user = useSelector((state) => state.auth?.user || {});
 
@@ -189,15 +189,15 @@ const VetProfile = () => {
     );
   }
 
-  
-    const handleBack = () => {
-      navigate(-1);
-    };
+
+  const handleBack = () => {
+    navigate(-1);
+  };
 
   return (
     <div className="bg-white">
       {/* Background Banner */}
-      <div className='flex items-center gap-2'>
+      {/* <div className='flex items-center gap-2'>
           <button
             type="button"
             onClick={handleBack}
@@ -205,7 +205,7 @@ const VetProfile = () => {
           >
             <IoArrowBackOutline />
           </button>
-        </div>
+        </div> */}
       <div
         className="relative w-full h-48 bg-gray-200"
         style={
@@ -293,172 +293,172 @@ const VetProfile = () => {
       {/* <ProfileBanner name={vetDetails?.fullname} /> */}
 
       <div className="px-4 sm:px-6 lg:px-[28px]">
-  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div className="lg:col-span-7">
-      <div className="space-y-2 text-gray-700 mb-10 sm:mb-20">
-        {[
-          { label: 'Title:', value: vetDetails?.title },
-          { label: 'Full Name:', value: (vetDetails?.surName + " " + vetDetails?.firstName) },
-          { label: 'Email Address:', value: vetDetails?.email },
-          { label: 'Contact Number:', value: vetDetails?.contactNumber },
-          { label: 'Gender:', value: vetDetails?.gender },
-          { label: 'Address:', value: vetDetails?.address },
-          { label: 'Licence Number:', value: vetDetails?.licensureDetails },
-          { label: 'Individual Vet Services:', value: vetDetails?.indivisualVetServices },
-          { label: 'Specialization:', value: vetDetails?.specialization },
-          { label: 'Contract Base:', value: vetDetails?.contractBase },
-          {
-            label: 'Contract Start Date:',
-            value: vetDetails?.contractStartDate ? new Date(vetDetails.contractStartDate).toLocaleDateString() : 'N/A',
-          },
-          { label: 'Contract End Date:', value: vetDetails?.contractEndDate },
-          {
-            label: 'Birthday:',
-            value: moment(vetDetails?.birthDate).format('MM/DD/YYYY'),
-          },
-          { label: 'Divisions:', value: vetDetails?.divisions },
-          { label: 'Language:', value: vetDetails?.language },
-          { label: 'Health Insurance:', value: vetDetails?.healthInsurance },
-          { label: 'Salary:', value: vetDetails?.salary },
-          { label: 'Tax Number:', value: vetDetails?.taxNumber },
-          { label: 'Social Security Number:', value: vetDetails?.socialSecurityNumber },
-          { label: 'Bank Details:', value: vetDetails?.bankDetails },
-          { label: 'Assigned Practice Location:', value: vetDetails?.assignedPracticeLocation },
-          { label: 'Working Hours per Week:', value: vetDetails?.workingHoursPerWeek },
-          {
-            label: 'Working Days:',
-            value: vetDetails?.workingDaysHours?.days?.join(', ') || 'Not set',
-          },
-          {
-            label: 'Working Hours:',
-            value: `${vetDetails?.workingDaysHours?.hours?.start.format('HH:mm')} - ${vetDetails?.workingDaysHours?.hours?.end.format('HH:mm')}`,
-          },
-          { label: 'Vacation Entitlement:', value: vetDetails?.vacationEntitlement },
-          { label: 'Pension Scheme:', value: vetDetails?.pensionScheme },
-          { label: 'End of Trial Period:', value: vetDetails?.endOfTrailPeriod },
-          {
-            label: 'Calendar Resource:',
-            value: vetDetails?.calenderResource ? 'Yes' : 'No',
-          },
-          { label: 'Division:', value: vetDetails?.divisions },
-          { label: 'Note:', value: vetDetails?.notes },
-        ].map((item, index) => (
-          <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 py-2">
-            <p className="text-texttertiary font-semibold">{item.label}</p>
-            <p>{item.value}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7">
+            <div className="space-y-2 text-gray-700 mb-10 sm:mb-20">
+              {[
+                { label: 'Title:', value: vetDetails?.title },
+                { label: 'Full Name:', value: (vetDetails?.surName + " " + vetDetails?.firstName) },
+                { label: 'Email Address:', value: vetDetails?.email },
+                { label: 'Contact Number:', value: vetDetails?.contactNumber },
+                { label: 'Gender:', value: vetDetails?.gender },
+                { label: 'Address:', value: vetDetails?.address },
+                { label: 'Licence Number:', value: vetDetails?.licensureDetails },
+                { label: 'Individual Vet Services:', value: vetDetails?.indivisualVetServices },
+                { label: 'Specialization:', value: vetDetails?.specialization },
+                { label: 'Contract Base:', value: vetDetails?.contractBase },
+                {
+                  label: 'Contract Start Date:',
+                  value: vetDetails?.contractStartDate ? new Date(vetDetails.contractStartDate).toLocaleDateString() : 'N/A',
+                },
+                { label: 'Contract End Date:', value: vetDetails?.contractEndDate },
+                {
+                  label: 'Birthday:',
+                  value: moment(vetDetails?.birthDate).format('MM/DD/YYYY'),
+                },
+                { label: 'Divisions:', value: vetDetails?.divisions },
+                { label: 'Language:', value: vetDetails?.language },
+                { label: 'Health Insurance:', value: vetDetails?.healthInsurance },
+                { label: 'Salary:', value: vetDetails?.salary },
+                { label: 'Tax Number:', value: vetDetails?.taxNumber },
+                { label: 'Social Security Number:', value: vetDetails?.socialSecurityNumber },
+                { label: 'Bank Details:', value: vetDetails?.bankDetails },
+                { label: 'Assigned Practice Location:', value: vetDetails?.assignedPracticeLocation },
+                { label: 'Working Hours per Week:', value: vetDetails?.workingHoursPerWeek },
+                {
+                  label: 'Working Days:',
+                  value: vetDetails?.workingDaysHours?.days?.join(', ') || 'Not set',
+                },
+                {
+                  label: 'Working Hours:',
+                  value: `${vetDetails?.workingDaysHours?.hours?.start.format('HH:mm')} - ${vetDetails?.workingDaysHours?.hours?.end.format('HH:mm')}`,
+                },
+                { label: 'Vacation Entitlement:', value: vetDetails?.vacationEntitlement },
+                { label: 'Pension Scheme:', value: vetDetails?.pensionScheme },
+                { label: 'End of Trial Period:', value: vetDetails?.endOfTrailPeriod },
+                {
+                  label: 'Calendar Resource:',
+                  value: vetDetails?.calenderResource ? 'Yes' : 'No',
+                },
+                { label: 'Division:', value: vetDetails?.divisions },
+                { label: 'Note:', value: vetDetails?.notes },
+              ].map((item, index) => (
+                <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 py-2">
+                  <p className="text-texttertiary font-semibold">{item.label}</p>
+                  <p>{item.value}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
 
-    <div className="lg:col-span-5">
-      {(user?.role === "vet" || user?.role === "nurse") && (
-        <div className="mb-6">
-          <button
-            onClick={() => setShowPasswordModal(true)}
-            className="bg-secondary2 hover:bg-secondary2/90 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-          >
-            <FiLock size={16} />
-            Change Password
-          </button>
-        </div>
-      )}
-
-      <h2 className="text-texttertiary text-xl mb-4 font-semibold">Documents:</h2>
-
-      {vetDetails?.documents && vetDetails.documents.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {vetDetails.documents.map((doc, index) => {
-            const getDocumentName = (document, index) => {
-              let fullName = '';
-              if (typeof document === 'object' && document.name) {
-                fullName = document.name;
-              } else if (typeof document === 'string') {
-                const urlParts = document.split('/');
-                const filename = urlParts[urlParts.length - 1];
-                fullName = filename.split('?')[0] || `Document ${index + 1}`;
-              } else {
-                return `Document ${index + 1}`;
-              }
-              const maxLength = 20;
-              if (fullName.length > maxLength) {
-                const extension = fullName.split('.').pop();
-                const nameWithoutExt = fullName.substring(0, fullName.lastIndexOf('.'));
-                const shortenedName = nameWithoutExt.substring(0, maxLength - extension.length - 4);
-                return `${shortenedName}...${extension}`;
-              }
-              return fullName;
-            };
-
-            const getDocumentUrl = (document) => {
-              if (typeof document === 'object' && document.url) return document.url;
-              if (typeof document === 'string') return document;
-              return null;
-            };
-
-            const documentName = getDocumentName(doc, index);
-            const documentUrl = getDocumentUrl(doc);
-
-            return (
-              <div key={index} className="border rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                {documentUrl && (documentUrl.startsWith('http') || documentUrl.startsWith('data:image') || documentUrl.startsWith('/')) ? (
-                  <a
-                    href={documentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    <img
-                      src={documentUrl}
-                      alt={documentName}
-                      className="w-full h-32 object-cover rounded-t-lg"
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.nextSibling.style.display = 'flex';
-                      }}
-                    />
-                    <div className="hidden h-32 items-center justify-center bg-gray-100 rounded-t-lg">
-                      <span className="text-gray-500">{documentName}</span>
-                    </div>
-                    <div className="p-3">
-                      <p className="text-sm text-gray-600 truncate" title={documentName}>{documentName}</p>
-                    </div>
-                  </a>
-                ) : (
-                  <div className="p-4 bg-gray-50 rounded-lg">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
-                        <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                        </svg>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900" title={documentName}>
-                          {documentName}
-                        </p>
-                        <p className="text-xs text-gray-500">Click to view</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
+          <div className="lg:col-span-5">
+            {(user?.role === "vet" || user?.role === "nurse") && (
+              <div className="mb-6">
+                <button
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-secondary2 hover:bg-secondary2/90 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                >
+                  <FiLock size={16} />
+                  Change Password
+                </button>
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-300">
-          <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <p className="mt-2 text-sm text-gray-500">No documents have been uploaded yet.</p>
-        </div>
-      )}
+            )}
 
-      <h2 className="text-texttertiary text-xl my-4 font-semibold">Certification:</h2>
-      {/* Certification section same logic as Documents above */}
-    </div>
-  </div>
-</div>
+            <h2 className="text-texttertiary text-xl mb-4 font-semibold">Documents:</h2>
+
+            {vetDetails?.documents && vetDetails.documents.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {vetDetails.documents.map((doc, index) => {
+                  const getDocumentName = (document, index) => {
+                    let fullName = '';
+                    if (typeof document === 'object' && document.name) {
+                      fullName = document.name;
+                    } else if (typeof document === 'string') {
+                      const urlParts = document.split('/');
+                      const filename = urlParts[urlParts.length - 1];
+                      fullName = filename.split('?')[0] || `Document ${index + 1}`;
+                    } else {
+                      return `Document ${index + 1}`;
+                    }
+                    const maxLength = 20;
+                    if (fullName.length > maxLength) {
+                      const extension = fullName.split('.').pop();
+                      const nameWithoutExt = fullName.substring(0, fullName.lastIndexOf('.'));
+                      const shortenedName = nameWithoutExt.substring(0, maxLength - extension.length - 4);
+                      return `${shortenedName}...${extension}`;
+                    }
+                    return fullName;
+                  };
+
+                  const getDocumentUrl = (document) => {
+                    if (typeof document === 'object' && document.url) return document.url;
+                    if (typeof document === 'string') return document;
+                    return null;
+                  };
+
+                  const documentName = getDocumentName(doc, index);
+                  const documentUrl = getDocumentUrl(doc);
+
+                  return (
+                    <div key={index} className="border rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                      {documentUrl && (documentUrl.startsWith('http') || documentUrl.startsWith('data:image') || documentUrl.startsWith('/')) ? (
+                        <a
+                          href={documentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block"
+                        >
+                          <img
+                            src={documentUrl}
+                            alt={documentName}
+                            className="w-full h-32 object-cover rounded-t-lg"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'flex';
+                            }}
+                          />
+                          <div className="hidden h-32 items-center justify-center bg-gray-100 rounded-t-lg">
+                            <span className="text-gray-500">{documentName}</span>
+                          </div>
+                          <div className="p-3">
+                            <p className="text-sm text-gray-600 truncate" title={documentName}>{documentName}</p>
+                          </div>
+                        </a>
+                      ) : (
+                        <div className="p-4 bg-gray-50 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                              <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-gray-900" title={documentName}>
+                                {documentName}
+                              </p>
+                              <p className="text-xs text-gray-500">Click to view</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-300">
+                <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <p className="mt-2 text-sm text-gray-500">No documents have been uploaded yet.</p>
+              </div>
+            )}
+
+            <h2 className="text-texttertiary text-xl my-4 font-semibold">Certification:</h2>
+            {/* Certification section same logic as Documents above */}
+          </div>
+        </div>
+      </div>
 
 
       {/* Password Modal */}
