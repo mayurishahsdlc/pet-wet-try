@@ -1,4 +1,4 @@
-import React, { useState, Fragment, useMemo, useEffect } from 'react';
+import React, { useState, Fragment, useMemo, useEffect, useRef } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { FaTimes, FaCopy, FaPen, FaUserAlt, FaSearch, FaCheck, FaWeight } from 'react-icons/fa';
 import { apiGET, apiPOST } from '../../../utils/apiHelper';
@@ -189,6 +189,21 @@ const PrevDisease = ({
     });
     return diseases;
   }, [bodyAreas]);
+
+  const searchDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchDropdownRef.current && !searchDropdownRef.current.contains(event.target)) {
+        setShowSearchResults(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // Filter diseases based on search term
   const filteredDiseases = useMemo(() => {
@@ -590,7 +605,9 @@ const PrevDisease = ({
                         </h2>
 
                         {/* Search Bar */}
-                        <div className="relative w-full md:w-80">
+                        <div
+                          ref={searchDropdownRef}
+                          className="relative w-full md:w-80">
                           <div className="relative">
                             <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                             <input
@@ -680,7 +697,7 @@ const PrevDisease = ({
                         <div className="grid grid-cols-2 gap-3">
                           {bodyAreas.map((area) => (
                             <div key={area.title} className="min-w-0">
-                              <h3 className="font-semibold text-xs text-center mb-2 bg-gray-200 p-1 rounded truncate" title={area.title}>
+                              <h3 className="font-semibold text-xs text-center mb-2 bg-gray-200 p-1 rounded" title={area.title}>
                                 {area.title}
                               </h3>
                               <div className="flex flex-col gap-1">
