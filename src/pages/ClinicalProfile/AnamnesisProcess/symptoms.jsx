@@ -1,4 +1,4 @@
-import React, { useState, Fragment, useEffect } from 'react';
+import React, { useState, Fragment, useEffect, useRef } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import {
   FaTimes,
@@ -110,6 +110,21 @@ const Symptoms = ({
   ];
 
   const { user } = useSelector((state) => state.auth);
+
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setExpandedArea(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const bodyAreas = [...new Set(symptomsData.map((item) => item.body_area))]
     .filter((area) => area && area !== 'Reminder, any')
@@ -639,7 +654,9 @@ const Symptoms = ({
                               </button>
 
                               {expandedArea === area.id && (
-                                <div className="absolute z-10 mt-1 w-full sm:w-80 bg-white border border-gray-200 rounded-md shadow-lg left-0 sm:left-auto">
+                                <div
+                                  ref={dropdownRef}
+                                  className="absolute z-10 mt-1 w-full sm:w-80 bg-white border border-gray-200 rounded-md shadow-lg left-0 sm:left-auto">
                                   <div className="p-2 sm:p-3">
                                     {/* Search Bar */}
                                     <div className="relative mb-2">
@@ -746,17 +763,38 @@ const Symptoms = ({
                                                 <h3 className="text-xs sm:text-sm font-medium text-gray-700 flex-shrink-0">
                                                   First Noticed :
                                                 </h3>
-                                                <div className="relative">
-                                                  <div className="absolute inset-y-0 left-0 flex items-center pl-2 sm:pl-3 pointer-events-none">
-                                                    <FaCalendarAlt className="text-gray-400 h-3 w-3 sm:h-4 sm:w-4" />
+                                                <div className="relative w-full sm:w-auto">
+                                                  {/* Mobile: Use native date input */}
+                                                  <div className="block sm:hidden relative w-full">
+                                                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none z-10">
+                                                      <FaCalendarAlt className="text-gray-400 h-4 w-4" />
+                                                    </div>
+                                                    <input
+                                                      type="date"
+                                                      value={symptomDateTime ? symptomDateTime.toISOString().split('T')[0] : ''}
+                                                      onChange={(e) => {
+                                                        if (e.target.value) {
+                                                          handleDateTimeChange(new Date(e.target.value));
+                                                        }
+                                                      }}
+                                                      className="p-2 pl-10 w-full border text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
+                                                    />
                                                   </div>
-                                                  <DatePicker
-                                                    selected={symptomDateTime}
-                                                    onChange={handleDateTimeChange}
-                                                    dateFormat="MMMM d, yyyy"
-                                                    className="p-1 sm:p-2 pl-6 sm:pl-8 w-32 sm:w-40 border text-xs sm:text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
-                                                    placeholderText="Select date"
-                                                  />
+
+                                                  {/* Desktop: Use DatePicker */}
+                                                  <div className="hidden sm:block relative">
+                                                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none z-10">
+                                                      <FaCalendarAlt className="text-gray-400 h-4 w-4" />
+                                                    </div>
+                                                    <DatePicker
+                                                      selected={symptomDateTime}
+                                                      onChange={handleDateTimeChange}
+                                                      dateFormat="MMMM d, yyyy"
+                                                      className="p-2 pl-8 w-40 border text-sm border-gray-300 rounded-md focus:border-secondary2 focus:ring-secondary2"
+                                                      placeholderText="Select date"
+                                                      popperClassName="z-50"
+                                                    />
+                                                  </div>
                                                 </div>
                                               </div>
                                             </div>

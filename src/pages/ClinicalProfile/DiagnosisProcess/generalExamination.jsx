@@ -759,7 +759,7 @@ const GeneralExamination = ({
                     title="Copy to clipboard"
                   >
                     <FaCopy className="h-4 w-4 mr-1" />
-                    <span className="hidden sm:inline">Copy</span>
+                    <span className="">Copy</span>
                   </button>
                 </div>
                 <div className="border rounded-lg p-4 bg-gray-50 flex-1 overflow-y-auto">{generateDiagnosisText()}</div>

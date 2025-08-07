@@ -1432,6 +1432,7 @@ const Surgery = ({
                               title="Copy to Clipboard"
                             >
                               <FaCopy size={14} />
+                              <span>Copy</span>
                             </button>
                           </div>
                         </div>

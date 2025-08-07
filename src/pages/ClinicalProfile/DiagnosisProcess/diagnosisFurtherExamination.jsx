@@ -1322,7 +1322,7 @@ const DiagnosisFurtherExamination = ({
                       title="Copy to clipboard"
                     >
                       <FaCopy className="h-3 w-3 mr-1" />
-                      <span className="hidden sm:inline">Copy</span>
+                      <span className="">Copy</span>
                     </button>
                   </div>
                 </div>

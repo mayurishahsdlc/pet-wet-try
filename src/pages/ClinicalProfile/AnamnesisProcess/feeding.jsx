@@ -817,7 +817,7 @@ const AnamnesisProcessTab = ({
                               title="Copy to clipboard"
                             >
                               <FaCopy className="h-4 w-4 mr-1" />
-                              {/* <span>Copy</span> */}
+                              <span>Copy</span>
                             </button>
                           </div>
                         </div>

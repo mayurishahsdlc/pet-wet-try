@@ -527,7 +527,7 @@ const AnamnesisTab = ({
                       <div className="flex-1 min-w-0">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:justify-between lg:items-center gap-2 sm:gap-4 text-sm text-gray-800 text-left">
                           <div className="break-words">
-                            <span className="font-semibold">PetId:</span>
+                            <span className="font-semibold">Pet Id:</span>
                             <span className="ml-1 break-all">{ownerAndPetData?.petDetails?._id}</span>
                           </div>
                           <div className="break-words">
@@ -723,7 +723,7 @@ const AnamnesisTab = ({
                                     Next Vaccination date
                                   </span>
 
-                                  <div className="relative w-full">
+                                  <div className="relative w-full overflow-visible">
                                     <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none z-10">
                                       <FaCalendarAlt className="text-gray-400" />
                                     </div>
@@ -734,27 +734,14 @@ const AnamnesisTab = ({
                                       className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm p-2 pl-10 border"
                                       dateFormat="yyyy-MM-dd"
                                       placeholderText="Select date"
-
-                                      customInputRef="manual"
                                       isClearable
                                       todayButton="Today"
                                       showPopperArrow={false}
-                                      popperPlacement="bottom-start"
 
-                                      calendarContainer={({ children }) => (
-                                        <div className="bg-white border border-gray-200 rounded p-2">
-                                          <div
-                                            onClick={() =>
-                                              handleChange(item.title, "date", addYears(new Date(), 1))
-                                            }
-                                            className="text-sm text-secondary2 hover:underline cursor-pointer mb-2"
-                                          >
-                                            Select the same day next year
-                                          </div>
-                                          {children}
-                                        </div>
-                                      )}
+                                      calendarClassName="shadow-lg border border-gray-200"
+                                      wrapperClassName="w-full"
                                     />
+
                                   </div>
                                 </div>
                               </div>
@@ -919,7 +906,7 @@ const AnamnesisTab = ({
                               title="Copy to clipboard"
                             >
                               <FaCopy className="h-4 w-4 mr-1" />
-                              {/* <span>Copy</span> */}
+                              <span>Copy</span>
                             </button>
                           </div>
                         </div>
@@ -975,8 +962,8 @@ const AnamnesisTab = ({
                               'bullet',
                             ]}
                             className={`h-[calc(100%-60px)] sm:h-[calc(100%-40px)] rounded-md transition-colors ${isEditing
-                                ? 'border-white'
-                                : 'border-gray-300 bg-gray-100'
+                              ? 'border-white'
+                              : 'border-gray-300 bg-gray-100'
                               }`}
                             readOnly={!isEditing}
                           />
