@@ -129,24 +129,62 @@ const AllAppUserlistPage = () => {
                 </div>
             </div>
 
-            <div className="py-4 flex justify-center gap-2 flex-wrap">
-                <button
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
-                >
-                    Prev
-                </button>
+               <div className="sticky bottom-0 bg-white py-4 border-t z-10 mt-6">
+                <div className="flex justify-center items-center gap-2 flex-wrap">
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                        disabled={currentPage === 1}
+                        className="px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium transition-colors"
+                    >
+                        <span className="hidden sm:inline">Previous</span>
+                        <span className="sm:hidden">Prev</span>
+                    </button>
 
-                {renderPageNumbers()}
+                    {/* Dynamic page numbers showing 3 pages */}
+                    <div className="flex gap-1">
+                        {(() => {
+                            let startPage = Math.max(1, currentPage - 1);
+                            let endPage = Math.min(totalPages, startPage + 2);
 
-                <button
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
-                    className="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
-                >
-                    Next
-                </button>
+                            // Adjust startPage if we're near the end
+                            if (endPage - startPage < 2) {
+                                startPage = Math.max(1, endPage - 2);
+                            }
+
+                            const pages = [];
+                            for (let i = startPage; i <= endPage; i++) {
+                                pages.push(i);
+                            }
+
+                            return pages.map((page) => (
+                                <button
+                                    key={page}
+                                    onClick={() => setCurrentPage(page)}
+                                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === page
+                                        ? 'bg-teal-600 text-white'
+                                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                                        }`}
+                                >
+                                    {page}
+                                </button>
+                            ));
+                        })()}
+                    </div>
+
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                        disabled={currentPage === totalPages}
+                        className="px-3 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium transition-colors"
+                    >
+                        <span className="hidden sm:inline">Next</span>
+                        <span className="sm:hidden">Next</span>
+                    </button>
+                </div>
+
+                {/* Page info */}
+                <div className="text-center mt-2 text-xs text-gray-500">
+                    Page {currentPage} of {totalPages}
+                </div>
             </div>
         </div>
     );
