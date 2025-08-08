@@ -12,9 +12,9 @@ const NotificationForSuperAdmin = () => {
         trigger_condition: {
             logic: "AND",
             condition: [
-                {value: '', field: 'createdAt', operator: '=='},
-                {value: '', field: 'updatedAt', operator: '=='},
-                {value: '', field: 'status', operator: '=='}
+                { value: '', field: 'createdAt', operator: '==' },
+                { value: '', field: 'updatedAt', operator: '==' },
+                { value: '', field: 'status', operator: '==' }
             ],
         },
         timing: {
@@ -55,36 +55,62 @@ const NotificationForSuperAdmin = () => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+
+        if (name === "priority") {
+            const numericValue = parseInt(value, 10);
+            if (value === '' || (numericValue >= 1 && numericValue <= 10)) {
+                setFormData((prev) => ({ ...prev, [name]: value }));
+            }
+            return;
+        }
+
+        if (name === "name") {
+            const onlyLetters = /^[a-zA-Z\s]*$/;
+
+            if (onlyLetters.test(value)) {
+                const formatted =
+                    value.charAt(0).toUpperCase() + value.slice(1);
+
+                if (value.length <= 30) {
+                    setFormData((prev) => ({ ...prev, [name]: formatted }));
+                }
+            }
+
+            return;
+        }
+
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
+
+
     const handleNestedChange = (section, key, value) => {
         setFormData((prev) => ({
-        ...prev,
-        [section]: { ...prev[section], [key]: value },
+            ...prev,
+            [section]: { ...prev[section], [key]: value },
         }));
     };
 
     const handleTimingNestedChange = (key, value) => {
         setFormData((prev) => ({
-        ...prev,
-        timing: {
-            ...prev.timing,
-            [key]: value,
-        },
+            ...prev,
+            timing: {
+                ...prev.timing,
+                [key]: value,
+            },
         }));
     };
 
     const handleSeasonalChange = (key, value) => {
         setFormData((prev) => ({
-        ...prev,
-        timing: {
-            ...prev.timing,
-            seasonalWindow: {
-            ...prev.timing.seasonalWindow,
-            [key]: value,
+            ...prev,
+            timing: {
+                ...prev.timing,
+                seasonalWindow: {
+                    ...prev.timing.seasonalWindow,
+                    [key]: value,
+                },
             },
-        },
         }));
     };
 
@@ -92,8 +118,8 @@ const NotificationForSuperAdmin = () => {
         const updatedActions = [...formData.expected_response.action];
         updatedActions[index][key] = value;
         setFormData((prev) => ({
-        ...prev,
-        expected_response: { action: updatedActions },
+            ...prev,
+            expected_response: { action: updatedActions },
         }));
     };
 
@@ -102,8 +128,8 @@ const NotificationForSuperAdmin = () => {
         setFormData((prev) => ({
             ...prev,
             expected_response: {
-            ...prev.expected_response,
-            action: updated,
+                ...prev.expected_response,
+                action: updated,
             },
         }));
     };
@@ -114,14 +140,14 @@ const NotificationForSuperAdmin = () => {
     };
 
 
-    const handleSubmit = async(e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await apiPOST(`/scenerios/create`,formData);
+            const response = await apiPOST(`/scenerios/create`, formData);
             if (response.status === 201) {
                 toast.success('Data Save Successfully');
             }
-            else{
+            else {
                 toast.error('Something went wrong!!!');
             }
         } catch (error) {
@@ -135,59 +161,99 @@ const NotificationForSuperAdmin = () => {
             className="p-6 bg-white rounded-xl shadow-md space-y-6"
         >
             <h2 className="font-medium text-black text-lg">
-                Details <span className="text-red-600">*</span>
+                Details<span className="text-red-600">*</span>
             </h2>
 
-            <input
-                type="text"
-                name="name"
-                placeholder="Enter name"
-                className="w-full border rounded p-2"
-                value={formData.name}
-                onChange={handleChange}
-                required
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <select
-                    name="petType"
-                    className="w-full border rounded p-2"
-                    value={formData.petType}
-                    onChange={handleChange}
-                >
-                    <option value="Dog">Dog</option>
-                    <option value="Cat">Cat</option>
-                    <option value="All">All</option>
-                </select>
-
-                <input
-                    type="number"
-                    name="priority"
-                    placeholder="Priority (1 to 10)"
-                    className="w-full border rounded p-2"
-                    value={formData.priority}
-                    onChange={handleChange}
-                />
+            <div>
+                <h1 className='text-sm font-normal mb-2'>
+                    Name<span className="text-red-600">*</span>
+                </h1>
+                <p className="text-[#838383] text-sm font-normal mb-6">
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Enter name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        className={`w-full border-2 rounded-xl p-2 outline-none  
+                        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        required
+                    />
+                </p>
             </div>
 
-            <select
-                name="category"
-                className="w-full border rounded p-2"
-                value={formData.category}
-                onChange={handleChange}
-                required
-            >
-                <option value="">Select Category</option>
-                <option value="pet_info">Pet Info</option>
-                <option value="user_account">User Account</option>
-                <option value="disease">Disease</option>
-                <option value="symptom">Symptom</option>
-                <option value="activity">Activity</option>
-                <option value="post">Post</option>
-                <option value="avatar">Avatar</option>
-                <option value="weight_log">Weight Log</option>
-                <option value="vet_updates">Vet Updates</option>
-            </select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h1 className='text-sm font-normal mb-2'>
+                        Pet Type
+                    </h1>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <select
+                            name="petType"
+                            value={formData.petType}
+                            onChange={handleChange}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        >
+                            <option value="Dog">Dog</option>
+                            <option value="Cat">Cat</option>
+                            <option value="All">All</option>
+                        </select>
+                    </p>
+                </div>
+
+                <div>
+                    <h1 className='text-sm font-normal mb-2'>
+                        Priority
+                    </h1>
+                    <p className="text-[#838383] text-sm font-normal mb-6">
+                        <input
+                            type="number"
+                            name="priority"
+                            placeholder="Priority (1 to 10)"
+                            min="1"
+                            max="10"
+                            value={formData.priority}
+                            onChange={handleChange}
+                            onKeyDown={(e) => {
+                                if (["-", "e", "+"].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                            }}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <h1 className='text-sm font-normal mb-2'>
+                    Category<span className="text-red-600">*</span>
+                </h1>
+                <p className="text-[#838383] text-sm font-normal mb-6">
+                    <select
+                        name="category"
+                        value={formData.category}
+                        onChange={handleChange}
+                        className={`w-full border-2 rounded-xl p-2 outline-none  
+                        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        required
+                    >
+                        <option value="">Select Category</option>
+                        <option value="pet_info">Pet Info</option>
+                        <option value="user_account">User Account</option>
+                        <option value="disease">Disease</option>
+                        <option value="symptom">Symptom</option>
+                        <option value="activity">Activity</option>
+                        <option value="post">Post</option>
+                        <option value="avatar">Avatar</option>
+                        <option value="weight_log">Weight Log</option>
+                        <option value="vet_updates">Vet Updates</option>
+                    </select>
+                </p>
+            </div>
 
             <TriggerConditionBuilder
                 formData={formData}
@@ -196,274 +262,435 @@ const NotificationForSuperAdmin = () => {
             />
 
             <div>
-                <label className="block font-medium mb-2">Timing <span className="text-red-600">*</span></label>
-                <select
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.type}
-                    onChange={(e) => handleTimingNestedChange("type", e.target.value)}
-                >
-                    <option value="immediate">Immediate</option>
-                    <option value="fixed_time">Fixed Time</option>
-                    <option value="relative_to_event">Relative to Event</option>
-                    <option value="before_event">Before Event</option>
-                    <option value="after_event">After Event</option>
-                    <option value="interval">Interval</option>
-                    <option value="seasonal">Seasonal</option>
-                </select>
-
-                <input
-                    type="time"
-                    placeholder="Time of Day (HH:mm)"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.timeOfDay}
-                    onChange={(e) => handleTimingNestedChange("timeOfDay", e.target.value)}
-                />
-
-                <input
-                    type="number"
-                    placeholder="Offset (minutes)"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.offset}
-                    onChange={(e) => handleTimingNestedChange("offset", e.target.value)}
-                />
-
-                <label className="block text-[12px]">Select Reference</label>
-                <select
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.referenceField}
-                    onChange={(e) => handleTimingNestedChange("referenceField", e.target.value)}
-                >
-                    <option value="">Reference Field</option>
-                    <option value="createdAt">Created At</option>
-                    <option value="updatedAt">Updated At</option>
-                    <option value="startTime">Start Time</option>
-                    <option value="confirmedAt">Confirmed At</option>
-                    <option value="birthdate">Birthdate</option>
-                    <option value="dateOfBirth">Date of Birth</option>
-                </select>
-
-                <input
-                    type="number"
-                    placeholder="Interval Days"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.intervalDays}
-                    onChange={(e) => handleTimingNestedChange("intervalDays", e.target.value)}
-                />
-
-                <div className="grid grid-cols-2 gap-2">
+                <h1 className='text-sm font-normal mb-2'>
+                    Timing<span className="text-red-600">*</span>
+                </h1>
+                <div className="space-y-4">
                     <div>
-                        <label className="block text-[12px]">Seasonal From (DD-MM)</label>
-                        <input
-                            type="date"
-                            placeholder="Seasonal From (DD-MM)"
-                            className="w-full border p-2 mb-2 rounded"
-                            value={formData.timing.seasonalWindow.from}
-                            onChange={(e) => handleSeasonalChange("from", e.target.value)}
-                        />
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <select
+                                value={formData.timing.type}
+                                onChange={(e) => handleTimingNestedChange("type", e.target.value)}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            >
+                                <option value="immediate">Immediate</option>
+                                <option value="fixed_time">Fixed Time</option>
+                                <option value="relative_to_event">Relative to Event</option>
+                                <option value="before_event">Before Event</option>
+                                <option value="after_event">After Event</option>
+                                <option value="interval">Interval</option>
+                                <option value="seasonal">Seasonal</option>
+                            </select>
+                        </p>
                     </div>
+
                     <div>
-                        <label className="block text-[12px]">Seasonal To (DD-MM)</label>
-                        <input
-                            type="date"
-                            placeholder="Seasonal To (DD-MM)"
-                            className="w-full border p-2 mb-2 rounded"
-                            value={formData.timing.seasonalWindow.to}
-                            onChange={(e) => handleSeasonalChange("to", e.target.value)}
-                        />
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="time"
+                                placeholder="Time of Day (HH:mm)"
+                                value={formData.timing.timeOfDay}
+                                onChange={(e) => handleTimingNestedChange("timeOfDay", e.target.value)}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="text"
+                                placeholder="Offset (minutes)"
+                                value={formData.timing.offset}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 0 && parseInt(value) <= 59)) {
+                                        handleTimingNestedChange("offset", value);
+                                    }
+                                }}
+                                onKeyPress={(e) => {
+                                    if (!/[0-9]/.test(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                    </div>
+
+                    <div>
+                        <h1 className="text-[12px] mb-2">Select Reference</h1>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <select
+                                value={formData.timing.referenceField}
+                                onChange={(e) => handleTimingNestedChange("referenceField", e.target.value)}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            >
+                                <option value="">Reference Field</option>
+                                <option value="createdAt">Created At</option>
+                                <option value="updatedAt">Updated At</option>
+                                <option value="startTime">Start Time</option>
+                                <option value="confirmedAt">Confirmed At</option>
+                                <option value="birthdate">Birthdate</option>
+                                <option value="dateOfBirth">Date of Birth</option>
+                            </select>
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="text"
+                                placeholder="Interval Days"
+                                value={formData.timing.intervalDays}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) > 0)) {
+                                        handleTimingNestedChange("intervalDays", value);
+                                    }
+                                }}
+                                onKeyPress={(e) => {
+                                    if (!/[0-9]/.test(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                        <div>
+                            <h1 className="text-[12px] mb-2">Seasonal From (DD-MM)</h1>
+                            <p className="text-[#838383] text-sm font-normal mb-4">
+                                <input
+                                    type="date"
+                                    placeholder="Seasonal From (DD-MM)"
+                                    value={formData.timing.seasonalWindow.from}
+                                    onChange={(e) => handleSeasonalChange("from", e.target.value)}
+                                    className={`w-full border-2 rounded-xl p-2 outline-none  
+                                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                />
+                            </p>
+                        </div>
+                        <div>
+                            <h1 className="text-[12px] mb-2">Seasonal To (DD-MM)</h1>
+                            <p className="text-[#838383] text-sm font-normal mb-4">
+                                <input
+                                    type="date"
+                                    placeholder="Seasonal To (DD-MM)"
+                                    value={formData.timing.seasonalWindow.to}
+                                    onChange={(e) => handleSeasonalChange("to", e.target.value)}
+                                    className={`w-full border-2 rounded-xl p-2 outline-none  
+                                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                />
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h1 className="text-[12px] mb-2">Repeat Until Time (HH:mm)</h1>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="time"
+                                placeholder="Repeat Until Time (HH:mm)"
+                                value={formData.timing.repeatUntilTime}
+                                onChange={(e) => handleTimingNestedChange("repeatUntilTime", e.target.value)}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                    </div>
+
+                    <div>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="text"
+                                placeholder="Repeat Every Minutes"
+                                value={formData.timing.repeatEveryMinutes}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 1 && parseInt(value) <= 59)) {
+                                        handleTimingNestedChange("repeatEveryMinutes", value);
+                                    }
+                                }}
+                                onKeyPress={(e) => {
+                                    if (!/[0-9]/.test(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                    </div>
+
+                    <div>
+                        <h1 className="text-[12px] mb-2">Cooldown Hours</h1>
+                        <p className="text-[#838383] text-sm font-normal mb-4">
+                            <input
+                                type="text"
+                                placeholder="Cooldown Hours"
+                                value={formData.timing.cooldownHours || ''}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 1 && parseInt(value) <= 24)) {
+                                        handleTimingNestedChange("cooldownHours", value);
+                                    }
+                                }}
+                                onKeyPress={(e) => {
+                                    if (!/[0-9]/.test(e.key)) {
+                                        e.preventDefault();
+                                    }
+                                }}
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
                     </div>
                 </div>
-
-                <label className="block text-[12px]">Repeat Until Time (HH:mm)</label>
-                <input
-                    type="time"
-                    placeholder="Repeat Until Time (HH:mm)"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.repeatUntilTime}
-                    onChange={(e) => handleTimingNestedChange("repeatUntilTime", e.target.value)}
-                />
-
-                <input
-                    type="number"
-                    placeholder="Repeat Every Minutes"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.timing.repeatEveryMinutes}
-                    onChange={(e) => handleTimingNestedChange("repeatEveryMinutes", e.target.value)}
-                />
+            </div>
+            <div>
+                <h1 className='text-sm font-normal mb-2'>
+                    Notification<span className="text-red-600">*</span>
+                </h1>
+                <div className="space-y-4">
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Title"
+                            value={formData.notification.title}
+                            onChange={(e) =>
+                                handleNestedChange("notification", "title", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Message"
+                            value={formData.notification.message}
+                            onChange={(e) =>
+                                handleNestedChange("notification", "message", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Deeplink"
+                            value={formData.notification.deeplink}
+                            onChange={(e) =>
+                                handleNestedChange("notification", "deeplink", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <select
+                            value={formData.notification.type}
+                            onChange={(e) =>
+                                handleNestedChange("notification", "type", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        >
+                            <option value="info">Info</option>
+                            <option value="warning">Warning</option>
+                            <option value="alert">Alert</option>
+                            <option value="success">Success</option>
+                        </select>
+                    </p>
+                </div>
             </div>
 
             <div>
-                <label className="block font-medium mb-2">Notification <span className="text-red-600">*</span></label>
-                <input
-                    placeholder="Title"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.notification.title}
-                    onChange={(e) =>
-                        handleNestedChange("notification", "title", e.target.value)
-                    }
-                />
-                <input
-                    placeholder="Message"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.notification.message}
-                    onChange={(e) =>
-                        handleNestedChange("notification", "message", e.target.value)
-                    }
-                />
-                <input
-                    placeholder="Deeplink"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.notification.deeplink}
-                    onChange={(e) =>
-                        handleNestedChange("notification", "deeplink", e.target.value)
-                    }
-                />
-                <select
-                    className="w-full border p-2 rounded"
-                    value={formData.notification.type}
-                    onChange={(e) =>
-                        handleNestedChange("notification", "type", e.target.value)
-                    }
-                >
-                    <option value="info">Info</option>
-                    <option value="warning">Warning</option>
-                    <option value="alert">Alert</option>
-                    <option value="success">Success</option>
-                </select>
-            </div>
-
-            <div>
-                <label className="block font-medium mb-2">Expected Response <span className="text-red-600">*</span></label>
+                <h1 className='text-sm font-normal mb-2'>
+                    Expected Response<span className="text-red-600">*</span>
+                </h1>
 
                 {formData.expected_response.action.map((item, index) => (
-                    <div className="flex gap-2 mb-2 items-center w-full" key={`expected_response-${index}`}>
-                    <input
-                        type="text"
-                        placeholder="Label"
-                        className="w-full border p-2 rounded"
-                        value={item.label}
-                        onChange={(e) =>
-                        handleExpectedActionChange(index, "label", e.target.value)
-                        }
-                    />
-                    <input
-                        type="text"
-                        placeholder="Value"
-                        className="w-full border p-2 rounded"
-                        value={item.value}
-                        onChange={(e) =>
-                        handleExpectedActionChange(index, "value", e.target.value)
-                        }
-                    />
-                    <button
-                        type="button"
-                        onClick={() => handleRemoveExpectedAction(index)}
-                        className="text-red-500 text-lg font-bold"
-                    >
-                        ×
-                    </button>
+                    <div className="flex gap-2 mb-4 items-center w-full" key={`expected_response-${index}`}>
+                        <p className="text-[#838383] text-sm font-normal flex-1">
+                            <input
+                                type="text"
+                                placeholder="Label"
+                                value={item.label}
+                                onChange={(e) =>
+                                    handleExpectedActionChange(index, "label", e.target.value)
+                                }
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                        <p className="text-[#838383] text-sm font-normal flex-1">
+                            <input
+                                type="text"
+                                placeholder="Value"
+                                value={item.value}
+                                onChange={(e) =>
+                                    handleExpectedActionChange(index, "value", e.target.value)
+                                }
+                                className={`w-full border-2 rounded-xl p-2 outline-none  
+                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            />
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => handleRemoveExpectedAction(index)}
+                            className="text-red-500 text-lg font-bold"
+                        >
+                            ×
+                        </button>
                     </div>
                 ))}
 
                 {formData.expected_response.action.length < 4 && (
                     <button
-                    type="button"
-                    className="text-sm text-blue-600 underline"
-                    onClick={() =>
-                        setFormData((prev) => ({
-                        ...prev,
-                        expected_response: {
-                            ...prev.expected_response,
-                            action: [
-                            ...prev.expected_response.action,
-                            { label: "", value: "" },
-                            ],
-                        },
-                        }))
-                    }
+                        type="button"
+                        className="text-sm text-blue-600 underline"
+                        onClick={() =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                expected_response: {
+                                    ...prev.expected_response,
+                                    action: [
+                                        ...prev.expected_response.action,
+                                        { label: "", value: "" },
+                                    ],
+                                },
+                            }))
+                        }
                     >
-                    + Add
+                        + Add
                     </button>
                 )}
+            </div>
+
+            <div>
+                <h1 className='text-sm font-normal mb-2'>
+                    Recommedation<span className="text-red-600">*</span>
+                </h1>
+                <div className="space-y-4">
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Title"
+                            value={formData.recommedation.title}
+                            onChange={(e) =>
+                                handleNestedChange("recommedation", "title", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Message"
+                            value={formData.recommedation.message}
+                            onChange={(e) =>
+                                handleNestedChange("recommedation", "message", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <select
+                            value={formData.recommedation.screen}
+                            onChange={(e) =>
+                                handleNestedChange("recommedation", "screen", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        >
+                            <option value="fitness">Fitness</option>
+                            <option value="symptom">Symptom</option>
+                        </select>
+                    </p>
                 </div>
+            </div>
+
             <div>
-                <label className="block font-medium mb-2">Recommedation <span className="text-red-600">*</span></label>
-                <input
-                    placeholder="Title"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.recommedation.title}
-                    onChange={(e) =>
-                        handleNestedChange("recommedation", "title", e.target.value)
-                    }
-                />
-                <input
-                    placeholder="Message"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.recommedation.message}
-                    onChange={(e) =>
-                        handleNestedChange("recommedation", "message", e.target.value)
-                    }
-                />
-                <select
-                    className="w-full border p-2 rounded"
-                    value={formData.recommedation.screen}
-                    onChange={(e) =>
-                        handleNestedChange("recommedation", "screen", e.target.value)
-                    }
+                <h1 className='text-sm font-normal mb-2'>
+                    Email<span className="text-red-600">*</span>
+                </h1>
+                <div className="space-y-4">
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Subject"
+                            value={formData.email.subject}
+                            onChange={(e) =>
+                                handleNestedChange("email", "subject", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Message"
+                            value={formData.email.message}
+                            onChange={(e) =>
+                                handleNestedChange("email", "message", e.target.value)
+                            }
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <h1 className='text-sm font-normal mb-2'>
+                    Avatar Text & Sound<span className="text-red-600">*</span>
+                </h1>
+                <div className="space-y-4">
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Avatar Text"
+                            value={formData.avatar_text}
+                            onChange={(e) => setFormData({ ...formData, avatar_text: e.target.value })}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            placeholder="Sound"
+                            value={formData.sound}
+                            onChange={(e) => setFormData({ ...formData, sound: e.target.value })}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                    <p className="text-[#838383] text-sm font-normal mb-4">
+                        <input
+                            type="number"
+                            placeholder="Cooldown Hours"
+                            value={formData.cooldownHours}
+                            onChange={(e) => setFormData({ ...formData, cooldownHours: e.target.value })}
+                            className={`w-full border-2 rounded-xl p-2 outline-none  
+                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        />
+                    </p>
+                </div>
+            </div>
+
+            <div className="flex justify-center items-center">
+                <button
+                    type="submit"
+                    className="bg-secondary text-white px-4 py-2 rounded-xl w-full"
                 >
-                    <option value="fitness">Fitness</option>
-                    <option value="symptom">Symptom</option>
-                </select>
+                    Submit
+                </button>
             </div>
-
-            <div>
-                <label className="block font-medium mb-2">Email <span className="text-red-600">*</span></label>
-                <input
-                    placeholder="Subject"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.email.subject}
-                    onChange={(e) =>
-                        handleNestedChange("email", "subject", e.target.value)
-                    }
-                />
-                <input
-                    placeholder="Message"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.email.message}
-                    onChange={(e) =>
-                        handleNestedChange("email", "message", e.target.value)
-                    }
-                />
-            </div>
-
-            <div>
-                <label className="block font-medium mb-2">Avatar Text & Sound <span className="text-red-600">*</span></label>
-                <input
-                    placeholder="Avatar Text"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.avatar_text}
-                    onChange={(e) => setFormData({ ...formData, avatar_text: e.target.value })}
-                />
-                <input
-                    placeholder="Sound"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.sound}
-                    onChange={(e) => setFormData({ ...formData, sound: e.target.value })}
-                />
-                <input
-                    type="number"
-                    placeholder="Cooldown Hours"
-                    className="w-full border p-2 mb-2 rounded"
-                    value={formData.cooldownHours}
-                    onChange={(e) => setFormData({ ...formData, cooldownHours: e.target.value })}
-                />
-            </div>
-
-            <button
-                type="submit"
-                className="bg-secondary text-white px-4 py-2 rounded"
-            >
-                Submit
-            </button>
         </form>
     );
 };
