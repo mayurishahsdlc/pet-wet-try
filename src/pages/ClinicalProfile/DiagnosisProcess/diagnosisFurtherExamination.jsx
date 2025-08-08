@@ -728,7 +728,7 @@ const DiagnosisFurtherExamination = ({
               <div className="">
                 <div className="flex justify-between items-center gap-4 text-sm text-gray-800 text-left">
                   <div>
-                    <span className="font-semibold">PetId:</span> {ownerAndPetData?.petDetails?._id}
+                    <span className="font-semibold">Pet Id:</span> {ownerAndPetData?.petDetails?._id}
                   </div>
                   <div>
                     <span className="font-semibold">Pet:</span> {ownerAndPetData?.petDetails?.petName}
@@ -781,7 +781,7 @@ const DiagnosisFurtherExamination = ({
               <div className="bg-white p-3 rounded border">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-800">
                   <div>
-                    <span className="font-semibold">PetId:</span>
+                    <span className="font-semibold">Pet Id:</span>
                     <span className="break-all ml-1">{ownerAndPetData?.petDetails?._id}</span>
                   </div>
                   <div>

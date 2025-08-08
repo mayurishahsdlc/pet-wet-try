@@ -118,7 +118,7 @@ const PageLogin = () => {
     <div className="min-h-screen flex items-center justify-center px-4 py-8 max-w-[414px]">
       <div className="">
         <div className="text-center mb-8">
-          <div className="pt-3 pl-12 sm:hidden flex items-center justify-center gap-2 mb-4">
+          <div className="pt-3 sm:hidden flex items-center justify-center gap-2 mb-4">
             <img src={Fitpez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
             <p className="font-semibold text-base"></p>
           </div>

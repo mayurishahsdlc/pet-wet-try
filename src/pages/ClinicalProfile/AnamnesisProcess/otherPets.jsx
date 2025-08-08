@@ -362,7 +362,7 @@ const OtherPets = ({
                       <div className="flex-1 min-w-0">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:justify-between lg:items-center gap-2 sm:gap-4 text-sm text-gray-800 text-left">
                           <div className="break-words">
-                            <span className="font-semibold">PetId:</span>
+                            <span className="font-semibold">Pet Id:</span>
                             <span className="ml-1 break-all">{ownerAndPetData?.petDetails?._id}</span>
                           </div>
                           <div className="break-words">
