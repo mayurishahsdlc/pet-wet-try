@@ -82,14 +82,27 @@ const NotificationForSuperAdmin = () => {
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-
-
     const handleNestedChange = (section, key, value) => {
+        // ✅ Just update the formData
         setFormData((prev) => ({
             ...prev,
             [section]: { ...prev[section], [key]: value },
         }));
     };
+
+    const validateEmail = (value) => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const hasSpacesOrSpecialChars = /[\s!#$%^&*()+=\[\]{};':"\\|,<>\/?~`]/.test(
+            value.replace('@', '').replace('.', '')
+        );
+
+        if (value && (!emailRegex.test(value) || hasSpacesOrSpecialChars)) {
+            toast.error(
+                'Email must be in valid format (user@example.com) without spaces or special characters'
+            );
+        }
+    };
+
 
     const handleTimingNestedChange = (key, value) => {
         setFormData((prev) => ({
@@ -134,11 +147,9 @@ const NotificationForSuperAdmin = () => {
         }));
     };
 
-
     const handleTriggerChange = (newData) => {
         setFormData((prev) => ({ ...prev, trigger_condition: newData }));
     };
-
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -161,7 +172,7 @@ const NotificationForSuperAdmin = () => {
             className="p-6 bg-white rounded-xl shadow-md space-y-6"
         >
             <h2 className="font-medium text-black text-lg">
-                Details<span className="text-red-600">*</span>
+                Details
             </h2>
 
             <div>
@@ -172,11 +183,10 @@ const NotificationForSuperAdmin = () => {
                     <input
                         type="text"
                         name="name"
-                        placeholder="Enter name"
+                        placeholder="Enter notification name"
                         value={formData.name}
                         onChange={handleChange}
-                        className={`w-full border-2 rounded-xl p-2 outline-none  
-                        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         required
                     />
                 </p>
@@ -192,8 +202,7 @@ const NotificationForSuperAdmin = () => {
                             name="petType"
                             value={formData.petType}
                             onChange={handleChange}
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         >
                             <option value="Dog">Dog</option>
                             <option value="Cat">Cat</option>
@@ -220,8 +229,7 @@ const NotificationForSuperAdmin = () => {
                                     e.preventDefault();
                                 }
                             }}
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
 
                     </p>
@@ -237,8 +245,7 @@ const NotificationForSuperAdmin = () => {
                         name="category"
                         value={formData.category}
                         onChange={handleChange}
-                        className={`w-full border-2 rounded-xl p-2 outline-none  
-                        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                        className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         required
                     >
                         <option value="">Select Category</option>
@@ -271,8 +278,7 @@ const NotificationForSuperAdmin = () => {
                             <select
                                 value={formData.timing.type}
                                 onChange={(e) => handleTimingNestedChange("type", e.target.value)}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             >
                                 <option value="immediate">Immediate</option>
                                 <option value="fixed_time">Fixed Time</option>
@@ -292,8 +298,7 @@ const NotificationForSuperAdmin = () => {
                                 placeholder="Time of Day (HH:mm)"
                                 value={formData.timing.timeOfDay}
                                 onChange={(e) => handleTimingNestedChange("timeOfDay", e.target.value)}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -315,8 +320,7 @@ const NotificationForSuperAdmin = () => {
                                         e.preventDefault();
                                     }
                                 }}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -327,8 +331,7 @@ const NotificationForSuperAdmin = () => {
                             <select
                                 value={formData.timing.referenceField}
                                 onChange={(e) => handleTimingNestedChange("referenceField", e.target.value)}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             >
                                 <option value="">Reference Field</option>
                                 <option value="createdAt">Created At</option>
@@ -358,8 +361,7 @@ const NotificationForSuperAdmin = () => {
                                         e.preventDefault();
                                     }
                                 }}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -373,8 +375,7 @@ const NotificationForSuperAdmin = () => {
                                     placeholder="Seasonal From (DD-MM)"
                                     value={formData.timing.seasonalWindow.from}
                                     onChange={(e) => handleSeasonalChange("from", e.target.value)}
-                                    className={`w-full border-2 rounded-xl p-2 outline-none  
-                                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                                 />
                             </p>
                         </div>
@@ -386,8 +387,7 @@ const NotificationForSuperAdmin = () => {
                                     placeholder="Seasonal To (DD-MM)"
                                     value={formData.timing.seasonalWindow.to}
                                     onChange={(e) => handleSeasonalChange("to", e.target.value)}
-                                    className={`w-full border-2 rounded-xl p-2 outline-none  
-                                    ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                                 />
                             </p>
                         </div>
@@ -401,8 +401,7 @@ const NotificationForSuperAdmin = () => {
                                 placeholder="Repeat Until Time (HH:mm)"
                                 value={formData.timing.repeatUntilTime}
                                 onChange={(e) => handleTimingNestedChange("repeatUntilTime", e.target.value)}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -424,8 +423,7 @@ const NotificationForSuperAdmin = () => {
                                         e.preventDefault();
                                     }
                                 }}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -448,8 +446,7 @@ const NotificationForSuperAdmin = () => {
                                         e.preventDefault();
                                     }
                                 }}
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                     </div>
@@ -467,8 +464,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("notification", "title", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -478,8 +474,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("notification", "message", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -489,8 +484,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("notification", "deeplink", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -499,8 +493,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("notification", "type", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         >
                             <option value="info">Info</option>
                             <option value="warning">Warning</option>
@@ -526,8 +519,7 @@ const NotificationForSuperAdmin = () => {
                                 onChange={(e) =>
                                     handleExpectedActionChange(index, "label", e.target.value)
                                 }
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                         <p className="text-[#838383] text-sm font-normal flex-1">
@@ -538,8 +530,7 @@ const NotificationForSuperAdmin = () => {
                                 onChange={(e) =>
                                     handleExpectedActionChange(index, "value", e.target.value)
                                 }
-                                className={`w-full border-2 rounded-xl p-2 outline-none  
-                                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                             />
                         </p>
                         <button
@@ -586,8 +577,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("recommedation", "title", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -597,8 +587,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("recommedation", "message", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -607,8 +596,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("recommedation", "screen", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         >
                             <option value="fitness">Fitness</option>
                             <option value="symptom">Symptom</option>
@@ -624,14 +612,16 @@ const NotificationForSuperAdmin = () => {
                 <div className="space-y-4">
                     <p className="text-[#838383] text-sm font-normal mb-4">
                         <input
-                            placeholder="Subject"
+                            type="email"
+                            placeholder="Enter email address (user@example.com)"
                             value={formData.email.subject}
                             onChange={(e) =>
                                 handleNestedChange("email", "subject", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            onBlur={(e) => validateEmail(e.target.value)}  // ✅ ADD THIS
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
+
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
                         <input
@@ -640,8 +630,7 @@ const NotificationForSuperAdmin = () => {
                             onChange={(e) =>
                                 handleNestedChange("email", "message", e.target.value)
                             }
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                 </div>
@@ -657,8 +646,7 @@ const NotificationForSuperAdmin = () => {
                             placeholder="Avatar Text"
                             value={formData.avatar_text}
                             onChange={(e) => setFormData({ ...formData, avatar_text: e.target.value })}
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -666,8 +654,7 @@ const NotificationForSuperAdmin = () => {
                             placeholder="Sound"
                             value={formData.sound}
                             onChange={(e) => setFormData({ ...formData, sound: e.target.value })}
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                     <p className="text-[#838383] text-sm font-normal mb-4">
@@ -676,8 +663,7 @@ const NotificationForSuperAdmin = () => {
                             placeholder="Cooldown Hours"
                             value={formData.cooldownHours}
                             onChange={(e) => setFormData({ ...formData, cooldownHours: e.target.value })}
-                            className={`w-full border-2 rounded-xl p-2 outline-none  
-                            ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                         />
                     </p>
                 </div>

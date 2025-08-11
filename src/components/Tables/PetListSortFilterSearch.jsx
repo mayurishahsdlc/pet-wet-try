@@ -148,7 +148,7 @@ const PetListSortFilterSearch = ({
               <div className="relative" ref={speciesRef}>
                 <button
                   onClick={() => setSpeciesDropdownOpen(!speciesDropdownOpen)}
-                  className="w-34 bg-white text-xs border flex items-center gap-2 rounded-xl px-3 py-2.5 min-h-[38px]"
+                  className="w-full bg-white text-xs border flex items-center gap-2 rounded-xl px-3 py-2.5 min-h-[38px]"
                 >
                   <img src={filterIcon} alt="filterIcon" className="w-3 h-3" />
                   <span className="truncate flex-1 text-center lg:text-left">{selectedSpecies}</span>
@@ -190,7 +190,7 @@ const PetListSortFilterSearch = ({
                 placeholder="Search by pet or owner name"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10 w-65  py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2 min-h-[38px]"
+                className="pl-10 pr-10 w-full lg:w-65  py-2.5 rounded-xl focus:outline-none focus:ring-1 focus:ring-secondary2 text-xs border focus:border-secondary2 min-h-[38px]"
               />
               {searchQuery && (
                 <button

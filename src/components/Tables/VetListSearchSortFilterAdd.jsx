@@ -98,7 +98,7 @@ const VetListSearchSortFilterAdd = ({
 
         {/* Add Employee */}
         <button
-          className="flex items-center gap-2 text-xs px-4 py-2 bg-buttonPrimary text-white rounded-xl"
+          className="flex items-center justify-center w-full gap-2 text-xs px-4 py-2 bg-buttonPrimary text-white rounded-xl"
           onClick={() => setShowAddOptions(!showAddOptions)}
         >
           <img src={plusIcon} alt="Plus Icon" className="w-3" />
