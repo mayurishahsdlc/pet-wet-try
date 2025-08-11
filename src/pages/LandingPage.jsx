@@ -34,7 +34,7 @@ const LandingPage = () => {
     <div className="relative min-h-screen bg-gradient-to-br from-white to-blue-50 flex flex-col items-center justify-center px-6">
       {isLoginRoot ? (
         <div className="text-center space-y-8">
-          <div className="pt-3 pl-12 sm:hidden flex items-center justify-center gap-2 mb-4">
+          <div className="pt-3 sm:hidden flex items-center justify-center gap-2 mb-4">
                       <img src={Fitpez} onClick={() => navigate("/")} className='cursor-pointer w-16' alt="Pet-Vet logo" />
                       <p className="font-semibold text-base"></p>
                     </div>

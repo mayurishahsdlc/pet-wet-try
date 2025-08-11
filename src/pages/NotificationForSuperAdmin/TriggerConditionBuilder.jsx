@@ -206,8 +206,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
         </h1>
         <p className="text-[#838383] text-sm font-normal mb-6">
           <select
-            className={`w-full border-2 rounded-xl p-2 outline-none  
-        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
             value={conditionData.logic}
             onChange={(e) => onChange({ ...conditionData, logic: e.target.value })}
           >
@@ -222,8 +221,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
         <p className="text-[#838383] text-sm font-normal mb-6">
           <input
             type="date"
-            className={`w-full border-2 rounded-xl p-2 outline-none  
-        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
             placeholder="Created At"
             value={conditionData?.condition[0]?.value}
             onChange={(e) => updateCondition(0, "value", e.target.value)}
@@ -236,8 +234,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
         <p className="text-[#838383] text-sm font-normal mb-6">
           <input
             type="date"
-            className={`w-full border-2 rounded-xl p-2 outline-none  
-        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
             placeholder="Updated At"
             value={conditionData?.condition[1]?.value}
             onChange={(e) => updateCondition(1, "value", e.target.value)}
@@ -249,8 +246,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
         <h1 className='text-sm font-normal mb-2'>Select Status</h1>
         <p className="text-[#838383] text-sm font-normal mb-6">
           <select
-            className={`w-full border-2 rounded-xl p-2 outline-none  
-        ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
             value={conditionData?.condition[2]?.value}
             onChange={(e) => updateCondition(2, "value", e.target.value)}
           >
@@ -268,8 +264,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
         >
           <div className="col-span-3">
             <select
-              className={`w-full border-2 rounded-xl p-2 outline-none  
-          ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+              className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
               value={cond.field}
               onChange={(e) => updateCondition(index + 3, "field", e.target.value)}
             >
@@ -282,8 +277,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
 
           <div className="col-span-3">
             <select
-              className={`w-full border-2 rounded-xl p-2 outline-none  
-          ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+              className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
               value={cond.operator}
               onChange={(e) => updateCondition(index + 3, "operator", e.target.value)}
             >
@@ -301,8 +295,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
               if (inputType == "select" && selectedField?.data) {
                 return (
                   <select
-                    className={`w-full border-2 rounded-xl p-2 outline-none  
-                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                     value={cond.value}
                     onChange={(e) => updateCondition(index + 3, "value", e.target.value)}
                   >
@@ -317,8 +310,7 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
                 return (
                   <input
                     type={inputType}
-                    className={`w-full border-2 rounded-xl p-2 outline-none  
-                ${!true ? 'bg-gray-100 hover:bg-gray-200' : 'hover:border-secondary2'}`}
+                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
                     placeholder="Value"
                     value={cond.value}
                     onChange={(e) => updateCondition(index + 3, "value", e.target.value)}
@@ -352,4 +344,3 @@ const TriggerConditionBuilder = ({ formData, conditionData, onChange }) => {
 };
 
 export default TriggerConditionBuilder;
-
