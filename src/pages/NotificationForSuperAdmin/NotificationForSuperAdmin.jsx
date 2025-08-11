@@ -68,16 +68,16 @@ const NotificationForSuperAdmin = () => {
             const onlyLetters = /^[a-zA-Z\s]*$/;
 
             if (onlyLetters.test(value)) {
-                const formatted =
-                    value.charAt(0).toUpperCase() + value.slice(1);
+                // Capitalize first letter of each word while typing
+                const formatted = value.replace(/\b\w/g, (char) => char.toUpperCase());
 
-                if (value.length <= 30) {
+                if (formatted.length <= 30) {
                     setFormData((prev) => ({ ...prev, [name]: formatted }));
                 }
             }
-
             return;
         }
+
 
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
@@ -183,7 +183,7 @@ const NotificationForSuperAdmin = () => {
                     <input
                         type="text"
                         name="name"
-                        placeholder="Enter notification name"
+                        placeholder="Enter Name"
                         value={formData.name}
                         onChange={handleChange}
                         className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
