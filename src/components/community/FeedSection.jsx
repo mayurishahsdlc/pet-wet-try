@@ -6,6 +6,9 @@ import { FaUserCircle } from "react-icons/fa";
 import { GoDotFill } from "react-icons/go";
 import { BiComment, BiSend } from "react-icons/bi";
 import { formatDistanceToNow } from "date-fns";
+import { useSelector } from "react-redux";
+import { FiTrash2 } from "react-icons/fi";
+import { toast } from "react-toastify";
 
 const FeedSection = () => {
     const [feed, setFeed] = useState([]);
@@ -14,6 +17,8 @@ const FeedSection = () => {
     const [hasMore, setHasMore] = useState(true);
     const loaderRef = useRef(null);
     const [likedPosts, setLikedPosts] = useState({});
+
+    const { user } = useSelector((state) => state.auth);
 
     // New states for comments
     const [showComments, setShowComments] = useState({});
@@ -69,7 +74,7 @@ const FeedSection = () => {
     const loadComments = async (postId) => {
         try {
             setLoadingComments(prev => ({ ...prev, [postId]: true }));
-            const response = await apiGET(`/comments/${postId}?page=1&limit=10`);
+            const response = await apiGET(`/comment/get-all-comment-admin/${postId}`);
 
             if (response.status === 200) {
                 setPostComments(prev => ({
@@ -97,7 +102,9 @@ const FeedSection = () => {
                 entityType: "image"
             };
 
-            const response = await apiPOST("/comments/add-comment", payload);
+            const response = await apiPOST("/comment/add-comment-admin", payload);
+            console.log(" response from add comment API", response);
+
 
             if (response?.status === 201) {
                 // Add new comment to the list
@@ -126,16 +133,42 @@ const FeedSection = () => {
         }
     };
 
+    const handleDelete = async (commentId, postId) => {
+        try {
+            const response = await apiPOST(`/comment/delete-comment-admin/${commentId}`, {postId});
+            console.log("response from delete comment API", response);
+
+            if (response?.status === 201) {
+                setPostComments(prev => ({
+                    ...prev,
+                    [postId]: prev[postId]?.filter(comment => comment._id !== commentId) || []
+                }));
+
+                setFeed(prevFeed =>
+                    prevFeed.map(item =>
+                        item._id === postId
+                            ? { ...item, comments: Math.max(0, item.comments - 1) }
+                            : item
+                    )
+                );
+
+            } else {
+                toast.error(response?.message || "Failed to delete comment");
+            }
+        } catch (error) {
+            console.error("Error deleting comment:", error);
+            toast.error("Failed to delete comment");
+        }
+    };
+
     const getFeed = async (currentPage = 1) => {
         try {
             const response = await apiGET(`/posts/admin-feed?page=${currentPage}&limit=10`);
             if (response.status === 200) {
                 const newData = response.data.data.data;
 
-                // Update feed
                 setFeed(prev => [...prev, ...newData]);
 
-                // Set likedPosts map
                 const likedMap = {};
                 newData.forEach(post => {
                     likedMap[post._id] = post.isLiked;
@@ -153,7 +186,6 @@ const FeedSection = () => {
         getFeed(page);
     }, [page]);
 
-    // Intersection Observer for Lazy Loading
     const observer = useRef();
     const lastFeedRef = useCallback(
         node => {
@@ -351,10 +383,10 @@ const FeedSection = () => {
                                             postComments[post._id].map((comment) => (
                                                 <div key={comment._id} className="flex items-start space-x-3">
                                                     {/* Updated profile picture logic */}
-                                                    {comment?.user?.profileUrl ? (
+                                                    {comment?.profileUrl ? (
                                                         <img
-                                                            src={comment.user.profileUrl}
-                                                            alt={comment?.user?.firstName || "User"}
+                                                            src={comment.profileUrl}
+                                                            alt={comment?.username || "User"}
                                                             className="w-8 h-8 rounded-full object-cover flex-shrink-0"
                                                         />
                                                     ) : (
@@ -364,13 +396,23 @@ const FeedSection = () => {
                                                         <div className="bg-gray-100 rounded-lg px-3 py-2">
                                                             <div className="flex items-center space-x-2 mb-1">
                                                                 <span className="font-semibold text-sm text-gray-900">
-                                                                    {comment?.user?.firstName} {comment?.user?.surName}
+                                                                    {comment?.username}
                                                                 </span>
                                                                 <span className="text-xs text-gray-500">
                                                                     {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
                                                                 </span>
                                                             </div>
-                                                            <p className="text-sm text-gray-800">{comment.comment}</p>
+                                                            <div className="flex items-start justify-between">
+                                                                <p className="text-sm text-gray-800 flex-1">{comment.comment}</p>
+                                                                {user?._id === comment.userId && (
+                                                                    <button
+                                                                        className="flex items-center text-red-500 ml-2 hover:text-red-700 flex-shrink-0"
+                                                                        onClick={() => handleDelete(comment._id, post._id)}
+                                                                    >
+                                                                        <FiTrash2 size={16} />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
