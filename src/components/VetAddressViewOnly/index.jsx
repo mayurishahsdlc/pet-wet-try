@@ -34,7 +34,7 @@ const VetAddressViewOnly = ({ clinicDetails }) => {
   </div>
 
   {/* Right Column (65%) */}
-  <div className="sm:col-span-8 w-full flex items-center justify-center min-h-[196px]">
+  <div className="sm:col-span-8 w-full flex items-center justify-center min-h-[230px]">
     <LocateAddressViewOnly
       coordinates={{
         lat: clinicDetails?.location?.lat,

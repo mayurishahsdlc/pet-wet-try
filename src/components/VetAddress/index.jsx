@@ -85,7 +85,7 @@ const VetAddress = ({ vetLocation, setVetLocation, editMode }) => {
           </p>
         </div>
 
-        <div className="col-span-12 md:col-span-8 flex items-center justify-center h-[196px] mt-4 md:mt-0">
+        <div className="col-span-12 md:col-span-8 flex items-center justify-center h-[230px] mt-4 md:mt-0">
           <LocateAddress
             coordinates={{ lat: vetLocation?.lat, lng: vetLocation?.lng }}
           />

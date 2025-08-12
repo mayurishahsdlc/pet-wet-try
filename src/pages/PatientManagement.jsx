@@ -29,6 +29,8 @@ const PatientManagement = () => {
         { key: "contact", name: "Contact Number" },
         { key: "address", name: "Address" },
         { key: "entryBy", name: "Entry By" },
+        { key: "history", name: "Treatment History" },
+
     ];
 
     const [petPatientsList, setPetPatientsList] = useState([]);
@@ -64,16 +66,16 @@ const PatientManagement = () => {
 
             const response = await apiGET(url);
 
-            
+
             if (response.data.code === 200) {
                 console.log("API Response:", response.data.code);
 
                 const { patients, pagination } = response.data.data.data;
-                
+
                 console.log("Pagination Info:", pagination);
-                
+
                 console.log("API Response:", patients);
-                
+
                 setPetPatientsList(patients);
                 setTotalItems(pagination?.totalResults || 0);
                 setTotalPages(pagination?.totalPages || 1);
@@ -115,7 +117,7 @@ const PatientManagement = () => {
     };
 
     console.log(petPatientsList);
-    
+
 
     const tableData = petPatientsList?.map((petPatient) => ({
         fitpezPetId: petPatient?._id,
@@ -126,7 +128,7 @@ const PatientManagement = () => {
         email: petPatient?.owner?.email || '-',
         contact: petPatient?.owner?.mobileNumber || '-',
         address: petPatient?.owner?.address || '-',
-        entryBy: petPatient?.type === 'imported_patient' ? 'Imported Patient' : 'Created Patient',
+        entryBy: petPatient?.type === 'imported_patient' ? 'Imported Patient' : petPatient?.type === 'created_patient' ? "Created Patient" : petPatient?.type === 'mobile_app_user' ? 'Mobile App User' : "",
     }));
 
     return (

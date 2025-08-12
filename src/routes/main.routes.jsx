@@ -221,7 +221,8 @@ const mainRoutes = {
       path: '/pet-patients',
       element: (
         <Permissionlayout role={['admin', 'vet']}>
-          <PetList />
+          {/* <PetList /> */}
+             <PatientManagement />
         </Permissionlayout>
       ),
     },
