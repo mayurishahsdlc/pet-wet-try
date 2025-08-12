@@ -166,7 +166,7 @@ const ListOffer = () => {
                                     {/* <div>{offer?._id}</div> */}
                                     <div className='my-4'>
                                         Price :
-                                        <span className='text-2xl sm:text-4xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
+                                        <span className='text-xl sm:text-2xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
                                             <span className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-300/80 via-green-200/50 to-green-100/0'></span>
                                             <span className='relative z-10'>{offer?.display_price}</span>
                                         </span>
