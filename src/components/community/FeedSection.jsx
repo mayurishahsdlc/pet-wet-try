@@ -232,32 +232,36 @@ const FeedSection = () => {
                         ref={isLast ? lastFeedRef : null}
                         className="bg-white p-4 rounded-lg shadow"
                     >
-                        <div className="flex items-center space-x-3 mb-2">
-                            {post?.user?.profileUrl ? (
-                                <img
-                                    src={post.user.profileUrl}
-                                    alt={post?.user?.firstName || "User"}
-                                    className="w-10 h-10 rounded-full object-cover"
-                                />
-                            ) : (
-                                <FaUserCircle className="w-10 h-10 text-gray-400" />
-                            )}
+                        <div className="flex items-start justify-between mb-2 flex-wrap">
+  {/* Left: Profile Image + Name */}
+  <div className="flex items-center space-x-3">
+    {post?.user?.profileUrl ? (
+      <img
+        src={post.user.profileUrl}
+        alt={post?.user?.firstName || "User"}
+        className="w-10 h-10 rounded-full object-cover"
+      />
+    ) : (
+      <FaUserCircle className="w-10 h-10 text-gray-400" />
+    )}
 
-                            <div>
-                                <h3 className="font-semibold text-gray-900">
-                                    {post?.user?.firstName} {post?.user?.surName}
-                                </h3>
-                                <p className="text-sm text-gray-500">
-                                    @{post?.user?.username || "clinic_admin"}
-                                </p>
-                            </div>
-                            <div className="flex justify-center items-center gap-2">
-                                <GoDotFill className="text-[0.5rem] text-gray-500" />
-                                <p className="text-xs text-gray-500">
-                                    {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
-                                </p>
-                            </div>
-                        </div>
+    <div>
+      <h3 className="font-semibold text-gray-900 text-sm sm:text-base">
+        {post?.user?.firstName} {post?.user?.surName}
+      </h3>
+      <p className="text-xs sm:text-sm text-gray-500">
+        @{post?.user?.username || "clinic_admin"}
+      </p>
+    </div>
+  </div>
+
+  {/* Right: Time Info */}
+  <div className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 mt-1 sm:mt-0">
+    <GoDotFill className="text-[0.5rem]" />
+    <p>{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}</p>
+  </div>
+</div>
+
 
                         {post.caption && (
                             <p className="text-gray-800 font-medium mb-2">{post.caption}</p>

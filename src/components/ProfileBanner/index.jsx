@@ -37,16 +37,13 @@ const ProfileBanner = ({
     <div className="relative w-[calc(100%+60px)] -mx-[30px] sm:-mx-[30px] -mt-[30px] sm:-mt-[30px] mb-10 sm:mb-[40px]">
       {/* Background */}
       <div
-        className="bg-gray-200 relative h-32 sm:h-48 w-full"
+        className="relative w-full h-24 sm:h-48 md:h-64 bg-gray-200 bg-cover bg-center"
         style={
           backgroundImage
-            ? {
-                backgroundImage: `url(${backgroundImage})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
+            ? { backgroundImage: `url(${backgroundImage})` }
             : {}
         }
+
       >
         {editMode && (
           <button

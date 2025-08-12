@@ -215,7 +215,7 @@ const TableProvider = ({
                     ) : column.key === 'history' && tableName === 'petlist' ? (
                       <div className="flex justify-center gap-3 text-xl">
                         <IoEyeOutline
-                          onClick={() => navigate(`/treatment-history/${tableRow.petId}`)}
+                          onClick={() => navigate(`/treatment-history/${tableRow?.fitpezPetId}`)}
                           className="cursor-pointer"
                           title="View"
                         />

@@ -141,7 +141,7 @@ const FileUploadToAWS = ({
                                 <img
                                     src={previewFiles[0]}
                                     alt="Uploaded"
-                                    className="min-w-75 h-56 object-cover rounded-xl shadow"
+                                    className="min-w-65 lg:min-w-75 h-56 object-cover rounded-xl shadow"
                                 />
                             )
                                 : (

@@ -9,6 +9,7 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Switch } from '@mui/material';
+import { useSelector } from 'react-redux';
 
 const B2bOfferList = () => {
     const [offerList, setOfferList] = useState([]);
@@ -17,6 +18,7 @@ const B2bOfferList = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { user } = useSelector((state) => state.auth);
 
     const handleClick = () => {
         navigate('/superadmin-add-b2b-offer');
@@ -38,7 +40,7 @@ const B2bOfferList = () => {
         }
     };
 
-    const onHandleChangeStatus = async (id,status) => {
+    const onHandleChangeStatus = async (id, status) => {
         try {
             const response = await apiGET(`/b2b-shop/aciveInactive-b2b?id=${id}&status=${status}`);
             if (response.status === 200) {
@@ -117,15 +119,20 @@ const B2bOfferList = () => {
                         onChange={(e) => setSearchName(e.target.value)}
                     />
                 </div>
-                <button
-                    onClick={handleClick}
-                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Add Offer
-                </button>
+                {
+                    user?.role === 'superadmin' && (
+                        <button
+                            onClick={handleClick}
+                            className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Offer
+                        </button>
+                    )
+                }
+
             </div>
 
             {/* Loader, No Offers, or Offer List */}
@@ -145,9 +152,31 @@ const B2bOfferList = () => {
                             <img src={offer?.aw_image_url} className="w-full sm:w-20 h-48 sm:h-20 object-cover rounded-md mx-auto sm:mx-0" />
                             <div className="flex flex-col w-full gap-2">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
-                                        {offer?.isActive ? 'Active' : 'Inactive'}
-                                    </span>
+                                    {
+                                        user?.role === 'superadmin' &&
+                                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
+                                            {
+                                                offer?.isActive ? 'Active' : 'Inactive'
+                                            }
+                                        </span>
+                                    }
+                                    {
+                                        user?.role === 'admin' &&
+                                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'}`}>
+
+                                            {
+                                                offer?.isActive ? 'In Stock' : 'Out of Stock'
+                                            }
+                                        </span>
+                                    }
+                                    {
+                                        user?.role === 'vet' &&
+                                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${offer?.isActive ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'}`}>
+                                            {
+                                                offer?.isActive ? 'In Stock' : 'Out of Stock'
+                                            }
+                                        </span>
+                                    }
                                     <span className="text-sm font-medium text-gray-700">{offer?.brand_name}</span>
                                     {offer?.['Offer Categories'] && (
                                         <span className="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600">
@@ -164,10 +193,10 @@ const B2bOfferList = () => {
                                             </span>
                                         )}
                                     </h3>
-                                    <div className="text-sm sm:text-base break-all sm:break-normal">{offer?._id}</div>
+                                    {/* <div className="text-sm sm:text-base break-all sm:break-normal">{offer?._id}</div> */}
                                     <div className='my-4'>
                                         Price :
-                                        <span className='text-2xl sm:text-4xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
+                                        <span className='text-xl sm:text-2xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
                                             <span className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-green-300/80 via-green-200/50 to-green-100/0'></span>
                                             <span className='relative z-10'>{offer?.display_price}</span>
                                         </span>
@@ -199,19 +228,31 @@ const B2bOfferList = () => {
                                 >
                                     <FaEdit />
                                 </button> */}
-                                <div className="flex items-center gap-2">
-                                    <Switch
-                                        checked={offer?.isActive}
-                                        onChange={(e)=>{onHandleChangeStatus(offer?._id,e.target.checked)}}
-                                        inputProps={{ 'aria-label': 'controlled' }}
-                                    />
+                                {user?.role === 'superadmin' && (
+                                    <div className="flex items-center gap-2">
+                                        <Switch
+                                            checked={offer?.isActive}
+                                            onChange={(e) => { onHandleChangeStatus(offer?._id, e.target.checked) }}
+                                            inputProps={{ 'aria-label': 'controlled' }}
+                                        />
+                                        <button
+                                            className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
+                                            onClick={() => onHandleDelete(offer)}
+                                        >
+                                            <FaTrash />
+                                        </button>
+                                    </div>
+                                )
+                                }
+                                {
+                                    offer?.isActive &&
                                     <button
-                                        className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
-                                        onClick={() => onHandleDelete(offer)}
+                                        onClick={() => window.open(offer?.merchant_deep_link)}
+                                        className="bg-secondary2  text-white px-3 py-1 rounded text-sm"
                                     >
-                                        <FaTrash />
+                                        Shop Now
                                     </button>
-                                </div>
+                                }
                             </div>
                         </div>
                     </div>

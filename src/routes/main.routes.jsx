@@ -116,7 +116,7 @@ const mainRoutes = {
     {
       path: '/superadmin-b2b-offer-list',
       element: (
-        <Permissionlayout role={['superadmin']}>
+        <Permissionlayout role={['superadmin','admin', 'vet']}>
           <B2bOfferList />
         </Permissionlayout>
       ),
@@ -221,7 +221,8 @@ const mainRoutes = {
       path: '/pet-patients',
       element: (
         <Permissionlayout role={['admin', 'vet']}>
-          <PetList />
+          {/* <PetList /> */}
+             <PatientManagement />
         </Permissionlayout>
       ),
     },
