@@ -243,6 +243,14 @@ const mainRoutes = {
       ),
     },
     {
+      path: '/pet-patients/update/:id',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <AddPatient />
+        </Permissionlayout>
+      ),
+    },
+    {
       path: '/employees',
       element: (
         <Permissionlayout role={['admin']}>

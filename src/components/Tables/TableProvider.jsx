@@ -220,7 +220,18 @@ const TableProvider = ({
                           title="View"
                         />
                       </div>
-                    ) : column.key === 'status' && tableName === 'vetlist' ? (
+                    ) : column.key === 'edit' && tableName === 'petlist' ? (
+                      <div className="flex justify-center gap-3 text-xl">
+                        {
+                          tableRow.entryBy === 'Created Patient' && (
+                            <MdOutlineEdit
+                            onClick={() => navigate(`/pet-patients/update/${tableRow?.fitpezPetId}`)}
+                            className="cursor-pointer"
+                            title="Edit"
+                            />
+                          )}
+                      </div>
+                    )                     : column.key === 'status' && tableName === 'vetlist' ? (
                       <>
                         {tableRow[column.key] === 'active' ? (
                           <span className="text-green-500 bg-green-100 border border-green-500 px-6 py-2 rounded-xl">

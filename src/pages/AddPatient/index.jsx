@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import uploadIcon from '../../images/icon/upload.svg';
 import arrowDown from '../../images/icon/arrow_down.svg';
-import { apiPOST } from '../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../utils/apiHelper';
 import { toast } from 'react-toastify';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import { IoArrowBackOutline } from "react-icons/io5";
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import ImportPatients from '../../components/ImportPatients';
+import { da } from 'date-fns/locale';
 
 const initialFormData = {
   salutation: '',
@@ -87,6 +88,8 @@ const options = [
 ];
 
 const AddPatient = () => {
+  const { id } = useParams();
+
   const [formData, setFormData] = useState(initialFormData);
 
   const [loading, setLoading] = useState(false);
@@ -215,16 +218,23 @@ const AddPatient = () => {
 
       if (!isValid) return toast.warn('Please fill mandatory fields !');
 
-      const response = await apiPOST('/admin-actions/add-patient', formData);
+      const endpoint = id
+        ? `/admin-actions/update-petDetails/${id}`
+        : '/admin-actions/add-patient';
 
-      if (response.status === 201) {
-        toast.success('Vet added successfully');
-        setFormData(initialFormData);
+      const successMessage = id ? 'Patient updated successfully' : 'Patient added successfully';
+      const errorMessage = id ? 'Failed to update patient' : 'Failed to add patient';
 
-        console.log(formData);
+      const response = await apiPOST(endpoint, formData);
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success(successMessage);
+        if (!id) {
+          setFormData(initialFormData);
+        }
         setErrors({});
       } else {
-        toast.error(response?.data?.data || 'Failed to add vet');
+        toast.error(response?.data?.data || errorMessage);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -232,6 +242,41 @@ const AddPatient = () => {
     } finally {
       setLoading(false);
       setButtonDisabled(false);
+    }
+  };
+
+  const getPatientById = async (id) => {
+    try {
+      const response = await apiGET(`/admin-actions/get-patient-by-id/${id}`);
+
+      if (response.status == 200) {
+        const data = response.data.data;
+        console.log(data, "data from api");
+
+        setFormData({
+          salutation: data.salutation || '',
+          username: data.username || '',
+          email: data.email || '',
+          mobileNumber: data.mobileNumber || '',
+          address: data.address || '',
+          zipCode: data.zipCode || '',
+          petName: data.petName || '',
+          petType: data.petType || '',
+          petBreed: data.petBreed || '',
+          vaccinationStatus: data.vaccinationStatus || '',
+          lastVaccinated: data.lastVaccinated || '',
+          birthDate: data.birthDate || '',
+          weight: data.weight || '',
+          currentMedicine: data.currentMedicine || '',
+          existingInsurance: data.existingInsurance || false,
+          insuranceNumber: data.insuranceNumber || '',
+          electricChipNumber: data.electricChipNumber || '',
+          diseasesIfAny: data.diseasesIfAny || '',
+          documents: data.documents || null,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching file details:', error.message);
     }
   };
 
@@ -243,7 +288,6 @@ const AddPatient = () => {
     // Optional: setFormData({ ...formData, title: option.value });
   };
 
-  // 🔹 CLOSE DROPDOWN WHEN CLICKING OUTSIDE
   useEffect(() => {
     const handleClickOutside = (event) => {
       console.log(dropdownRef.current, "abc", event.target, "check data")
@@ -254,6 +298,10 @@ const AddPatient = () => {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    getPatientById(id);
   }, []);
 
   const navigate = useNavigate();
@@ -276,11 +324,16 @@ const AddPatient = () => {
             >
               <IoArrowBackOutline />
             </button>
-            <p className='font-semibold text-center'>Import Patients from Excel or create one</p>
-
+            {
+              !id &&
+              <p className='font-semibold text-center'>Import Patients from Excel or create one</p>
+            }
           </div>
           <div className='flex flex-col gap-4 mt-4'>
-            <ImportPatients />
+            {
+              !id &&
+              <ImportPatients />
+            }
             <h2 className="text-texttertiary font-medium">Pet Owner Detail</h2>
           </div>
           <div className="">
@@ -470,7 +523,11 @@ const AddPatient = () => {
                     className={`py-3 px-20 flex text-sm items-center gap-3 bg-secondary text-white font-medium opacity-80 hover:opacity-100 rounded-xl ${loading ? 'opacity-80' : ''
                       }`}
                   >
-                    <span>Add</span>
+                    {
+                      id ?
+                        <span>Update</span> :
+                        <span>Add</span>
+                    }
                     {loading && (
                       <Box sx={{ display: 'flex' }}>
                         <CircularProgress color="white" size={22} />
