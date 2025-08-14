@@ -30,7 +30,7 @@ const PatientManagement = () => {
         { key: "address", name: "Address" },
         { key: "entryBy", name: "Entry By" },
         { key: "history", name: "Treatment History" },
-
+        { key: "edit", name: "Edit" },
     ];
 
     const [petPatientsList, setPetPatientsList] = useState([]);
