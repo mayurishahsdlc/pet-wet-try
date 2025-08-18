@@ -9,6 +9,20 @@ import { IoArrowBackOutline } from "react-icons/io5";
 import { FiTrash2, FiEye, FiDownload } from "react-icons/fi";
 import { useNavigate, useParams } from 'react-router-dom';
 import ImportPatients from '../../components/ImportPatients';
+import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
+
+const viewDocument = (document) => {
+  window.open(document.fileUrl, '_blank');
+};
+
+const downloadDocument = (document) => {
+  const link = document.createElement('a');
+  link.href = document.fileUrl;
+  link.download = document.fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 
 const initialFormData = {
   salutation: '',
@@ -83,21 +97,19 @@ const AddPatient = () => {
   const [loading, setLoading] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const [errors, setErrors] = useState({});
-  
-  // Document management states
+
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [documentDescription, setDocumentDescription] = useState('');
-  
+
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(null);
   const [selectedVaccination, setSelectedVaccination] = useState(null);
   const [isVaccinationOpen, setIsVaccinationOpen] = useState(false);
   const [showInsurance, setShowInsurance] = useState(false);
 
-  // Helper functions (vaccination logic remains the same)
   const getMostRecentVaccination = (records) => {
     if (!records || records.length === 0) return null;
     const valid = records.filter(r => r.date && r.vaccineName);
@@ -121,12 +133,10 @@ const AddPatient = () => {
     return 'partially_vaccinated';
   };
 
-  // Enhanced file handling for organized pet documents
   const handleFileUpload = async (event) => {
     const files = Array.from(event.target.files);
-    
     if (files.length === 0) return;
-    
+
     if (!selectedCategory) {
       toast.error('Please select a document category first');
       return;
@@ -136,35 +146,24 @@ const AddPatient = () => {
 
     try {
       for (const file of files) {
-        // Create a unique document object
+        const signedUrl = await uploadAssetToAWSWeb(file, 'petDocument');
+        const url = signedUrl.split('?')[0];
         const timestamp = new Date().toISOString();
-        const fileExtension = file.name.split('.').pop();
-        const fileName = `${formData.petName || 'pet'}_${selectedCategory}_${Date.now()}.${fileExtension}`;
-        
-        // Convert file to base64 for storage
-        const base64File = await convertFileToBase64(file);
-        
         const documentObject = {
           id: `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          fileName: fileName,
-          originalName: file.name,
+          fileName: file.name,
           fileType: file.type,
           fileSize: file.size,
           category: selectedCategory,
           description: documentDescription || '',
           uploadDate: timestamp,
-          fileData: base64File,
+          fileUrl: url, // Save S3 URL, not base64.
         };
-
-        // Add to uploaded documents
         setUploadedDocuments(prev => [...prev, documentObject]);
       }
-
-      // Reset form
       setSelectedCategory('');
       setDocumentDescription('');
       toast.success(`${files.length} document(s) uploaded successfully`);
-      
     } catch (error) {
       toast.error('Error uploading documents');
       console.error('Upload error:', error);
@@ -172,6 +171,7 @@ const AddPatient = () => {
       setUploadLoading(false);
     }
   };
+
 
   // Convert file to base64
   const convertFileToBase64 = (file) => {
@@ -250,7 +250,7 @@ const AddPatient = () => {
   };
 
   const addVaccinationRecord = () => setVaccinationRecords([...vaccinationRecords, { date: '', vaccineName: '' }]);
-  
+
   const removeVaccinationRecord = (index) => {
     if (vaccinationRecords.length > 1) {
       const updated = vaccinationRecords.filter((_, i) => i !== index);
@@ -361,17 +361,17 @@ const AddPatient = () => {
           diseasesIfAny: data.diseasesIfAny || '',
           documents: data.documents || [],
         });
-        
+
         if (data.vaccinationRecords && data.vaccinationRecords.length > 0) {
           setVaccinationRecords(data.vaccinationRecords);
         } else {
           setVaccinationRecords([{ date: '', vaccineName: '' }]);
         }
-        
+
         if (data.documents && data.documents.length > 0) {
           setUploadedDocuments(data.documents);
         }
-        
+
         setSelectedVaccination(
           vaccinationStatusOptions.find(option => option.value === (data.vaccinationStatus || ''))
         );
@@ -479,7 +479,7 @@ const AddPatient = () => {
                 />
               </div>
             ))}
-            
+
             {/* Vaccination Status Dropdown */}
             <div className="w-full relative" ref={vaccinationDropdownRef}>
               <label htmlFor="vaccinationStatus" className="text-sm text-black font-medium">
@@ -616,11 +616,11 @@ const AddPatient = () => {
           {/* Enhanced Upload Documents Section */}
           <div className="mt-6 bg-white px-6 py-8 rounded-xl">
             <h2 className="text-lg font-semibold text-gray-800 mb-6">Pet Document Archive</h2>
-            
+
             {/* Document Upload Form */}
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 mb-6">
               <h3 className="text-md font-medium text-gray-700 mb-4">Upload New Documents</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 {/* Category Selector */}
                 <div className="relative" ref={categoryDropdownRef}>
@@ -680,7 +680,7 @@ const AddPatient = () => {
                   disabled={!selectedCategory || uploadLoading}
                 />
               </label>
-              
+
               {uploadLoading && (
                 <div className="flex items-center justify-center mt-4">
                   <CircularProgress size={24} />
@@ -693,13 +693,13 @@ const AddPatient = () => {
             {uploadedDocuments.length > 0 && (
               <div>
                 <h3 className="text-md font-medium text-gray-700 mb-4">Document Archive</h3>
-                
+
                 {Object.entries(groupedDocuments).map(([category, docs]) => (
                   <div key={category} className="mb-6">
                     <h4 className="text-sm font-semibold text-gray-600 mb-3 uppercase tracking-wide">
                       {documentCategories.find(cat => cat.value === category)?.label || category} ({docs.length})
                     </h4>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {docs.map((doc) => (
                         <div key={doc.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -714,7 +714,7 @@ const AddPatient = () => {
                               )}
                             </div>
                           </div>
-                          
+
                           <div className="flex space-x-2">
                             <button
                               type="button"
