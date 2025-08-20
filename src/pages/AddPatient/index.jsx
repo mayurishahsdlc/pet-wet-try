@@ -12,13 +12,23 @@ import ImportPatients from '../../components/ImportPatients';
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
 
 const viewDocument = (document) => {
-  window.open(document.fileUrl, '_blank');
-};
+  console.log('Document object:', document); 
+  
+  if (document.fileUrl) {
+    window.open(document.fileUrl, '_blank');
+  } else {
+    console.error('No fileUrl found in document:', document);
+    toast.error('Cannot view document: No file URL available');
+  }
+}
 
 const downloadDocument = (document) => {
+  console.log('Downloading document:', document);
+  
   const link = document.createElement('a');
   link.href = document.fileUrl;
   link.download = document.fileName;
+  link.target = '_blank';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -47,7 +57,6 @@ const initialFormData = {
   documents: [],
 };
 
-// Document categories for organization
 const documentCategories = [
   { value: 'ultrasound', label: 'Ultrasound Images' },
   { value: 'xray', label: 'X-Rays' },
@@ -157,7 +166,7 @@ const AddPatient = () => {
           category: selectedCategory,
           description: documentDescription || '',
           uploadDate: timestamp,
-          fileUrl: url, // Save S3 URL, not base64.
+          fileUrl: url, 
         };
         setUploadedDocuments(prev => [...prev, documentObject]);
       }
@@ -173,7 +182,6 @@ const AddPatient = () => {
   };
 
 
-  // Convert file to base64
   const convertFileToBase64 = (file) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -183,26 +191,33 @@ const AddPatient = () => {
     });
   };
 
-  // Remove document
   const removeDocument = (documentId) => {
     setUploadedDocuments(prev => prev.filter(doc => doc.id !== documentId));
     toast.success('Document removed');
   };
 
-  // View document
-  const viewDocument = (document) => {
+const viewDocument = (document) => {
+  console.log(document);
+
+  if (document.fileType === "application/pdf") {
+    window.open(document.fileUrl, "_blank");
+  } else {
     const newWindow = window.open();
+    if (!newWindow) return;
+
     newWindow.document.write(`
       <html>
-        <head><title>${document.originalName}</title></head>
+        <head><title>${document.fileName}</title></head>
         <body style="margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh;">
-          <img src="${document.fileData}" style="max-width:100%; max-height:100%; object-fit:contain;" />
+          <img src="${document.fileData || document.fileUrl}" 
+               style="max-width:100%; max-height:100%; object-fit:contain;" />
         </body>
       </html>
     `);
-  };
+  }
+};
 
-  // Download document
+
   const downloadDocument = (document) => {
     const link = document.createElement('a');
     link.href = document.fileData;
@@ -212,7 +227,6 @@ const AddPatient = () => {
     document.body.removeChild(link);
   };
 
-  // Group documents by category
   const groupedDocuments = uploadedDocuments.reduce((acc, doc) => {
     if (!acc[doc.category]) {
       acc[doc.category] = [];
@@ -221,7 +235,6 @@ const AddPatient = () => {
     return acc;
   }, {});
 
-  // Handle field change (same as before)
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     let updatedValue = (type === 'checkbox' ? checked : value);
@@ -233,7 +246,6 @@ const AddPatient = () => {
     setFormData((prev) => ({ ...prev, [name]: updatedValue }));
   };
 
-  // Vaccination CRUD (same as before)
   const handleVaccinationRecordChange = (index, field, value) => {
     const updatedRecords = [...vaccinationRecords];
     updatedRecords[index][field] = value;
@@ -267,7 +279,6 @@ const AddPatient = () => {
     }
   };
 
-  // Dropdown handlers
   const dropdownRef = useRef(null);
   const vaccinationDropdownRef = useRef(null);
   const categoryDropdownRef = useRef(null);
@@ -289,7 +300,6 @@ const AddPatient = () => {
     setIsCategoryOpen(false);
   };
 
-  // Form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -303,7 +313,7 @@ const AddPatient = () => {
       vaccinationRecords: vaccinationList,
       vaccinationStatus: formData.vaccinationStatus || determineVaccinationStatus(vaccinationList),
       lastVaccinated: mostRecent ? mostRecent.date : '',
-      documents: uploadedDocuments, // Include organized documents
+      documents: uploadedDocuments,
     };
 
     try {
@@ -333,7 +343,6 @@ const AddPatient = () => {
     }
   };
 
-  // Get patient data (enhanced for documents)
   const getPatientById = async (id) => {
     try {
       const response = await apiGET(`/admin-actions/get-patient-by-id/${id}`);
@@ -614,17 +623,15 @@ const AddPatient = () => {
           </div>
 
           {/* Enhanced Upload Documents Section */}
-          <div className="mt-6 bg-white px-6 py-8 rounded-xl">
+          {/* <div className="mt-6 bg-white px-6 py-8 rounded-xl">
             <h2 className="text-lg font-semibold text-gray-800 mb-6">Pet Document Archive</h2>
 
-            {/* Document Upload Form */}
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 mb-6">
               <h3 className="text-md font-medium text-gray-700 mb-4">Upload New Documents</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                {/* Category Selector */}
                 <div className="relative" ref={categoryDropdownRef}>
-                  <label className="text-sm text-black font-medium">Document Category *</label>
+                  <label className="text-sm text-black font-medium">Document Category<span className="text-red-500">*</span></label>
                   <div
                     className={`relative w-full py-2 px-3 cursor-pointer text-sm rounded-xl bg-white text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none ${isCategoryOpen ? '!border-2 border-secondary2' : ''} mt-[6px]`}
                     onClick={() => setIsCategoryOpen(!isCategoryOpen)}
@@ -649,7 +656,6 @@ const AddPatient = () => {
                   )}
                 </div>
 
-                {/* Description */}
                 <div>
                   <label className="text-sm text-black font-medium">Description (Optional)</label>
                   <input
@@ -662,7 +668,6 @@ const AddPatient = () => {
                 </div>
               </div>
 
-              {/* File Upload */}
               <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <img src={uploadIcon} alt="upload" className="w-8 h-8 mb-2" />
@@ -689,12 +694,12 @@ const AddPatient = () => {
               )}
             </div>
 
-            {/* Document Archive Display */}
             {uploadedDocuments.length > 0 && (
               <div>
                 <h3 className="text-md font-medium text-gray-700 mb-4">Document Archive</h3>
 
                 {Object.entries(groupedDocuments).map(([category, docs]) => (
+                  console.log(docs) ||
                   <div key={category} className="mb-6">
                     <h4 className="text-sm font-semibold text-gray-600 mb-3 uppercase tracking-wide">
                       {documentCategories.find(cat => cat.value === category)?.label || category} ({docs.length})
@@ -702,10 +707,12 @@ const AddPatient = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {docs.map((doc) => (
+                        console.log(doc) ||
+                        
                         <div key={doc.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">{doc.originalName}</p>
+                              <p className="text-sm font-medium text-gray-900 truncate">{doc.fileName}</p>
                               <p className="text-xs text-gray-500">
                                 {new Date(doc.uploadDate).toLocaleDateString()} • {(doc.fileSize / 1024).toFixed(1)} KB
                               </p>
@@ -724,17 +731,17 @@ const AddPatient = () => {
                               <FiEye className="w-3 h-3 mr-1" />
                               View
                             </button>
-                            {/* <button
+                            <button
                               type="button"
                               onClick={() => downloadDocument(doc)}
                               className="flex items-center px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200"
                             >
                               <FiDownload className="w-3 h-3 mr-1" />
                               Download
-                            </button> */}
+                            </button>
                             <button
                               type="button"
-                              onClick={() => removeDocument(doc.id)}
+                              onClick={() => removeDocument(doc?.id)}
                               className="flex items-center px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200"
                             >
                               <FiTrash2 className="w-3 h-3 mr-1" />
@@ -748,7 +755,7 @@ const AddPatient = () => {
                 ))}
               </div>
             )}
-          </div>
+          </div> */}
 
           <div className="pr-4 flex items-center justify-end mt-[20px]">
             <button
