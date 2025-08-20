@@ -14,6 +14,7 @@ import PropTypes from 'prop-types';
 import { MdOutlineEdit } from "react-icons/md";
 import { MdDeleteOutline } from "react-icons/md";
 import { IoEyeOutline } from "react-icons/io5";
+import { IoDocumentOutline } from "react-icons/io5";
 const TableProvider = ({
   tableName = '',
   columnNames = [],
@@ -225,115 +226,128 @@ const TableProvider = ({
                         {
                           tableRow.entryBy === 'Created Patient' && (
                             <MdOutlineEdit
-                            onClick={() => navigate(`/pet-patients/update/${tableRow?.fitpezPetId}`)}
-                            className="cursor-pointer"
-                            title="Edit"
+                              onClick={() => navigate(`/pet-patients/update/${tableRow?.fitpezPetId}`)}
+                              className="cursor-pointer"
+                              title="Edit"
                             />
                           )}
                       </div>
-                    )                     : column.key === 'status' && tableName === 'vetlist' ? (
-                      <>
-                        {tableRow[column.key] === 'active' ? (
-                          <span className="text-green-500 bg-green-100 border border-green-500 px-6 py-2 rounded-xl">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="text-red-500 bg-red-100 border border-red-500 px-4 py-2 rounded-xl">
-                            Inactive
-                          </span>
-                        )}
-                      </>
-                    ) : column.key === 'status' &&
-                      tableName === 'vetSchedule' ? (
-                      <span className="text-[#E1EC0B] bg-yellow-100 border border-[#E1EC0B] px-4 py-2 rounded-xl">
-                        Active
-                      </span>
-                    ) : column.key === 'prescription' &&
-                      tableName === 'vetSchedule' ? (
-                      <div className="flex justify-center">
-                        <img
-                          src={prescription}
-                          alt="Prescription"
-                          className="h-auto w-50 cursor-pointer"
-                        />
-                      </div>
-                    ) : column.key === 'action' && tableName === 'vetlist' ? (
-                      <div className="flex justify-center gap-3 text-xl">
-                        <MdOutlineEdit
-                          onClick={() => navigate(`/vets/update/${tableRow.id}`)}
-                          className="cursor-pointer"
-                          title="Edit"
-                        />
-                        <MdDeleteOutline
-                          onClick={() => onDelete(tableRow.id)}
-                          className="cursor-pointer text-red-500"
-                          title="Delete"
-                        />
-                        <IoEyeOutline
-                          onClick={() => navigate(`/vet-profile/${tableRow.id}`)}
-                          className="cursor-pointer"
-                          title="View"
-                        />
-                      </div>
-                    ) : column.key === 'workingHours' && tableName === 'vetlist' ? (
-                      // <div className="flex justify-center gap-3 text-xl">
-                      // {tableRow?.workingHours}
-                      // </div>
-                      <div className="relative group text-xs text-gray-700">
-                        {/* Show only the first day's data */}
-                        <div className="text-center">
-                          {tableRow?.workingHours?.split(" / ")[0]}
-                        </div>
-
-                        {/* Hover tooltip showing all working hours */}
-                        <div className="absolute z-10 hidden group-hover:block bg-white text-xs text-left leading-7 text-gray-700 border rounded-lg shadow-lg p-3 w-max max-w-xs top-full mt-2 left-1/2 -translate-x-1/2 whitespace-pre-line">
-                          {tableRow?.workingHours?.split(" / ").join("\n")}
-                        </div>
-                      </div>
-
                     )
-
-                      : column.key === 'username' &&
-                        tableName === 'connectionRequests' ? (
-                        <div className="flex justify-left gap-3">
-                          {tableRow[column.key] || '-'}
+                      : column.key === 'documentArchive' && tableName === 'petlist' ? (
+                        <div className="flex justify-center gap-3 text-xl">
+                          {
+                            tableRow.entryBy === 'Created Patient' && (
+                              <IoDocumentOutline
+                                onClick={() => navigate(`/pet-patients/document-archive/${tableRow?.fitpezPetId}`)}
+                                className="cursor-pointer"
+                                title="Edit"
+                              />
+                            )}
                         </div>
-                      ) : column.key === 'status' &&
-                        tableName === 'connectionRequests' ? (
-                        <div className="relative inline-block">
-                          <button>
-                            {tableRow[column.key] === 'pending' ? (
-                              <div className="flex gap-2">
-                                <button
-                                  onClick={() => acceptRequest(tableRow.id)}
-                                  className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl"
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  onClick={() => rejectRequest(tableRow.id)}
-                                  className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl"
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            ) : tableRow[column.key] === 'approved' ? (
-                              <span className="text-green-500 min-w-22 px-4 py-2 rounded-xl">
-                                Approved
+                      )
+                        : column.key === 'status' && tableName === 'vetlist' ? (
+                          <>
+                            {tableRow[column.key] === 'active' ? (
+                              <span className="text-green-500 bg-green-100 border border-green-500 px-6 py-2 rounded-xl">
+                                Active
                               </span>
                             ) : (
-                              <span className="text-red-500 min-w-22 px-4 py-2 rounded-xl">
-                                Rejected
+                              <span className="text-red-500 bg-red-100 border border-red-500 px-4 py-2 rounded-xl">
+                                Inactive
                               </span>
                             )}
-                          </button>
-                        </div>
-                      ) : column.key !== 'id' ? (
-                        <span className='whitespace-nowrap'>
-                          {tableRow[column.key]}
-                        </span>
-                        || '-'
-                      ) : null}
+                          </>
+                        ) : column.key === 'status' &&
+                          tableName === 'vetSchedule' ? (
+                          <span className="text-[#E1EC0B] bg-yellow-100 border border-[#E1EC0B] px-4 py-2 rounded-xl">
+                            Active
+                          </span>
+                        ) : column.key === 'prescription' &&
+                          tableName === 'vetSchedule' ? (
+                          <div className="flex justify-center">
+                            <img
+                              src={prescription}
+                              alt="Prescription"
+                              className="h-auto w-50 cursor-pointer"
+                            />
+                          </div>
+                        ) : column.key === 'action' && tableName === 'vetlist' ? (
+                          <div className="flex justify-center gap-3 text-xl">
+                            <MdOutlineEdit
+                              onClick={() => navigate(`/vets/update/${tableRow.id}`)}
+                              className="cursor-pointer"
+                              title="Edit"
+                            />
+                            <MdDeleteOutline
+                              onClick={() => onDelete(tableRow.id)}
+                              className="cursor-pointer text-red-500"
+                              title="Delete"
+                            />
+                            <IoEyeOutline
+                              onClick={() => navigate(`/vet-profile/${tableRow.id}`)}
+                              className="cursor-pointer"
+                              title="View"
+                            />
+                          </div>
+                        ) : column.key === 'workingHours' && tableName === 'vetlist' ? (
+                          // <div className="flex justify-center gap-3 text-xl">
+                          // {tableRow?.workingHours}
+                          // </div>
+                          <div className="relative group text-xs text-gray-700">
+                            {/* Show only the first day's data */}
+                            <div className="text-center">
+                              {tableRow?.workingHours?.split(" / ")[0]}
+                            </div>
+
+                            {/* Hover tooltip showing all working hours */}
+                            <div className="absolute z-10 hidden group-hover:block bg-white text-xs text-left leading-7 text-gray-700 border rounded-lg shadow-lg p-3 w-max max-w-xs top-full mt-2 left-1/2 -translate-x-1/2 whitespace-pre-line">
+                              {tableRow?.workingHours?.split(" / ").join("\n")}
+                            </div>
+                          </div>
+
+                        )
+
+                          : column.key === 'username' &&
+                            tableName === 'connectionRequests' ? (
+                            <div className="flex justify-left gap-3">
+                              {tableRow[column.key] || '-'}
+                            </div>
+                          ) : column.key === 'status' &&
+                            tableName === 'connectionRequests' ? (
+                            <div className="relative inline-block">
+                              <button>
+                                {tableRow[column.key] === 'pending' ? (
+                                  <div className="flex gap-2">
+                                    <button
+                                      onClick={() => acceptRequest(tableRow.id)}
+                                      className="min-w-22 text-green-500 bg-green-100 border border-green-300 px-4 py-2 rounded-xl"
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      onClick={() => rejectRequest(tableRow.id)}
+                                      className="min-w-22 text-red-500 bg-red-100 border border-red-300 px-4 py-2 rounded-xl"
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                ) : tableRow[column.key] === 'approved' ? (
+                                  <span className="text-green-500 min-w-22 px-4 py-2 rounded-xl">
+                                    Approved
+                                  </span>
+                                ) : (
+                                  <span className="text-red-500 min-w-22 px-4 py-2 rounded-xl">
+                                    Rejected
+                                  </span>
+                                )}
+                              </button>
+                            </div>
+                          ) : column.key !== 'id' ? (
+                            <span className='whitespace-nowrap'>
+                              {tableRow[column.key]}
+                            </span>
+                            || '-'
+                          ) : null}
                   </td>
                 ))}
                 {/*  {tableName === 'appointments' && (

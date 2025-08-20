@@ -15,7 +15,7 @@ import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb.js';
 const ClinicalProfile = () => {
   const [hospitalDetails, setHospitalDetails] = useState(null);
   console.log(hospitalDetails);
-  
+
   const [services, setServices] = useState(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [hospitalName, setHospitalName] = useState('');
@@ -25,12 +25,21 @@ const ClinicalProfile = () => {
   const [news, setNews] = useState('');
   const [newsImages, setNewsImages] = useState([]);
   const [vetLocation, setVetLocation] = useState({
+    streetNumber: '',
     street: '',
     zipcode: '',
     city: '',
     lat: '',
     lng: '',
   });
+
+  // New contact information state variables
+  const [landline, setLandline] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [fax, setFax] = useState('');
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+
   const [editMode, setEditMode] = useState(false);
   const [initialHospitalDetails, setInitialHospitalDetails] = useState(null);
   const [profileImage, setProfileImage] = useState("");
@@ -38,16 +47,16 @@ const ClinicalProfile = () => {
   const [loading, setLoading] = useState(false);
   const newsFileInputRef = useRef(null);
 
- const handlePhotoUpload = async (file) => {
+  const handlePhotoUpload = async (file) => {
     try {
-        const url = await uploadAssetToAWSWeb(file, 'photo');
-        console.log("url::: response", url);
-        return url;
+      const url = await uploadAssetToAWSWeb(file, 'photo');
+      console.log("url::: response", url);
+      return url;
     } catch (error) {
-        console.error('Error in handlePhotoUpload:', error);
-        throw error;
+      console.error('Error in handlePhotoUpload:', error);
+      throw error;
     }
-};
+  };
 
   useEffect(() => {
     if (hospitalDetails) {
@@ -56,6 +65,7 @@ const ClinicalProfile = () => {
       setNews(hospitalDetails?.news?.news || '');
       setNewsImages(hospitalDetails?.news?.newsImages || []);
       setVetLocation({
+        streetNumber: hospitalDetails?.location?.streetNumber || '',
         street: hospitalDetails?.location?.street || '',
         zipcode: hospitalDetails?.location?.zipcode || '',
         city: hospitalDetails?.location?.city || '',
@@ -66,6 +76,13 @@ const ClinicalProfile = () => {
       setInitialHospitalDetails(hospitalDetails);
       setProfileImage(hospitalDetails?.profileImage);
       setBackgroundImage(hospitalDetails?.coverImage);
+
+      // Set contact information fields
+      setLandline(hospitalDetails?.contact?.landline || '');
+      setMobile(hospitalDetails?.contact?.mobile || '');
+      setFax(hospitalDetails?.contact?.fax || '');
+      setEmail(hospitalDetails?.contact?.email || '');
+      setWebsite(hospitalDetails?.contact?.website || '');
     }
   }, [hospitalDetails]);
 
@@ -170,12 +187,11 @@ const ClinicalProfile = () => {
         }
       });
 
-      const newsObject =  {
+      const newsObject = {
         news,
         newsImages
       }
       console.log("newsObject", newsObject);
-      
 
       const response = await apiPUT(
         `/hospital/update-hospital/${hospitalId}`,
@@ -184,9 +200,23 @@ const ClinicalProfile = () => {
           profileImage,
           about: aboutClinic,
           hospitalName,
-          location: vetLocation,
+          location: {
+            streetNumber: vetLocation.streetNumber,
+            street: vetLocation.street,
+            zipcode: vetLocation.zipcode,
+            city: vetLocation.city,
+            lat: vetLocation.lat,
+            lng: vetLocation.lng,
+          },
           services: selectedServiceIds,
           news: newsObject,
+          contact: {
+            landline,
+            mobile,
+            fax,
+            email,
+            website,
+          },
         },
       );
 
@@ -207,9 +237,10 @@ const ClinicalProfile = () => {
   const handleCancel = () => {
     setHospitalName(initialHospitalDetails?.hospitalName || '');
     setAboutClinic(initialHospitalDetails?.about || '');
-    setNews(initialHospitalDetails?.news.news || '');
-    setNewsImages(initialHospitalDetails?.news.newsImages || []);
+    setNews(initialHospitalDetails?.news?.news || '');
+    setNewsImages(initialHospitalDetails?.news?.newsImages || []);
     setVetLocation({
+      streetNumber: initialHospitalDetails?.location?.streetNumber || '',
       street: initialHospitalDetails?.location?.street || '',
       zipcode: initialHospitalDetails?.location?.zipcode || '',
       city: initialHospitalDetails?.location?.city || '',
@@ -217,6 +248,14 @@ const ClinicalProfile = () => {
       lng: initialHospitalDetails?.location?.lng || '',
     });
     setSelectedServiceIds(initialHospitalDetails?.services || []);
+
+    // Reset contact information fields
+    setLandline(initialHospitalDetails?.contact?.landline || '');
+    setMobile(initialHospitalDetails?.contact?.mobile || '');
+    setFax(initialHospitalDetails?.contact?.fax || '');
+    setEmail(initialHospitalDetails?.contact?.email || '');
+    setWebsite(initialHospitalDetails?.contact?.website || '');
+
     setEditMode(false);
   };
 
@@ -224,15 +263,21 @@ const ClinicalProfile = () => {
     return (
       hospitalName !== initialHospitalDetails?.hospitalName ||
       aboutClinic !== initialHospitalDetails?.about ||
-      news !== initialHospitalDetails?.news ||
-      newsImages !== initialHospitalDetails?.newsImages ||
+      news !== initialHospitalDetails?.news?.news ||
+      newsImages !== initialHospitalDetails?.news?.newsImages ||
       profileImage !== initialHospitalDetails?.profileImage ||
       backgroundImage !== initialHospitalDetails?.coverImage ||
+      vetLocation.streetNumber !== initialHospitalDetails?.location?.streetNumber ||
       vetLocation.street !== initialHospitalDetails?.location?.street ||
       vetLocation.zipcode !== initialHospitalDetails?.location?.zipcode ||
       vetLocation.city !== initialHospitalDetails?.location?.city ||
       vetLocation.lat !== initialHospitalDetails?.location?.lat ||
       vetLocation.lng !== initialHospitalDetails?.location?.lng ||
+      landline !== initialHospitalDetails?.contact?.landline ||
+      mobile !== initialHospitalDetails?.contact?.mobile ||
+      fax !== initialHospitalDetails?.contact?.fax ||
+      email !== initialHospitalDetails?.contact?.email ||
+      website !== initialHospitalDetails?.contact?.website ||
       !selectedServiceIds.every(
         (service, index) => service === initialHospitalDetails?.services[index],
       )
@@ -315,6 +360,117 @@ const ClinicalProfile = () => {
             setVetLocation={setVetLocation}
             editMode={editMode}
           />
+
+          {/* Contact Information Section */}
+          <div className="my-6 sm:my-8">
+            <p className="font-medium text-base sm:text-lg mb-3 sm:mb-4 text-gray-900">
+              Contact Information
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Street Number
+                </label>
+                <input
+                  type="text"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={vetLocation.streetNumber}
+                  onChange={(e) => setVetLocation(prev => ({ ...prev, streetNumber: e.target.value }))}
+                  disabled={!editMode}
+                  placeholder="Enter street number"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Landline Phone Number
+                </label>
+                <input
+                  type="tel"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={landline}
+                  onChange={(e) => setLandline(e.target.value)}
+                  disabled={!editMode}
+                  placeholder="Enter landline number"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Mobile Phone Number (Emergency)
+                </label>
+                <input
+                  type="tel"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  disabled={!editMode}
+                  placeholder="Enter mobile number"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Fax Number
+                </label>
+                <input
+                  type="tel"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={fax}
+                  onChange={(e) => setFax(e.target.value)}
+                  disabled={!editMode}
+                  placeholder="Enter fax number"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Clinic Email Address
+                </label>
+                <input
+                  type="email"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={!editMode}
+                  placeholder="Enter email address"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Website (if available)
+                </label>
+                <input
+                  type="url"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  disabled={!editMode}
+                  placeholder="Enter website URL"
+                />
+              </div>
+            </div>
+          </div>
 
           <ClinicService
             services={services}
@@ -448,9 +604,6 @@ const ClinicalProfile = () => {
 
                     {/* Responsive filename display */}
                     <div className="mt-2 px-1">
-                      {/* <p className="text-xs sm:text-sm text-gray-500 truncate" title={image.name}>
-                        {image.name}
-                      </p> */}
                       {image.compressedSize && (
                         <p className="text-xs text-green-600 font-medium">
                           {Math.round(image.compressedSize / 1024)}KB

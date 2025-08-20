@@ -36,6 +36,7 @@ import AddHoliday from '../pages/Holiday/AddHolidays.jsx';
 import AddVetForSuperAdmin from '../pages/AddVetForSuperAdmin/AddVetForSuperAdmin.jsx';
 import NotificationForSuperAdmin from '../pages/NotificationForSuperAdmin/NotificationForSuperAdmin.jsx';
 import ImportAllPois from '../pages/ImportAllPois.jsx';
+import DocumentArchive from '../pages/DocumentArchive/index.jsx';
 
 const mainRoutes = {
   path: '/',
@@ -247,6 +248,14 @@ const mainRoutes = {
       element: (
         <Permissionlayout role={['admin']}>
           <AddPatient />
+        </Permissionlayout>
+      ),
+    },
+    {
+      path: '/pet-patients/document-archive/:id',
+      element: (
+        <Permissionlayout role={['admin']}>
+          <DocumentArchive />
         </Permissionlayout>
       ),
     },
