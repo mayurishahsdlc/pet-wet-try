@@ -16,7 +16,7 @@ import { jsPDF } from "jspdf";
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
-
+import TreatmentStepper from '../../components/stepper/TreatmentStepper';
 import { formatProphylaxis } from "../../utils/subprocessFormatters/formatProphylaxis";
 import { formatFeeding } from "../../utils/subprocessFormatters/formatFeeding";
 import { formatSymptoms } from "../../utils/subprocessFormatters/formatSymptoms";
@@ -31,6 +31,9 @@ import { formatSurgery } from "../../utils/subprocessFormatters/formatSurgery";
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { formatHealthRecommendations } from "../../utils/subprocessFormatters/formatHealthRecommendations";
+import anamnesisIcon from '../../images/treatmentIcons/anamnesis.svg';
+import diagnosisIcon from '../../images/treatmentIcons/diagnosis.svg';
+import treatmentIcon from '../../images/treatmentIcons/treatment.svg';
 
 const TreatmentPop = ({
   open,
@@ -52,6 +55,8 @@ const TreatmentPop = ({
   const [shareLoadingGroup, setShareLoadingGroup] = useState(null);
   const [showCompletionPopup, setShowCompletionPopup] = useState(false); // can be 'anamnesis', 'diagnosis', 'treatment', or null
   const { user } = useSelector((state) => state.auth);
+  const [currentStep, setCurrentStep] = useState('home');
+
 
   const subprocessFormatters = {
     prophylaxis: formatProphylaxis,
@@ -595,15 +600,29 @@ const TreatmentPop = ({
                   </button>
                 </div>
 
+                <TreatmentStepper
+                  currentStep={currentStep}
+                  setStep={setStep}
+                  isAnamnesisComplete={isAnamnesisProcessComplete()}
+                  isDiagnosisComplete={isDiagnosisProcessComplete()}
+                  isTreatmentComplete={isTreatmentProcessComplete()}
+                />
+
 
                 <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6">
                   {/* Left Panel */}
                   <div className="bg-white rounded-lg p-6 order-2 lg:order-1">
-                    <h1 className="text-center text-black text-xl font-semibold mb-6">
-                      Treatment
-                    </h1>
+                    <div className='flex justify-center items-center'>
+                      <button onClick={() => {
+                        setStep(2);
+                        setCurrentStep('anamnesis');
+                      }}
+                        className=" text-center p-2 sm:p-4  rounded-2xl  text-white bg-secondary2 text-base sm:text-xl font-semibold mb-6">
+                        Start Treatment Process
+                      </button>
+                    </div>
                     <p className="text-center text-gray-600 text-sm font-light mb-6">
-                      Click on the individual process to fill them
+                      or click on a sub process below
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -614,11 +633,18 @@ const TreatmentPop = ({
                           className="mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2"
                         // onClick={() => setStep(2)}
                         >
-                          <h2 className="text-base sm:text-lg font-medium mb-2 sm:mb-3">Anamnesis Process</h2>
+                          <h2 className="flex items-center justify-between text-base sm:text-lg font-medium mb-2 sm:mb-3">
+                            Anamnesis Process
+                            <img src={anamnesisIcon} alt="icon" className="w-8 h-8" />
+                          </h2>
                           <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
                             <li>
                               <span
-                                onClick={() => setStep(2)}
+                                // In your click handlers, also update currentStep:
+                                onClick={() => {
+                                  setStep(2);
+                                  setCurrentStep('anamnesis');
+                                }}
                                 className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
                               >
                                 Prophylaxis
@@ -665,13 +691,17 @@ const TreatmentPop = ({
                           className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('diagnosis')}`}
                         // onClick={() => setStep('generalExamination')}
                         >
-                          <h2 className="text-black text-base sm:text-lg font-medium mb-2">
+                          <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
                             Diagnosis Process
+                            <img src={diagnosisIcon} alt="Diagnosis Icon" className="w-8 h-8" />
                           </h2>
                           <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
                             <li>
                               <span
-                                onClick={() => setStep("generalExamination")}
+                                onClick={() => {
+                                  setStep("generalExamination");
+                                  setCurrentStep('diagnosis');
+                                }}
                                 className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
                               >
                                 General Examination
@@ -701,13 +731,17 @@ const TreatmentPop = ({
                           className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('treatment')}`}
                         // onClick={() => setStep('medicationPlan')}
                         >
-                          <h2 className="text-black text-base sm:text-lg font-medium mb-2">
+                          <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
                             Treatment Process
+                            <img src={treatmentIcon} alt="Treatment Icon" className="w-8 h-8" />
                           </h2>
                           <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
                             <li>
                               <span
-                                onClick={() => setStep("medicationPlan")}
+                                onClick={() => {
+                                  setStep("medicationPlan");
+                                  setCurrentStep('treatment');
+                                }}
                                 className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
                               >
                                 Medication Plan
@@ -921,7 +955,7 @@ const TreatmentPop = ({
                                           item === 'medicationPlan' ? 'Medication Plan'
                                             : item === 'regularAppointments' ? 'Regular Appointments'
                                               : item === 'surgery' ? 'Surgery'
-                                                : item === 'healthRecommendations' ? 'Health Recommendations'  
+                                                : item === 'healthRecommendations' ? 'Health Recommendations'
                                                   : ""
                                         }
                                       </div>
@@ -1019,11 +1053,11 @@ const TreatmentPop = ({
                     ) : (
                       <div className="bg-white rounded-lg p-2 sm:p-6">
                         <h1 className="text-center text-black font-semibold mb-4 sm:mb-6 text-lg sm:text-xl">
-                          Base Info
+                          Patient Info
                         </h1>
 
                         <div className="space-y-4 sm:space-y-6">
-                          <div className='mb-6 border-2 p-4 rounded-md border-secondary2 text-sm sm:text-base'>
+                          <div className='mb-6 p-4 rounded-md border-secondary2 text-sm sm:text-base'>
                             <div>
                               <h2 className="mb-2 break-words">
                                 <span className="text-secondary2 font-medium">Clinic Pet ID: </span>
@@ -1089,6 +1123,41 @@ const TreatmentPop = ({
                             </div>
                           </div>
 
+                          <div className="mt-4 sm:mt-6">
+                            <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
+                              Patient Medical History
+                            </h2>
+                            <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
+                              <div className="space-y-2">
+                                <div className="flex flex-col sm:flex-row sm:justify-between">
+                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Previous Visits:</span>
+                                  <span className="font-medium text-left sm:text-right">5</span>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row sm:justify-between">
+                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Last Vaccination:</span>
+                                  <span className="font-medium text-left sm:text-right">
+                                    {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row sm:justify-between">
+                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Medical Conditions:</span>
+                                  <span className="font-medium text-left sm:text-right">
+                                    {ownerAndPetData?.petDetails?.medicalConditions || 'Fever'}
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row sm:justify-between">
+                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Current Medications:</span>
+                                  <span className="font-medium text-left sm:text-right">
+                                    {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
                           <div className="mt-4 sm:mt-8">
                             <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
                               Appointment Details
@@ -1142,41 +1211,7 @@ const TreatmentPop = ({
                               </div>
                             </div>
                           </div>
-
-                          <div className="mt-4 sm:mt-6">
-                            <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
-                              Patient Medical History
-                            </h2>
-                            <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
-                              <div className="space-y-2">
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Previous Visits:</span>
-                                  <span className="font-medium text-left sm:text-right">5</span>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Last Vaccination:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Medical Conditions:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.medicalConditions || 'Fever'}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Current Medications:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.currentMedications || 'None'}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                          
                         </div>
                       </div>
 
