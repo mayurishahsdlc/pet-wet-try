@@ -370,18 +370,52 @@ const ClinicalProfile = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Street Number
+                  Street
                 </label>
                 <input
                   type="text"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
-                  value={vetLocation.streetNumber}
-                  onChange={(e) => setVetLocation(prev => ({ ...prev, streetNumber: e.target.value }))}
+                  value={vetLocation.street}
+                  onChange={(e) => setVetLocation(prev => ({ ...prev, street: e.target.value }))}
                   disabled={!editMode}
-                  placeholder="Enter street number"
+                  placeholder="Enter street address"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  City
+                </label>
+                <input
+                  type="text"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={vetLocation.city}
+                  onChange={(e) => setVetLocation(prev => ({ ...prev, city: e.target.value }))}
+                  disabled={!editMode}
+                  placeholder="Enter city"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Zip Code
+                </label>
+                <input
+                  type="text"
+                  className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    }`}
+                  value={vetLocation.zipcode}
+                  onChange={(e) => setVetLocation(prev => ({ ...prev, zipcode: e.target.value }))}
+                  disabled={!editMode}
+                  placeholder="Enter zip code"
                 />
               </div>
 
@@ -392,8 +426,8 @@ const ClinicalProfile = () => {
                 <input
                   type="tel"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
                   value={landline}
                   onChange={(e) => setLandline(e.target.value)}
@@ -409,8 +443,8 @@ const ClinicalProfile = () => {
                 <input
                   type="tel"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
@@ -426,8 +460,8 @@ const ClinicalProfile = () => {
                 <input
                   type="tel"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
                   value={fax}
                   onChange={(e) => setFax(e.target.value)}
@@ -443,8 +477,8 @@ const ClinicalProfile = () => {
                 <input
                   type="email"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -460,8 +494,8 @@ const ClinicalProfile = () => {
                 <input
                   type="url"
                   className={`w-full border-2 rounded-xl p-3 outline-none text-sm sm:text-base transition-colors ${!editMode
-                      ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
-                      : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
+                    ? 'bg-gray-50 hover:bg-gray-100 cursor-not-allowed border-gray-200'
+                    : 'hover:border-secondary2 focus:border-secondary2 border-gray-300'
                     }`}
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
@@ -471,6 +505,7 @@ const ClinicalProfile = () => {
               </div>
             </div>
           </div>
+
 
           <ClinicService
             services={services}

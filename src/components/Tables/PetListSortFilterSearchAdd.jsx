@@ -5,6 +5,7 @@ import searchIcon from '../../images/icon/search_icon.svg';
 import plusIcon from '../../images/icon/plus_icon.svg';
 import arrowDown from '../../images/icon/arrow_down.svg';
 import { format } from 'date-fns';
+import { useSelector } from 'react-redux';
 
 const PetListSortFilterSearchAdd = ({
   onSearch,
@@ -16,6 +17,7 @@ const PetListSortFilterSearchAdd = ({
   const [dateRange, setDateRange] = useState({ start: '', end: '', displayText: 'Select Date Range' });
   const [tempDateRange, setTempDateRange] = useState({ start: '', end: '' });
   const [selectedSpecies, setSelectedSpecies] = useState('All Species');
+  const user = useSelector((state) => state.auth?.user);
 
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [speciesDropdownOpen, setSpeciesDropdownOpen] = useState(false);
@@ -203,13 +205,15 @@ const PetListSortFilterSearchAdd = ({
             </div>
 
             {/* Add Patient Button */}
-            <button
-              className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2.5 rounded-xl text-xs w-full sm:w-auto whitespace-nowrap font-medium min-h-[38px]"
-              onClick={onAdd}
-            >
-              <img src={plusIcon} alt="plusIcon" className="mr-2 w-3 h-3" />
-              Add Patient
-            </button>
+            {user?.role === 'admin' && (
+              <button
+                className="bg-buttonPrimary hover:bg-buttonPrimary text-white flex items-center justify-center px-4 py-2.5 rounded-xl text-xs w-full sm:w-auto whitespace-nowrap font-medium min-h-[38px]"
+                onClick={onAdd}
+              >
+                <img src={plusIcon} alt="plusIcon" className="mr-2 w-3 h-3" />
+                Add Patient
+              </button>
+            )}
           </div>
         </div>
       </div>

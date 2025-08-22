@@ -10,10 +10,12 @@ import { FiTrash2, FiEye, FiDownload } from "react-icons/fi";
 import { useNavigate, useParams } from 'react-router-dom';
 import ImportPatients from '../../components/ImportPatients';
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb';
+import { HomeSharp } from '@mui/icons-material';
+import { useSelector } from 'react-redux';
 
 const viewDocument = (document) => {
-  console.log('Document object:', document); 
-  
+  console.log('Document object:', document);
+
   if (document.fileUrl) {
     window.open(document.fileUrl, '_blank');
   } else {
@@ -24,7 +26,7 @@ const viewDocument = (document) => {
 
 const downloadDocument = (document) => {
   console.log('Downloading document:', document);
-  
+
   const link = document.createElement('a');
   link.href = document.fileUrl;
   link.download = document.fileName;
@@ -89,6 +91,7 @@ const DocumentArchive = () => {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [documentDescription, setDocumentDescription] = useState('');
+  const { user } = useSelector((state) => state.auth);
 
 
   const getMostRecentVaccination = (records) => {
@@ -138,7 +141,7 @@ const DocumentArchive = () => {
           category: selectedCategory,
           description: documentDescription || '',
           uploadDate: timestamp,
-          fileUrl: url, 
+          fileUrl: url,
         };
         setUploadedDocuments(prev => [...prev, documentObject]);
       }
@@ -158,16 +161,16 @@ const DocumentArchive = () => {
     toast.success('Document removed');
   };
 
-const viewDocument = (document) => {
-  console.log(document);
+  const viewDocument = (document) => {
+    console.log(document);
 
-  if (document.fileType === "application/pdf") {
-    window.open(document.fileUrl, "_blank");
-  } else {
-    const newWindow = window.open();
-    if (!newWindow) return;
+    if (document.fileType === "application/pdf") {
+      window.open(document.fileUrl, "_blank");
+    } else {
+      const newWindow = window.open();
+      if (!newWindow) return;
 
-    newWindow.document.write(`
+      newWindow.document.write(`
       <html>
         <head><title>${document.fileName}</title></head>
         <body style="margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh;">
@@ -176,8 +179,8 @@ const viewDocument = (document) => {
         </body>
       </html>
     `);
-  }
-};
+    }
+  };
 
 
   const downloadDocument = (document) => {
@@ -237,12 +240,22 @@ const viewDocument = (document) => {
     const vaccinationList = vaccinationRecords.filter(r => r.date && r.vaccineName);
     const mostRecent = getMostRecentVaccination(vaccinationList);
 
+
+    let hospitalId = ""
+    if (user?.role === 'admin') {
+      hospitalId = user?.hospitalDetails?._id
+    }
+    if (user?.role === 'vet') {
+      hospitalId = user?.hospitalId
+    }
+    console.log(hospitalId);
     const submissionData = {
       ...formData,
       vaccinationRecords: vaccinationList,
       vaccinationStatus: formData.vaccinationStatus || determineVaccinationStatus(vaccinationList),
       lastVaccinated: mostRecent ? mostRecent.date : '',
       documents: uploadedDocuments,
+      hospitalId
     };
 
     try {
@@ -349,7 +362,7 @@ const viewDocument = (document) => {
               <IoArrowBackOutline />
             </button>
           </div>
-  
+
           {/* Enhanced Upload Documents Section */}
           <div className="mt-6 bg-white px-6 py-8 rounded-xl">
             <h2 className="text-lg font-semibold text-gray-800 mb-6">Pet Document Archive</h2>
@@ -441,7 +454,7 @@ const viewDocument = (document) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {docs.map((doc) => (
                         console.log(doc) ||
-                        
+
                         <div key={doc.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex-1 min-w-0">
