@@ -85,7 +85,7 @@ const VetListSearchSortFilterAdd = ({
 
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center w-full md:w-auto" ref={addOptionsRef}>
         {/* Search Input */}
-        <div className="relative flex items-center bg-white rounded-xl w-full sm:w-60">
+        <div className="relative flex items-center bg-white rounded-xl w-full ">
           <img src={searchIcon} alt="Search Icon" className="pl-3 w-7" />
           <input
             type="text"

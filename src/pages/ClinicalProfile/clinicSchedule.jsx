@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, momentLocalizer } from 'react-big-calendar';
+import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
 import moment from 'moment';
 import img from '../../images/vets/robert.svg';
 import DatePicker from 'react-datepicker';
@@ -17,14 +19,16 @@ import MedicationPlan from './TreatmentProcess/medicationPlan';
 import RegularAppointments from './TreatmentProcess/regularAppointments';
 import GeneralExamination from './DiagnosisProcess/generalExamination';
 import DiagnosisFurtherExamination from './DiagnosisProcess/diagnosisFurtherExamination';
-import { apiGET } from '../../utils/apiHelper';
+import { apiGET, apiPOST } from '../../utils/apiHelper';
 import avatar from '../../images/authentication/adminIcon.svg';
 import { useSelector } from 'react-redux';
 import Surgery from './TreatmentProcess/surgery';
 import { FaRegCalendarAlt } from 'react-icons/fa';
 import HealthRecommendations from './TreatmentProcess/healthRecommendations';
+import { toast } from 'react-toastify';
 
 const localizer = momentLocalizer(moment);
+const DnDCalendar = withDragAndDrop(Calendar);
 
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
@@ -34,7 +38,7 @@ const ClinicSchedule = () => {
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
-  
+
 
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
 
@@ -70,96 +74,6 @@ const ClinicSchedule = () => {
       color: 'blue',
       status: 'Completed',
       statusColor: 'green',
-    },
-    {
-      id: 4,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 9, 0),
-      end: new Date(2025, 3, 15, 10, 0),
-      resourceId: 'r1',
-      color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
-    },
-    {
-      id: 5,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 10, 0),
-      end: new Date(2025, 3, 15, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 6,
-      title: 'Dr. Stranger - Grooming',
-      start: new Date(2025, 3, 15, 10, 0),
-      end: new Date(2025, 3, 15, 11, 0),
-      resourceId: 'r1',
-      color: 'blue',
-    },
-    {
-      id: 7,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 0, 0), // 0 represents 12:00 AM
-      end: new Date(2025, 3, 15, 1, 0), // 23 represents 11:30 PM
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 8,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 1, 0),
-      end: new Date(2025, 3, 15, 2, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 9,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 2, 0),
-      end: new Date(2025, 3, 15, 3, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 10,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 3, 0),
-      end: new Date(2025, 3, 15, 4, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 11,
-      title: 'Dr. Stranger - Consultation',
-      start: new Date(2025, 3, 15, 4, 0),
-      end: new Date(2025, 3, 15, 5, 0),
-      resourceId: 'r2',
-      color: 'orange',
-    },
-    {
-      id: 12,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 15, 5, 0),
-      end: new Date(2025, 3, 15, 6, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 13,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 15, 6, 0),
-      end: new Date(2025, 3, 15, 7, 0),
-      resourceId: 'r3',
-      color: 'green',
-    },
-    {
-      id: 14,
-      title: 'Dr. Stranger - Surgery',
-      start: new Date(2025, 3, 16, 7, 0),
-      end: new Date(2025, 3, 16, 8, 0),
-      resourceId: 'r3',
-      color: 'green',
     },
   ]);
 
@@ -281,10 +195,66 @@ const ClinicSchedule = () => {
         borderRadius: '10px',
         padding: '10px',
         marginBottom: '10px',
+        marginLeft: '5px',
+        minHeight: '40px',
         boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.2)',
       },
     };
   };
+
+  // const handleEventDrop = ({ event, start, end, resourceId, isAllDay }) => {
+  //   const updatedEvent = {
+  //     ...event,
+  //     start,
+  //     end,
+  //     resourceId, // if dropped on another vet column
+  //     allDay: isAllDay,
+  //   };
+
+  //   setEvents((prevEvents) =>
+  //     prevEvents.map((e) => (e.id === event.id ? updatedEvent : e))
+  //   );
+
+  //    apiPOST(`/doctor-appointment/update-appointment/${event.id}`, {
+  //     appointmentDateTime: start,
+  //     appointmentEndDateTime: end,
+  //     vetId: resourceId,
+  //   });
+  // };
+
+
+  const handleEventDrop = async ({ event, start, end, resourceId, isAllDay }) => {
+    const updatedEvent = {
+      ...event,
+      start,
+      end,
+      resourceId, // if dropped on another vet column
+      allDay: isAllDay,
+    };
+
+    setEvents((prevEvents) =>
+      prevEvents.map((e) => (e.id === event.id ? updatedEvent : e))
+    );
+
+    try {
+      const res = await apiPOST(`/doctor-appointment/update-appointment/${event.id}`, {
+        appointmentDateTime: start,
+        appointmentEndDateTime: end,
+        vetId: resourceId,
+      });
+      console.log(res);
+
+      if (res?.status) {
+        toast.success("Appointment updated successfully!");
+      } else {
+        toast.error(res?.message || "Failed to update appointment");
+      }
+    } catch (error) {
+      console.error("Error updating appointment:", error);
+      toast.error("Something went wrong while updating appointment");
+    }
+  };
+
 
   const renderDateHeader = () => {
     return (
@@ -304,25 +274,24 @@ const ClinicSchedule = () => {
   return (
     <div className="m-5 relative">
       <div className="flex flex-wrap sm:justify-between w-full sm:absolute items-center">
-      <div
-        className={`relative w-fit border rounded-md p-2 flex items-center transition-colors duration-200 ${
-          isFocused ? 'border-secondary2' : 'border-gray-300'
-        }`}
-      >
-        <DatePicker
-          selected={selectedDate}
-          onChange={(date) => setSelectedDate(date)}
-          dateFormat="MMMM d, yyyy"
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          className="outline-none w-full pr-6 bg-gray-100" 
-        />
-        <FaRegCalendarAlt className="absolute right-2 text-gray-400 pointer-events-none" />
+        <div
+          className={`relative w-fit border rounded-md p-2 flex items-center transition-colors duration-200 ${isFocused ? 'border-secondary2' : 'border-gray-300'
+            }`}
+        >
+          <DatePicker
+            selected={selectedDate}
+            onChange={(date) => setSelectedDate(date)}
+            dateFormat="MMMM d, yyyy"
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            className="outline-none w-full pr-6 bg-gray-100"
+          />
+          <FaRegCalendarAlt className="absolute right-2 text-gray-400 pointer-events-none" />
+        </div>
       </div>
-    </div>
       {renderDateHeader()}
       <div className="z-0 relative mt-6">
-        <Calendar
+        <DnDCalendar
           resourceIdAccessor="id"
           resourceTitleAccessor={(resource) => (
             <div className="flex flex-col items-center p-3 sm:p-5">
@@ -351,6 +320,8 @@ const ClinicSchedule = () => {
           toolbar={false}
           onSelectEvent={handleEventClick}
           onNavigate={() => { }}
+          onEventDrop={handleEventDrop}
+          onEventResize={handleEventDrop}
         />
       </div>
 

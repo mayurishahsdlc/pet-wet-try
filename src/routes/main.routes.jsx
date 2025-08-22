@@ -246,7 +246,7 @@ const mainRoutes = {
     {
       path: '/pet-patients/update/:id',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <AddPatient />
         </Permissionlayout>
       ),
@@ -254,7 +254,7 @@ const mainRoutes = {
     {
       path: '/pet-patients/document-archive/:id',
       element: (
-        <Permissionlayout role={['admin']}>
+        <Permissionlayout role={['admin', 'vet']}>
           <DocumentArchive />
         </Permissionlayout>
       ),

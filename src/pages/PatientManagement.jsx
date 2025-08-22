@@ -18,6 +18,10 @@ dayjs.extend(duration);
 const PatientManagement = () => {
     const navigate = useNavigate();
     const { user } = useSelector((state) => state.auth);
+    console.log(user);
+    console.log(user?.hospitalDetails);
+    console.log(user?.hospitalDetails?._id);
+
 
     const columnNames = [
         { key: "fitpezPetId", name: "Fitpez Pet ID" },
@@ -51,11 +55,14 @@ const PatientManagement = () => {
         return [surName, firstName].filter(Boolean).join(' ') || '-';
     };
 
-    const fetchPetPatients = async () => {
+    const fetchPetPatients = async (hospitalId) => {
+        console.log(hospitalId);
+        
         try {
             setLoading(true);
 
             let url = `/user/get-all-user-for-admin/?limit=${itemsPerPage}&page=${currentPage}`;
+            if (hospitalId) url += `&hospitalId=${hospitalId}`;
             if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
             if (selectedSpecies && selectedSpecies !== "All Species") url += `&species=${encodeURIComponent(selectedSpecies)}`;
             if (selectedDateRange?.start && selectedDateRange?.end) {
@@ -91,8 +98,17 @@ const PatientManagement = () => {
     };
 
     useEffect(() => {
-        if (user?.hospitalDetails?._id) {
-            fetchPetPatients();
+        let hospitalId = ""
+        if (user?.role === 'admin') {
+            hospitalId = user?.hospitalDetails?._id
+        }
+        if (user?.role === 'vet') {
+            hospitalId = user?.hospitalId
+        }
+        console.log(hospitalId);
+        
+        if (hospitalId) {
+            fetchPetPatients(hospitalId);
         }
     }, [currentPage, searchQuery, selectedSpecies, selectedDateRange]);
 
