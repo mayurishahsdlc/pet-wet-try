@@ -11,12 +11,14 @@ import { FiUpload, FiX, FiImage } from 'react-icons/fi';
 import { FaTrash } from 'react-icons/fa';
 import GenerateQR from '../../components/GenerateQR/index.jsx';
 import { uploadAssetToAWSWeb } from '../../utils/uploadAssetToAWSWeb.js';
+import ClinicServiceSpecialist from '../../components/ClinicServiceSpecialist/index.jsx';
 
 const ClinicalProfile = () => {
   const [hospitalDetails, setHospitalDetails] = useState(null);
   console.log(hospitalDetails);
 
   const [services, setServices] = useState(null);
+  const [servicesSpecialist, setServicesSpecialist] = useState(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [hospitalName, setHospitalName] = useState('');
   const [openScanModal, setOpenScanModal] = useState(false);
@@ -102,6 +104,22 @@ const ClinicalProfile = () => {
     }
   };
 
+  const getAllServicesSpecialist = async () => {
+    const hospitalId = hospitalDetails?._id;
+    if (hospitalId) {
+      try {
+        const response = await apiGET(`/services/get-all-service-specialist/${hospitalId}`);
+        if (response.status === 200) {
+          setServicesSpecialist(response.data.data);
+        } else {
+          console.log('Something went wrong');
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+
   const getHospitalProfile = async () => {
     try {
       const response = await apiGET('/hospital/get-hospital-profile');
@@ -123,13 +141,15 @@ const ClinicalProfile = () => {
     getAllServices();
   }, [isNewServiceAdded, hospitalDetails]);
 
-  // Handle multiple image upload (simplified without compression)
+  useEffect(() => {
+    getAllServicesSpecialist();
+  }, [ hospitalDetails]);
+
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
 
     if (files.length === 0) return;
 
-    // Validate file types
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
     const invalidFiles = files.filter(file => !validTypes.includes(file.type));
 
@@ -138,7 +158,6 @@ const ClinicalProfile = () => {
       return;
     }
 
-    // Check file sizes (limit to 5MB per file)
     const oversizedFiles = files.filter(file => file.size > 5 * 1024 * 1024);
 
     if (oversizedFiles.length > 0) {
@@ -146,7 +165,6 @@ const ClinicalProfile = () => {
       return;
     }
 
-    // Convert files to base64 for preview
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = (event) => {
@@ -162,7 +180,6 @@ const ClinicalProfile = () => {
     });
   };
 
-  // Remove image from list
   const removeImage = (imageId) => {
     setNewsImages(prev => prev.filter(img => img.id !== imageId));
   };
@@ -177,10 +194,8 @@ const ClinicalProfile = () => {
 
       const hospitalId = hospitalDetails?._id;
 
-      // Create FormData for proper file upload handling
       const formData = new FormData();
 
-      // Add news images
       newsImages.forEach((image, index) => {
         if (image.file) {
           formData.append(`newsImages`, image.file);
@@ -249,7 +264,6 @@ const ClinicalProfile = () => {
     });
     setSelectedServiceIds(initialHospitalDetails?.services || []);
 
-    // Reset contact information fields
     setLandline(initialHospitalDetails?.contact?.landline || '');
     setMobile(initialHospitalDetails?.contact?.mobile || '');
     setFax(initialHospitalDetails?.contact?.fax || '');
@@ -297,7 +311,6 @@ const ClinicalProfile = () => {
       />
 
       <div className="px-4">
-        {/* Header Section */}
         <div className="mb-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0">
           <div>
             <h2 className="text-lg font-medium">Clinic Profile</h2>
@@ -306,7 +319,6 @@ const ClinicalProfile = () => {
             </p>
           </div>
 
-          {/* Action Buttons */}
           <div className='flex flex-col sm:flex-row gap-2'>
             <div>
               {!editMode ? (
@@ -347,7 +359,6 @@ const ClinicalProfile = () => {
 
         <GenerateQR openScanModal={openScanModal} setOpenScanModal={setOpenScanModal} />
 
-        {/* Main Content Sections */}
         <div className="space-y-6 sm:space-y-8">
           <AboutClinic
             aboutClinic={aboutClinic}
@@ -361,7 +372,6 @@ const ClinicalProfile = () => {
             editMode={editMode}
           />
 
-          {/* Contact Information Section */}
           <div className="my-6 sm:my-8">
             <p className="font-medium text-base sm:text-lg mb-3 sm:mb-4 text-gray-900">
               Contact Information
@@ -514,6 +524,13 @@ const ClinicalProfile = () => {
             editMode={editMode}
             setIsNewServiceAdded={setIsNewServiceAdded}
           />
+          <ClinicServiceSpecialist
+            servicesSpecialist={servicesSpecialist}
+            selectedServiceIds={selectedServiceIds}
+            setSelectedServiceIds={setSelectedServiceIds}
+            editMode={editMode}
+            setIsNewServiceAdded={setIsNewServiceAdded}
+          />
         </div>
 
         <Separator />
@@ -572,14 +589,11 @@ const ClinicalProfile = () => {
                     setLoading(true);
 
                     try {
-                      // Upload all files
                       for (const file of files) {
-                        console.log('Uploading file:', file.name); // Debug log
+                        console.log('Uploading file:', file.name); 
 
                         const url = await handlePhotoUpload(file);
-                        console.log('Upload successful, URL:', url); // Debug log
-
-                        // Add the uploaded image to newsImages array
+                        console.log('Upload successful, URL:', url); 
                         const newImage = {
                           id: Date.now() + Math.random(),
                           file: file,
@@ -589,7 +603,7 @@ const ClinicalProfile = () => {
                         setNewsImages(prev => [...prev, newImage]);
                       }
                     } catch (error) {
-                      console.error('Upload error:', error); // Debug log
+                      console.error('Upload error:', error); 
                       toast.error(`Failed to upload images: ${error.message}`);
                     } finally {
                       setLoading(false);
