@@ -31,7 +31,6 @@ export const ServiceCard = ({
   isAdditional,
   onEdit,
   onDelete,
-  // New service status properties
   isActive = true,
   isVisibleOnline = true,
   isBookableOnline = false,
@@ -122,17 +121,17 @@ export const ServiceCard = ({
       <div className="flex items-start gap-3 sm:gap-4">
         <img
           src={
-            serviceName === "General Examination" ? physiotherapistIcon
-              : serviceName === "Pre-surgery consultation" ? surgeryIcon
-                : serviceName === "Soft tissue surgery" ? surgeryIcon
-                  : serviceName === "Bone surgery" ? surgeryIcon
-                    : serviceName === "Dental surgery" ? dentistIcon
-                      : serviceName === "Cat pension test" ? othersIcon
-                        : serviceName === "Vaccination" ? cardiologistIcon
-                          : serviceName === "Cardiological examination" ? heartSrokeIcon
-                            : serviceName === "Consultation" ? physiotherapistIcon
-                              : serviceName === "Parasite prophylaxis" ? neurologicIcon
-                                : serviceName === "AI - supported microscopy" ? othersIcon
+            serviceName === "Preventive Care & General Examination" ? physiotherapistIcon
+              : serviceName === "Parasite Prevention & Prophylaxis" ? surgeryIcon
+                : serviceName === "Laboratory Diagnostics" ? surgeryIcon
+                  : serviceName === "Imaging & Diagnostic Procedures" ? surgeryIcon
+                    : serviceName === "Ear & Eye Care" ? dentistIcon
+                      : serviceName === "Dentistry" ? dentistIcon
+                        : serviceName === "Wound Care & Post-Op" ? cardiologistIcon
+                          : serviceName === "Surgery" ? heartSrokeIcon
+                            : serviceName === "Reproduction & Obstetrics" ? physiotherapistIcon
+                              : serviceName === "Nutrition & Weight" ? neurologicIcon
+                                : serviceName === "Behavior & Mental Health" ? cardiologistIcon
                                   : othersIcon
           }
           alt=""
@@ -234,7 +233,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
   useEffect(() => {
     setLocalServices(services);
-    // Initialize service statuses
     const statuses = {};
     services?.forEach(service => {
       statuses[service._id] = {
@@ -268,7 +266,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
       [serviceId]: {
         ...prev[serviceId],
         [statusType]: value,
-        // Auto-disable dependent options
         ...(statusType === 'isActive' && !value ? {
           isVisibleOnline: false,
           isBookableOnline: false,
@@ -344,7 +341,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
           prevServices.filter(service => service._id !== serviceToDelete.id)
         );
 
-        // Remove from service statuses
         const newStatuses = { ...serviceStatuses };
         delete newStatuses[serviceToDelete.id];
         setServiceStatuses(newStatuses);
@@ -447,7 +443,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
           )
         );
 
-        // Update service statuses
         setServiceStatuses(prev => ({
           ...prev,
           [editingServiceId]: {
@@ -496,8 +491,8 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     <div className="mt-4 sm:mt-6 px-2 sm:px-0">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-0 mb-4">
         <div>
-          <h2 className="font-medium mb-[7px]">Services & Specialists</h2>
-          <p className="text-textColor2 text-sm">Select your services and configure their settings</p>
+          <h2 className="font-medium mb-[7px]">Services</h2>
+          <p className="text-textColor2 text-sm">Select your services</p>
         </div>
         <div className="sm:flex-shrink-0">
           <button
