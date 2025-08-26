@@ -6,24 +6,25 @@ import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 
 
-export const ServiceCard = ({
+export const SpecialistCard = ({
   _id,
   category,
   specialist,
   isSelected,
-  selectService,
+  selectSpecialist,
   editMode,
-  isAdditional,
   onEdit,
   onDelete,
   isActive = true,
   onStatusChange,
+  isAdditional= false,
 }) => {
+  console.log('isAdditional', isAdditional)
   const isDisabled = !editMode;
 
   const handleClick = () => {
     if (!isDisabled) {
-      selectService(_id);
+      selectSpecialist(_id);
     }
   };
 
@@ -39,7 +40,7 @@ export const ServiceCard = ({
 
   const handleDelete = (e) => {
     e.stopPropagation();
-    onDelete(_id, category);
+    onDelete(_id, specialist);
   };
 
   const handleStatusChange = (statusType, value) => {
@@ -74,22 +75,22 @@ export const ServiceCard = ({
         </span>
       </div>
 
-      {/* Edit/Delete Actions */}
-      {isAdditional && editMode && (
+      {/* Edit/Delete Actions - Show in edit mode for all specialists */}
+      {editMode && isAdditional && (
         <div className="absolute top-3 sm:top-4 right-10 sm:right-12 flex gap-2">
           <button
             onClick={handleEdit}
-            className="flex items-center justify-center transition-colors p-1"
+            className="flex items-center justify-center transition-colors p-1  rounded"
             title="Edit Specialist"
           >
-            <MdEdit size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <MdEdit size={16} className="sm:w-[16px] sm:h-[16px]" />
           </button>
           <button
             onClick={handleDelete}
-            className="flex items-center justify-center transition-colors p-1"
+            className="flex items-center justify-center transition-colors p-1  rounded"
             title="Delete Specialist"
           >
-            <MdDelete size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <MdDelete size={16} className="sm:w-[16px] sm:h-[16px]" />
           </button>
         </div>
       )}
@@ -106,7 +107,7 @@ export const ServiceCard = ({
         </div>
       </div>
 
-      {/* Status Toggle */}
+
       {/* {editMode && (
         <div className="border-t pt-3 mt-2">
           <label className="flex items-center gap-2 text-xs cursor-pointer">
@@ -127,7 +128,6 @@ export const ServiceCard = ({
 };
 
 
-
 const ClinicServiceSpecialist = ({
   servicesSpecialist,
   selectedServiceIds,
@@ -137,34 +137,35 @@ const ClinicServiceSpecialist = ({
 }) => {
   const { user } = useSelector((state) => state.auth);
   const hospitalId = user?.hospitalDetails?._id;
-console.log(servicesSpecialist);
 
   const [addModal, setAddModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [deletingSpecialist, setDeletingSpecialist] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const [localServices, setLocalServices] = useState(servicesSpecialist);
-  const [newService, setNewService] = useState({
+  const [localSpecialists, setLocalSpecialists] = useState(servicesSpecialist);
+  const [newSpecialist, setNewSpecialist] = useState({
     category: "",
     specialist: "",
     isActive: true,
   });
 
   useEffect(() => {
-    setLocalServices(servicesSpecialist);
+    setLocalSpecialists(servicesSpecialist);
   }, [servicesSpecialist]);
 
   const validateForm = () => {
     const newErrors = {};
-    if (!newService.category) newErrors.category = "Category is required";
-    if (!newService.specialist) newErrors.specialist = "Specialist is required";
+    if (!newSpecialist.category.trim()) newErrors.category = "Category is required";
+    if (!newSpecialist.specialist.trim()) newErrors.specialist = "Specialist is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const selectService = (id) => {
+  const selectSpecialist = (id) => {
     setSelectedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
     );
@@ -172,67 +173,112 @@ console.log(servicesSpecialist);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setNewService((prev) => ({
+    setNewSpecialist((prev) => ({
       ...prev,
       [name]: value,
     }));
+
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
-  const handleEdit = (serviceData) => {
-    setNewService({
-      category: serviceData.category,
-      specialist: serviceData.specialist,
-      isActive: serviceData.isActive ?? true,
+  const handleEdit = (specialistData) => {
+    setNewSpecialist({
+      category: specialistData.category,
+      specialist: specialistData.specialist,
+      isActive: specialistData.isActive ?? true,
     });
-    setEditingId(serviceData._id);
+    setEditingId(specialistData._id);
     setIsEditMode(true);
     setAddModal(true);
   };
 
-  const handleUpdateService = async () => {
+  const handleDelete = (specialistId, specialistName) => {
+    setDeletingSpecialist({ id: specialistId, name: specialistName });
+    setDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingSpecialist?.id) return;
+    
+    try {
+      setLoading(true);
+      const response = await apiPOST(`services/delete-specialist/${deletingSpecialist.id}`, {});
+
+      if (response.status === 200) {
+        toast.success("Specialist deleted successfully!");
+        setLocalSpecialists((prev) =>
+          prev.filter((s) => s._id !== deletingSpecialist.id)
+        );
+        
+        setSelectedServiceIds((prev) => 
+          prev.filter((id) => id !== deletingSpecialist.id)
+        );
+        
+        setIsNewServiceAdded(true);
+      } else {
+        toast.error(response?.data?.message || "Failed to delete specialist!");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response?.data?.message || "Network or server error!");
+    } finally {
+      setLoading(false);
+      setDeleteModal(false);
+      setDeletingSpecialist(null);
+    }
+  };
+
+  const handleUpdateSpecialist = async () => {
     if (!validateForm()) {
       toast.error("Please fill required fields!");
       return;
     }
+    
     try {
       setLoading(true);
       const response = await apiPUT(
-        `specialists/update/${editingId}`,
-        newService
+        `/services/update-specialist/${editingId}`,
+        newSpecialist
       );
 
       if (response.status === 200) {
         toast.success("Specialist updated successfully!");
-        setLocalServices((prev) =>
+        setLocalSpecialists((prev) =>
           prev.map((s) =>
-            s._id === editingId ? { ...s, ...newService } : s
+            s._id === editingId ? { ...s, ...response.data } : s
           )
         );
         resetForm();
+        setIsNewServiceAdded(true);
       } else {
         toast.error(response?.data?.message || "Failed to update specialist!");
       }
     } catch (err) {
       console.error(err);
-      toast.error("Network or server error!");
+      toast.error(err.response?.data?.message || "Network or server error!");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAddService = async () => {
+  const handleAddSpecialist = async () => {
     if (!validateForm()) {
       toast.error("Please fill required fields!");
       return;
     }
+    
     try {
       setLoading(true);
-      const payload = { ...newService, hospitalId };
-      const response = await apiPOST(`services/add-specialist-by-admin/${hospitalId}`, newService);
+      const response = await apiPOST(
+        `services/add-specialist-by-admin/${hospitalId}`, 
+        newSpecialist
+      );
 
       if (response.status === 201) {
         toast.success("Specialist added successfully!");
-        setLocalServices((prev) => [...prev, response.data]);
+        setLocalSpecialists((prev) => [...prev, response.data]);
         resetForm();
         setIsNewServiceAdded(true);
       } else {
@@ -240,22 +286,44 @@ console.log(servicesSpecialist);
       }
     } catch (err) {
       console.error(err);
-      toast.error("Network or server error!");
+      toast.error(err.response?.data?.message || "Network or server error!");
     } finally {
       setLoading(false);
     }
   };
 
+  const handleStatusChange = async (specialistId, statusType, value) => {
+    try {
+      const response = await apiPUT(`specialists/update-specialist/${specialistId}`, {
+        [statusType]: value
+      });
+
+      if (response.status === 200) {
+        setLocalSpecialists((prev) =>
+          prev.map((s) =>
+            s._id === specialistId ? { ...s, [statusType]: value } : s
+          )
+        );
+        toast.success(`Specialist ${value ? 'activated' : 'deactivated'} successfully!`);
+      } else {
+        toast.error("Failed to update specialist status!");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update specialist status!");
+    }
+  };
+
   const handleSubmit = () => {
     if (isEditMode) {
-      handleUpdateService();
+      handleUpdateSpecialist();
     } else {
-      handleAddService();
+      handleAddSpecialist();
     }
   };
 
   const resetForm = () => {
-    setNewService({ category: "", specialist: "", isActive: true });
+    setNewSpecialist({ category: "", specialist: "", isActive: true });
     setAddModal(false);
     setIsEditMode(false);
     setEditingId(null);
@@ -274,7 +342,7 @@ console.log(servicesSpecialist);
             onClick={() => setAddModal(true)}
             className="px-4 sm:px-5 py-2 sm:py-2 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 transition-all mt-2"
           >
-             Add Specialist
+            Add Specialist
           </button>
         )}
       </div>
@@ -300,15 +368,15 @@ console.log(servicesSpecialist);
                 </label>
                 <input
                   name="category"
-                  value={newService.category}
+                  value={newSpecialist.category}
                   onChange={handleChange}
                   className={`w-full border-2 rounded-lg p-2 text-sm ${
-                    errors.category ? "border-red-500" : ""
-                  }`}
+                    errors.category ? "border-red-500" : "border-gray-300"
+                  } focus:border-blue-500 focus:outline-none`}
                   placeholder="Enter category"
                 />
                 {errors.category && (
-                  <p className="text-red-500 text-xs">{errors.category}</p>
+                  <p className="text-red-500 text-xs mt-1">{errors.category}</p>
                 )}
               </div>
 
@@ -318,30 +386,74 @@ console.log(servicesSpecialist);
                 </label>
                 <input
                   name="specialist"
-                  value={newService.specialist}
+                  value={newSpecialist.specialist}
                   onChange={handleChange}
                   className={`w-full border-2 rounded-lg p-2 text-sm ${
-                    errors.specialist ? "border-red-500" : ""
-                  }`}
-                  placeholder="Enter specialist"
+                    errors.specialist ? "border-red-500" : "border-gray-300"
+                  } focus:border-blue-500 focus:outline-none`}
+                  placeholder="Enter specialist name"
                 />
                 {errors.specialist && (
-                  <p className="text-red-500 text-xs">{errors.specialist}</p>
+                  <p className="text-red-500 text-xs mt-1">{errors.specialist}</p>
                 )}
               </div>
 
+              <div className="flex gap-3">
+                <button
+                  onClick={resetForm}
+                  className="flex-1 px-5 py-2 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSubmit}
+                  disabled={loading}
+                  className={`flex-1 px-5 py-2 rounded-lg text-sm font-medium bg-secondary text-white ${
+                    loading ? "opacity-50 cursor-not-allowed" : "hover:opacity-90"
+                  }`}
+                >
+                  {loading
+                    ? "Processing..."
+                    : isEditMode
+                    ? "Update Specialist"
+                    : "Add Specialist"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-lg font-semibold mb-4 text-gray-900">
+              Delete Specialist
+            </h2>
+            <p className="text-gray-700 mb-6">
+              Are you sure you want to delete <strong>{deletingSpecialist?.name}</strong>? 
+              This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
               <button
-                onClick={handleSubmit}
+                onClick={() => {
+                  setDeleteModal(false);
+                  setDeletingSpecialist(null);
+                }}
+                className="flex-1 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
                 disabled={loading}
-                className={`px-5 py-2 rounded-lg text-sm font-medium bg-secondary text-white mt-2 ${
-                  loading ? "opacity-50 cursor-not-allowed" : ""
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                disabled={loading}
+                className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white ${
+                  loading ? "opacity-50 cursor-not-allowed" : "hover:bg-red-700"
                 }`}
               >
-                {loading
-                  ? "Processing..."
-                  : isEditMode
-                  ? "Update Specialist"
-                  : "Add Specialist"}
+                {loading ? "Deleting..." : "Delete"}
               </button>
             </div>
           </div>
@@ -350,17 +462,26 @@ console.log(servicesSpecialist);
 
       {/* Specialists Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {localServices?.length > 0 &&
-          localServices.map((service) => (
-            <ServiceCard
-              key={service._id}
-              {...service}
-              isSelected={selectedServiceIds.includes(service._id)}
-              selectService={selectService}
+        {console.log('localSpecialists', localSpecialists)}
+        {localSpecialists?.length > 0 ? (
+          localSpecialists.map((specialist) => (
+            <SpecialistCard
+              key={specialist._id}
+              {...specialist}
+              isSelected={selectedServiceIds.includes(specialist._id)}
+              selectSpecialist={selectSpecialist}
               editMode={editMode}
               onEdit={handleEdit}
+              onDelete={handleDelete}
+              isAdditional={specialist?.isAdditional}
+              onStatusChange={handleStatusChange}
             />
-          ))}
+          ))
+        ) : (
+          <div className="col-span-full text-center py-8 text-gray-500">
+            No specialists found. Add some specialists to get started.
+          </div>
+        )}
       </div>
     </div>
   );
