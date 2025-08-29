@@ -98,11 +98,16 @@ const PetListSortFilterSearchAdd = ({
               <div className="relative" ref={datePickerRef}>
                 <button
                   onClick={handleDatePickerOpen}
-                  className="flex items-center gap-2 py-2.5 px-3 text-xs bg-white text-textsecondary rounded-xl border hover:bg-gray-50 w-full min-h-[38px]"
+                  className="flex items-center gap-2 py-2.5 px-3 text-xs bg-white text-textsecondary rounded-xl border 
+             hover:bg-gray-50 w-full min-h-[38px] 
+             focus:outline-none focus:ring-1 focus:ring-secondary2 focus:border-secondary2"
                 >
                   <img src={calendarIcon} alt="calendarIcon" className="w-4 h-4" />
-                  <span className="truncate text-center lg:text-left">{dateRange.displayText}</span>
+                  <span className="truncate text-center lg:text-left">
+                    {dateRange.displayText}
+                  </span>
                 </button>
+
 
                 {datePickerOpen && (
                   <div className="absolute z-40 mt-2 p-4 bg-white border rounded-lg shadow-lg w-full lg:min-w-[320px]">
@@ -112,8 +117,11 @@ const PetListSortFilterSearchAdd = ({
                         <input
                           type="date"
                           value={tempDateRange.start}
-                          onChange={(e) => setTempDateRange({ ...tempDateRange, start: e.target.value })}
-                          className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          onChange={(e) =>
+                            setTempDateRange({ ...tempDateRange, start: e.target.value })
+                          }
+                          className="w-full px-3 py-2 text-xs border rounded-lg min-h-[38px]
+                            focus:outline-none focus:ring-1 focus:ring-secondary2 focus:border-secondary2"
                         />
                       </div>
                       <div>
@@ -122,8 +130,11 @@ const PetListSortFilterSearchAdd = ({
                           type="date"
                           value={tempDateRange.end}
                           min={tempDateRange.start}
-                          onChange={(e) => setTempDateRange({ ...tempDateRange, end: e.target.value })}
-                          className="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          onChange={(e) =>
+                            setTempDateRange({ ...tempDateRange, end: e.target.value })
+                          }
+                          className="w-full px-3 py-2 text-xs border rounded-lg min-h-[38px]
+                               focus:outline-none focus:ring-1 focus:ring-secondary2 focus:border-secondary2"
                         />
                       </div>
                     </div>

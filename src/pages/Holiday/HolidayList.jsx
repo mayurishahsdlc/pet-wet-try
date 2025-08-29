@@ -71,18 +71,22 @@ const HolidayList = () => {
             <div className="mb-4">
                 <label className="block mb-2 text-sm font-medium text-gray-700">Filter by State</label>
                 <select
-                    className="w-full md:w-64 border rounded px-3 py-2"
+                    className="w-full md:w-64 border rounded-lg px-3 py-2 text-sm 
+             focus:outline-none focus:ring-1 focus:ring-secondary2 focus:border-secondary2"
                     value={stateName}
                     onChange={(e) => {
                         setPage(1);
-                        setStateName(e?.target?.value);
+                        setStateName(e.target.value);
                     }}
                 >
                     <option value="">All States</option>
                     {stateList.map((state, idx) => (
-                        <option key={idx} value={state}>{state}</option>
+                        <option key={idx} value={state}>
+                            {state}
+                        </option>
                     ))}
                 </select>
+
             </div>
 
             {/* Table */}
