@@ -57,13 +57,15 @@ const VetListSearchSortFilterAdd = ({
         {/* Role Filter */}
         <div className="relative" ref={roleRef}>
           <button
-            className="flex items-center gap-2 text-xs px-4 py-2 border rounded-xl text-textsecondary bg-white"
             onClick={() => setShowRoleDropdown(!showRoleDropdown)}
+            className="flex items-center gap-2 text-xs px-4 py-2 border rounded-xl text-textsecondary bg-white 
+                 focus:outline-none focus:ring-1 focus:ring-secondary2 focus:border-secondary2 min-h-[38px]"
           >
             <img src={filterIcon} alt="Filter Icon" className="w-3" />
             {role}
             <img src={arrowDown} alt="arrowDown" className="w-3" />
           </button>
+
           {showRoleDropdown && (
             <ul className="absolute mt-2 w-32 z-30 bg-white border rounded-lg shadow-md">
               {roles.map((r) => (
@@ -83,18 +85,23 @@ const VetListSearchSortFilterAdd = ({
         </div>
       </div>
 
+
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center w-full md:w-auto" ref={addOptionsRef}>
         {/* Search Input */}
-        <div className="relative flex items-center bg-white rounded-xl w-full ">
-          <img src={searchIcon} alt="Search Icon" className="pl-3 w-7" />
+        <div
+          className="relative flex items-center bg-white rounded-xl w-full border min-h-[38px] 
+             focus-within:ring-1 focus-within:ring-secondary2 focus-within:border-secondary2"
+        >
+          <img src={searchIcon} alt="Search Icon" className="pl-3 w-5 h-5 text-gray-400" />
           <input
             type="text"
             placeholder="Search by name"
-            className="pl-3 pr-3 py-2 w-full text-xs rounded-xl outline-none"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-3 pr-3 py-2 w-full text-xs rounded-xl outline-none bg-transparent"
           />
         </div>
+
 
         {/* Add Employee */}
         <button

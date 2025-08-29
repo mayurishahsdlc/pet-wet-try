@@ -1005,26 +1005,26 @@ const TreatmentPop = ({
                   {/* Toggle Button for Right Panel - Displayed when panel is closed */}
                   {!showRightPanel && (
                     <div className="absolute top-1/2 left-1/2 transform -translate-y-1/2 hidden lg:block">
-                      <button
+                      {/* <button
                         onClick={() => setShowRightPanel(true)}
                         className="bg-buttonPrimary text-white p-2 rounded-full shadow hover:bg-buttonPrimary transition"
                         aria-label="Show right panel"
                       >
                         <ChevronLeftIcon className="h-5 w-5" />
-                      </button>
+                      </button> */}
                     </div>
                   )}
 
                   {/* Right Panel */}
                   <div className={`relative lg:pl-6 order-1 lg:order-2 ${showRightPanel ? 'block' : 'hidden'} `}>
                     <div className="absolute -left-4 top-1/2 transform -translate-y-1/2 hidden lg:block">
-                      <button
+                      {/* <button
                         onClick={() => setShowRightPanel(false)}
                         className="bg-buttonPrimary text-white p-2 rounded-full shadow hover:bg-buttonPrimary transition"
                         aria-label="Hide right panel"
                       >
                         <ChevronRightIcon className="h-5 w-5" />
-                      </button>
+                      </button> */}
                     </div>
 
                     {showNoteSection ? (
