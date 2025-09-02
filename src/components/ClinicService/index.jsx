@@ -47,11 +47,11 @@ export const ServiceCard = ({
 
   const handleEdit = (e) => {
     e.stopPropagation();
-    onEdit({ 
-      _id, 
-      serviceName, 
-      description, 
-      standardDuration, 
+    onEdit({
+      _id,
+      serviceName,
+      description,
+      standardDuration,
       isOnlineBookingAvailable,
       isActive,
       isVisibleOnline,
@@ -117,7 +117,7 @@ export const ServiceCard = ({
           </button>
         </div>
       )}
-      
+
       <div className="flex items-start gap-3 sm:gap-4">
         <img
           src={
@@ -215,7 +215,9 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   const [serviceToDelete, setServiceToDelete] = useState(null)
   const [isEditMode, setIsEditMode] = useState(false)
   const [editingServiceId, setEditingServiceId] = useState(null)
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [newService, setNewService] = useState({
+    categoryName: '',
     serviceName: '',
     description: '',
     standardDuration: '',
@@ -230,6 +232,9 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
   const [localServices, setLocalServices] = useState(services);
   const [serviceStatuses, setServiceStatuses] = useState({});
+  console.log('Current services:', services);
+  console.log('Hospital ID:', hospitalId);
+  console.log('New service data:', newService);
 
   useEffect(() => {
     setLocalServices(services);
@@ -247,9 +252,12 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
 
   const validateForm = () => {
     const newErrors = {};
-    if (!newService.serviceName) newErrors.serviceName = 'Service Name is required';
-    if (!newService.description) newErrors.description = 'Description is required';
-    if (!newService.standardDuration) newErrors.standardDuration = 'Duration is required';
+    if (!newService.categoryName.trim()) newErrors.categoryName = 'Category Name is required';
+    if (!newService.serviceName.trim()) newErrors.serviceName = 'Service Name is required';
+    if (!newService.description.trim()) newErrors.description = 'Description is required';
+    if (!newService.standardDuration || parseInt(newService.standardDuration) <= 0) {
+      newErrors.standardDuration = 'Valid duration is required';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -282,10 +290,11 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     setAddServiceModal(false);
     setIsEditMode(false);
     setEditingServiceId(null);
-    setNewService({ 
-      serviceName: '', 
-      description: '', 
-      standardDuration: '', 
+    setNewService({
+      categoryName: '',
+      serviceName: '',
+      description: '',
+      standardDuration: '',
       isOnlineBookingAvailable: false,
       isActive: true,
       isVisibleOnline: true,
@@ -306,14 +315,22 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+    
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
   };
 
   const handleEdit = (serviceData) => {
     setNewService({
-      serviceName: serviceData.serviceName,
-      description: serviceData.description,
-      standardDuration: serviceData.standardDuration,
-      isOnlineBookingAvailable: serviceData.isOnlineBookingAvailable,
+      categoryName: serviceData.categoryName || '',
+      serviceName: serviceData.serviceName || '',
+      description: serviceData.description || '',
+      standardDuration: serviceData.standardDuration || '',
+      isOnlineBookingAvailable: serviceData.isOnlineBookingAvailable || false,
       isActive: serviceData.isActive ?? true,
       isVisibleOnline: serviceData.isVisibleOnline ?? true,
       isBookableOnline: serviceData.isBookableOnline ?? false,
@@ -359,68 +376,113 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
   };
 
   const handleAddService = async () => {
+    console.log('=== ADD SERVICE DEBUG ===');
+    console.log('Validation result:', validateForm());
+    console.log('Form data:', newService);
+    console.log('Hospital ID:', hospitalId);
+    
     if (!validateForm()) {
       toast.error('Please fill in all required fields!');
       return;
     }
+
+    if (!hospitalId) {
+      toast.error('Hospital ID not found!');
+      console.error('Hospital ID is missing');
+      return;
+    }
+
     try {
       setLoading(true);
-      const response = await apiPOST(`services/add-service-by-admin/${hospitalId}`, newService);
+      
+      const serviceData = {
+        ...newService,
+        standardDuration: parseInt(newService.standardDuration),
+        categoryName: newService.categoryName.trim(),
+        serviceName: newService.serviceName.trim(),
+        description: newService.description.trim(),
+      };
 
-      if (response.status === 201) {
+      console.log('Sending service data:', serviceData);
+      console.log('API endpoint:', `services/add-service-by-admin/${hospitalId}`);
+
+      const response = await apiPOST(`services/add-service-by-admin/${hospitalId}`, serviceData);
+      
+      console.log('API Response:', response);
+
+      if (response.status === 201 || response.status === 200) {
         toast.success('Service added successfully!');
 
-        const newServiceData = response.data.data || {
-          ...newService,
+        const newServiceData = response.data?.data || response.data || {
+          ...serviceData,
           _id: Date.now().toString(),
           isAdditional: true
         };
-        
+
+        console.log('New service data to add:', newServiceData);
+
         setLocalServices(prevServices => [...prevServices, newServiceData]);
 
-        // Add to service statuses
         setServiceStatuses(prev => ({
           ...prev,
           [newServiceData._id]: {
-            isActive: newService.isActive,
-            isVisibleOnline: newService.isVisibleOnline,
-            isBookableOnline: newService.isBookableOnline,
-            isInternalOnly: newService.isInternalOnly,
+            isActive: serviceData.isActive,
+            isVisibleOnline: serviceData.isVisibleOnline,
+            isBookableOnline: serviceData.isBookableOnline,
+            isInternalOnly: serviceData.isInternalOnly,
           }
         }));
 
-        setNewService({ 
-          serviceName: '', 
-          description: '', 
-          standardDuration: '', 
-          isOnlineBookingAvailable: false,
-          isActive: true,
-          isVisibleOnline: true,
-          isBookableOnline: false,
-          isInternalOnly: false,
-        });
-        setAddServiceModal(false);
-        setIsNewServiceAdded(true)
-        setErrors({});
+        handleClose();
+        setIsNewServiceAdded(true);
       } else {
-        toast.error(response?.data?.data || 'Failed to add service!');
+        console.error('Unexpected response status:', response.status);
+        toast.error(response?.data?.message || response?.message || 'Failed to add service!');
       }
     } catch (error) {
-      console.error('Error:', error);
-      toast.error('Network or server error!');
+      console.error('Add Service Error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        response: error.response,
+        status: error.response?.status,
+        data: error.response?.data
+      });
+      
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          'Network or server error!';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
   const handleUpdateService = async () => {
+    console.log('=== UPDATE SERVICE DEBUG ===');
+    console.log('Validation result:', validateForm());
+    console.log('Form data:', newService);
+    console.log('Editing service ID:', editingServiceId);
+    
     if (!validateForm()) {
       toast.error('Please fill in all required fields!');
       return;
     }
+
     try {
       setLoading(true);
-      const response = await apiPUT(`services/update-service/${editingServiceId}`, newService);
+      
+      const serviceData = {
+        ...newService,
+        standardDuration: parseInt(newService.standardDuration),
+        categoryName: newService.categoryName.trim(),
+        serviceName: newService.serviceName.trim(),
+        description: newService.description.trim(),
+      };
+
+      console.log('Updating service with data:', serviceData);
+      const response = await apiPUT(`services/update-service/${editingServiceId}`, serviceData);
+      console.log('Update response:', response);
 
       if (response.status === 200) {
         toast.success('Service updated successfully!');
@@ -428,17 +490,10 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         setLocalServices(prevServices =>
           prevServices.map(service =>
             service._id === editingServiceId
-              ? { 
-                  ...service, 
-                  serviceName: newService?.serviceName, 
-                  description: newService?.description, 
-                  standardDuration: newService?.standardDuration, 
-                  isOnlineBookingAvailable: newService?.isOnlineBookingAvailable,
-                  isActive: newService?.isActive,
-                  isVisibleOnline: newService?.isVisibleOnline,
-                  isBookableOnline: newService?.isBookableOnline,
-                  isInternalOnly: newService?.isInternalOnly,
-                }
+              ? {
+                ...service,
+                ...serviceData
+              }
               : service
           )
         );
@@ -446,34 +501,25 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         setServiceStatuses(prev => ({
           ...prev,
           [editingServiceId]: {
-            isActive: newService.isActive,
-            isVisibleOnline: newService.isVisibleOnline,
-            isBookableOnline: newService.isBookableOnline,
-            isInternalOnly: newService.isInternalOnly,
+            isActive: serviceData.isActive,
+            isVisibleOnline: serviceData.isVisibleOnline,
+            isBookableOnline: serviceData.isBookableOnline,
+            isInternalOnly: serviceData.isInternalOnly,
           }
         }));
 
-        setNewService({ 
-          serviceName: '', 
-          description: '', 
-          standardDuration: '', 
-          isOnlineBookingAvailable: false,
-          isActive: true,
-          isVisibleOnline: true,
-          isBookableOnline: false,
-          isInternalOnly: false,
-        });
-        setAddServiceModal(false);
-        setIsEditMode(false);
-        setEditingServiceId(null);
+        handleClose();
         setIsNewServiceAdded(true);
-        setErrors({});
       } else {
         toast.error(response?.data?.message || 'Failed to update service!');
       }
     } catch (error) {
-      console.error('Error:', error);
-      toast.error('Network or server error!');
+      console.error('Update Service Error:', error);
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          'Network or server error!';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -487,6 +533,15 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
     }
   };
 
+  const handleCategorySelect = (e) => {
+    const category = e.target.value;
+    setSelectedCategory(category);
+    setNewService(prev => ({
+      ...prev,
+      categoryName: category
+    }));
+  };
+
   return (
     <div className="mt-4 sm:mt-6 px-2 sm:px-0">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-0 mb-4">
@@ -498,8 +553,8 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
           <button
             onClick={() => { if (editMode) setAddServiceModal(true); }}
             className={`px-4 sm:px-5 py-2 rounded-xl text-xs font-medium transition-all
-              ${editMode 
-                ? 'bg-secondary text-white hover:opacity-90 cursor-pointer' 
+              ${editMode
+                ? 'bg-secondary text-white hover:opacity-90 cursor-pointer'
                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'}
             `}
             disabled={!editMode}
@@ -509,7 +564,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         </div>
       </div>
 
-      {/* Add/Edit Service Modal */}
       {addServiceModal && (
         <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white p-4 sm:p-6 rounded-xl shadow-2xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
@@ -522,15 +576,33 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
             <h2 className="text-lg sm:text-xl font-semibold mb-4 pr-6">
               {isEditMode ? 'Edit Service' : 'Add Your Service'}
             </h2>
-            
+
             <div className='flex flex-col gap-4'>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Select Category <span className='text-red-500'>*</span>
+                </label>
+                <select
+                  name="categoryName"
+                  value={newService.categoryName}
+                  onChange={handleCategorySelect}
+                  className={`border-2 rounded-xl p-2 text-sm w-full ${errors.categoryName ? 'border-red-500' : 'border-gray-300'}`}
+                >
+                  <option value="">-- Select Category --</option>
+                  {[...new Set(services && services.map(s => s.categoryName))].map((cat, idx) => (
+                    <option key={idx} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                {errors.categoryName && <p className="text-red-500 text-xs mt-1">{errors.categoryName}</p>}
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Service Name <span className='text-red-500'>*</span>
                 </label>
                 <input
                   name="serviceName"
-                  className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm ${errors.serviceName ? 'border-red-500' : ''}`}
+                  className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm ${errors.serviceName ? 'border-red-500' : 'border-gray-300'}`}
                   onChange={handleServiceChange}
                   value={newService.serviceName}
                   placeholder="Enter Service Name"
@@ -545,7 +617,7 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                 <textarea
                   name="description"
                   rows={4}
-                  className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm resize-none ${errors.description ? 'border-red-500' : ''}`}
+                  className={`w-full border-2 rounded-xl p-2 sm:p-3 outline-none hover:border-secondary2 text-sm resize-none ${errors.description ? 'border-red-500' : 'border-gray-300'}`}
                   onChange={handleServiceChange}
                   value={newService.description}
                   placeholder="Enter Description"
@@ -569,7 +641,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                 {errors.standardDuration && <p className="text-red-500 text-xs mt-1">{errors.standardDuration}</p>}
               </div>
 
-              {/* Service Status Options */}
               <div className="border-t pt-4">
                 <h4 className="text-sm font-medium text-gray-700 mb-3">Service Settings</h4>
                 <div className="grid grid-cols-1 gap-3">
@@ -633,7 +704,7 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
                   </label>
                 </div>
               </div>
-              
+
               <button
                 onClick={handleSubmit}
                 className={`px-4 sm:px-5 py-2 sm:py-3 rounded-xl text-sm text-center font-medium bg-secondary text-white hover:opacity-90 transition-all mt-2 ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
@@ -646,7 +717,6 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         </div>
       )}
 
-      {/* Delete Service Modal */}
       {deleteServiceModal && (
         <div className="fixed inset-0 z-999999 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="bg-white p-4 sm:p-6 rounded-xl shadow-2xl w-full max-w-lg relative">
@@ -679,25 +749,43 @@ const ClinicService = ({ services, selectedServiceIds, setSelectedServiceIds, ed
         </div>
       )}
 
-      {/* Services Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mb-8 sm:mb-10">
-        {localServices?.length > 0 && localServices.map((service, index) => (
-          <ServiceCard
-            key={service._id || index}
-            {...service}
-            isSelected={selectedServiceIds.includes(service._id)}
-            selectService={selectService}
-            editMode={editMode}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            // Pass service status properties
-            isActive={serviceStatuses[service._id]?.isActive ?? true}
-            isVisibleOnline={serviceStatuses[service._id]?.isVisibleOnline ?? true}
-            isBookableOnline={serviceStatuses[service._id]?.isBookableOnline ?? false}
-            isInternalOnly={serviceStatuses[service._id]?.isInternalOnly ?? false}
-            onStatusChange={handleStatusChange}
-          />
-        ))}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Filter by Category
+        </label>
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="border-[1.5px] border-[#F2F2F6] rounded-xl p-2 text-sm w-full sm:w-64 outline-none focus:ring-2 focus:ring-secondary2"
+        >
+          <option value="">-- All Categories --</option>
+          {[...new Set(localServices && localServices.map(s => s.categoryName))].map((cat, idx) => (
+            <option key={idx} value={cat}>{cat}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8 sm:mb-10">
+        {localServices
+          ?.filter(service =>
+            !selectedCategory || service.categoryName === selectedCategory
+          )
+          .map((service, index) => (
+            <ServiceCard
+              key={service._id || index}
+              {...service}
+              isSelected={selectedServiceIds.includes(service._id)}
+              selectService={selectService}
+              editMode={editMode}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              isActive={serviceStatuses[service._id]?.isActive ?? service.isActive ?? true}
+              isVisibleOnline={serviceStatuses[service._id]?.isVisibleOnline ?? service.isVisibleOnline ?? true}
+              isBookableOnline={serviceStatuses[service._id]?.isBookableOnline ?? service.isBookableOnline ?? false}
+              isInternalOnly={serviceStatuses[service._id]?.isInternalOnly ?? service.isInternalOnly ?? false}
+              onStatusChange={handleStatusChange}
+            />
+          ))}
       </div>
     </div>
   );

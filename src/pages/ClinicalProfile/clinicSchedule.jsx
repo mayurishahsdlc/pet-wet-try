@@ -30,6 +30,7 @@ import { toast } from 'react-toastify';
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
 
+// CSS with orange border styling removed
 const customStyles = `
   .rbc-time-slot {
     height: 15px !important;
@@ -65,24 +66,62 @@ const customStyles = `
     background-color: white !important;
     border: none !important;
   }
-  .appointment-overdue {
-    border: 3px solid #FF8C00 !important;
-    box-shadow: 0 0 15px rgba(255, 140, 0, 0.4) !important;
-    animation: pulse 2s infinite;
+  .appointment-tile {
     border-radius: 12px !important;
+    padding: 8px 12px !important;
+    margin: 2px !important;
+    min-height: 40px !important;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.15) !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+    position: relative !important;
+    overflow: hidden !important;
   }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 15px rgba(255, 140, 0, 0.4); }
-    50% { box-shadow: 0 0 25px rgba(255, 140, 0, 0.7); }
-    100% { box-shadow: 0 0 15px rgba(255, 140, 0, 0.4); }
+  .appointment-tile:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.2) !important;
   }
   .status-indicator {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 6px;
-    flex: 0 0 8px;
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    display: inline-block !important;
+    margin-right: 8px !important;
+    flex: 0 0 10px !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2) !important;
+  }
+  .appointment-content {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 100% !important;
+    color: white !important;
+    font-weight: 500 !important;
+  }
+  .appointment-text {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .appointment-time {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 2px !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  }
+  .appointment-owner {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    opacity: 0.95 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
   }
 `;
 
@@ -94,7 +133,6 @@ const ClinicSchedule = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
-
   const [isFocused, setIsFocused] = useState(false);
   const [clinicDetails, setClinicDetails] = useState(null);
 
@@ -115,6 +153,9 @@ const ClinicSchedule = () => {
       console.error(error);
     }
   };
+
+  console.log(user);
+
 
   useEffect(() => {
     if (user?.hospitalId) {
@@ -161,6 +202,7 @@ const ClinicSchedule = () => {
     },
   ]);
 
+  // Inject custom styles
   useEffect(() => {
     const styleSheet = document.createElement("style");
     styleSheet.type = "text/css";
@@ -174,6 +216,7 @@ const ClinicSchedule = () => {
     };
   }, []);
 
+  // Fetch events/resources for selected date
   useEffect(() => {
     const fetchData = async () => {
       const dateToFetch = selectedDate || new Date();
@@ -284,17 +327,6 @@ const ClinicSchedule = () => {
     }
   };
 
-  const isAppointmentOverdue = (event) => {
-    if (event.status === 'In Treatment') return false;
-
-    const now = new Date();
-    const appointmentTime = new Date(event.appointmentDateTime);
-    const timeDiff = now - appointmentTime;
-    const minutesDiff = Math.floor(timeDiff / (1000 * 60));
-
-    return minutesDiff > 15;
-  };
-
   const handleEventClick = (event) => {
     setSelectedEvent(event);
     setOpenPopup(true);
@@ -311,9 +343,8 @@ const ClinicSchedule = () => {
     return eventDay.getTime() === selectedDay.getTime();
   });
 
+  // Simplified event styling without orange border
   const eventStyleGetter = (event) => {
-    const isOverdue = isAppointmentOverdue(event);
-
     return {
       style: {
         backgroundColor: event.color,
@@ -323,16 +354,17 @@ const ClinicSchedule = () => {
         marginBottom: '4px',
         marginLeft: '2px',
         marginRight: '2px',
-        minHeight: '35px',
-        boxShadow: isOverdue
-          ? '0 0 15px rgba(255, 140, 0, 0.4)'
-          : '0px 4px 6px rgba(0, 0, 0, 0.2)',
-        border: isOverdue ? '3px solid #FF8C00' : 'none',
+        minHeight: '40px',
+        boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.15)',
+        border: 'none',
         fontSize: '12px',
         lineHeight: '1.3',
         transition: 'all 0.3s ease',
+        cursor: 'pointer',
+        position: 'relative',
+        overflow: 'hidden',
       },
-      className: isOverdue ? 'appointment-overdue' : '',
+      className: 'appointment-tile',
     };
   };
 
@@ -367,31 +399,23 @@ const ClinicSchedule = () => {
     }
   };
 
+  // Custom Event Component
   const CustomEvent = ({ event }) => {
-    const isOverdue = isAppointmentOverdue(event);
-
     return (
-      <div
-        className={`flex items-center rounded-lg px-2 py-1 ${isOverdue ? 'appointment-overdue' : ''}`}
-        style={{
-          backgroundColor: event.color,
-          color: "#fff",
-          minHeight: "35px",
-          boxShadow: isOverdue
-            ? "0 0 15px rgba(255, 140, 0, 0.4)"
-            : "0px 4px 6px rgba(0, 0, 0, 0.2)",
-          border: isOverdue ? "3px solid #FF8C00" : "none",
-        }}
-      >
+      <div className="appointment-content">
         <span
           className="status-indicator"
-          style={{ backgroundColor: getStatusIndicatorColor(event.status) }}
+          style={{
+            backgroundColor: getStatusIndicatorColor(event.status),
+            border: '2px solid rgba(255, 255, 255, 0.3)',
+            boxShadow: '0 0 4px rgba(0, 0, 0, 0.2)'
+          }}
         />
-        <div className="flex-1 min-w-0">
-          <div className="text-[11px] font-semibold truncate">
+        <div className="appointment-text">
+          <div className="appointment-time">
             {moment(event.start).format("HH:mm")}
           </div>
-          <div className="text-[11px] truncate opacity-95">
+          <div className="appointment-owner">
             {event.petOwnerName || "Pet Owner"}
           </div>
         </div>
@@ -399,6 +423,7 @@ const ClinicSchedule = () => {
     );
   };
 
+  // 24h time format throughout (gutter, headers, ranges)
   const formats = {
     timeGutterFormat: 'HH:mm',
     dayHeaderFormat: 'dddd, DD MMMM',
@@ -424,15 +449,16 @@ const ClinicSchedule = () => {
 
   return (
     <div className="m-5 relative">
+      {/* Clinic Header centered top */}
       <div className="clinic-header flex flex-col justify-center items-center">
         <img
-          src={clinicInfo.logo}
+          src={ user?.hospitalDetails?.profileImage || clinicInfo?.logo || avatar}
           alt="Clinic Logo"
           className="w-20 h-20 rounded-full object-cover mb-3 border-4 border-white shadow-lg"
           onError={(e) => (e.target.src = avatar)}
         />
-        <h1 className="text-2xl md:text-3xl font-bold text-center">
-          {clinicInfo.name}
+        <h1 className="text-2xl md:text-2xl font-bold text-center">
+          {clinicInfo.name || user?.hospitalDetails?.hospitalName}
         </h1>
       </div>
 
@@ -479,19 +505,19 @@ const ClinicSchedule = () => {
           resources={resources}
           defaultView="day"
           views={['day']}
-          step={30}      
-          timeslots={1}    
+          step={30}          // 30-minute slots
+          timeslots={1}      // 1 step per slot => 30 min per slot
           min={new Date(1970, 1, 1, 7, 0, 0)}
           max={new Date(1970, 1, 1, 20, 0, 0)}
-          formats={formats}
-          culture="en-GB" 
+          formats={formats}  // 24h format
+          culture="en-GB"    // European locale
           className="h-screen"
           eventPropGetter={eventStyleGetter}
           selectable={true}
           resizable={true}
           toolbar={false}
           onSelectEvent={handleEventClick}
-          onNavigate={() => {}}
+          onNavigate={() => { }}
           onEventDrop={handleEventDrop}
           onEventResize={handleEventDrop}
         />
@@ -660,6 +686,7 @@ const ClinicSchedule = () => {
 };
 
 export default ClinicSchedule;
+
 
 
 
