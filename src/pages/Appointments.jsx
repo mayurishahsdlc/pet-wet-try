@@ -9,7 +9,7 @@ import { toast } from 'react-toastify';
 
 const Appointments = () => {
   const user = useSelector((state) => state.auth.user);
-  const hospitalId = user?.hospitalDetails._id;
+  const hospitalId = user?.hospitalDetails?._id;
   const navigate = useNavigate();
 
   const [tableData, setTableData] = useState([]);

@@ -30,19 +30,138 @@ import { toast } from 'react-toastify';
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
 
+// CSS with orange border styling removed
+const customStyles = `
+  .rbc-time-slot {
+    height: 15px !important;
+  }
+  .rbc-timeslot-group {
+    min-height: 30px !important;
+    border-bottom: 1px solid #ddd;
+  }
+  .rbc-time-gutter .rbc-time-slot {
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .rbc-time-gutter .rbc-timeslot-group {
+    border-bottom: 1px solid #ddd;
+  }
+  .rbc-day-slot .rbc-time-slot {
+    border-top: 1px solid #f0f0f0;
+  }
+  .clinic-header {
+    background: transparent;
+    color: black;
+    padding: 20px;
+    text-align: center;
+    border-radius: 15px;
+    margin-bottom: 20px;
+  }
+  .vet-resource-header {
+    background-color: white !important;
+    border: none !important;
+    padding: 15px !important;
+    box-shadow: none !important;
+  }
+  .rbc-resource-header {
+    background-color: white !important;
+    border: none !important;
+  }
+  .appointment-tile {
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    margin: 2px !important;
+    min-height: 40px !important;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.15) !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .appointment-tile:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.2) !important;
+  }
+  .status-indicator {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    display: inline-block !important;
+    margin-right: 8px !important;
+    flex: 0 0 10px !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2) !important;
+  }
+  .appointment-content {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 100% !important;
+    color: white !important;
+    font-weight: 500 !important;
+  }
+  .appointment-text {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .appointment-time {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 2px !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  }
+  .appointment-owner {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    opacity: 0.95 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  }
+`;
+
 const ClinicSchedule = () => {
   const [openPopup, setOpenPopup] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  console.log(selectedEvent)
   const [step, setStep] = useState(0);
   const [resources, setResources] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const user = useSelector((state) => state.auth?.user || {});
-
-
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
-
   const [isFocused, setIsFocused] = useState(false);
+  const [clinicDetails, setClinicDetails] = useState(null);
+
+  const clinicInfo = {
+    name: clinicDetails?.hospitalName,
+    logo: clinicDetails?.profileImage || avatar
+  };
+
+  const getClinicDetailsById = async (hospitalId) => {
+    try {
+      const response = await apiGET(`/vet/get-clinic-details/${hospitalId}`);
+      if (response?.status === 200) {
+        setClinicDetails(response.data.data);
+      } else {
+        console.log('Something went wrong');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  console.log(user);
+
+
+  useEffect(() => {
+    if (user?.hospitalId) {
+      getClinicDetailsById(user.hospitalId);
+    }
+  }, [user?.hospitalId]);
 
   const [events, setEvents] = useState([
     {
@@ -54,16 +173,20 @@ const ClinicSchedule = () => {
       color: 'blue',
       status: 'Completed',
       statusColor: 'green',
+      petOwnerName: 'John Smith',
+      appointmentDateTime: new Date(2025, 4, 6, 8, 0),
     },
     {
       id: 2,
       title: 'Dr. Stranger - Grooming',
       start: new Date(2025, 3, 15, 12, 0),
-      end: new Date(2025, 3, 15, 1, 0),
+      end: new Date(2025, 3, 15, 13, 0),
       resourceId: 'r1',
       color: 'blue',
       status: 'Completed',
       statusColor: 'green',
+      petOwnerName: 'Jane Doe',
+      appointmentDateTime: new Date(2025, 3, 15, 12, 0),
     },
     {
       id: 3,
@@ -72,11 +195,28 @@ const ClinicSchedule = () => {
       end: new Date(2025, 3, 15, 12, 0),
       resourceId: 'r1',
       color: 'blue',
-      status: 'Completed',
-      statusColor: 'green',
+      status: 'Pending',
+      statusColor: 'orange',
+      petOwnerName: 'Mike Johnson',
+      appointmentDateTime: new Date(2025, 3, 15, 11, 0),
     },
   ]);
 
+  // Inject custom styles
+  useEffect(() => {
+    const styleSheet = document.createElement("style");
+    styleSheet.type = "text/css";
+    styleSheet.innerText = customStyles;
+    document.head.appendChild(styleSheet);
+
+    return () => {
+      if (document.head.contains(styleSheet)) {
+        document.head.removeChild(styleSheet);
+      }
+    };
+  }, []);
+
+  // Fetch events/resources for selected date
   useEffect(() => {
     const fetchData = async () => {
       const dateToFetch = selectedDate || new Date();
@@ -95,8 +235,8 @@ const ClinicSchedule = () => {
       }
     };
 
-    fetchData();
-  }, [selectedDate]);
+    if (hospitalId) fetchData();
+  }, [selectedDate, hospitalId]);
 
   const formatData = (data) => {
     const events = [];
@@ -116,13 +256,13 @@ const ClinicSchedule = () => {
 
         const startDate = new Date(
           Date.UTC(
-            start.getFullYear(), // Year
-            start.getMonth(), // Month (0-based)
-            start.getDate(), // Day of month
-            start.getHours(), // Hours
-            start.getMinutes(), // Minutes
-            start.getSeconds(), // Seconds
-            start.getMilliseconds(), // Milliseconds
+            start.getFullYear(),
+            start.getMonth(),
+            start.getDate(),
+            start.getHours(),
+            start.getMinutes(),
+            start.getSeconds(),
+            start.getMilliseconds(),
           ),
         );
 
@@ -137,25 +277,26 @@ const ClinicSchedule = () => {
             end.getMilliseconds(),
           ),
         );
-        console.log('Start Date:', startDate);
-        console.log('End Date:', endDate);
 
         events.push({
           id: appointment._id,
           petId: appointment.petId,
           petOwnerId: appointment.petOwnerId,
-          title: `Consultation with Vet  ${vet.surName} ${vet.firstName}`,
+          petOwnerName: appointment.petOwnerName || "Pet Owner",
+          title: `${moment(startDate).format('HH:mm')} - ${appointment.petOwnerName || "Pet Owner"}`,
           start: startDate,
           end: endDate,
           resourceId: vet.vetId,
           color: getTaskColor(appointment.status),
+          status: appointment.status,
+          appointmentDateTime: startDate,
         });
       });
     });
 
     return { events, resources };
   };
-  console.log('event data ', events);
+
   const getTaskColor = (status) => {
     switch (status) {
       case 'Completed':
@@ -166,6 +307,21 @@ const ClinicSchedule = () => {
         return '#84E8A7';
       case 'Pending':
         return '#F5A623';
+      default:
+        return '#76C7C0';
+    }
+  };
+
+  const getStatusIndicatorColor = (status) => {
+    switch (status) {
+      case 'Completed':
+        return '#4CAF50';
+      case 'In Treatment':
+        return '#9C27B0';
+      case 'Checked In':
+        return '#2196F3';
+      case 'Pending':
+        return '#FF9800';
       default:
         return '#76C7C0';
     }
@@ -187,48 +343,37 @@ const ClinicSchedule = () => {
     return eventDay.getTime() === selectedDay.getTime();
   });
 
+  // Simplified event styling without orange border
   const eventStyleGetter = (event) => {
     return {
       style: {
         backgroundColor: event.color,
         color: '#fff',
-        borderRadius: '10px',
-        padding: '10px',
-        marginBottom: '10px',
-        marginLeft: '5px',
+        borderRadius: '12px',
+        padding: '8px 12px',
+        marginBottom: '4px',
+        marginLeft: '2px',
+        marginRight: '2px',
         minHeight: '40px',
-        boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.2)',
+        boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.15)',
+        border: 'none',
+        fontSize: '12px',
+        lineHeight: '1.3',
+        transition: 'all 0.3s ease',
+        cursor: 'pointer',
+        position: 'relative',
+        overflow: 'hidden',
       },
+      className: 'appointment-tile',
     };
   };
-
-  // const handleEventDrop = ({ event, start, end, resourceId, isAllDay }) => {
-  //   const updatedEvent = {
-  //     ...event,
-  //     start,
-  //     end,
-  //     resourceId, // if dropped on another vet column
-  //     allDay: isAllDay,
-  //   };
-
-  //   setEvents((prevEvents) =>
-  //     prevEvents.map((e) => (e.id === event.id ? updatedEvent : e))
-  //   );
-
-  //    apiPOST(`/doctor-appointment/update-appointment/${event.id}`, {
-  //     appointmentDateTime: start,
-  //     appointmentEndDateTime: end,
-  //     vetId: resourceId,
-  //   });
-  // };
-
 
   const handleEventDrop = async ({ event, start, end, resourceId, isAllDay }) => {
     const updatedEvent = {
       ...event,
       start,
       end,
-      resourceId, // if dropped on another vet column
+      resourceId,
       allDay: isAllDay,
     };
 
@@ -242,7 +387,6 @@ const ClinicSchedule = () => {
         appointmentEndDateTime: end,
         vetId: resourceId,
       });
-      console.log(res);
 
       if (res?.status) {
         toast.success("Appointment updated successfully!");
@@ -255,12 +399,44 @@ const ClinicSchedule = () => {
     }
   };
 
+  // Custom Event Component
+  const CustomEvent = ({ event }) => {
+    return (
+      <div className="appointment-content">
+        <span
+          className="status-indicator"
+          style={{
+            backgroundColor: getStatusIndicatorColor(event.status),
+            border: '2px solid rgba(255, 255, 255, 0.3)',
+            boxShadow: '0 0 4px rgba(0, 0, 0, 0.2)'
+          }}
+        />
+        <div className="appointment-text">
+          <div className="appointment-time">
+            {moment(event.start).format("HH:mm")}
+          </div>
+          <div className="appointment-owner">
+            {event.petOwnerName || "Pet Owner"}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // 24h time format throughout (gutter, headers, ranges)
+  const formats = {
+    timeGutterFormat: 'HH:mm',
+    dayHeaderFormat: 'dddd, DD MMMM',
+    eventTimeRangeFormat: ({ start, end }) => {
+      return `${moment(start).format('HH:mm')} - ${moment(end).format('HH:mm')}`;
+    },
+  };
 
   const renderDateHeader = () => {
     return (
       <div className="flex justify-center items-center mb-4 px-2 sm:px-4">
         <span className="text-base sm:text-lg md:text-xl font-bold text-center break-words">
-          {selectedDate.toLocaleDateString('en-US', {
+          {selectedDate.toLocaleDateString('en-GB', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -268,11 +444,24 @@ const ClinicSchedule = () => {
           })}
         </span>
       </div>
-
     );
   };
+
   return (
     <div className="m-5 relative">
+      {/* Clinic Header centered top */}
+      <div className="clinic-header flex flex-col justify-center items-center">
+        <img
+          src={ user?.hospitalDetails?.profileImage || clinicInfo?.logo || avatar}
+          alt="Clinic Logo"
+          className="w-20 h-20 rounded-full object-cover mb-3 border-4 border-white shadow-lg"
+          onError={(e) => (e.target.src = avatar)}
+        />
+        <h1 className="text-2xl md:text-2xl font-bold text-center">
+          {clinicInfo.name || user?.hospitalDetails?.hospitalName}
+        </h1>
+      </div>
+
       <div className="flex flex-wrap sm:justify-between w-full sm:absolute items-center">
         <div
           className={`relative w-fit border rounded-md p-2 flex items-center transition-colors duration-200 ${isFocused ? 'border-secondary2' : 'border-gray-300'
@@ -289,34 +478,43 @@ const ClinicSchedule = () => {
           <FaRegCalendarAlt className="absolute right-2 text-gray-400 pointer-events-none" />
         </div>
       </div>
+
       {renderDateHeader()}
+
       <div className="z-0 relative mt-6">
         <DnDCalendar
           resourceIdAccessor="id"
-          resourceTitleAccessor={(resource) => (
-            <div className="flex flex-col items-center p-3 sm:p-5">
-              <img
-                src={resource.imageUrl || avatar}
-                alt={resource.firstName}
-                className="sm:w-20 sm:h-20 w-10 h-10 rounded-full object-contain  mb-1 shadow-lg"
-                onError={(e) =>
-                  (e.target.src = 'https://via.placeholder.com/50')
-                }
-              />
-              <span className=" text-sm sm:text-md font-medium text-center whitespace-nowrap">
-                Dr. {resource.surName} {resource.firstName}
-              </span>
-            </div>
-          )}
+          components={{
+            event: CustomEvent,
+            resourceHeader: ({ resource }) => (
+              <div className="vet-resource-header flex flex-col items-center p-3 sm:p-5 bg-white">
+                <img
+                  src={resource.imageUrl || avatar}
+                  alt={resource.firstName}
+                  className="sm:w-20 sm:h-20 w-10 h-10 rounded-full object-contain mb-1 shadow-lg"
+                  onError={(e) => (e.target.src = avatar)}
+                />
+                <span className="text-sm sm:text-md font-medium text-center whitespace-nowrap">
+                  Dr. {resource.surName} {resource.firstName}
+                </span>
+              </div>
+            ),
+          }}
           localizer={localizer}
           events={events}
           resources={resources}
           defaultView="day"
           views={['day']}
+          step={30}          // 30-minute slots
+          timeslots={1}      // 1 step per slot => 30 min per slot
+          min={new Date(1970, 1, 1, 7, 0, 0)}
+          max={new Date(1970, 1, 1, 20, 0, 0)}
+          formats={formats}  // 24h format
+          culture="en-GB"    // European locale
           className="h-screen"
           eventPropGetter={eventStyleGetter}
-          selectable={false}
-          resizable={false}
+          selectable={true}
+          resizable={true}
           toolbar={false}
           onSelectEvent={handleEventClick}
           onNavigate={() => { }}
@@ -350,7 +548,6 @@ const ClinicSchedule = () => {
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -363,7 +560,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -373,10 +569,6 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-            // petId={selectedEvent?.petId}
-            // ownerId={selectedEvent?.petOwnerId}
-            // vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -386,10 +578,6 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
-            // petId={selectedEvent?.petId}
-            // ownerId={selectedEvent?.petOwnerId}
-            // vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -402,7 +590,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -415,7 +602,6 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
-            // hospitalId={hospitalId}
             />
           )}
 
@@ -430,6 +616,7 @@ const ClinicSchedule = () => {
               setStep={setStep}
             />
           )}
+
           {step === 'generalExamination' && selectedEvent && (
             <GeneralExamination
               open={openPopup}
@@ -465,6 +652,7 @@ const ClinicSchedule = () => {
               appointmentId={selectedEvent?.id}
             />
           )}
+
           {step === 'regularAppointment' && (
             <RegularAppointments
               open={openPopup}
@@ -473,6 +661,7 @@ const ClinicSchedule = () => {
               appointmentId={selectedEvent?.id}
             />
           )}
+
           {step === 'surgery' && (
             <Surgery
               open={openPopup}
@@ -481,6 +670,7 @@ const ClinicSchedule = () => {
               appointmentId={selectedEvent?.id}
             />
           )}
+
           {step === 'healthRecommendations' && (
             <HealthRecommendations
               open={openPopup}
@@ -496,6 +686,9 @@ const ClinicSchedule = () => {
 };
 
 export default ClinicSchedule;
+
+
+
 
 // import React, { useEffect, useState } from 'react';
 // import { Calendar, momentLocalizer } from 'react-big-calendar';
