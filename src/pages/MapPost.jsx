@@ -168,8 +168,9 @@ const MapPost = () => {
                 value={searchQuery}
                 onChange={handleSearchChange}
                 placeholder="Search for a location"
-                className="w-full border-2 rounded-xl p-2 outline-none hover:border-orange-500"
+                className="w-full border-2 rounded-xl p-2 outline-none border-gray-300 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500"
               />
+
               {searchResults.length > 0 && (
                 <ul className="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-60 overflow-y-auto shadow-lg">
                   {searchResults.map((feature) => (
@@ -250,7 +251,7 @@ const MapPost = () => {
             }}
             min="1"
             max="1000"
-            className="w-full border-2 rounded-xl p-2 outline-none"
+            className="w-full border-2 rounded-xl p-2 outline-none shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500"
           />
 
           <input
@@ -258,7 +259,7 @@ const MapPost = () => {
             placeholder="Caption"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            className="w-full border-2 rounded-xl p-2 outline-none"
+            className="w-full border-2 rounded-xl p-2 outline-none shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500"
           />
           <input
             type="text"
@@ -273,7 +274,7 @@ const MapPost = () => {
                 setTag(val);
               }
             }}
-            className="w-full border-2 rounded-xl p-2 outline-none"
+            className="w-full border-2 rounded-xl p-2 outline-none shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500"
           />
 
           <button
