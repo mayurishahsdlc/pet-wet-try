@@ -65,7 +65,7 @@ const ListOffer = () => {
         }
     };
 
-    const onHandleChangeStatus = async (id,status) => {
+    const onHandleChangeStatus = async (id, status) => {
         try {
             const response = await apiGET(`/shop/aciveInactive-product?id=${id}&status=${status}`);
             if (response.status === 200) {
@@ -107,7 +107,7 @@ const ListOffer = () => {
         <div className="p-3 md:p-6 grid gap-4 md:gap-6">
             {/* Search and Add Offer */}
             <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4'>
-                <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm">
+                <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500">
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
                     <input
                         type="text"
@@ -116,6 +116,7 @@ const ListOffer = () => {
                         onChange={(e) => setSearchName(e.target.value)}
                     />
                 </div>
+
                 <button
                     onClick={handleClick}
                     className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
@@ -198,9 +199,9 @@ const ListOffer = () => {
                                 >
                                     <FaEdit />
                                 </button> */}
-                                 <Switch
+                                <Switch
                                     checked={offer?.isActive}
-                                    onChange={(e)=>{onHandleChangeStatus(offer?._id,e.target.checked)}}
+                                    onChange={(e) => { onHandleChangeStatus(offer?._id, e.target.checked) }}
                                     inputProps={{ 'aria-label': 'controlled' }}
                                 />
                                 <button

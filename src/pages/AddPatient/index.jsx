@@ -37,7 +37,8 @@ const downloadDocument = (document) => {
 
 const initialFormData = {
   salutation: '',
-  username: '',
+  firstname: '',
+  lastname: '',
   email: '',
   mobileNumber: '',
   street: '',
@@ -63,6 +64,7 @@ const initialFormData = {
   privacyPolicyTimestamp: null,
   privacyPolicyNotes: '',
   appointmentSource: 'manual',
+  fitpezUserId: '',
 };
 
 const documentCategories = [
@@ -77,10 +79,11 @@ const documentCategories = [
 ];
 
 const formFieldsUser = [
-  { name: 'username', label: 'Username', type: 'text', required: true },
-  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'firstname', label: 'First Name', type: 'text', required: true },
+  { name: 'lastname', label: 'Last Name', type: 'text', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: false },
   { name: 'mobileNumber', label: 'Mobile Number', type: 'number', required: true },
-  { name: 'street', label: 'Street', type: 'text', required: true },
+  { name: 'street', label: 'Street / House Number', type: 'text', required: true },
   { name: 'city', label: 'City', type: 'text', required: true },
   { name: 'zipCode', label: 'Zip Code', type: 'text', required: true },
 ];
@@ -98,6 +101,14 @@ const formFieldsPet = [
 const salutationOptions = [
   { value: 'mr', label: 'Mr.' },
   { value: 'mrs', label: 'Mrs.' },
+  { value: 'ms', label: 'Ms.' },
+  { value: 'dr', label: 'Dr.' },
+  { value: 'prof', label: 'Prof.' },
+  { value: 'mx', label: 'Mx.' },
+  { value: 'rev', label: 'Rev.' },
+  { value: 'sir', label: 'Sir' },
+  { value: 'lady', label: 'Lady' },
+  { value: 'none', label: 'Prefer not to specify' },
 ];
 
 const vaccinationStatusOptions = [
@@ -398,6 +409,7 @@ const AddPatient = () => {
       hospitalId
     };
 
+
     try {
       const endpoint = id
         ? `/admin-actions/update-petDetails/${id}`
@@ -460,6 +472,7 @@ const AddPatient = () => {
           privacyPolicyTimestamp: data.privacyPolicyTimestamp || null,
           privacyPolicyNotes: data.privacyPolicyNotes || '',
           appointmentSource: data.appointmentSource || 'manual',
+          fitpezUserId: data.fitpezUserId || '',
         });
 
         if (data.vaccinationRecords && data.vaccinationRecords.length > 0) {
@@ -511,6 +524,22 @@ const AddPatient = () => {
   }, [id]);
 
   useEffect(() => {
+    if (!id && !formData.fitpezUserId) {
+      const generateFitpezId = () => {
+        const timestamp = Date.now();
+        const randomNum = Math.floor(Math.random() * 1000);
+        return `FPZ${timestamp}${randomNum}`;
+      };
+
+      setFormData(prev => ({
+        ...prev,
+        fitpezUserId: generateFitpezId()
+      }));
+    }
+  }, [id, formData.fitpezUserId]);
+
+
+  useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const source = urlParams.get('source');
 
@@ -546,6 +575,21 @@ const AddPatient = () => {
 
           {/* Pet Owner Fields */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-[20px] gap-y-7 mt-4 bg-white px-6 py-8 rounded-xl">
+            <div>
+              <label htmlFor="fitpezUserId" className="text-sm text-black font-medium">
+                Fitpez User ID
+              </label>
+              <input
+                type="text"
+                name="fitpezUserId"
+                id="fitpezUserId"
+                className="w-full py-2 px-3 text-sm rounded-xl bg-gray-100 text-textsecondary border-[1.5px] border-[#F2F2F6] outline-none cursor-not-allowed mt-[6px]"
+                placeholder="Auto-generated"
+                value={formData.fitpezUserId}
+                readOnly
+                disabled
+              />
+            </div>
             <div className="w-full relative " ref={dropdownRef}>
               <label htmlFor="salutation" className="text-sm text-black font-medium">
                 Salutation <span className="text-red-500">*</span>
@@ -570,6 +614,7 @@ const AddPatient = () => {
                 </ul>
               )}
             </div>
+            
             {formFieldsUser.map((field) => (
               <div key={field.name}>
                 <label htmlFor={field.name} className="text-sm text-black font-medium">
