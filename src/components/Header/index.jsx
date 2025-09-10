@@ -25,6 +25,7 @@ const pageTitles = {
   '/employees': 'Employees',
   '/treatment-info': 'Treatment Information',
   '/vet-Schedule': 'Patient Schedule',
+  '/superadmin-b2b-offer-list':'Offers',
   '/post': 'Community',
   '/clinic-profile': 'Clinic Profile',
   '/clinic-profile-vet' : 'Clinic Profile',
