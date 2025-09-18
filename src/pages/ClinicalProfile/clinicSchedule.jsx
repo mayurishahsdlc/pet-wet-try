@@ -30,7 +30,6 @@ import { toast } from 'react-toastify';
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
 
-// CSS with orange border styling removed
 const customStyles = `
   .rbc-time-slot {
     height: 15px !important;
@@ -202,7 +201,6 @@ const ClinicSchedule = () => {
     },
   ]);
 
-  // Inject custom styles
   useEffect(() => {
     const styleSheet = document.createElement("style");
     styleSheet.type = "text/css";
@@ -216,7 +214,6 @@ const ClinicSchedule = () => {
     };
   }, []);
 
-  // Fetch events/resources for selected date
   useEffect(() => {
     const fetchData = async () => {
       const dateToFetch = selectedDate || new Date();
@@ -343,7 +340,6 @@ const ClinicSchedule = () => {
     return eventDay.getTime() === selectedDay.getTime();
   });
 
-  // Simplified event styling without orange border
   const eventStyleGetter = (event) => {
     return {
       style: {
@@ -399,7 +395,6 @@ const ClinicSchedule = () => {
     }
   };
 
-  // Custom Event Component
   const CustomEvent = ({ event }) => {
     return (
       <div className="appointment-content">
@@ -423,7 +418,6 @@ const ClinicSchedule = () => {
     );
   };
 
-  // 24h time format throughout (gutter, headers, ranges)
   const formats = {
     timeGutterFormat: 'HH:mm',
     dayHeaderFormat: 'dddd, DD MMMM',
@@ -449,7 +443,6 @@ const ClinicSchedule = () => {
 
   return (
     <div className="m-5 relative">
-      {/* Clinic Header centered top */}
       <div className="clinic-header flex flex-col justify-center items-center">
         <img
           src={ user?.hospitalDetails?.profileImage || clinicInfo?.logo || avatar}
@@ -505,12 +498,12 @@ const ClinicSchedule = () => {
           resources={resources}
           defaultView="day"
           views={['day']}
-          step={30}          // 30-minute slots
-          timeslots={1}      // 1 step per slot => 30 min per slot
+          step={30}         
+          timeslots={1}      
           min={new Date(1970, 1, 1, 7, 0, 0)}
           max={new Date(1970, 1, 1, 20, 0, 0)}
-          formats={formats}  // 24h format
-          culture="en-GB"    // European locale
+          formats={formats}  
+          culture="en-GB"  
           className="h-screen"
           eventPropGetter={eventStyleGetter}
           selectable={true}
