@@ -490,6 +490,14 @@ const AnamnesisProcessTab = ({
                             <FaWeight className="text-gray-600 flex-shrink-0" />
                             <span>{ownerAndPetData?.petDetails?.weight} kg</span>
                           </div>
+                          <div className="relative ">
+                            <button
+                              onClick={onClose}
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                            >
+                              <FaTimes className="" />
+                            </button>
+                          </div>
                         </div>
 
                         {/* View Patient Info Button - Mobile/Tablet Only */}
