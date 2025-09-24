@@ -33,7 +33,7 @@ const PatientManagement = () => {
         { key: "contact", name: "Contact Number" },
         { key: "address", name: "Address" },
         { key: "entryBy", name: "Entry By" },
-        { key: "history", name: "Treatment History" },
+        { key: "history", name: "Details/ History" },
         { key: "documentArchive", name: "Document Archive" },
         { key: "edit", name: "Edit" },
     ];
