@@ -53,10 +53,10 @@ const TreatmentPop = ({
   const [selectedSubProcessesForTreatment, setSelectedSubProcessesForTreatment] = useState([]);
   const [selectedSubProcessesToPrint, setSelectedSubProcessesToPrint] = useState(['medicationPlan', 'regularAppointments']);
   const [shareLoadingGroup, setShareLoadingGroup] = useState(null);
-  const [showCompletionPopup, setShowCompletionPopup] = useState(false); // can be 'anamnesis', 'diagnosis', 'treatment', or null
+  const [showCompletionPopup, setShowCompletionPopup] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const { user } = useSelector((state) => state.auth);
   const [currentStep, setCurrentStep] = useState('home');
-
 
   const subprocessFormatters = {
     prophylaxis: formatProphylaxis,
@@ -71,6 +71,122 @@ const TreatmentPop = ({
     regularAppointments: formatRegularAppointments,
     surgery: formatSurgery,
     healthRecommendations: formatHealthRecommendations
+  };
+
+  const isAnamnesisItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'prophylaxis':
+        return treatmentData?.prophylaxis?.notes?.trim()?.length > 0;
+      case 'feeding':
+        return treatmentData?.feeding?.[0]?.notes?.trim()?.length > 0;
+      case 'symptoms':
+        return treatmentData?.symptoms?.note?.trim()?.length > 0;
+      case 'previousDisease':
+        return treatmentData?.previousDisease?.note?.trim()?.length > 0;
+      case 'otherPets':
+        return treatmentData?.otherPets?.note?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const isDiagnosisItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'generalExamination':
+        return treatmentData?.generalExamination?.diagnosisText?.trim()?.length > 0;
+      case 'furtherExamination':
+        return treatmentData?.furtherExamination?.note?.trim()?.length > 0;
+      case 'diagnosis':
+        return treatmentData?.diagnosis?.notes?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const isTreatmentItemCompleted = (type) => {
+    if (!treatmentData) return false;
+
+    switch (type) {
+      case 'medicationPlan':
+        return treatmentData?.medicationPlan?.note?.trim()?.length > 0;
+      case 'regularAppointments':
+        return treatmentData?.regularAppointments?.note?.trim()?.length > 0;
+      case 'surgery':
+        return treatmentData?.surgery?.note?.trim()?.length > 0;
+      case 'healthRecommendations':
+        return treatmentData?.healthRecommendations?.note?.trim()?.length > 0;
+      default:
+        return false;
+    }
+  };
+
+  const isAnamnesisProcessComplete = () => {
+    const anamnesisItems = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'];
+    return anamnesisItems.every(item => isAnamnesisItemCompleted(item));
+  };
+
+  const isDiagnosisProcessComplete = () => {
+    const diagnosisItems = ['generalExamination', 'furtherExamination', 'diagnosis'];
+    return diagnosisItems.every(item => isDiagnosisItemCompleted(item));
+  };
+
+  const isTreatmentProcessComplete = () => {
+    const treatmentItems = ['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'];
+    return treatmentItems.some(item => isTreatmentItemCompleted(item));
+  };
+
+  const isAllTreatmentProcessComplete = () => {
+    return isAnamnesisProcessComplete() &&
+      isDiagnosisProcessComplete() &&
+      isTreatmentProcessComplete();
+  };
+
+  useEffect(() => {
+    if (treatmentData && isAllTreatmentProcessComplete()) {
+      setShowSummary(true);
+      setCurrentStep('summary');
+    }
+  }, [treatmentData]);
+
+  const getAllCompletedProcessData = async () => {
+    try {
+      const allProcesses = [
+        'prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets',
+        'generalExamination', 'furtherExamination', 'diagnosis',
+        'medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'
+      ];
+      
+      const query = `subProcesses=${allProcesses.join(",")}`;
+      const response = await apiGET(`/treatment/get-treatment/${appointmentId}?${query}`);
+
+      if (!response.status) return '';
+
+      const data = response.data.data;
+      const formattedChunks = [];
+
+      for (const key of Object.keys(data)) {
+        const formatter = subprocessFormatters[key];
+
+        if (!formatter) continue;
+
+        const subprocessData = data[key];
+        if (!subprocessData) continue;
+
+        const formattedText = formatter(subprocessData);
+        if (formattedText && formattedText.trim()) {
+          formattedChunks.push(formattedText.trim());
+        }
+      }
+
+      return formattedChunks.join("\n\n");
+    } catch (error) {
+      console.error("Error fetching all treatment data", error);
+      return '';
+    }
   };
 
   const formatAppointmentDateTime = (dateTime) => {
@@ -230,7 +346,6 @@ const TreatmentPop = ({
 
       const dataToPrint = formattedChunks.join("\n\n");
 
-      // Create PDF
       const doc = new jsPDF({
         orientation: "portrait",
         unit: "pt",
@@ -255,17 +370,13 @@ const TreatmentPop = ({
         y += lineHeight;
       });
 
-      // Convert to blob and file
       const pdfBlob = doc.output("blob");
       const file = new File([pdfBlob], "treatment-report.pdf", { type: "application/pdf" });
 
-      // Upload to AWS
       const uploadedUrl = await uploadAssetToAWSWeb(file);
 
-      // Save to backend
       await updateTreatment(uploadedUrl);
 
-      // Optionally download
       doc.save("treatment-report.pdf");
 
       console.log("PDF uploaded to:", uploadedUrl);
@@ -300,13 +411,6 @@ const TreatmentPop = ({
       toast.error('Failed to complete treatment');
     }
   };
-
-  const isAllTreatmentProcessComplete = () => {
-    return isAnamnesisProcessComplete() &&
-      isDiagnosisProcessComplete() &&
-      isTreatmentProcessComplete();
-  };
-
 
   const updateTreatment = async (treatmentPDFUrl) => {
     const payload = {
@@ -428,57 +532,6 @@ const TreatmentPop = ({
     }
   };
 
-  const isDiagnosisItemCompleted = (type) => {
-    if (!treatmentData) return false;
-
-    switch (type) {
-      case 'generalExamination':
-        return treatmentData?.generalExamination?.diagnosisText?.trim()?.length > 0;
-      case 'furtherExamination':
-        return treatmentData?.furtherExamination?.note?.trim()?.length > 0;
-      case 'diagnosis':
-        return treatmentData?.diagnosis?.notes?.trim()?.length > 0;
-      default:
-        return false;
-    }
-  };
-
-  const isTreatmentItemCompleted = (type) => {
-    if (!treatmentData) return false;
-
-    switch (type) {
-      case 'medicationPlan':
-        return treatmentData?.medicationPlan?.note?.trim()?.length > 0;
-      case 'regularAppointments':
-        return treatmentData?.regularAppointments?.note?.trim()?.length > 0;
-      case 'surgery':
-        return treatmentData?.surgery?.note?.trim()?.length > 0;
-      case 'healthRecommendations':
-        return treatmentData?.healthRecommendations?.note?.trim()?.length > 0;
-      default:
-        return false;
-    }
-  };
-
-  const isAnamnesisItemCompleted = (type) => {
-    if (!treatmentData) return false;
-
-    switch (type) {
-      case 'prophylaxis':
-        return treatmentData?.prophylaxis?.notes?.trim()?.length > 0;
-      case 'feeding':
-        return treatmentData?.feeding?.[0]?.notes?.trim()?.length > 0;
-      case 'symptoms':
-        return treatmentData?.symptoms?.note?.trim()?.length > 0;
-      case 'previousDisease':
-        return treatmentData?.previousDisease?.note?.trim()?.length > 0;
-      case 'otherPets':
-        return treatmentData?.otherPets?.note?.trim()?.length > 0;
-      default:
-        return false;
-    }
-  };
-
   const getStepStyle = (step) => {
     return 'bg-white text-black p-4';
   };
@@ -526,22 +579,6 @@ const TreatmentPop = ({
     handleEndTreatmentAPI();
   };
 
-  const isAnamnesisProcessComplete = () => {
-    const anamnesisItems = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'];
-    return anamnesisItems.every(item => isAnamnesisItemCompleted(item));
-  };
-
-  const isDiagnosisProcessComplete = () => {
-    const diagnosisItems = ['generalExamination', 'furtherExamination', 'diagnosis'];
-    return diagnosisItems.every(item => isDiagnosisItemCompleted(item));
-  };
-
-  const isTreatmentProcessComplete = () => {
-    const treatmentItems = ['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'];
-    return treatmentItems.some(item => isTreatmentItemCompleted(item));
-  };
-
-
   const getPetAge = (dob) => {
     if (!dob) return "";
     const birthDate = new Date(dob);
@@ -555,6 +592,475 @@ const TreatmentPop = ({
     }
 
     return `${age} year${age !== 1 ? "s" : ""}`;
+  };
+
+  const SummaryView = () => {
+    const [summaryData, setSummaryData] = useState('');
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+      const loadSummaryData = async () => {
+        setLoading(true);
+        const data = await getAllCompletedProcessData();
+        setSummaryData(data);
+        setLoading(false);
+      };
+
+      loadSummaryData();
+    }, []);
+
+    const handleCopyAllData = async () => {
+      if (summaryData) {
+        await navigator.clipboard.writeText(summaryData);
+        toast.success("Complete treatment summary copied to clipboard!");
+      }
+    };
+
+    const handleShareAllData = async () => {
+      try {
+        const allProcesses = [
+          'prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets',
+          'generalExamination', 'furtherExamination', 'diagnosis',
+          'medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'
+        ];
+
+        await shareSelectedProcesses(allProcesses, 'summary');
+      } catch (error) {
+        console.error("Error sharing summary:", error);
+      }
+    };
+
+    const handlePrintAllData = async () => {
+      try {
+        const allProcesses = [
+          'prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets',
+          'generalExamination', 'furtherExamination', 'diagnosis',
+          'medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'
+        ];
+
+        await fetchAndPrintTreatmentData(allProcesses);
+      } catch (error) {
+        console.error("Error printing summary:", error);
+      }
+    };
+
+    return (
+      <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-lg p-6 order-2 lg:order-1">
+          <div className='flex justify-center items-center mb-6'>
+            <div className="text-center p-2 sm:p-4 rounded-2xl text-white bg-secondary text-base sm:text-xl font-semibold">
+              ✅ Treatment Complete - Summary
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* <div>
+              <div className="mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-green-500 bg-green-50">
+                <h2 className="text-base sm:text-lg font-medium mb-3 text-green-800">Summary Actions</h2>
+                <div className="flex flex-col gap-3">
+                  <button
+                    onClick={handleCopyAllData}
+                    className="flex items-center justify-center gap-2 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition text-sm"
+                  >
+                    <IoIosCopy />
+                    Copy Complete Summary
+                  </button>
+                  <button
+                    onClick={handleShareAllData}
+                    className="flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600 transition text-sm"
+                    disabled={shareLoadingGroup === 'summary'}
+                  >
+                    <FaShare />
+                    Share Complete Summary
+                    {shareLoadingGroup === 'summary' && (
+                      <CircularProgress color="inherit" size={16} />
+                    )}
+                  </button>
+                  <button
+                    onClick={handlePrintAllData}
+                    className="flex items-center justify-center gap-2 bg-purple-400 text-white py-2 px-4 rounded hover:bg-purple-500 transition text-sm"
+                  >
+                    <MdLocalPrintshop />
+                    Print Complete Summary
+                  </button>
+                </div>
+              </div>
+            </div> */}
+
+            {/* <div className="mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2">
+              <div>
+                <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
+                  <h2 className="text-base sm:text-lg font-medium">Complete Treatment Summary</h2>
+                </div>
+                <div className="border rounded-md">
+                  {loading ? (
+                    <div className="flex justify-center items-center h-96">
+                      <CircularProgress />
+                    </div>
+                  ) : (
+                    <ReactQuill
+                      value={summaryData}
+                      readOnly={true}
+                      modules={{ toolbar: false }}
+                      className="h-96"
+                    />
+                  )}
+                </div>
+              </div>
+            </div> */}
+          </div>
+
+          {/* ADD THE COMPLETED PROCESS SECTIONS HERE */}
+          <div className="mt-6">
+            {/* Anamnesis Section */}
+            {isAnamnesisProcessComplete() && (
+              <div className="mb-6 sm:mb-9 border-2 p-3 sm:p-4 rounded-md border-secondary2">
+                <div>
+                  <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
+                    <h2 className="text-base sm:text-lg font-medium">Anamnesis Text</h2>
+                    <div className='flex gap-2 self-end sm:self-auto'>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                          onClick={() => fetchTreatmentDataToCopy(
+                            selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
+                        />
+                      </div>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <FaShare className="cursor-pointer" title="Check items to Share"
+                          onClick={() => shareSelectedProcesses(
+                            selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
+                        />
+                        {shareLoadingGroup === 'anamnesis' && (
+                          <Box sx={{ display: 'flex' }}>
+                            <CircularProgress color="white" size={22} />
+                          </Box>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <ul className="space-y-0">
+                    {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
+                      <li key={item} className="flex justify-center items-center">
+                        {isAnamnesisItemCompleted(item) ? 
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                          <GoDotFill className='ml-1 text-sm sm:text-base' />
+                        }
+                        <button
+                          className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                          onClick={() => handleNoteClick(item)}
+                        >
+                          <div className='flex justify-between items-center'>
+                            {item === 'prophylaxis' ? 'Prophylaxis' :
+                              item === 'feeding' ? 'Feeding' :
+                                item === 'symptoms' ? 'Symptoms' :
+                                  item === 'previousDisease' ? 'Previous Disease' :
+                                    item === 'otherPets' ? 'Other Pets' : ""}
+                          </div>
+                        </button>
+                        <div className='ml-2 mr-1'>
+                          {isAnamnesisItemCompleted(item) && (
+                            <input
+                              type="checkbox"
+                              checked={selectedSubProcesses.includes(item)}
+                              onChange={() => {
+                                setSelectedSubProcesses((prev) =>
+                                  prev.includes(item)
+                                    ? prev.filter((p) => p !== item)
+                                    : [...prev, item]
+                                );
+                              }}
+                              className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                            />
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Diagnosis Section */}
+            {isDiagnosisProcessComplete() && (
+              <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
+                <div>
+                  <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
+                    <h2 className="text-black text-base sm:text-lg font-medium">Diagnosis Text</h2>
+                    <div className='flex gap-2 self-end sm:self-auto'>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                          onClick={() => fetchTreatmentDataToCopy(
+                            selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
+                      </div>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <FaShare className="cursor-pointer" title="Check items to Share"
+                          onClick={() => shareSelectedProcesses(
+                            selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
+                        />
+                        {shareLoadingGroup === 'diagnosis' && (
+                          <Box sx={{ display: 'flex' }}>
+                            <CircularProgress color="white" size={22} />
+                          </Box>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <ul className="space-y-0">
+                    {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
+                      <li key={item} className="flex justify-center items-center">
+                        {isDiagnosisItemCompleted(item) ? 
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                          <GoDotFill className='ml-1 text-sm sm:text-base' />
+                        }
+                        <button
+                          className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                          onClick={() => handleNoteClick(item)}
+                        >
+                          <div className='flex justify-between'>
+                            {item === 'generalExamination' ? 'General Examination'
+                              : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'}
+                          </div>
+                        </button>
+                        <div className='ml-2 mr-1'>
+                          {isDiagnosisItemCompleted(item) && (
+                            <input
+                              type="checkbox"
+                              checked={selectedSubProcesses.includes(item)}
+                              onChange={() => {
+                                setSelectedSubProcesses((prev) =>
+                                  prev.includes(item)
+                                    ? prev.filter((p) => p !== item)
+                                    : [...prev, item]
+                                );
+                              }}
+                              className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                            />
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Treatment Section */}
+            {isTreatmentProcessComplete() && (
+              <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
+                <div>
+                  <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2 sm:gap-0'>
+                    <h2 className="text-black text-base sm:text-lg font-medium">Treatment Text</h2>
+                    <div className='flex gap-2 self-end sm:self-auto'>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <IoIosCopy
+                          className="cursor-pointer"
+                          title="Check items to Copy"
+                          onClick={() => fetchTreatmentDataToCopy(selectedSubProcessesForTreatment)}
+                        />
+                      </div>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <FaShare className="cursor-pointer" title="Check items to Share"
+                          onClick={() => shareSelectedProcesses(selectedSubProcessesForTreatment, 'treatment')}
+                        />
+                        {shareLoadingGroup === 'treatment' && (
+                          <Box sx={{ display: 'flex' }}>
+                            <CircularProgress color="white" size={22} />
+                          </Box>
+                        )}
+                      </div>
+                      <div className='text-lg sm:text-xl cursor-pointer'>
+                        <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
+                          onClick={() => fetchAndPrintTreatmentData(
+                            selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <ul className="space-y-0">
+                    {['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'].map((item) => (
+                      <li key={item} className="flex justify-center items-center">
+                        {isTreatmentItemCompleted(item) ? 
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                          <GoDotFill className='ml-1 text-sm sm:text-base' />
+                        }
+                        <button
+                          className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                          onClick={() => handleNoteClick(item)}
+                        >
+                          <div className='flex justify-between'>
+                            {item === 'medicationPlan' ? 'Medication Plan'
+                              : item === 'regularAppointments' ? 'Regular Appointments'
+                                : item === 'surgery' ? 'Surgery'
+                                  : item === 'healthRecommendations' ? 'Health Recommendations'
+                                    : ""}
+                          </div>
+                        </button>
+                        <div className='ml-1 sm:ml-2 mr-1'>
+                          {isTreatmentItemCompleted(item) && (
+                            <input
+                              type="checkbox"
+                              checked={selectedSubProcessesForTreatment.includes(item)}
+                              onChange={() => {
+                                setSelectedSubProcessesForTreatment((prev) =>
+                                  prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
+                                );
+                              }}
+                              className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                            />
+                          )}
+                        </div>
+                        <div className='ml-1 sm:ml-2 mr-1'>
+                          {isTreatmentItemCompleted(item) && (
+                            <input
+                              type="checkbox"
+                              checked={selectedSubProcessesToPrint.includes(item)}
+                              className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                              onChange={() => {
+                                if (item === 'surgery') {
+                                  setSelectedSubProcessesToPrint((prev) =>
+                                    prev.includes(item)
+                                      ? prev.filter((p) => p !== item)
+                                      : [...prev, item]
+                                  );
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Navigation Buttons */}
+          <div className="flex justify-center gap-4 mt-6">
+            <button
+              className="bg-gray-400 text-white rounded-md py-2 px-6 hover:bg-gray-500 transition text-sm"
+              onClick={() => {
+                setShowSummary(false);
+                setCurrentStep('home');
+              }}
+            >
+              Back to Overview
+            </button>
+            {user?.role === "vet" && (
+              <button
+                onClick={handleEndTreatment}
+                className="bg-buttonPrimary text-white py-2 px-6 rounded-md hover:bg-buttonPrimary transition text-sm"
+              >
+                End Treatment
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Patient Info Panel */}
+        <div className="relative lg:pl-6 order-1 lg:order-2">
+          <div className="bg-white rounded-lg p-2 sm:p-6">
+            <h1 className="text-center text-black font-semibold mb-4 sm:mb-6 text-lg sm:text-xl">
+              Patient Info
+            </h1>
+
+            <div className="space-y-4 sm:space-y-6">
+              <div className='mb-6 p-4 rounded-md border-secondary2 text-sm sm:text-base'>
+                <div>
+                  <h2 className="mb-2 break-words">
+                    <span className="text-secondary2 font-medium">Clinic Pet ID: </span>
+                    <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="mb-2 break-words">
+                    <span className="text-secondary2 font-medium">FitPez Pet ID: </span>
+                    <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="mb-2 break-words">
+                    <span className="text-secondary2 font-medium">FitPez User ID: </span>
+                    <span className="font-medium">{ownerAndPetData?.petOwnerDetails?._id}</span>
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Owner:</span>{' '}
+                    {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Pet:</span>  {ownerAndPetData?.petDetails?.petName}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Age:</span>  {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Breed:</span>  {ownerAndPetData?.petDetails?.petBreed}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Sex:</span>  {ownerAndPetData?.petDetails?.gender}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Weight:</span>  {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                  </h2>
+                </div>
+
+                <div>
+                  <h2 className="text-black font-medium mb-2 break-words">
+                    <span className='text-secondary2 font-medium'>Height:</span>  {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-4 sm:mt-6">
+                <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
+                  Treatment Summary
+                </h2>
+                <div className="bg-green-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base border-2 border-green-200">
+                  <div className="space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:justify-between">
+                      <span className="text-green-700 font-medium mb-1 sm:mb-0">Status:</span>
+                      <span className="font-medium text-left sm:text-right text-green-600">✅ Complete</span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:justify-between">
+                      <span className="text-green-700 font-medium mb-1 sm:mb-0">Completed Processes:</span>
+                      <span className="font-medium text-left sm:text-right text-green-600">All 3 Processes</span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:justify-between">
+                      <span className="text-green-700 font-medium mb-1 sm:mb-0">Completed At:</span>
+                      <span className="font-medium text-left sm:text-right text-green-600">
+                        {new Date().toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -606,289 +1112,237 @@ const TreatmentPop = ({
                   isAnamnesisComplete={isAnamnesisProcessComplete()}
                   isDiagnosisComplete={isDiagnosisProcessComplete()}
                   isTreatmentComplete={isTreatmentProcessComplete()}
+                  isAllProcessesComplete={isAllTreatmentProcessComplete()}
+                  isSummaryComplete={isAllTreatmentProcessComplete()}
+                  showSummary={showSummary || isAllTreatmentProcessComplete()}
+                  onSummaryClick={() => {
+                    setShowSummary(true);
+                    setCurrentStep('summary');
+                  }}
                 />
 
-
-                <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6">
-                  {/* Left Panel */}
-                  <div className="bg-white rounded-lg p-6 order-2 lg:order-1">
-                    <div className='flex justify-center items-center'>
-                      <button onClick={() => {
-                        setStep(2);
-                        setCurrentStep('anamnesis');
-                      }}
-                        className=" text-center p-2 sm:p-4  rounded-2xl  text-white bg-secondary2 text-base sm:text-xl font-semibold mb-6">
-                        Start Treatment Process
-                      </button>
-                    </div>
-                    <p className="text-center text-gray-600 text-sm font-light mb-6">
-                      or click on a sub process below
-                    </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* Process Sections */}
-                      <div>
-                        {/* Anamnesis Process */}
-                        <div
-                          className="mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2"
-                        // onClick={() => setStep(2)}
-                        >
-                          <h2 className="flex items-center justify-between text-base sm:text-lg font-medium mb-2 sm:mb-3">
-                            Anamnesis Process
-                            <img src={anamnesisIcon} alt="icon" className="w-8 h-8" />
-                          </h2>
-                          <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
-                            <li>
-                              <span
-                                // In your click handlers, also update currentStep:
-                                onClick={() => {
-                                  setStep(2);
-                                  setCurrentStep('anamnesis');
-                                }}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Prophylaxis
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep(3)}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Feeding
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep(4)}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Symptoms
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep(5)}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Previous Disease
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep(6)}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Other Pets
-                              </span>
-                            </li>
-                          </ul>
-                        </div>
-
-
-                        {/* Diagnosis Process */}
-                        <div
-                          className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('diagnosis')}`}
-                        // onClick={() => setStep('generalExamination')}
-                        >
-                          <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
-                            Diagnosis Process
-                            <img src={diagnosisIcon} alt="Diagnosis Icon" className="w-8 h-8" />
-                          </h2>
-                          <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
-                            <li>
-                              <span
-                                onClick={() => {
-                                  setStep("generalExamination");
-                                  setCurrentStep('diagnosis');
-                                }}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                General Examination
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep("diagnosisFurtherExamination")}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Further Examination
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep("furtherExam")}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Diagnosis
-                              </span>
-                            </li>
-                          </ul>
-                        </div>
-
-                        {/* Treatment Process */}
-                        <div
-                          className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('treatment')}`}
-                        // onClick={() => setStep('medicationPlan')}
-                        >
-                          <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
-                            Treatment Process
-                            <img src={treatmentIcon} alt="Treatment Icon" className="w-8 h-8" />
-                          </h2>
-                          <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
-                            <li>
-                              <span
-                                onClick={() => {
-                                  setStep("medicationPlan");
-                                  setCurrentStep('treatment');
-                                }}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Medication Plan
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep("regularAppointment")}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Regular Appointments
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep("surgery")}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Surgery
-                              </span>
-                            </li>
-                            <li>
-                              <span
-                                onClick={() => setStep("healthRecommendations")}
-                                className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
-                              >
-                                Health Recommendations
-                              </span>
-                            </li>
-                          </ul>
-                        </div>
+                {showSummary ? (
+                  <SummaryView />
+                ) : (
+                  <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6">
+                    {/* Left Panel - Original Content */}
+                    <div className="bg-white rounded-lg p-6 order-2 lg:order-1">
+                      <div className='flex justify-center items-center'>
+                        <button onClick={() => {
+                          setStep(2);
+                          setCurrentStep('anamnesis');
+                        }}
+                          className=" text-center p-2 sm:p-4  rounded-2xl  text-white bg-secondary2 text-base sm:text-xl font-semibold mb-6">
+                          Start Treatment Process
+                        </button>
                       </div>
+                      <p className="text-center text-gray-600 text-sm font-light mb-6">
+                        or click on a sub process below
+                      </p>
 
-                      {/* Text Sections */}
-                      <div>
-                        {/* Anamnesis Text */}
-                        {isAnamnesisProcessComplete() && (
-                          <div className="mb-6 sm:mb-9 border-2 p-3 sm:p-4 rounded-md border-secondary2">
-                            <div>
-                              <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
-                                <h2 className="text-base sm:text-lg font-medium">Anamnesis Text</h2>
-                                <div className='flex gap-2 self-end sm:self-auto'>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <IoIosCopy className="cursor-pointer" title="Check items to Copy"
-                                      onClick={() => fetchTreatmentDataToCopy(
-                                        selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
-                                    />
-                                  </div>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <FaShare className="cursor-pointer" title="Check items to Share"
-                                      onClick={() => shareSelectedProcesses(
-                                        selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
-                                    />
-                                    {shareLoadingGroup === 'anamnesis' && (
-                                      <Box sx={{ display: 'flex' }}>
-                                        <CircularProgress color="white" size={22} />
-                                      </Box>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                              <ul className="space-y-0">
-                                {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
-                                  <li key={item} className="flex justify-center items-center">
-                                    {
-                                      isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
-                                    }
-                                    <button
-                                      className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
-                                      onClick={() => handleNoteClick(item)}
-                                    >
-                                      <div className='flex justify-between items-center'>
-                                        {
-                                          item === 'prophylaxis' ? 'Prophylaxis' :
-                                            item === 'feeding' ? 'Feeding' :
-                                              item === 'symptoms' ? 'Symptoms' :
-                                                item === 'previousDisease' ? 'Previous Disease' :
-                                                  item === 'otherPets' ? 'Other Pets' : ""
-                                        }
-                                      </div>
-                                    </button>
-                                    <div className='ml-2 mr-1'>
-                                      {isAnamnesisItemCompleted(item) ? <input
-                                        type="checkbox"
-                                        checked={selectedSubProcesses.includes(item)}
-                                        onChange={() => {
-                                          setSelectedSubProcesses((prev) =>
-                                            prev.includes(item)
-                                              ? prev.filter((p) => p !== item)
-                                              : [...prev, item]
-                                          );
-                                        }}
-                                        className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
-                                      />
-                                        : ""}
-                                    </div>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
+                      {isAllTreatmentProcessComplete() && (
+                        <div className="flex justify-center items-center mb-6">
+                          <button 
+                            onClick={() => {
+                              setShowSummary(true);
+                              setCurrentStep('summary');
+                            }}
+                            className="text-center p-2 sm:p-4 rounded-2xl text-white bg-green-500 text-base sm:text-xl font-semibold transition-colors"
+                          >
+                            View Complete Summary
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <div
+                            className="mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2"
+                          >
+                            <h2 className="flex items-center justify-between text-base sm:text-lg font-medium mb-2 sm:mb-3">
+                              Anamnesis Process
+                              <img src={anamnesisIcon} alt="icon" className="w-8 h-8" />
+                            </h2>
+                            <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
+                              <li>
+                                <span
+                                  onClick={() => {
+                                    setStep(2);
+                                    setCurrentStep('anamnesis');
+                                  }}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Prophylaxis
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep(3)}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Feeding
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep(4)}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Symptoms
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep(5)}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Previous Disease
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep(6)}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Other Pets
+                                </span>
+                              </li>
+                            </ul>
                           </div>
-                        )}
-                        {/* Diagnosis Text */}
-                        {isDiagnosisProcessComplete() && (
-                          <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
-                            <div>
-                              <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
-                                <h2 className="text-black text-base sm:text-lg font-medium">Diagnosis Text</h2>
-                                <div className='flex gap-2 self-end sm:self-auto'>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <IoIosCopy className="cursor-pointer" title="Check items to Copy"
-                                      onClick={() => fetchTreatmentDataToCopy(
-                                        selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
-                                  </div>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <FaShare className="cursor-pointer" title="Check items to Share"
-                                      onClick={() => shareSelectedProcesses(
-                                        selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
-                                    />
-                                    {shareLoadingGroup === 'diagnosis' && (
-                                      <Box sx={{ display: 'flex' }}>
-                                        <CircularProgress color="white" size={22} />
-                                      </Box>
-                                    )}
+
+                          <div
+                            className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('diagnosis')}`}
+                          >
+                            <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
+                              Diagnosis Process
+                              <img src={diagnosisIcon} alt="Diagnosis Icon" className="w-8 h-8" />
+                            </h2>
+                            <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
+                              <li>
+                                <span
+                                  onClick={() => {
+                                    setStep("generalExamination");
+                                    setCurrentStep('diagnosis');
+                                  }}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  General Examination
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep("diagnosisFurtherExamination")}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Further Examination
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep("furtherExam")}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Diagnosis
+                                </span>
+                              </li>
+                            </ul>
+                          </div>
+
+                          <div
+                            className={`mb-4 sm:mb-6 border-2 p-3 sm:p-4 rounded-md border-secondary2 ${getStepStyle('treatment')}`}
+                          >
+                            <h2 className="flex items-center justify-between text-black text-base sm:text-lg font-medium mb-2">
+                              Treatment Process
+                              <img src={treatmentIcon} alt="Treatment Icon" className="w-8 h-8" />
+                            </h2>
+                            <ul className="list-decimal pl-4 sm:pl-5 space-y-2 sm:space-y-3 marker:text-secondary2">
+                              <li>
+                                <span
+                                  onClick={() => {
+                                    setStep("medicationPlan");
+                                    setCurrentStep('treatment');
+                                  }}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Medication Plan
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep("regularAppointment")}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Regular Appointments
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep("surgery")}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Surgery
+                                </span>
+                              </li>
+                              <li>
+                                <span
+                                  onClick={() => setStep("healthRecommendations")}
+                                  className="text-secondary2 hover:underline cursor-pointer text-sm sm:text-base"
+                                >
+                                  Health Recommendations
+                                </span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+
+                        <div>
+                          {isAnamnesisProcessComplete() && (
+                            <div className="mb-6 sm:mb-9 border-2 p-3 sm:p-4 rounded-md border-secondary2">
+                              <div>
+                                <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
+                                  <h2 className="text-base sm:text-lg font-medium">Anamnesis Text</h2>
+                                  <div className='flex gap-2 self-end sm:self-auto'>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                        onClick={() => fetchTreatmentDataToCopy(
+                                          selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)))}
+                                      />
+                                    </div>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <FaShare className="cursor-pointer" title="Check items to Share"
+                                        onClick={() => shareSelectedProcesses(
+                                          selectedSubProcesses.filter(item => ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].includes(item)), 'anamnesis')}
+                                      />
+                                      {shareLoadingGroup === 'anamnesis' && (
+                                        <Box sx={{ display: 'flex' }}>
+                                          <CircularProgress color="white" size={22} />
+                                        </Box>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                              <ul className="space-y-0">
-                                {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
-                                  <li key={item} className="flex justify-center items-center">
-                                    {
-                                      isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
-                                    }
-                                    <button
-                                      className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
-                                      onClick={() => handleNoteClick(item)}
-                                    >
-                                      <div className='flex justify-between'>
-                                        {
-                                          item === 'generalExamination' ? 'General Examination'
-                                            : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'
-                                        }
-                                      </div>
-                                    </button>
-                                    <div className='ml-2 mr-1'>
-                                      {isDiagnosisItemCompleted(item) ?
-                                        <input
+                                <ul className="space-y-0">
+                                  {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
+                                    <li key={item} className="flex justify-center items-center">
+                                      {
+                                        isAnamnesisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
+                                      }
+                                      <button
+                                        className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                                        onClick={() => handleNoteClick(item)}
+                                      >
+                                        <div className='flex justify-between items-center'>
+                                          {
+                                            item === 'prophylaxis' ? 'Prophylaxis' :
+                                              item === 'feeding' ? 'Feeding' :
+                                                item === 'symptoms' ? 'Symptoms' :
+                                                  item === 'previousDisease' ? 'Previous Disease' :
+                                                    item === 'otherPets' ? 'Other Pets' : ""
+                                          }
+                                        </div>
+                                      </button>
+                                      <div className='ml-2 mr-1'>
+                                        {isAnamnesisItemCompleted(item) ? <input
                                           type="checkbox"
                                           checked={selectedSubProcesses.includes(item)}
                                           onChange={() => {
@@ -900,334 +1354,372 @@ const TreatmentPop = ({
                                           }}
                                           className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
                                         />
-                                        : ""}
-                                    </div>
-                                  </li>
-                                ))}
-                              </ul>
+                                          : ""}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
                             </div>
-                          </div>
-                        )}
-                        {/* Treatment Text */}
-                        {isTreatmentProcessComplete() && (
-                          <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
-                            <div>
-                              <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2 sm:gap-0'>
-                                <h2 className="text-black text-base sm:text-lg font-medium">Treatment Text</h2>
-                                <div className='flex gap-2 self-end sm:self-auto'>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <IoIosCopy
-                                      className="cursor-pointer"
-                                      title="Check items to Copy"
-                                      onClick={() => fetchTreatmentDataToCopy(selectedSubProcessesForTreatment)}
-                                    />
-                                  </div>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <FaShare className="cursor-pointer" title="Check items to Share"
-                                      onClick={() => shareSelectedProcesses(selectedSubProcessesForTreatment, 'treatment')}
-                                    />
-                                    {shareLoadingGroup === 'treatment' && (
-                                      <Box sx={{ display: 'flex' }}>
-                                        <CircularProgress color="white" size={22} />
-                                      </Box>
-                                    )}
-                                  </div>
-                                  <div className='text-lg sm:text-xl cursor-pointer'>
-                                    <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
-                                      onClick={() => fetchAndPrintTreatmentData(
-                                        selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
-                                    />
+                          )}
+                          {isDiagnosisProcessComplete() && (
+                            <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
+                              <div>
+                                <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2 sm:gap-0'>
+                                  <h2 className="text-black text-base sm:text-lg font-medium">Diagnosis Text</h2>
+                                  <div className='flex gap-2 self-end sm:self-auto'>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <IoIosCopy className="cursor-pointer" title="Check items to Copy"
+                                        onClick={() => fetchTreatmentDataToCopy(
+                                          selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)))} />
+                                    </div>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <FaShare className="cursor-pointer" title="Check items to Share"
+                                        onClick={() => shareSelectedProcesses(
+                                          selectedSubProcesses.filter(item => ['generalExamination', 'furtherExamination', 'diagnosis'].includes(item)), 'diagnosis')}
+                                      />
+                                      {shareLoadingGroup === 'diagnosis' && (
+                                        <Box sx={{ display: 'flex' }}>
+                                          <CircularProgress color="white" size={22} />
+                                        </Box>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                              <ul className="space-y-0">
-                                {['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'].map((item) => (
-                                  <li key={item} className="flex justify-center items-center">
-                                    {
-                                      isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
-                                    }
-                                    <button
-                                      className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
-                                      onClick={() => handleNoteClick(item)}
-                                    >
-                                      <div className='flex justify-between'>
-                                        {
-                                          item === 'medicationPlan' ? 'Medication Plan'
-                                            : item === 'regularAppointments' ? 'Regular Appointments'
-                                              : item === 'surgery' ? 'Surgery'
-                                                : item === 'healthRecommendations' ? 'Health Recommendations'
-                                                  : ""
-                                        }
-                                      </div>
-                                    </button>
-                                    <div className='ml-1 sm:ml-2 mr-1'>
+                                <ul className="space-y-0">
+                                  {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
+                                    <li key={item} className="flex justify-center items-center">
                                       {
-                                        isTreatmentItemCompleted(item) ? <input
-                                          type="checkbox"
-                                          checked={selectedSubProcessesForTreatment.includes(item)}
-                                          onChange={() => {
-                                            setSelectedSubProcessesForTreatment((prev) =>
-                                              prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
-                                            );
-                                          }}
-                                          className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
-                                        />
-                                          : ""}
-                                    </div>
-                                    <div className='ml-1 sm:ml-2 mr-1'>
-                                      {isTreatmentItemCompleted(item) && (
-                                        <input
-                                          type="checkbox"
-                                          checked={selectedSubProcessesToPrint.includes(item)}
-                                          className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
-                                          onChange={() => {
-                                            if (item === 'surgery') {
-                                              setSelectedSubProcessesToPrint((prev) =>
+                                        isDiagnosisItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
+                                      }
+                                      <button
+                                        className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                                        onClick={() => handleNoteClick(item)}
+                                      >
+                                        <div className='flex justify-between'>
+                                          {
+                                            item === 'generalExamination' ? 'General Examination'
+                                              : item === 'furtherExamination' ? 'Further Examination' : 'Diagnosis'
+                                          }
+                                        </div>
+                                      </button>
+                                      <div className='ml-2 mr-1'>
+                                        {isDiagnosisItemCompleted(item) ?
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedSubProcesses.includes(item)}
+                                            onChange={() => {
+                                              setSelectedSubProcesses((prev) =>
                                                 prev.includes(item)
                                                   ? prev.filter((p) => p !== item)
                                                   : [...prev, item]
                                               );
-                                            }
-                                          }}
-                                        />
+                                            }}
+                                            className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                                          />
+                                          : ""}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+                          {isTreatmentProcessComplete() && (
+                            <div className="mb-4 sm:mb-6 border-2 p-2 sm:p-3 rounded-md border-secondary2">
+                              <div>
+                                <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2 sm:gap-0'>
+                                  <h2 className="text-black text-base sm:text-lg font-medium">Treatment Text</h2>
+                                  <div className='flex gap-2 self-end sm:self-auto'>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <IoIosCopy
+                                        className="cursor-pointer"
+                                        title="Check items to Copy"
+                                        onClick={() => fetchTreatmentDataToCopy(selectedSubProcessesForTreatment)}
+                                      />
+                                    </div>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <FaShare className="cursor-pointer" title="Check items to Share"
+                                        onClick={() => shareSelectedProcesses(selectedSubProcessesForTreatment, 'treatment')}
+                                      />
+                                      {shareLoadingGroup === 'treatment' && (
+                                        <Box sx={{ display: 'flex' }}>
+                                          <CircularProgress color="white" size={22} />
+                                        </Box>
                                       )}
                                     </div>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Toggle Button for Right Panel - Displayed when panel is closed */}
-                  {!showRightPanel && (
-                    <div className="absolute top-1/2 left-1/2 transform -translate-y-1/2 hidden lg:block">
-                      {/* <button
-                        onClick={() => setShowRightPanel(true)}
-                        className="bg-buttonPrimary text-white p-2 rounded-full shadow hover:bg-buttonPrimary transition"
-                        aria-label="Show right panel"
-                      >
-                        <ChevronLeftIcon className="h-5 w-5" />
-                      </button> */}
-                    </div>
-                  )}
-
-                  {/* Right Panel */}
-                  <div className={`relative lg:pl-6 order-1 lg:order-2 ${showRightPanel ? 'block' : 'hidden'} `}>
-                    <div className="absolute -left-4 top-1/2 transform -translate-y-1/2 hidden lg:block">
-                      {/* <button
-                        onClick={() => setShowRightPanel(false)}
-                        className="bg-buttonPrimary text-white p-2 rounded-full shadow hover:bg-buttonPrimary transition"
-                        aria-label="Hide right panel"
-                      >
-                        <ChevronRightIcon className="h-5 w-5" />
-                      </button> */}
-                    </div>
-
-                    {showNoteSection ? (
-                      <div className="bg-white rounded-lg p-6">
-                        <h1 className="text-center text-black text-xl font-semibold mb-6">
-                          Summary
-                        </h1>
-                        <div className="border rounded-md">
-                          <ReactQuill
-                            value={noteData}
-                            onChange={(content) => setNoteData(content)}
-                            readOnly={true}
-                            modules={{ toolbar: false }}
-                            className="h-96"
-                          />
-                        </div>
-                        <div className="flex justify-center mt-6">
-                          <button
-                            className="bg-buttonPrimary text-white rounded-md py-2 px-6 hover:bg-buttonPrimary transition"
-                            onClick={handleCancel}
-                          >
-                            Close
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="bg-white rounded-lg p-2 sm:p-6">
-                        <h1 className="text-center text-black font-semibold mb-4 sm:mb-6 text-lg sm:text-xl">
-                          Patient Info
-                        </h1>
-
-                        <div className="space-y-4 sm:space-y-6">
-                          <div className='mb-6 p-4 rounded-md border-secondary2 text-sm sm:text-base'>
-                            <div>
-                              <h2 className="mb-2 break-words">
-                                <span className="text-secondary2 font-medium">Clinic Pet ID: </span>
-                                <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="mb-2 break-words">
-                                <span className="text-secondary2 font-medium">FitPez Pet ID: </span>
-                                <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="mb-2 break-words">
-                                <span className="text-secondary2 font-medium">FitPez User ID: </span>
-                                <span className="font-medium">{ownerAndPetData?.petOwnerDetails?._id}</span>
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Owner:</span>{' '}
-                                {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Pet:</span>  {ownerAndPetData?.petDetails?.petName}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Age:</span>  {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Breed:</span>  {ownerAndPetData?.petDetails?.petBreed}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Sex:</span>  {ownerAndPetData?.petDetails?.gender}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Weight:</span>  {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
-                              </h2>
-                            </div>
-
-                            <div>
-                              <h2 className="text-black font-medium mb-2 break-words">
-                                <span className='text-secondary2 font-medium'>Height:</span>  {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
-                              </h2>
-                            </div>
-                          </div>
-
-                          <div className="mt-4 sm:mt-6">
-                            <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
-                              Patient Medical History
-                            </h2>
-                            <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
-                              <div className="space-y-2">
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Previous Visits:</span>
-                                  <span className="font-medium text-left sm:text-right">5</span>
+                                    <div className='text-lg sm:text-xl cursor-pointer'>
+                                      <MdLocalPrintshop className="cursor-pointer" title="Check items to Print"
+                                        onClick={() => fetchAndPrintTreatmentData(
+                                          selectedSubProcessesToPrint.filter(item => ['medicationPlan', 'regularAppointments', 'surgery'].includes(item)))}
+                                      />
+                                    </div>
+                                  </div>
                                 </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Last Vaccination:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Medical Conditions:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.medicalConditions || 'Fever'}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Current Medications:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {ownerAndPetData?.petDetails?.currentMedications || 'None'}
-                                  </span>
-                                </div>
+                                <ul className="space-y-0">
+                                  {['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'].map((item) => (
+                                    <li key={item} className="flex justify-center items-center">
+                                      {
+                                        isTreatmentItemCompleted(item) ? <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : <GoDotFill className='ml-1 text-sm sm:text-base' />
+                                      }
+                                      <button
+                                        className="w-full text-left text-sm sm:text-base rounded-md py-1 px-2 hover:bg-gray-100 hover:text-secondary2 transition"
+                                        onClick={() => handleNoteClick(item)}
+                                      >
+                                        <div className='flex justify-between'>
+                                          {
+                                            item === 'medicationPlan' ? 'Medication Plan'
+                                              : item === 'regularAppointments' ? 'Regular Appointments'
+                                                : item === 'surgery' ? 'Surgery'
+                                                  : item === 'healthRecommendations' ? 'Health Recommendations'
+                                                    : ""
+                                          }
+                                        </div>
+                                      </button>
+                                      <div className='ml-1 sm:ml-2 mr-1'>
+                                        {
+                                          isTreatmentItemCompleted(item) ? <input
+                                            type="checkbox"
+                                            checked={selectedSubProcessesForTreatment.includes(item)}
+                                            onChange={() => {
+                                              setSelectedSubProcessesForTreatment((prev) =>
+                                                prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
+                                              );
+                                            }}
+                                            className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                                          />
+                                            : ""}
+                                      </div>
+                                      <div className='ml-1 sm:ml-2 mr-1'>
+                                        {isTreatmentItemCompleted(item) && (
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedSubProcessesToPrint.includes(item)}
+                                            className="form-checkbox h-3 w-3 sm:h-4 sm:w-4 text-teal-500"
+                                            onChange={() => {
+                                              if (item === 'surgery') {
+                                                setSelectedSubProcessesToPrint((prev) =>
+                                                  prev.includes(item)
+                                                    ? prev.filter((p) => p !== item)
+                                                    : [...prev, item]
+                                                );
+                                              }
+                                            }}
+                                          />
+                                        )}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
                               </div>
                             </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+ 
+                    <div className={`relative lg:pl-6 order-1 lg:order-2 ${showRightPanel ? 'block' : 'hidden'} `}>
+                      {showNoteSection ? (
+                        <div className="bg-white rounded-lg p-6">
+                          <h1 className="text-center text-black text-xl font-semibold mb-6">
+                            Summary
+                          </h1>
+                          <div className="border rounded-md">
+                            <ReactQuill
+                              value={noteData}
+                              onChange={(content) => setNoteData(content)}
+                              readOnly={true}
+                              modules={{ toolbar: false }}
+                              className="h-96"
+                            />
                           </div>
+                          <div className="flex justify-center mt-6">
+                            <button
+                              className="bg-buttonPrimary text-white rounded-md py-2 px-6 hover:bg-buttonPrimary transition"
+                              onClick={handleCancel}
+                            >
+                              Close
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-white rounded-lg p-2 sm:p-6">
+                          <h1 className="text-center text-black font-semibold mb-4 sm:mb-6 text-lg sm:text-xl">
+                            Patient Info
+                          </h1>
 
-                          <div className="mt-4 sm:mt-8">
-                            <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
-                              Appointment Details
-                            </h2>
-                            <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
-                              <div className="grid grid-cols-1 gap-3">
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Appointment ID:</span>
-                                  <span className="font-medium text-left sm:text-right break-all sm:break-normal">{appointmentId || 'N/A'}</span>
-                                </div>
+                          <div className="space-y-4 sm:space-y-6">
+                            <div className='mb-6 p-4 rounded-md border-secondary2 text-sm sm:text-base'>
+                              <div>
+                                <h2 className="mb-2 break-words">
+                                  <span className="text-secondary2 font-medium">Clinic Pet ID: </span>
+                                  <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
+                                </h2>
+                              </div>
 
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Date & Time:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {appointmentData?.appointmentDateTime ?
-                                      formatAppointmentDateTime(appointmentData.appointmentDateTime) :
-                                      '20 June 2025'}
-                                  </span>
-                                </div>
+                              <div>
+                                <h2 className="mb-2 break-words">
+                                  <span className="text-secondary2 font-medium">FitPez Pet ID: </span>
+                                  <span className="font-medium">{ownerAndPetData?.petDetails?._id}</span>
+                                </h2>
+                              </div>
 
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">End Time:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {appointmentData?.appointmentEndDateTime ?
-                                      new Date(appointmentData.appointmentEndDateTime).toLocaleTimeString('en-US', {
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                        hour12: true
-                                      }) :
-                                      '12:30'}
-                                  </span>
-                                </div>
+                              <div>
+                                <h2 className="mb-2 break-words">
+                                  <span className="text-secondary2 font-medium">FitPez User ID: </span>
+                                  <span className="font-medium">{ownerAndPetData?.petOwnerDetails?._id}</span>
+                                </h2>
+                              </div>
 
-                                <div className="flex flex-col sm:flex-row sm:justify-between">
-                                  <span className="text-secondary2 font-medium mb-1 sm:mb-0">Duration:</span>
-                                  <span className="font-medium text-left sm:text-right">
-                                    {appointmentData?.appointmentDateTime && appointmentData?.appointmentEndDateTime ?
-                                      getAppointmentDuration(appointmentData.appointmentDateTime, appointmentData.appointmentEndDateTime) :
-                                      '30 min.'}
-                                  </span>
-                                </div>
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Owner:</span>{' '}
+                                  {ownerAndPetData?.petOwnerDetails?.surName} {ownerAndPetData?.petOwnerDetails?.firstName}
+                                </h2>
+                              </div>
 
-                                {appointmentData?.selectedServices && appointmentData.selectedServices.length > 0 && (
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Pet:</span>  {ownerAndPetData?.petDetails?.petName}
+                                </h2>
+                              </div>
+
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Age:</span>  {getPetAge(ownerAndPetData?.petDetails?.dateOfBirth)}
+                                </h2>
+                              </div>
+
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Breed:</span>  {ownerAndPetData?.petDetails?.petBreed}
+                                </h2>
+                              </div>
+
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Sex:</span>  {ownerAndPetData?.petDetails?.gender}
+                                </h2>
+                              </div>
+
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Weight:</span>  {ownerAndPetData?.petDetails?.weight ? ownerAndPetData?.petDetails?.weight + "kg" : ""}
+                                </h2>
+                              </div>
+
+                              <div>
+                                <h2 className="text-black font-medium mb-2 break-words">
+                                  <span className='text-secondary2 font-medium'>Height:</span>  {ownerAndPetData?.petDetails?.height ? ownerAndPetData?.petDetails?.height + "cm" : ""}
+                                </h2>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 sm:mt-6">
+                              <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
+                                Patient Medical History
+                              </h2>
+                              <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
+                                <div className="space-y-2">
                                   <div className="flex flex-col sm:flex-row sm:justify-between">
-                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Services:</span>
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Previous Visits:</span>
+                                    <span className="font-medium text-left sm:text-right">5</span>
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Last Vaccination:</span>
                                     <span className="font-medium text-left sm:text-right">
-                                      {appointmentData.selectedServices.length} service(s)
+                                      {ownerAndPetData?.petDetails?.lastVaccination || 'Not recorded'}
                                     </span>
                                   </div>
-                                )}
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Medical Conditions:</span>
+                                    <span className="font-medium text-left sm:text-right">
+                                      {ownerAndPetData?.petDetails?.medicalConditions || 'Fever'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Current Medications:</span>
+                                    <span className="font-medium text-left sm:text-right">
+                                      {ownerAndPetData?.petDetails?.currentMedications || 'None'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 sm:mt-8">
+                              <h2 className="text-black text-center font-medium mb-3 sm:mb-4 text-base sm:text-lg">
+                                Appointment Details
+                              </h2>
+                              <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-3 text-sm sm:text-base">
+                                <div className="grid grid-cols-1 gap-3">
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Appointment ID:</span>
+                                    <span className="font-medium text-left sm:text-right break-all sm:break-normal">{appointmentId || 'N/A'}</span>
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Date & Time:</span>
+                                    <span className="font-medium text-left sm:text-right">
+                                      {appointmentData?.appointmentDateTime ?
+                                        formatAppointmentDateTime(appointmentData.appointmentDateTime) :
+                                        '20 June 2025'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">End Time:</span>
+                                    <span className="font-medium text-left sm:text-right">
+                                      {appointmentData?.appointmentEndDateTime ?
+                                        new Date(appointmentData.appointmentEndDateTime).toLocaleTimeString('en-US', {
+                                          hour: '2-digit',
+                                          minute: '2-digit',
+                                          hour12: true
+                                        }) :
+                                        '12:30'}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex flex-col sm:flex-row sm:justify-between">
+                                    <span className="text-secondary2 font-medium mb-1 sm:mb-0">Duration:</span>
+                                    <span className="font-medium text-left sm:text-right">
+                                      {appointmentData?.appointmentDateTime && appointmentData?.appointmentEndDateTime ?
+                                        getAppointmentDuration(appointmentData.appointmentDateTime, appointmentData.appointmentEndDateTime) :
+                                        '30 min.'}
+                                    </span>
+                                  </div>
+
+                                  {appointmentData?.selectedServices && appointmentData.selectedServices.length > 0 && (
+                                    <div className="flex flex-col sm:flex-row sm:justify-between">
+                                      <span className="text-secondary2 font-medium mb-1 sm:mb-0">Services:</span>
+                                      <span className="font-medium text-left sm:text-right">
+                                        {appointmentData.selectedServices.length} service(s)
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </div>
-                          
                         </div>
-                      </div>
-
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-                {
-                  user?.role === "vet" &&
-                  <div className='flex justify-center items-center'>
+                )}
+
+                {!showSummary && user?.role === "vet" && !isAllTreatmentProcessComplete() && (
+                  <div className='flex justify-center items-center mt-6'>
                     <button
                       onClick={handleEndTreatment}
-                      className="w-70 bg-buttonPrimary text-white py-2 rounded-lg hover:bg-buttonPrimary transition"
+                      className="w-70 bg-buttonPrimary text-white py-2 px-6 rounded-lg hover:bg-buttonPrimary transition"
                     >
                       End Treatment
                     </button>
-                  </div>}
+                  </div>
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>

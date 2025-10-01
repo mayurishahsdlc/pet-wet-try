@@ -1,4 +1,5 @@
 import React from 'react';
+import { FaCheck } from 'react-icons/fa';
 import homeIcon from '../../images/treatmentIcons/home.svg'; 
 import anamnesisIcon from '../../images/treatmentIcons/anamnesis.svg'; 
 import diagnosisIcon from '../../images/treatmentIcons/diagnosis.svg'; 
@@ -12,6 +13,8 @@ const TreatmentStepper = ({
   isDiagnosisComplete = false, 
   isTreatmentComplete = false 
 }) => {
+  const isAllProcessesComplete = isAnamnesisComplete && isDiagnosisComplete && isTreatmentComplete;
+
   const steps = [
     {
       id: 'home',
@@ -19,10 +22,10 @@ const TreatmentStepper = ({
       icon: homeIcon,
       stepNumber: 1,
       completed: true,
-      action: () => setStep && setStep(1)
+      action: () => setStep && setStep('home')
     },
     {
-      id: 'anamnesis',
+      id: 'anamnesis', 
       label: 'Anamnesis',
       icon: anamnesisIcon,
       stepNumber: 2,
@@ -32,7 +35,7 @@ const TreatmentStepper = ({
     {
       id: 'diagnosis',
       label: 'Diagnosis',
-      icon: diagnosisIcon,
+      icon: diagnosisIcon, 
       stepNumber: 3,
       completed: isDiagnosisComplete,
       action: () => setStep && setStep("generalExamination")
@@ -50,94 +53,140 @@ const TreatmentStepper = ({
       label: 'Summary',
       icon: summaryIcon,
       stepNumber: 5,
-      completed: false,
+      completed: isAllProcessesComplete && currentStep === "summary",
       action: () => setStep && setStep("summary")
     }
   ];
 
   const getCurrentStepNumber = () => {
-    const currentStepData = steps.find(step => step.id === currentStep);
-    return currentStepData ? currentStepData.stepNumber : 1;
+    const stepMapping = {
+      'home': 1,
+      2: 2,
+      3: 2,
+      4: 2,
+      5: 2,
+      6: 2,
+      'anamnesis': 2,
+      'generalExamination': 3,
+      'diagnosisFurtherExamination': 3,
+      'furtherExam': 3,
+      'diagnosis': 3,
+      'medicationPlan': 4,
+      'regularAppointment': 4,
+      'surgery': 4,
+      'healthRecommendations': 4,
+      'treatment': 4,
+      'summary': 5
+    };
+
+    return stepMapping[currentStep] || 1;
   };
 
   const getProgressPercentage = () => {
-    let completedSteps = 0;
+    let completedSteps = 1;
     
-    if (steps[0].completed) completedSteps++; 
-    if (isAnamnesisComplete) completedSteps++;
-    if (isDiagnosisComplete) completedSteps++;
-    if (isTreatmentComplete) completedSteps++;
-    return Math.max(0, (completedSteps - 1) / 3) * 100;
+    if (isAnamnesisComplete) completedSteps++; 
+    if (isDiagnosisComplete) completedSteps++;  
+    if (isTreatmentComplete) completedSteps++; 
+    if (currentStep === "summary" && isAllProcessesComplete) completedSteps++;
+    
+    return Math.max(0, (completedSteps - 1) / 4) * 100;
   };
+
+  const currentStepNumber = getCurrentStepNumber();
+  const totalSteps = steps.length;
 
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="text-center mb-2 sm:mb-3 md:mb-4 hidden sm:block">
-        <h2 className="text-base sm:text-lg md:text-xl font-semibold text-gray-800">Treatment Process</h2>
+        <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-gray-800">Treatment Process</h2>
       </div>
 
-      <div className="flex items-center justify-between relative">
-
+      <div className="flex items-center justify-between relative px-1 sm:px-0">
         <div 
-          className="absolute top-[16px] sm:top-[18px] md:top-[22px] h-0.5 bg-gray-300 z-0" 
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
           style={{
-            left: `calc(${100 / steps.length}% / 2 + ${100 / steps.length / 4}%)`, 
-            right: `calc(${100 / steps.length}% / 2 + ${100 / steps.length / 4}%)` 
+            left: '8%',
+            right: '8%'
           }}
         />
-
+        
         <div
-          className="absolute top-[16px] sm:top-[18px] md:top-[22px] h-0.5 bg-secondary2 z-0 transition-all duration-500"
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
-            left: `calc(${100 / steps.length}% / 2 + ${100 / steps.length / 10}%)`,
-            width: `calc((${100 - (100 / steps.length * 2)}%) * ${getProgressPercentage() / 100})`
+            left: '8%',
+            width: `${84 * (getProgressPercentage() / 100)}%`
           }}
-        />
+        ></div>
 
         {steps.map((step, index) => {
+          const stepNumber = step.stepNumber;
           const isCompleted = step.completed;
-          const isActive = step.id === currentStep;
+          const isActive = currentStepNumber === stepNumber;
           const isLastStep = index === steps.length - 1;
+          
+          const isSummaryAvailable = isLastStep && isAllProcessesComplete;
 
           return (
             <div
               key={step.id}
-              className="flex flex-col items-center relative z-10 cursor-pointer min-w-0 flex-1"
+              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
               onClick={step.action}
             >
               <div className={`
-                w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 relative z-20 border-2 sm:border-3 md:border-4 border-white shadow-md sm:shadow-lg
+                w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
+                rounded-full flex items-center justify-center text-xs font-medium 
+                transition-all duration-300 flex-shrink-0
                 ${isCompleted
-                  ? 'bg-secondary2'
+                  ? 'bg-secondary2 text-white'
                   : isActive
-                    ? 'bg-secondary2'
-                    : isLastStep
-                      ? 'bg-teal-100' 
-                      : 'bg-gray-200'
+                    ? 'bg-secondary2 text-white'
+                    : isLastStep && isSummaryAvailable
+                      ? 'bg-secondary2 text-white'
+                      : isLastStep
+                        ? 'bg-teal-100 text-teal-600'
+                        : 'bg-gray-400 text-white'
                 }
               `}>
                 {isCompleted ? (
-                  <span className="text-white text-sm sm:text-base md:text-lg font-bold">✓</span>
+                  <FaCheck className="w-2 h-2 xs:w-2.5 xs:h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4" />
                 ) : (
                   <img 
                     src={step.icon} 
                     alt={step.label}
-                    className={`w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 ${
-                      isActive || isCompleted ? '' : 
-                      isLastStep ? 'filter brightness-0 saturate-100' : 'filter grayscale'
+                    className={`w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 ${
+                      isActive ? 'filter brightness-0 invert' : 
+                      isLastStep && isSummaryAvailable ? 'filter brightness-0 invert' :
+                      isLastStep ? 'filter brightness-0 saturate-100' : 
+                      'filter brightness-0 invert'
                     }`}
                   />
                 )}
               </div>
 
               <span className={`
-                hidden sm:block mt-1 sm:mt-1.5 md:mt-2 text-xs sm:text-sm md:text-base font-medium transition-all duration-300 text-center leading-tight max-w-full
-                ${isCompleted || isActive || isLastStep
-                  ? 'text-secondary2 font-semibold'
-                  : 'text-gray-500'
+                mt-1 xs:mt-1.5 sm:mt-2 
+                text-[8px] xs:text-[9px] sm:text-[10px] md:text-xs lg:text-sm 
+                font-medium sm:font-semibold 
+                transition-all duration-300 text-center leading-tight 
+                w-full px-0.5 overflow-hidden
+                ${isCompleted || isActive || (isLastStep && isSummaryAvailable)
+                  ? 'text-black'
+                  : isLastStep
+                    ? 'text-teal-600'
+                    : 'text-gray-500'
                 }
               `}>
-                {step.label}
+                <span className="block sm:hidden">
+                  {step.label === 'Anamnesis' ? 'Anam.' : 
+                   step.label === 'Diagnosis' ? 'Diag.' : 
+                   step.label === 'Treatment' ? 'Treat.' : 
+                   step.label === 'Summary' ? 'Sum.' : 
+                   step.label}
+                </span>
+                <span className="hidden sm:block">
+                  {step.label}
+                </span>
               </span>
             </div>
           );
