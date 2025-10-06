@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { apiGET, apiPOST } from "../../utils/apiHelper";
-import { FiUser } from "react-icons/fi";
+import { FiUser, FiMapPin, FiUsers, FiHeart } from "react-icons/fi";
 import { toast } from "react-toastify";
 
 function CommunitySection() {
-  const [activeTab, setActiveTab] = useState("nearby");
+  const [activeTab, setActiveTab] = useState("suggested");
   const [searchQuery, setSearchQuery] = useState("");
-  const [nearbyUsers, setNearbyUsers] = useState([]);
+  const [suggestedUsers, setSuggestedUsers] = useState([]);
   const [followingList, setFollowingList] = useState([]);
 
   console.log(followingList);
 
-
   const tabs = [
-    { id: "nearby", label: "Nearby" },
+    { id: "suggested", label: "Suggested" },
     { id: "follower", label: "Followers" },
     { id: "following", label: "Following" },
   ];
@@ -26,7 +25,7 @@ function CommunitySection() {
 
       if (response?.status === 201) {
         toast.success('Request Sent Successfully');
-        fetchNearbyUsers();
+        fetchSuggestedUsers();
       } else {
         toast.error(response?.message || 'Something went wrong');
       }
@@ -43,7 +42,7 @@ function CommunitySection() {
       if (response?.status === 200) {
         toast.success("Unfollowed successfully");
         fetchFollowingList();
-        fetchNearbyUsers();
+        fetchSuggestedUsers();
       } else {
         toast.error(response?.message || "Failed to unfollow");
       }
@@ -53,17 +52,16 @@ function CommunitySection() {
     }
   };
 
-
-  const fetchNearbyUsers = async () => {
+  const fetchSuggestedUsers = async () => {
     try {
       const response = await apiGET("/follow-request/get-near-by-user-admin");
       if (response?.status === 200 && response?.data?.data) {
-        setNearbyUsers(response.data.data);
+        setSuggestedUsers(response.data.data);
       } else {
-        setNearbyUsers([]);
+        setSuggestedUsers([]);
       }
     } catch (error) {
-      console.error("Error fetching nearby users:", error);
+      console.error("Error fetching suggested users:", error);
     }
   };
 
@@ -77,21 +75,53 @@ function CommunitySection() {
         setFollowingList([]);
       }
     } catch (error) {
-      console.error("Error fetching nearby users:", error);
+      console.error("Error fetching following users:", error);
     }
   };
 
   useEffect(() => {
-    fetchNearbyUsers();
+    fetchSuggestedUsers();
     fetchFollowingList();
   }, []);
 
-  const getFilteredNearbyUsers = () => {
-    return nearbyUsers.filter((user) =>
+  const getFilteredSuggestedUsers = () => {
+    return suggestedUsers.filter((user) =>
       (user.username || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
   };
 
+  // Helper function to get suggestion factors for a user
+  const getSuggestionFactors = (user) => {
+    const factors = [];
+    
+    // Check if user is nearby (you can adjust this logic based on your data)
+    if (user.distance || user.isNearby) {
+      factors.push({ icon: FiMapPin, text: "Nearby", color: "text-green-600" });
+    }
+    
+    // Check if user is a vet patient
+    if (user.isVetPatient || user.patientOf) {
+      factors.push({ icon: FiHeart, text: "My Vet Patient", color: "text-red-600" });
+    }
+    
+    // Check for mutual friends/connections
+    if (user.mutualFriends > 0) {
+      factors.push({ 
+        icon: FiUsers, 
+        text: `${user.mutualFriends} mutual friend${user.mutualFriends > 1 ? 's' : ''}`, 
+        color: "text-blue-600" 
+      });
+    } else if (user.friendOfFriend) {
+      factors.push({ icon: FiUsers, text: "Friend of friend", color: "text-blue-600" });
+    }
+    
+    // If no specific factors, show general suggestion reason
+    if (factors.length === 0) {
+      factors.push({ icon: FiUsers, text: "Suggested for you", color: "text-gray-600" });
+    }
+    
+    return factors;
+  };
 
   const renderFollowingUsers = () => {
     if (!followingList?.following?.length) {
@@ -123,19 +153,19 @@ function CommunitySection() {
     ));
   };
 
-
-  const renderUsers = () => {
-    if (activeTab !== "nearby") {
+  const renderSuggestedUsers = () => {
+    if (activeTab !== "suggested") {
       return <p className="text-center text-sm text-gray-500">No users found</p>;
     }
 
-    const filtered = getFilteredNearbyUsers();
+    const filtered = getFilteredSuggestedUsers();
     if (filtered.length === 0) {
       return <p className="text-center text-sm text-gray-500">No users found</p>;
     }
 
     return filtered.map((user) => {
       const status = user.followRequestStatus;
+      const suggestionFactors = getSuggestionFactors(user);
 
       let buttonText = "Follow";
       let disabled = false;
@@ -156,35 +186,50 @@ function CommunitySection() {
         : `${user.surName || ""} ${user.firstName || ""}`.trim() || "Unnamed";
 
       return (
-        <div key={user._id} className="flex items-center justify-between py-2">
-          <div className="flex items-center space-x-3">
+        <div key={user._id} className="flex items-center justify-between py-3 border-b last:border-b-0">
+          <div className="flex items-center space-x-3 flex-1">
             {user.profileUrl ? (
               <img
                 src={user.profileUrl}
                 alt={displayName}
-                className="w-12 h-12 rounded-full object-cover"
+                className="w-12 h-12 rounded-full object-cover flex-shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+              <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 flex-shrink-0">
                 <FiUser size={20} />
               </div>
             )}
-            <div>
-              <h3 className="font-medium text-gray-900 text-sm flex items-center gap-2">
-                {displayName}
+            <div className="flex-1 min-w-0">
+              <h3 className="font-medium text-gray-900 text-sm flex items-center gap-2 flex-wrap">
+                <span className="truncate">{displayName}</span>
                 {user.role === "admin" && (
-                  <span className="text-[10px] px-2 bg-blue-100 text-blue-700 rounded-full">
+                  <span className="text-[10px] px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full whitespace-nowrap">
                     Clinic Profile
                   </span>
                 )}
               </h3>
-              <p className="text-gray-500 text-xs">{user.email}</p>
+              <p className="text-gray-500 text-xs truncate">{user.email}</p>
+              
+              {/* Suggestion Factors */}
+              <div className="flex items-center gap-3 mt-1 flex-wrap">
+                {suggestionFactors.map((factor, index) => {
+                  const IconComponent = factor.icon;
+                  return (
+                    <div key={index} className="flex items-center gap-1">
+                      <IconComponent size={12} className={factor.color} />
+                      <span className={`text-[11px] ${factor.color}`}>
+                        {factor.text}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
           <button
             disabled={disabled}
             onClick={() => sendFollowRequest(user._id)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${buttonClass}`}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap ml-2 flex-shrink-0 ${buttonClass}`}
           >
             {buttonText}
           </button>
@@ -192,7 +237,6 @@ function CommunitySection() {
       );
     });
   };
-
 
   return (
     <div className="w-full max-w-[95vw] sm:max-w-[80vw] md:max-w-[60vw] lg:max-w-[40vw] mx-auto bg-white min-h-screen rounded-lg border my-4">
@@ -214,10 +258,11 @@ function CommunitySection() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-3 text-sm font-medium relative whitespace-nowrap transition-colors duration-300 ${activeTab === tab.id
-                ? "text-secondary"
-                : "text-gray-500 hover:text-gray-700"
-                }`}
+              className={`pb-3 text-sm font-medium relative whitespace-nowrap transition-colors duration-300 ${
+                activeTab === tab.id
+                  ? "text-secondary"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
             >
               {tab.label}
             </button>
@@ -233,15 +278,14 @@ function CommunitySection() {
         </div>
       </div>
 
-      <div className="px-4 space-y-4">
-        {activeTab === "nearby" && renderUsers()}
+      <div className="px-4 space-y-1">
+        {activeTab === "suggested" && renderSuggestedUsers()}
         {activeTab === "following" && renderFollowingUsers()}
         {activeTab === "follower" && (
           <p className="text-center text-sm text-gray-500">No users found</p>
         )}
       </div>
     </div>
-
   );
 }
 
