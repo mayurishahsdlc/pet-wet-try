@@ -200,7 +200,7 @@ const GeneralExamination = ({
             {inputs.pulse && `Pulse is "${inputs.pulse}" bpm. `}
             {inputs.respiration && `Respiratory Rate is "${inputs.respiration}" bpm. `}
             {inputs.capillary && `Capillary filling time is "${inputs.capillary}" sec. `}
-            The mucous membranes are {mucousMembranes}. The lymph nodes are {lymphNodes}.
+            The mucous membranes are {inputs.mucousMembranes || 'pink'}. The lymph nodes are {inputs.lymphNodes || 'inconspicuous'}.
           </p>
         </div>
       </div>
