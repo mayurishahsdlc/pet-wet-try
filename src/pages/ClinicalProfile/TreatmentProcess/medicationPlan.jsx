@@ -16,16 +16,21 @@ import { useSelector } from 'react-redux';
 
 const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
-    <div className="w-full px-3 sm:px-6 py-3 sm:py-4 bg-white border-b border-gray-200">
-      <div className="flex items-center justify-between relative">
-        {/* Progress Line Background */}
-        <div className="absolute top-[14px] sm:top-[16px] left-0 w-full h-0.5 bg-gray-300 z-0"></div>
-
-        {/* Active Progress Line */}
-        <div
-          className="absolute top-[14px] sm:top-[16px] left-0 h-0.5 bg-secondary2 z-0 transition-all duration-300"
+    <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
+      <div className="flex items-center justify-between relative px-1 sm:px-0">
+        <div 
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
           style={{
-            width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`
+            left: `${100 / (2 * totalSteps)}%`,
+            right: `${100 / (2 * totalSteps)}%`
+          }}
+        />
+        
+        <div
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
+          style={{
+            left: `${100 / (2 * totalSteps)}%`,
+            width: currentStep > 1 ? `${((100 - (100 / totalSteps)) * ((currentStep - 1) / (totalSteps - 1)))}%` : '0%'
           }}
         ></div>
 
@@ -37,37 +42,43 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           return (
             <div
               key={stepNumber}
-              className="flex flex-col items-center relative z-10 cursor-pointer min-w-0 flex-1"
-            // onClick={() => onStepClick && onStepClick(stepNumber)}
+              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
             >
-              {/* Step Circle */}
               <div className={`
-                        w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 flex-shrink-0
-                        ${isCompleted
+                w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
+                rounded-full flex items-center justify-center text-xs font-medium 
+                transition-all duration-300 flex-shrink-0
+                ${isCompleted
                   ? 'bg-secondary2 text-white'
                   : isActive
                     ? 'bg-secondary2 text-white'
                     : 'bg-gray-400 text-white'
                 }
-                      `}>
+              `}>
                 {isCompleted ? (
-                  <FaCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                  <FaCheck className="w-2 h-2 xs:w-2.5 xs:h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4" />
                 ) : (
                   stepNumber
                 )}
               </div>
 
-              {/* Step Label */}
               <span className={`
-          mt-1.5 sm:mt-2 text-[8px] xs:text-[9px] sm:text-xs font-semibold transition-all duration-300 text-center leading-tight 
-          px-1 max-w-[60px] xs:max-w-[70px] sm:max-w-full overflow-hidden
-          ${isCompleted || isActive
+                mt-1 xs:mt-1.5 sm:mt-2 
+                text-[8px] xs:text-[9px] sm:text-[10px] md:text-xs lg:text-sm 
+                font-medium sm:font-semibold 
+                transition-all duration-300 text-center leading-tight 
+                w-full px-0.5 overflow-hidden
+                ${isCompleted || isActive
                   ? 'text-black'
                   : 'text-gray-500'
                 }
-        `}>
-                <span className="block sm:hidden">{step.split(' ')[0]}</span>
-                <span className="hidden sm:block">{step}</span>
+              `}>
+                <span className="block sm:hidden">
+                  {step.split(' ')[0]}
+                </span>
+                <span className="hidden sm:block">
+                  {step}
+                </span>
               </span>
             </div>
           );
@@ -90,7 +101,7 @@ const MedicationPlan = ({
   weight,
   hospitalId,
   currentStep = 1,
-  totalSteps = 3,
+  totalSteps = 4,
 }) => {
 
   const steps = [
@@ -105,14 +116,14 @@ const MedicationPlan = ({
   const [medications, setMedications] = useState([
     {
       indication: '',
-      indicationType: '', // 'diagnosis', 'prophylaxe', 'symptom', 'disease'
+      indicationType: '',
       name: '',
       dosage: '',
       form: '',
       times: '',
       frequency: '',
-      frequencyEvery: '1', // number field for "every X"
-      frequencyUnit: 'day', // day, week, month, year
+      frequencyEvery: '1', 
+      frequencyUnit: 'day', 
       start: '',
       end: '',
       beforeFeeding: '',
@@ -167,7 +178,6 @@ const MedicationPlan = ({
 
         if (med.times) text += `, ${med.times} time${med.times > 1 ? 's' : ''}`;
 
-        // Updated frequency display with "per" prefix and every/unit structure
         if (med.frequency) {
           text += `, per ${med.frequency}`;
         } else if (med.frequencyEvery && med.frequencyUnit) {
@@ -209,7 +219,7 @@ const MedicationPlan = ({
   const renderIndicationField = (med, index) => {
     const handleIndicationTypeChange = (type) => {
       handleChange(index, 'indicationType', type);
-      handleChange(index, 'indication', ''); // Reset indication when type changes
+      handleChange(index, 'indication', '');
     };
 
     const handleIndicationValueChange = (value) => {
@@ -434,7 +444,7 @@ const MedicationPlan = ({
   );
 
   const handleSubmit = async () => {
-    const filteredMedications = medications.filter((med) => med.name); // Only include medications with names
+    const filteredMedications = medications.filter((med) => med.name); 
 
     const payload = {
       medicationPlan: {
@@ -454,11 +464,10 @@ const MedicationPlan = ({
           afterFeeding: med.afterFeeding ? `${med.afterFeeding} min` : '',
           amount: med.amount || '',
         })),
-        note: editorContent, // This should contain the formatted medication plan
+        note: editorContent, 
       },
     };
 
-    // Debug: Log the payload to see what's being sent
     console.log('Payload being sent:', JSON.stringify(payload, null, 2));
     console.log('Editor content:', editorContent);
 
@@ -507,7 +516,6 @@ const MedicationPlan = ({
     'link',
   ];
 
-  // Toggle Patient Info
   const togglePatientInfo = () => {
     setShowPatientInfo((prev) => !prev);
   };
