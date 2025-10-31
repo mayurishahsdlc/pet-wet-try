@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiDELETE, apiGET } from '../../utils/apiHelper';
+import { apiDELETE, apiGET, apiPATCH, apiPUT } from '../../utils/apiHelper'; // Add apiPUT import
 import {
     FaEye,
     FaTrash,
@@ -8,7 +8,21 @@ import {
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { Switch } from '@mui/material';
+import { 
+    Switch, 
+    Dialog, 
+    DialogTitle, 
+    DialogContent, 
+    DialogActions, 
+    Button, 
+    TextField, 
+    FormControl, 
+    InputLabel, 
+    Select, 
+    MenuItem,
+    Box,
+    CircularProgress
+} from '@mui/material';
 
 const ListOffer = () => {
     const [offerList, setOfferList] = useState([]);
@@ -16,6 +30,16 @@ const ListOffer = () => {
     const [totalPage, setTotalPage] = useState(1);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(false);
+    const [editModalOpen, setEditModalOpen] = useState(false);
+    const [editingOffer, setEditingOffer] = useState(null);
+    const [editFormData, setEditFormData] = useState({
+        product_name: '',
+        brand_name: '',
+        display_price: '',
+        promotional_text: '',
+        isActive: false,
+    });
+    const [editSubmitting, setEditSubmitting] = useState(false);
     const navigate = useNavigate();
 
     const handleClick = () => {
@@ -55,7 +79,7 @@ const ListOffer = () => {
             const response = await apiDELETE(`/shop/delete-product/${offer?._id}`);
             if (response.status === 200) {
                 getFileDetails();
-                Swal.fire('Deleted!', 'The offer Status has been deleted.', 'success');
+                Swal.fire('Deleted!', 'The offer has been deleted.', 'success');
             } else {
                 Swal.fire('Error', 'Unexpected response from server.', 'error');
             }
@@ -77,6 +101,62 @@ const ListOffer = () => {
         } catch (error) {
             console.error("Error updating offer:", error?.message || error);
             Swal.fire('Error', error?.message || 'Something went wrong', 'error');
+        }
+    };
+
+    const handleEditClick = (offer) => {
+        setEditingOffer(offer);
+        setEditFormData({
+            product_name: offer?.product_name || '',
+            brand_name: offer?.brand_name || '',
+            display_price: offer?.display_price || '',
+            promotional_text: offer?.promotional_text || '',
+            isActive: offer?.isActive || false,
+        });
+        setEditModalOpen(true);
+    };
+
+    const handleEditFormChange = (field, value) => {
+        setEditFormData(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    };
+
+    const handleEditSubmit = async () => {
+        if (!editingOffer?._id) return;
+
+        setEditSubmitting(true);
+        try {
+            const response = await apiPATCH(`/shop/update-product/${editingOffer._id}`, editFormData);
+            
+            if (response.status === 200) {
+                await getFileDetails(); 
+                setEditModalOpen(false);
+                setEditingOffer(null);
+                Swal.fire('Success!', 'The offer has been updated successfully.', 'success');
+            } else {
+                Swal.fire('Error', 'Failed to update the offer.', 'error');
+            }
+        } catch (error) {
+            console.error("Error updating offer:", error?.message || error);
+            Swal.fire('Error', error?.message || 'Something went wrong while updating.', 'error');
+        } finally {
+            setEditSubmitting(false);
+        }
+    };
+
+    const handleEditModalClose = () => {
+        if (!editSubmitting) {
+            setEditModalOpen(false);
+            setEditingOffer(null);
+            setEditFormData({
+                product_name: '',
+                brand_name: '',
+                display_price: '',
+                promotional_text: '',
+                isActive: false,
+            });
         }
     };
 
@@ -164,7 +244,6 @@ const ListOffer = () => {
                                             </span>
                                         )}
                                     </h3>
-                                    {/* <div>{offer?._id}</div> */}
                                     <div className='my-4'>
                                         Price :
                                         <span className='text-xl sm:text-2xl px-2 sm:px-4 py-1 sm:py-2 rounded relative overflow-hidden'>
@@ -187,18 +266,12 @@ const ListOffer = () => {
                         </div>
                         <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-between h-full mt-4 lg:mt-0 lg:ml-4 lg:min-w-[120px]">
                             <div className="flex gap-2">
-                                {/* <button
-                                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"
-                                    onClick={() => navigate(`/superadmin-offer-details/${offer?._id}`)}
-                                >
-                                    <FaEye />
-                                </button>
                                 <button
-                                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-blue-600"
-                                    onClick={() => navigate(`/superadmin-edit-offer/${offer?._id}`)}
+                                    className="p-2 rounded-full bg-gray-100 hover:bg-blue-100 text-blue-600"
+                                    onClick={() => handleEditClick(offer)}
                                 >
                                     <FaEdit />
-                                </button> */}
+                                </button>
                                 <Switch
                                     checked={offer?.isActive}
                                     onChange={(e) => { onHandleChangeStatus(offer?._id, e.target.checked) }}
@@ -234,6 +307,89 @@ const ListOffer = () => {
                     Next
                 </button>
             </div>}
+
+            {/* Edit Modal */}
+            <Dialog
+                open={editModalOpen}
+                onClose={handleEditModalClose}
+                maxWidth="sm"
+                fullWidth
+                disableEscapeKeyDown={editSubmitting}
+            >
+                <DialogTitle sx={{ pb: 1 }}>
+                    Edit Offer
+                </DialogTitle>
+                <DialogContent>
+                    <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <TextField
+                            fullWidth
+                            label="Product Name"
+                            value={editFormData.product_name}
+                            onChange={(e) => handleEditFormChange('product_name', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                        />
+                        
+                        <TextField
+                            fullWidth
+                            label="Brand Name"
+                            value={editFormData.brand_name}
+                            onChange={(e) => handleEditFormChange('brand_name', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                        />
+                        
+                        <TextField
+                            fullWidth
+                            label="Display Price"
+                            value={editFormData.display_price}
+                            onChange={(e) => handleEditFormChange('display_price', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                        />
+                        
+                        <TextField
+                            fullWidth
+                            label="Promotional Text"
+                            value={editFormData.promotional_text}
+                            onChange={(e) => handleEditFormChange('promotional_text', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                            multiline
+                            rows={3}
+                        />
+                        
+                        <FormControl fullWidth disabled={editSubmitting}>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={editFormData.isActive}
+                                label="Status"
+                                onChange={(e) => handleEditFormChange('isActive', e.target.value)}
+                            >
+                                <MenuItem value={true}>Active</MenuItem>
+                                <MenuItem value={false}>Inactive</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button
+                        onClick={handleEditModalClose} 
+                        disabled={editSubmitting}
+                        color="inherit"
+                    >
+                        Cancel
+                    </Button>
+                    <Button 
+                        onClick={handleEditSubmit}
+                        variant="contained"
+                        disabled={editSubmitting}
+                        startIcon={editSubmitting ? <CircularProgress size={16} /> : null}
+                    >
+                        {editSubmitting ? 'Updating...' : 'Update Offer'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     );
 };
