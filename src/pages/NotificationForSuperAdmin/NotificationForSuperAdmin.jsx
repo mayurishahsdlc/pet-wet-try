@@ -1,683 +1,567 @@
-import React, { useState } from "react";
-import TriggerConditionBuilder from "./TriggerConditionBuilder";
-import { apiPOST } from "../../utils/apiHelper";
-import { toast } from "react-toastify";
+import React, { useEffect, useState } from 'react';
+import { apiDELETE, apiGET, apiPOST, apiPATCH } from '../../utils/apiHelper'; // Add apiPATCH import
+import { FaEdit, FaTrash } from 'react-icons/fa';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import { 
+    Switch, 
+    Dialog, 
+    DialogTitle, 
+    DialogContent, 
+    DialogActions, 
+    TextField, 
+    FormControl, 
+    InputLabel, 
+    Select, 
+    MenuItem, 
+    Button,
+    Box,
+    CircularProgress
+} from '@mui/material';
+import { toast } from 'react-toastify';
 
 const NotificationForSuperAdmin = () => {
-    const [formData, setFormData] = useState({
-        name: "",
-        petType: "Dog",
-        priority: 5,
-        category: "",
-        trigger_condition: {
-            logic: "AND",
-            condition: [
-                { value: '', field: 'createdAt', operator: '==' },
-                { value: '', field: 'updatedAt', operator: '==' },
-                { value: '', field: 'status', operator: '==' }
-            ],
-        },
-        timing: {
-            type: "immediate",
-            timeOfDay: "",
-            offset: 0,
-            referenceField: "",
-            intervalDays: 0,
-            seasonalWindow: {
-                from: "",
-                to: "",
-            },
-            repeatUntilTime: "",
-            repeatEveryMinutes: 0,
-        },
-        notification: {
-            title: "",
-            message: "",
-            deeplink: "",
-            type: "info",
-        },
-        expected_response: {
-            action: [{ label: "", value: "" }],
-        },
-        recommedation: {
-            title: "",
-            message: "",
-            screen: "fitness",
-        },
-        email: {
-            subject: "",
-            message: "",
-        },
-        avatar_text: "",
-        sound: "",
-        cooldownHours: 0,
+    const [notificationList, setNotificationList] = useState([]);
+    const [searchName, setSearchName] = useState('');
+    const [totalPage, setTotalPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [loading, setLoading] = useState(false);
+    
+    // Edit modal states - simplified like your ListOffer
+    const [editModalOpen, setEditModalOpen] = useState(false);
+    const [editingNotification, setEditingNotification] = useState(null);
+    const [editFormData, setEditFormData] = useState({
+        title: '',
+        description: '',
+        message: '',
+        template_type: '',
+        category: '',
+        isActive: false
     });
+    const [editSubmitting, setEditSubmitting] = useState(false);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const [uploadProgress, setUploadProgress] = useState(0);
+    const [status, setStatus] = useState("idle");
+    const [showUploadSection, setShowUploadSection] = useState(false);
 
-        if (name === "priority") {
-            const numericValue = parseInt(value, 10);
-            if (value === '' || (numericValue >= 1 && numericValue <= 10)) {
-                setFormData((prev) => ({ ...prev, [name]: value }));
-            }
-            return;
-        }
+    const navigate = useNavigate();
 
-        if (name === "name") {
-            const onlyLetters = /^[a-zA-Z\s]*$/;
-
-            if (onlyLetters.test(value)) {
-                // Capitalize first letter of each word while typing
-                const formatted = value.replace(/\b\w/g, (char) => char.toUpperCase());
-
-                if (formatted.length <= 30) {
-                    setFormData((prev) => ({ ...prev, [name]: formatted }));
-                }
-            }
-            return;
-        }
-
-
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handleNestedChange = (section, key, value) => {
-        // ✅ Just update the formData
-        setFormData((prev) => ({
-            ...prev,
-            [section]: { ...prev[section], [key]: value },
-        }));
-    };
-
-    const validateEmail = (value) => {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const hasSpacesOrSpecialChars = /[\s!#$%^&*()+=\[\]{};':"\\|,<>\/?~`]/.test(
-            value.replace('@', '').replace('.', '')
-        );
-
-        if (value && (!emailRegex.test(value) || hasSpacesOrSpecialChars)) {
-            toast.error(
-                'Email must be in valid format (user@example.com) without spaces or special characters'
-            );
+    const handleClick = () => {
+        setShowUploadSection(!showUploadSection);
+        if (!showUploadSection) {
+            setStatus("idle");
+            setUploadProgress(0);
         }
     };
 
+    // Edit handlers - simplified like your ListOffer pattern
+    const handleEditClick = (notification) => {
+        setEditingNotification(notification);
+        setEditFormData({
+            title: notification?.title || notification?.file_name || '',
+            description: notification?.description || '',
+            message: notification?.message || '',
+            template_type: notification?.template_type || 'Suggestion',
+            category: notification?.category || 'General',
+            isActive: notification?.isActive || false
+        });
+        setEditModalOpen(true);
+    };
 
-    const handleTimingNestedChange = (key, value) => {
-        setFormData((prev) => ({
+    const handleEditFormChange = (field, value) => {
+        setEditFormData(prev => ({
             ...prev,
-            timing: {
-                ...prev.timing,
-                [key]: value,
-            },
+            [field]: value
         }));
     };
 
-    const handleSeasonalChange = (key, value) => {
-        setFormData((prev) => ({
-            ...prev,
-            timing: {
-                ...prev.timing,
-                seasonalWindow: {
-                    ...prev.timing.seasonalWindow,
-                    [key]: value,
-                },
-            },
-        }));
-    };
+    const handleEditSubmit = async () => {
+        if (!editingNotification?._id) return;
 
-    const handleExpectedActionChange = (index, key, value) => {
-        const updatedActions = [...formData.expected_response.action];
-        updatedActions[index][key] = value;
-        setFormData((prev) => ({
-            ...prev,
-            expected_response: { action: updatedActions },
-        }));
-    };
-
-    const handleRemoveExpectedAction = (index) => {
-        const updated = formData.expected_response.action.filter((_, i) => i !== index);
-        setFormData((prev) => ({
-            ...prev,
-            expected_response: {
-                ...prev.expected_response,
-                action: updated,
-            },
-        }));
-    };
-
-    const handleTriggerChange = (newData) => {
-        setFormData((prev) => ({ ...prev, trigger_condition: newData }));
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+        setEditSubmitting(true);
         try {
-            const response = await apiPOST(`/scenerios/create`, formData);
-            if (response.status === 201) {
-                toast.success('Data Save Successfully');
-            }
-            else {
-                toast.error('Something went wrong!!!');
+            const response = await apiPATCH(`/superadmin-notification/update-notification/${editingNotification._id}`, editFormData);
+            
+            if (response.status === 200) {
+                await getNotificationDetails();
+                setEditModalOpen(false);
+                setEditingNotification(null);
+                Swal.fire('Success!', 'The notification has been updated successfully.', 'success');
+            } else {
+                Swal.fire('Error', 'Failed to update the notification.', 'error');
             }
         } catch (error) {
-            console.error("Error fetching file details:", error.message);
+            console.error("Error updating notification:", error?.message || error);
+            Swal.fire('Error', error?.message || 'Something went wrong while updating.', 'error');
+        } finally {
+            setEditSubmitting(false);
         }
+    };
+
+    const handleEditModalClose = () => {
+        if (!editSubmitting) {
+            setEditModalOpen(false);
+            setEditingNotification(null);
+            setEditFormData({
+                title: '',
+                description: '',
+                message: '',
+                template_type: '',
+                category: '',
+                isActive: false
+            });
+        }
+    };
+
+    const getNotificationDetails = async () => {
+        setLoading(true);
+        try {
+            const response = await apiGET(`superadmin-notification/get-notifications?page=1&limit=20={search:${searchName}}&page=${currentPage}&limit=10`);
+            if (response.status === 200) {
+                setNotificationList(response?.data?.data?.notifications || []);
+                setTotalPage(response?.data?.data?.totalPages || 1);
+            }
+        } catch (error) {
+            console.error("Error fetching notification details:", error.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleExcelUploadWithFetch = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const allowedFormats = ['xlsx', 'xls', 'csv'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+
+        if (!allowedFormats.includes(fileExtension)) {
+            toast.error(`Invalid file format. Accepted formats: ${allowedFormats.join(', ')}`);
+            e.target.value = '';
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            toast.error('File size should be less than 10MB');
+            e.target.value = '';
+            return;
+        }
+
+        try {
+            setStatus("uploading");
+            setUploadProgress(25);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const token = localStorage.getItem('accesstoken')
+
+            setUploadProgress(50);
+            const baseUrl = import.meta.env.VITE_API_URL;
+            const response = await fetch(`${baseUrl}/superadmin-notification/add-notification`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: formData
+            });
+
+            setUploadProgress(85);
+
+            if (response.ok) {
+                const responseData = await response.json();
+                setStatus("completed");
+                setUploadProgress(100);
+                toast.success(`Excel file uploaded successfully!`);
+                console.log('Upload response:', responseData);
+
+                await getNotificationDetails();
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || `HTTP ${response.status}: ${response.statusText}`);
+            }
+
+        } catch (error) {
+            console.error("File upload failed:", error);
+            setStatus("failed");
+            toast.error(`Upload failed: ${error.message}`);
+        } finally {
+            e.target.value = '';
+        }
+    };
+
+    const onHandleDelete = async (notification) => {
+        const confirmResult = await Swal.fire({
+            title: 'Are you sure?',
+            text: "This suggestion notification will be permanently deleted!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+        });
+
+        if (!confirmResult.isConfirmed) return;
+
+        try {
+            const response = await apiDELETE(`/notifications/delete-suggestion/${notification?._id}`);
+            if (response.status === 200) {
+                getNotificationDetails();
+                Swal.fire('Deleted!', 'The suggestion notification has been deleted.', 'success');
+            } else {
+                Swal.fire('Error', 'Unexpected response from server.', 'error');
+            }
+        } catch (error) {
+            console.error("Error deleting notification:", error?.message || error);
+            Swal.fire('Error', error?.message || 'Something went wrong', 'error');
+        }
+    };
+
+    const onHandleChangeStatus = async (id, status) => {
+        try {
+            const response = await apiGET(`/notifications/toggle-suggestion-status?id=${id}&status=${status}`);
+            if (response.status === 200) {
+                getNotificationDetails();
+                Swal.fire('Info!', 'The suggestion notification has been updated.', 'success');
+            } else {
+                Swal.fire('Error', 'Unexpected response from server.', 'error');
+            }
+        } catch (error) {
+            console.error("Error updating notification:", error?.message || error);
+            Swal.fire('Error', error?.message || 'Something went wrong', 'error');
+        }
+    };
+
+    useEffect(() => {
+        getNotificationDetails();
+    }, [searchName, currentPage]);
+
+    const renderPageNumbers = () => {
+        const pages = [];
+        const start = Math.max(currentPage - 2, 1);
+        const end = Math.min(currentPage + 2, totalPage);
+
+        for (let i = start; i <= end; i++) {
+            pages.push(
+                <button
+                    key={i}
+                    onClick={() => setCurrentPage(i)}
+                    className={`px-3 py-1 rounded ${currentPage === i ? 'bg-teal-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}
+                >
+                    {i}
+                </button>
+            );
+        }
+        return pages;
     };
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="p-6 bg-white rounded-xl shadow-md space-y-6"
-        >
-            <h2 className="font-medium text-black text-lg">
-                Details
-            </h2>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Name<span className="text-red-600">*</span>
-                </h1>
-                <p className="text-[#838383] text-sm font-normal mb-6">
+        <div className="p-3 md:p-6 grid gap-4 md:gap-6">
+            <div className='flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4'>
+                <div className="flex items-center max-w-md w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500">
+                    <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
                     <input
                         type="text"
-                        name="name"
-                        placeholder="Enter Name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        required
+                        placeholder="Search suggestion notifications"
+                        className="ml-2 w-full outline-none text-sm placeholder-gray-400"
+                        value={searchName}
+                        onChange={(e) => setSearchName(e.target.value)}
                     />
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <h1 className='text-sm font-normal mb-2'>
-                        Pet Type
-                    </h1>
-                    <p className="text-[#838383] text-sm font-normal mb-6">
-                        <select
-                            name="petType"
-                            value={formData.petType}
-                            onChange={handleChange}
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        >
-                            <option value="Dog">Dog</option>
-                            <option value="Cat">Cat</option>
-                            <option value="All">All</option>
-                        </select>
-                    </p>
                 </div>
 
-                <div>
-                    <h1 className='text-sm font-normal mb-2'>
-                        Priority
-                    </h1>
-                    <p className="text-[#838383] text-sm font-normal mb-6">
-                        <input
-                            type="number"
-                            name="priority"
-                            placeholder="Priority (1 to 10)"
-                            min="1"
-                            max="10"
-                            value={formData.priority}
-                            onChange={handleChange}
-                            onKeyDown={(e) => {
-                                if (["-", "e", "+"].includes(e.key)) {
-                                    e.preventDefault();
-                                }
-                            }}
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-
-                    </p>
-                </div>
-            </div>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Category<span className="text-red-600">*</span>
-                </h1>
-                <p className="text-[#838383] text-sm font-normal mb-6">
-                    <select
-                        name="category"
-                        value={formData.category}
-                        onChange={handleChange}
-                        className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        required
-                    >
-                        <option value="">Select Category</option>
-                        <option value="pet_info">Pet Info</option>
-                        <option value="user_account">User Account</option>
-                        <option value="disease">Disease</option>
-                        <option value="symptom">Symptom</option>
-                        <option value="activity">Activity</option>
-                        <option value="post">Post</option>
-                        <option value="avatar">Avatar</option>
-                        <option value="weight_log">Weight Log</option>
-                        <option value="vet_updates">Vet Updates</option>
-                    </select>
-                </p>
-            </div>
-
-            <TriggerConditionBuilder
-                formData={formData}
-                conditionData={formData.trigger_condition}
-                onChange={handleTriggerChange}
-            />
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Timing<span className="text-red-600">*</span>
-                </h1>
-                <div className="space-y-4">
-                    <div>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <select
-                                value={formData.timing.type}
-                                onChange={(e) => handleTimingNestedChange("type", e.target.value)}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            >
-                                <option value="immediate">Immediate</option>
-                                <option value="fixed_time">Fixed Time</option>
-                                <option value="relative_to_event">Relative to Event</option>
-                                <option value="before_event">Before Event</option>
-                                <option value="after_event">After Event</option>
-                                <option value="interval">Interval</option>
-                                <option value="seasonal">Seasonal</option>
-                            </select>
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="time"
-                                placeholder="Time of Day (HH:mm)"
-                                value={formData.timing.timeOfDay}
-                                onChange={(e) => handleTimingNestedChange("timeOfDay", e.target.value)}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="text"
-                                placeholder="Offset (minutes)"
-                                value={formData.timing.offset}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 0 && parseInt(value) <= 59)) {
-                                        handleTimingNestedChange("offset", value);
-                                    }
-                                }}
-                                onKeyPress={(e) => {
-                                    if (!/[0-9]/.test(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-
-                    <div>
-                        <h1 className="text-[12px] mb-2">Select Reference</h1>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <select
-                                value={formData.timing.referenceField}
-                                onChange={(e) => handleTimingNestedChange("referenceField", e.target.value)}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            >
-                                <option value="">Reference Field</option>
-                                <option value="createdAt">Created At</option>
-                                <option value="updatedAt">Updated At</option>
-                                <option value="startTime">Start Time</option>
-                                <option value="confirmedAt">Confirmed At</option>
-                                <option value="birthdate">Birthdate</option>
-                                <option value="dateOfBirth">Date of Birth</option>
-                            </select>
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="text"
-                                placeholder="Interval Days"
-                                value={formData.timing.intervalDays}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) > 0)) {
-                                        handleTimingNestedChange("intervalDays", value);
-                                    }
-                                }}
-                                onKeyPress={(e) => {
-                                    if (!/[0-9]/.test(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        <div>
-                            <h1 className="text-[12px] mb-2">Seasonal From (DD-MM)</h1>
-                            <p className="text-[#838383] text-sm font-normal mb-4">
-                                <input
-                                    type="date"
-                                    placeholder="Seasonal From (DD-MM)"
-                                    value={formData.timing.seasonalWindow.from}
-                                    onChange={(e) => handleSeasonalChange("from", e.target.value)}
-                                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                                />
-                            </p>
-                        </div>
-                        <div>
-                            <h1 className="text-[12px] mb-2">Seasonal To (DD-MM)</h1>
-                            <p className="text-[#838383] text-sm font-normal mb-4">
-                                <input
-                                    type="date"
-                                    placeholder="Seasonal To (DD-MM)"
-                                    value={formData.timing.seasonalWindow.to}
-                                    onChange={(e) => handleSeasonalChange("to", e.target.value)}
-                                    className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                                />
-                            </p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h1 className="text-[12px] mb-2">Repeat Until Time (HH:mm)</h1>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="time"
-                                placeholder="Repeat Until Time (HH:mm)"
-                                value={formData.timing.repeatUntilTime}
-                                onChange={(e) => handleTimingNestedChange("repeatUntilTime", e.target.value)}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="text"
-                                placeholder="Repeat Every Minutes"
-                                value={formData.timing.repeatEveryMinutes}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 1 && parseInt(value) <= 59)) {
-                                        handleTimingNestedChange("repeatEveryMinutes", value);
-                                    }
-                                }}
-                                onKeyPress={(e) => {
-                                    if (!/[0-9]/.test(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-
-                    <div>
-                        <h1 className="text-[12px] mb-2">Cooldown Hours</h1>
-                        <p className="text-[#838383] text-sm font-normal mb-4">
-                            <input
-                                type="text"
-                                placeholder="Cooldown Hours"
-                                value={formData.timing.cooldownHours || ''}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 1 && parseInt(value) <= 24)) {
-                                        handleTimingNestedChange("cooldownHours", value);
-                                    }
-                                }}
-                                onKeyPress={(e) => {
-                                    if (!/[0-9]/.test(e.key)) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Notification<span className="text-red-600">*</span>
-                </h1>
-                <div className="space-y-4">
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Title"
-                            value={formData.notification.title}
-                            onChange={(e) =>
-                                handleNestedChange("notification", "title", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Message"
-                            value={formData.notification.message}
-                            onChange={(e) =>
-                                handleNestedChange("notification", "message", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Deeplink"
-                            value={formData.notification.deeplink}
-                            onChange={(e) =>
-                                handleNestedChange("notification", "deeplink", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <select
-                            value={formData.notification.type}
-                            onChange={(e) =>
-                                handleNestedChange("notification", "type", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        >
-                            <option value="info">Info</option>
-                            <option value="warning">Warning</option>
-                            <option value="alert">Alert</option>
-                            <option value="success">Success</option>
-                        </select>
-                    </p>
-                </div>
-            </div>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Expected Response<span className="text-red-600">*</span>
-                </h1>
-
-                {formData.expected_response.action.map((item, index) => (
-                    <div className="flex gap-2 mb-4 items-center w-full" key={`expected_response-${index}`}>
-                        <p className="text-[#838383] text-sm font-normal flex-1">
-                            <input
-                                type="text"
-                                placeholder="Label"
-                                value={item.label}
-                                onChange={(e) =>
-                                    handleExpectedActionChange(index, "label", e.target.value)
-                                }
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                        <p className="text-[#838383] text-sm font-normal flex-1">
-                            <input
-                                type="text"
-                                placeholder="Value"
-                                value={item.value}
-                                onChange={(e) =>
-                                    handleExpectedActionChange(index, "value", e.target.value)
-                                }
-                                className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                            />
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => handleRemoveExpectedAction(index)}
-                            className="text-red-500 text-lg font-bold"
-                        >
-                            ×
-                        </button>
-                    </div>
-                ))}
-
-                {formData.expected_response.action.length < 4 && (
-                    <button
-                        type="button"
-                        className="text-sm text-blue-600 underline"
-                        onClick={() =>
-                            setFormData((prev) => ({
-                                ...prev,
-                                expected_response: {
-                                    ...prev.expected_response,
-                                    action: [
-                                        ...prev.expected_response.action,
-                                        { label: "", value: "" },
-                                    ],
-                                },
-                            }))
-                        }
-                    >
-                        + Add
-                    </button>
-                )}
-            </div>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Recommedation<span className="text-red-600">*</span>
-                </h1>
-                <div className="space-y-4">
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Title"
-                            value={formData.recommedation.title}
-                            onChange={(e) =>
-                                handleNestedChange("recommedation", "title", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Message"
-                            value={formData.recommedation.message}
-                            onChange={(e) =>
-                                handleNestedChange("recommedation", "message", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <select
-                            value={formData.recommedation.screen}
-                            onChange={(e) =>
-                                handleNestedChange("recommedation", "screen", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        >
-                            <option value="fitness">Fitness</option>
-                            <option value="symptom">Symptom</option>
-                        </select>
-                    </p>
-                </div>
-            </div>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Email<span className="text-red-600">*</span>
-                </h1>
-                <div className="space-y-4">
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            type="email"
-                            placeholder="Enter email address (user@example.com)"
-                            value={formData.email.subject}
-                            onChange={(e) =>
-                                handleNestedChange("email", "subject", e.target.value)
-                            }
-                            onBlur={(e) => validateEmail(e.target.value)}  // ✅ ADD THIS
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Message"
-                            value={formData.email.message}
-                            onChange={(e) =>
-                                handleNestedChange("email", "message", e.target.value)
-                            }
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                </div>
-            </div>
-
-            <div>
-                <h1 className='text-sm font-normal mb-2'>
-                    Avatar Text & Sound<span className="text-red-600">*</span>
-                </h1>
-                <div className="space-y-4">
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Avatar Text"
-                            value={formData.avatar_text}
-                            onChange={(e) => setFormData({ ...formData, avatar_text: e.target.value })}
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            placeholder="Sound"
-                            value={formData.sound}
-                            onChange={(e) => setFormData({ ...formData, sound: e.target.value })}
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                    <p className="text-[#838383] text-sm font-normal mb-4">
-                        <input
-                            type="number"
-                            placeholder="Cooldown Hours"
-                            value={formData.cooldownHours}
-                            onChange={(e) => setFormData({ ...formData, cooldownHours: e.target.value })}
-                            className="flex items-center w-full bg-white border border-gray-300 rounded-full px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 outline-none"
-                        />
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex justify-center items-center">
                 <button
-                    type="submit"
-                    className="bg-secondary text-white px-4 py-2 rounded-xl w-full"
+                    onClick={handleClick}
+                    className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-2 px-6 rounded-full text-white text-sm flex items-center gap-2 shadow-md w-full sm:w-auto justify-center'
                 >
-                    Submit
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Suggestion File
                 </button>
             </div>
-        </form>
+
+            {showUploadSection && (
+                <div className="p-8 bg-white rounded-2xl shadow-xl w-full">
+                    <h2 className="text-3xl font-bold text-gray-800 mb-6">💡 Add Suggestion Notifications</h2>
+
+                    <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 mb-6">
+                        <h3 className="text-xl font-semibold text-gray-700 mb-3">📁 Upload Excel File</h3>
+
+                        <div className="flex flex-col gap-3">
+                            <input
+                                type="file"
+                                accept=".xlsx, .xls, .csv"
+                                onChange={handleExcelUploadWithFetch}
+                                disabled={status === "uploading"}
+                                className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            />
+                            <span className="text-sm text-gray-500">
+                                Upload an Excel file (.xlsx, .xls, .csv). The file will be sent directly to the server for processing.
+                            </span>
+                        </div>
+                    </div>
+
+                    {status === "uploading" || status === "completed" || status === "failed" ? (
+                        <div className="p-6 mt-4 bg-white border border-teal-100 rounded-xl shadow-sm">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="font-medium text-gray-700">
+                                    {status === "uploading" && "🚀 Uploading Excel file..."}
+                                    {status === "completed" && "✅ Upload Complete!"}
+                                    {status === "failed" && "❌ Upload Failed"}
+                                </span>
+                                <span className="text-sm text-teal-600 font-semibold">
+                                    {uploadProgress}%
+                                </span>
+                            </div>
+                            <div className="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                                <div
+                                    className={`h-full transition-all duration-300 ease-out ${status === "completed"
+                                            ? "bg-green-500"
+                                            : status === "failed"
+                                                ? "bg-red-500"
+                                                : "bg-gradient-to-r from-teal-400 to-teal-600"
+                                        }`}
+                                    style={{ width: `${uploadProgress}%` }}
+                                />
+                            </div>
+                        </div>
+                    ) : null}
+
+                    <div className="flex justify-end mt-4">
+                        <button
+                            onClick={() => {
+                                setShowUploadSection(false);
+                                setStatus("idle");
+                                setUploadProgress(0);
+                            }}
+                            className="px-4 py-2 text-gray-600 hover:text-gray-800 text-sm"
+                        >
+                            Close Upload Section
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {loading ? (
+                <div className="flex justify-center items-center py-10">
+                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-600"></div>
+                </div>
+            ) : notificationList.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <div className="mb-6">
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No Suggestion Notifications Yet</h3>
+                        <p className="text-gray-500 text-sm max-w-sm mx-auto mb-6">
+                            Upload your first Excel file with notification templates to get started.
+                        </p>
+                        <button
+                            onClick={handleClick}
+                            className='bg-[#0BD7EC] hover:bg-[#0ac2d5] transition-colors duration-300 py-3 px-8 rounded-full text-white text-sm flex items-center gap-2 shadow-md mx-auto'
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Upload Excel File
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                notificationList.map((notification) => (
+                    <div
+                        key={notification?._id}
+                        className="flex flex-col lg:flex-row lg:items-center lg:justify-between rounded-2xl shadow-md border bg-white p-4 hover:shadow-lg transition-all"
+                    >
+                        <div className='flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 w-full lg:w-auto'>
+                            <div className="w-full sm:w-20 h-48 sm:h-20 bg-gradient-to-br from-teal-100 to-teal-200 rounded-md flex items-center justify-center">
+                                <div className="text-center">
+                                    <div className="text-2xl mb-1">💡</div>
+                                    <div className="text-xs text-teal-700 font-medium">Template</div>
+                                </div>
+                            </div>
+                            <div className="flex flex-col w-full gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className={`text-xs font-semibold px-2 py-1 rounded-full ${notification?.isActive ? 'bg-green-100 text-green-600' : 'bg-gray-200 text-gray-600'}`}>
+                                        {notification?.isActive ? 'Active' : 'Inactive'}
+                                    </span>
+                                    <span className="text-sm font-medium text-gray-700">{notification?.template_type || 'Suggestion'}</span>
+                                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-600">
+                                        {notification?.category || 'General'}
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold text-lg text-gray-800">
+                                        {notification?.title || notification?.file_name || 'Suggestion Notification'}
+                                        <span className="block text-sm font-normal text-gray-500 mt-1">
+                                            {notification?.description || notification?.message || 'Uploaded notification template'}
+                                        </span>
+                                    </h3>
+                                    <div className='my-4'>
+                                        <span className="text-sm text-gray-600">
+                                            Uploaded: {new Date(notification?.createdAt).toLocaleDateString()}
+                                        </span>
+                                        {notification?.total_records && (
+                                            <span className="ml-4 text-sm text-gray-600">
+                                                Records: {notification.total_records}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className='text-sm font-bold text-teal-600'>
+                                        {notification?.notifications_sent || 0} notifications sent
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-between h-full mt-4 lg:mt-0 lg:ml-4 lg:min-w-[120px]">
+                            <div className="flex gap-2">
+                                <button
+                                    className="p-2 rounded-full bg-gray-100 hover:bg-blue-100 text-blue-600"
+                                    onClick={() => handleEditClick(notification)}
+                                >
+                                    <FaEdit />
+                                </button>
+                                {/* <Switch
+                                    checked={notification?.isActive}
+                                    onChange={(e) => { onHandleChangeStatus(notification?._id, e.target.checked) }}
+                                    inputProps={{ 'aria-label': 'controlled' }}
+                                />
+                                <button
+                                    className="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-red-600"
+                                    onClick={() => onHandleDelete(notification)}
+                                >
+                                    <FaTrash />
+                                </button> */}
+                            </div>
+                        </div>
+                    </div>
+                ))
+            )}
+
+            {/* Pagination */}
+            {notificationList?.length > 0 && (
+                <div className="py-4 flex justify-center gap-2 flex-wrap">
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                        disabled={currentPage === 1}
+                        className="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Prev
+                    </button>
+                    {renderPageNumbers()}
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPage))}
+                        disabled={currentPage === totalPage}
+                        className="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Next
+                    </button>
+                </div>
+            )}
+
+            {/* Edit Modal - Simple like your ListOffer */}
+            <Dialog
+                open={editModalOpen}
+                onClose={handleEditModalClose}
+                maxWidth="sm"
+                fullWidth
+                disableEscapeKeyDown={editSubmitting}
+            >
+                <DialogTitle sx={{ pb: 1 }}>
+                    Edit Notification
+                </DialogTitle>
+                <DialogContent>
+                    <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <TextField
+                            fullWidth
+                            label="Title"
+                            value={editFormData.title}
+                            onChange={(e) => handleEditFormChange('title', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                        />
+                        
+                        <TextField
+                            fullWidth
+                            label="Description"
+                            value={editFormData.description}
+                            onChange={(e) => handleEditFormChange('description', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                            multiline
+                            rows={2}
+                        />
+                        
+                        <TextField
+                            fullWidth
+                            label="Message"
+                            value={editFormData.message}
+                            onChange={(e) => handleEditFormChange('message', e.target.value)}
+                            disabled={editSubmitting}
+                            variant="outlined"
+                            multiline
+                            rows={3}
+                        />
+                        
+                        <FormControl fullWidth disabled={editSubmitting}>
+                            <InputLabel>Template Type</InputLabel>
+                            <Select
+                                value={editFormData.template_type}
+                                label="Template Type"
+                                onChange={(e) => handleEditFormChange('template_type', e.target.value)}
+                            >
+                                <MenuItem value="Suggestion">Suggestion</MenuItem>
+                                <MenuItem value="Alert">Alert</MenuItem>
+                                <MenuItem value="Info">Info</MenuItem>
+                                <MenuItem value="Warning">Warning</MenuItem>
+                            </Select>
+                        </FormControl>
+                        
+                        <FormControl fullWidth disabled={editSubmitting}>
+                            <InputLabel>Category</InputLabel>
+                            <Select
+                                value={editFormData.category}
+                                label="Category"
+                                onChange={(e) => handleEditFormChange('category', e.target.value)}
+                            >
+                                <MenuItem value="General">General</MenuItem>
+                                <MenuItem value="System">System</MenuItem>
+                                <MenuItem value="Marketing">Marketing</MenuItem>
+                                <MenuItem value="Support">Support</MenuItem>
+                            </Select>
+                        </FormControl>
+                        
+                        <FormControl fullWidth disabled={editSubmitting}>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={editFormData.isActive}
+                                label="Status"
+                                onChange={(e) => handleEditFormChange('isActive', e.target.value)}
+                            >
+                                <MenuItem value={true}>Active</MenuItem>
+                                <MenuItem value={false}>Inactive</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button
+                        onClick={handleEditModalClose} 
+                        disabled={editSubmitting}
+                        color="inherit"
+                    >
+                        Cancel
+                    </Button>
+                    <Button 
+                        onClick={handleEditSubmit}
+                        variant="contained"
+                        disabled={editSubmitting}
+                        startIcon={editSubmitting ? <CircularProgress size={16} /> : null}
+                    >
+                        {editSubmitting ? 'Updating...' : 'Update Notification'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </div>
     );
 };
 
