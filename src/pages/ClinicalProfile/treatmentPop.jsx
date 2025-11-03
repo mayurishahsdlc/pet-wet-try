@@ -42,6 +42,7 @@ const TreatmentPop = ({
   petId,
   hospitalId,
   ownerId,
+  setTreatmentResponse,
   vetId,
   setStep = { setStep },
 }) => {
@@ -126,17 +127,29 @@ const TreatmentPop = ({
 
   const isAnamnesisProcessComplete = () => {
     const anamnesisItems = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'];
-    return anamnesisItems.every(item => isAnamnesisItemCompleted(item));
+    return anamnesisItems.some(item => isAnamnesisItemCompleted(item));
   };
 
   const isDiagnosisProcessComplete = () => {
     const diagnosisItems = ['generalExamination', 'furtherExamination', 'diagnosis'];
-    return diagnosisItems.every(item => isDiagnosisItemCompleted(item));
+    return diagnosisItems.some(item => isDiagnosisItemCompleted(item));
   };
 
   const isTreatmentProcessComplete = () => {
     const treatmentItems = ['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'];
     return treatmentItems.some(item => isTreatmentItemCompleted(item));
+  };
+
+  const canEndTreatment = () => {
+    const hasAnyAnamnesis = ['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets']
+      .some(item => isAnamnesisItemCompleted(item));
+
+    const hasAnyDiagnosis = ['generalExamination', 'furtherExamination', 'diagnosis']
+      .some(item => isDiagnosisItemCompleted(item));
+
+    const hasAnyTreatment = ['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations']
+      .some(item => isTreatmentItemCompleted(item));
+    return hasAnyAnamnesis || hasAnyDiagnosis || hasAnyTreatment;
   };
 
   const isAllTreatmentProcessComplete = () => {
@@ -159,7 +172,7 @@ const TreatmentPop = ({
         'generalExamination', 'furtherExamination', 'diagnosis',
         'medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'
       ];
-      
+
       const query = `subProcesses=${allProcesses.join(",")}`;
       const response = await apiGET(`/treatment/get-treatment/${appointmentId}?${query}`);
 
@@ -505,7 +518,13 @@ const TreatmentPop = ({
         const response = await apiGET(
           `/treatment/get-treatment/${appointmentId}`,
         );
-
+        const isDataEmpty = response.status === false || response.status >= 400;
+        if (setTreatmentResponse) {
+          setTreatmentResponse({
+            ...response,
+            isDataEmpty: isDataEmpty
+          });
+        }
         if (response.status) {
           setTreatmentData(response.data.data);
         }
@@ -515,7 +534,7 @@ const TreatmentPop = ({
     };
 
     fetchTreatmentData();
-  }, []);
+  }, [appointmentId, setTreatmentResponse]);
 
   const isStepCompleted = (step) => {
     if (!treatmentData) return false;
@@ -741,8 +760,8 @@ const TreatmentPop = ({
                   <ul className="space-y-0">
                     {['prophylaxis', 'feeding', 'symptoms', 'previousDisease', 'otherPets'].map((item) => (
                       <li key={item} className="flex justify-center items-center">
-                        {isAnamnesisItemCompleted(item) ? 
-                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                        {isAnamnesisItemCompleted(item) ?
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> :
                           <GoDotFill className='ml-1 text-sm sm:text-base' />
                         }
                         <button
@@ -808,8 +827,8 @@ const TreatmentPop = ({
                   <ul className="space-y-0">
                     {['generalExamination', 'furtherExamination', 'diagnosis'].map((item) => (
                       <li key={item} className="flex justify-center items-center">
-                        {isDiagnosisItemCompleted(item) ? 
-                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                        {isDiagnosisItemCompleted(item) ?
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> :
                           <GoDotFill className='ml-1 text-sm sm:text-base' />
                         }
                         <button
@@ -879,8 +898,8 @@ const TreatmentPop = ({
                   <ul className="space-y-0">
                     {['medicationPlan', 'regularAppointments', 'surgery', 'healthRecommendations'].map((item) => (
                       <li key={item} className="flex justify-center items-center">
-                        {isTreatmentItemCompleted(item) ? 
-                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> : 
+                        {isTreatmentItemCompleted(item) ?
+                          <MdCheckCircle className='text-green-500 w-4 sm:w-5 ml-1' /> :
                           <GoDotFill className='ml-1 text-sm sm:text-base' />
                         }
                         <button
@@ -1142,7 +1161,7 @@ const TreatmentPop = ({
 
                       {isAllTreatmentProcessComplete() && (
                         <div className="flex justify-center items-center mb-6">
-                          <button 
+                          <button
                             onClick={() => {
                               setShowSummary(true);
                               setCurrentStep('summary');
@@ -1517,7 +1536,7 @@ const TreatmentPop = ({
                         </div>
                       </div>
                     </div>
- 
+
                     <div className={`relative lg:pl-6 order-1 lg:order-2 ${showRightPanel ? 'block' : 'hidden'} `}>
                       {showNoteSection ? (
                         <div className="bg-white rounded-lg p-6">
@@ -1710,16 +1729,18 @@ const TreatmentPop = ({
                   </div>
                 )}
 
-                {!showSummary && user?.role === "vet" && !isAllTreatmentProcessComplete() && (
+                {!showSummary && user?.role === "vet" && canEndTreatment() && (
                   <div className='flex justify-center items-center mt-6'>
                     <button
                       onClick={handleEndTreatment}
                       className="w-70 bg-buttonPrimary text-white py-2 px-6 rounded-lg hover:bg-buttonPrimary transition"
+                      disabled={!canEndTreatment()}
                     >
                       End Treatment
                     </button>
                   </div>
                 )}
+
               </Dialog.Panel>
             </Transition.Child>
           </div>

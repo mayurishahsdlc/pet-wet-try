@@ -18,14 +18,14 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
-        <div 
-          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
+        <div
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0"
           style={{
             left: `${100 / (2 * totalSteps)}%`,
             right: `${100 / (2 * totalSteps)}%`
           }}
         />
-        
+
         <div
           className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
@@ -95,6 +95,7 @@ const Surgery = ({
   setStep,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -576,69 +577,76 @@ const Surgery = ({
   };
 
   const handleSubmit = async () => {
-    const payload = {
-      surgery: {
-        preConsultation: sections.preConsultation
-          ? {
-            informedExams: subOptions.informedExams,
-            informedRisks: subOptions.informedRisks,
-            informedPricing: subOptions.informedPricing,
-            informedSober: subOptions.informedSober,
-            petAggressive: subOptions.petAggressive,
-          }
-          : null,
+  const payload = {
+    surgery: {
+      preConsultation: sections.preConsultation
+        ? {
+          informedExams: subOptions.informedExams,
+          informedRisks: subOptions.informedRisks,
+          informedPricing: subOptions.informedPricing,
+          informedSober: subOptions.informedSober,
+          petAggressive: subOptions.petAggressive,
+        }
+        : null,
 
-        surgeryDetails: sections.surgery
-          ? {
-            softTissue: subOptions.softTissue,
-            orthopaedic: subOptions.orthopaedic,
-            tumorSurgery: subOptions.tumorSurgery,
-            dentalSurgery: subOptions.dentalSurgery,
-            dentalXRay: subOptions.dentalXRay,
-            missingTeeth: subOptions.missingTeeth
-              ? selectedTeeth.missingTeeth
-              : [],
-            teethExtracted: subOptions.teethExtracted
-              ? selectedTeeth.teethExtracted
-              : [],
-          }
-          : null,
+      surgeryDetails: sections.surgery
+        ? {
+          softTissue: subOptions.softTissue,
+          orthopaedic: subOptions.orthopaedic,
+          tumorSurgery: subOptions.tumorSurgery,
+          dentalSurgery: subOptions.dentalSurgery,
+          dentalXRay: subOptions.dentalXRay,
+          missingTeeth: subOptions.missingTeeth
+            ? selectedTeeth.missingTeeth
+            : [],
+          teethExtracted: subOptions.teethExtracted
+            ? selectedTeeth.teethExtracted
+            : [],
+        }
+        : null,
 
-        protocol: sections.protocol
-          ? {
-            records: protocolRows.filter(
-              (row) =>
-                row.time ||
-                row.ecgPulse ||
-                row.respiratoryRate ||
-                row.oxygenSaturation ||
-                row.capnography ||
-                row.temperature ||
-                row.anaesthesia,
-            ),
-          }
-          : null,
-        note: editableTreatmentText,
-      },
-    };
+      protocol: sections.protocol
+        ? {
+          records: protocolRows.filter(
+            (row) =>
+              row.time ||
+              row.ecgPulse ||
+              row.respiratoryRate ||
+              row.oxygenSaturation ||
+              row.capnography ||
+              row.temperature ||
+              row.anaesthesia,
+          ),
+        }
+        : null,
+      note: editableTreatmentText,
+    },
+    ...(treatmentResponse?.isDataEmpty && {
+      appointmentId: appointmentId,
+      hospitalId: hospitalId,
+      petId: petId,
+      ownerId: ownerId,
+    }),
+  };
 
-    try {
-      const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
-      );
+  try {
+    const apiEndpoint = treatmentResponse?.isDataEmpty
+      ? `/treatment/create-treatment`
+      : `/treatment/update-treatment/${appointmentId}`;
 
-      if (response.status === 200) {
-        toast.success('Surgery details saved successfully');
-        setStep('treatmentPopup');
-      } else {
-        toast.error('Failed to save surgery details');
-      }
-    } catch (error) {
-      console.error('Error:', error);
+    const response = await apiPOST(apiEndpoint, payload);
+
+    if (response.status === 200 || response.status === 201) {
+      toast.success('Surgery details saved successfully');
+      setStep('healthRecommendations');
+    } else {
       toast.error('Failed to save surgery details');
     }
-  };
+  } catch (error) {
+    console.error('Error:', error);
+    toast.error('Failed to save surgery details');
+  }
+};
 
   const handleSkip = () => {
     setStep('healthRecommendations');

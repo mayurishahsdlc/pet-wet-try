@@ -92,6 +92,7 @@ const PrevDisease = ({
   appointmentId,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -300,15 +301,25 @@ const PrevDisease = ({
         })),
         note: editorContent,
       },
+      ...(treatmentResponse?.isDataEmpty && {
+    appointmentId: appointmentId,
+    hospitalId: hospitalId,
+    petId: petId,
+    ownerId: ownerId,
+  }),
     };
 
     try {
+
+      const apiEndpoint = treatmentResponse?.isDataEmpty 
+      ? `/treatment/create-treatment`  
+      : `/treatment/update-treatment/${appointmentId}`; 
+
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
+      apiEndpoint, payload
       );
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success('Previous diseases information saved successfully');
         setStep(6);
       } else {

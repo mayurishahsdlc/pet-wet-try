@@ -24,16 +24,16 @@ import { useSelector } from 'react-redux';
 const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
-      
+
       <div className="flex items-center justify-between relative px-1 sm:px-0">
-        <div 
-          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
+        <div
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0"
           style={{
             left: '8%',
             right: '8%'
           }}
         />
-        
+
         <div
           className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
@@ -104,6 +104,7 @@ const AnamnesisTab = ({
   appointmentId,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -326,89 +327,63 @@ const AnamnesisTab = ({
   const treatmentExists = treatmentData?._id;
 
   const handleSubmit = async () => {
-    const payload = {
-      appointmentId,
-      petId,
-      ownerId,
-      vetId,
-      prophylaxis: {
-        vaccination: {
-          performed: formData.Vaccination.check,
-          nextDate: formData.Vaccination.date
-            ? formData.Vaccination.date.toISOString()
-            : null,
-        },
-        nailClipping: {
-          product: formData['Nail Clipping'].product,
-        },
-        analGlands: {
-          product: formData['Anal Glands'].product,
-        },
-        deworming: {
-          performed: formData.Deworming.check,
-          type: formData.Deworming.type,
-          monthsAgo: formData.Deworming.months ? parseInt(formData.Deworming.months) : null,
-        },
-        ectoparasites: {
-          performed: formData.Ectoparasites.check,
-          type: formData.Ectoparasites.type,
-          monthsAgo: formData.Ectoparasites.months ? parseInt(formData.Ectoparasites.months) : null,
-        },
-        outdoorCat: formData['Outdoor Cat'].check,
-        notes: editorContent,
+  const payload = {
+    prophylaxis: {
+      vaccination: {
+        performed: formData.Vaccination.check,
+        nextDate: formData.Vaccination.date
+          ? formData.Vaccination.date.toISOString()
+          : null,
       },
-    };
-    const updatepayload = {
-      prophylaxis: {
-        vaccination: {
-          performed: formData.Vaccination.check,
-          nextDate: formData.Vaccination.date
-            ? formData.Vaccination.date.toISOString()
-            : null,
-        },
-        nailClipping: {
-          product: formData['Nail Clipping'].product,
-        },
-        analGlands: {
-          product: formData['Anal Glands'].product,
-        },
-        deworming: {
-          performed: formData.Deworming.check,
-          type: formData.Deworming.type,
-          monthsAgo: formData.Deworming.months,
-        },
-        ectoparasites: {
-          performed: formData.Ectoparasites.check,
-          type: formData.Ectoparasites.type,
-          monthsAgo: formData.Ectoparasites.months,
-        },
-        outdoorCat: formData['Outdoor Cat'].check,
-        notes: editorContent,
+      nailClipping: {
+        product: formData['Nail Clipping'].product,
       },
-    };
-    try {
-      let response;
-      if (treatmentExists) {
-        response = await apiPOST(
-          `/treatment/update-treatment/${appointmentId}`,
-          updatepayload,
-        );
-        if (response.status === 200) {
-          toast.success('Treatment updated successfully');
-          setStep(3);
-        }
-      } else {
-        response = await apiPOST('/treatment/create-treatment', payload);
-        if (response.status === 201) {
-          toast.success('Treatment saved successfully');
-          setStep(3);
-        }
-      }
-    } catch (error) {
-      console.error('Error:', error);
+      analGlands: {
+        product: formData['Anal Glands'].product,
+      },
+      deworming: {
+        performed: formData.Deworming.check,
+        type: formData.Deworming.type,
+        monthsAgo: formData.Deworming.months ? parseInt(formData.Deworming.months) : null,
+      },
+      ectoparasites: {
+        performed: formData.Ectoparasites.check,
+        type: formData.Ectoparasites.type,
+        monthsAgo: formData.Ectoparasites.months ? parseInt(formData.Ectoparasites.months) : null,
+      },
+      outdoorCat: formData['Outdoor Cat'].check,
+      notes: editorContent,
+    },
+    ...(treatmentResponse?.isDataEmpty && {
+      appointmentId: appointmentId,
+      hospitalId: hospitalId,
+      petId: petId,
+      ownerId: ownerId,
+    }),
+  };
+
+  try {
+    const apiEndpoint = treatmentResponse?.isDataEmpty 
+      ? `/treatment/create-treatment`  
+      : `/treatment/update-treatment/${appointmentId}`; 
+
+    const response = await apiPOST(apiEndpoint, payload);
+
+    if (response.status === 200 || response.status === 201) {
+      toast.success(
+        response.status === 201 
+          ? 'Treatment saved successfully' 
+          : 'Treatment updated successfully'
+      );
+      setStep(3);
+    } else {
       toast.error('Failed to save treatment');
     }
-  };
+  } catch (error) {
+    console.error('Error:', error);
+    toast.error('Failed to save treatment');
+  }
+};
 
   const handleSkip = () => {
     setStep(3);

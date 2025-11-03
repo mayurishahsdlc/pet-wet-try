@@ -27,14 +27,14 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
-        <div 
-          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
+        <div
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0"
           style={{
             left: '8%',
             right: '8%'
           }}
         />
-        
+
         <div
           className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
@@ -101,9 +101,11 @@ const Symptoms = ({
   open,
   onClose,
   setStep,
-  appointmentId,
+  treatmentResponse,
   petId,
   ownerId,
+  appointmentId,
+  vetId,
   age,
   breed,
   sex,
@@ -315,6 +317,7 @@ const Symptoms = ({
       }))
     }));
 
+
     const payload = {
       symptoms: {
         areas: symptomsWithFrequencies,
@@ -325,15 +328,25 @@ const Symptoms = ({
         firstNoticed: symptomDateTime?.toISOString(),
         note: editorContent,
       },
+      ...(treatmentResponse?.isDataEmpty && {
+        appointmentId: appointmentId,
+        hospitalId: hospitalId,
+        petId: petId,
+        ownerId: ownerId,
+      }),
     };
 
     try {
+
+      const apiEndpoint = treatmentResponse?.isDataEmpty
+        ? `/treatment/create-treatment`
+        : `/treatment/update-treatment/${appointmentId}`;
+
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
+        apiEndpoint, payload
       );
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success('Symptoms information saved successfully');
         setStep(5);
       } else {

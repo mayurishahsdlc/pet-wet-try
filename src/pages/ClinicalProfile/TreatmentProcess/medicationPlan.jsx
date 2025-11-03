@@ -95,6 +95,7 @@ const MedicationPlan = ({
   appointmentId,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -466,20 +467,29 @@ const MedicationPlan = ({
         })),
         note: editorContent, 
       },
+      ...(treatmentResponse?.isDataEmpty && {
+    appointmentId: appointmentId,
+    hospitalId: hospitalId,
+    petId: petId,
+    ownerId: ownerId,
+  }),
     };
 
     console.log('Payload being sent:', JSON.stringify(payload, null, 2));
     console.log('Editor content:', editorContent);
 
     try {
+      const apiEndpoint = treatmentResponse?.isDataEmpty 
+      ? `/treatment/create-treatment`  
+      : `/treatment/update-treatment/${appointmentId}`; 
+
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
+        apiEndpoint, payload
       );
 
       console.log('Backend response:', response);
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success('Medication Plan saved successfully');
         setStep('regularAppointment');
       } else {
