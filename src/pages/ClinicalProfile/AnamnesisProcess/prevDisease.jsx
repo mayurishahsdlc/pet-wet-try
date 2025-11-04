@@ -11,7 +11,7 @@ import { TbRulerMeasure } from 'react-icons/tb';
 import { useSelector } from 'react-redux';
 import { CheckIcon } from '@heroicons/react/24/outline';
 
-const Stepper = ({ currentStep, totalSteps, steps }) => {
+const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
@@ -40,6 +40,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
             <div
               key={stepNumber}
               className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
+              onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               <div className={`
                 w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
@@ -85,6 +86,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   );
 };
 
+
 const PrevDisease = ({
   open,
   onClose,
@@ -108,6 +110,19 @@ const PrevDisease = ({
     'Previous Diseases',
     'Other Pets'
   ];
+
+  const handleStepClick = (stepNumber) => {
+    // Map step numbers to your step values
+    const stepMap = {
+      1: 2,  // Prophylaxis
+      2: 3,  // Feeding
+      3: 4,  // Symptoms
+      4: 5,  // Previous Diseases
+      5: 6,  // Other Pets
+    };
+    
+    setStep(stepMap[stepNumber]);
+  };
 
   const { user } = useSelector((state) => state.auth);
 
@@ -426,6 +441,7 @@ const PrevDisease = ({
                   currentStep={currentStep}
                   totalSteps={totalSteps}
                   steps={steps}
+                  onStepClick={handleStepClick}
                 />
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
                   <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
