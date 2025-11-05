@@ -124,13 +124,12 @@ const AnamnesisTab = ({
   ];
 
   const handleStepClick = (stepNumber) => {
-    // Map step numbers to your step values
     const stepMap = {
-      1: 2,  // Prophylaxis
-      2: 3,  // Feeding
-      3: 4,  // Symptoms
-      4: 5,  // Previous Diseases
-      5: 6,  // Other Pets
+      1: 2, 
+      2: 3,  
+      3: 4,  
+      4: 5,  
+      5: 6, 
     };
     
     setStep(stepMap[stepNumber]);

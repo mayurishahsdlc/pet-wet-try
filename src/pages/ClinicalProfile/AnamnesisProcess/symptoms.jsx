@@ -126,13 +126,12 @@ const Symptoms = ({
   ];
 
   const handleStepClick = (stepNumber) => {
-    // Map step numbers to your step values
     const stepMap = {
-      1: 2,  // Prophylaxis
-      2: 3,  // Feeding
-      3: 4,  // Symptoms
-      4: 5,  // Previous Diseases
-      5: 6,  // Other Pets
+      1: 2, 
+      2: 3,
+      3: 4, 
+      4: 5,
+      5: 6, 
     };
     
     setStep(stepMap[stepNumber]);
@@ -172,9 +171,9 @@ const Symptoms = ({
 
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedSymptoms, setSelectedSymptoms] = useState({});
-  const [symptomFrequencies, setSymptomFrequencies] = useState({}); // New state for per-symptom frequencies
+  const [symptomFrequencies, setSymptomFrequencies] = useState({}); 
   const [expandedArea, setExpandedArea] = useState(null);
-  const [areaSearchTerms, setAreaSearchTerms] = useState({}); // Search terms for each area
+  const [areaSearchTerms, setAreaSearchTerms] = useState({});
   const [frequency, setFrequency] = useState({
     value: '',
     unit: 'day',
