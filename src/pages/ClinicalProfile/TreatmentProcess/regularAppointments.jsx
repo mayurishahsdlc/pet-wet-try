@@ -11,7 +11,7 @@ import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import { TbRulerMeasure } from 'react-icons/tb';
 import { useSelector } from 'react-redux';
 
-const Stepper = ({ currentStep, totalSteps, steps }) => {
+const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
@@ -39,7 +39,8 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           return (
             <div
               key={stepNumber}
-              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
+              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none hover:opacity-80 transition-opacity"
+              onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               <div className={`
                 w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
@@ -84,6 +85,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
     </div>
   );
 };
+
 
 const treatmentOptions = ['vaccination', 'nail clipping', 'Ektoparasite Treatment', 'Fecal Test', 'Blood Pressure Checkup', 'Dental Examination', 'Nail Clipping', 'Emptying Anal Glands', 'Urine Test', 'Ultrasound Checkup', 'X-Ray Checkup', 'Cardial Checkup', 'Orthopedical Checkup'];
 const frequencyUnits = ['day', 'week', 'month', 'year'];
@@ -228,7 +230,6 @@ const DatePicker = ({ value, onChange, label }) => {
   );
 };
 
-// Enhanced Frequency Selector
 const FrequencySelector = ({ frequencyNum, frequencyUnit, intervalType, onFrequencyChange, onUnitChange, onIntervalChange }) => {
   return (
     <div>
@@ -307,6 +308,7 @@ const RegularAppointments = ({
   breed,
   sex,
   weight,
+  treatmentResponse,
   currentStep = 2,
   totalSteps = 4,
 }) => {
@@ -317,6 +319,19 @@ const RegularAppointments = ({
     'Surgery',
     'HealthRecommendations',
   ];
+
+  const handleStepClick = (stepNumber) => {
+    const stepMap = {
+      1: 'medicationPlan', 
+      2: 'regularAppointment',    
+      3: 'surgery', 
+      4: 'healthRecommendations',        
+    };
+    
+    if (stepMap[stepNumber]) {
+      setStep(stepMap[stepNumber]);
+    }
+  };
 
   const { user } = useSelector((state) => state.auth);
 
@@ -440,6 +455,7 @@ const RegularAppointments = ({
       toast.error('Please select at least one treatment');
       return;
     }
+    console.log(treatmentResponse?.isDataEmpty, "treatmentResponse?.isDataEmpty")
     const payload = {
       regularAppointments: {  // lowercase 'r'
         reminders: validReminders.map((reminder) => ({
@@ -457,15 +473,23 @@ const RegularAppointments = ({
         note: editorContent,
         isShare: true, // Add this if backend expects it
       },
+      ...(treatmentResponse?.isDataEmpty && {
+        appointmentId: appointmentId,
+        hospitalId: hospitalId,
+        petId: petId,
+        ownerId: ownerId,
+      }),
     };
 
     try {
-      const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
-      );
 
-      if (response.status === 200) {
+      const apiEndpoint = treatmentResponse?.isDataEmpty
+        ? `/treatment/create-treatment`
+        : `/treatment/update-treatment/${appointmentId}`;
+
+      const response = await apiPOST(apiEndpoint, payload);
+
+      if (response.status === 200 || response.status === 201) {
         toast.success('Regular treatment reminders saved successfully');
         setStep('surgery');
       } else {
@@ -568,6 +592,7 @@ const RegularAppointments = ({
                   currentStep={currentStep}
                   totalSteps={totalSteps}
                   steps={steps}
+                  onStepClick={handleStepClick}
                 />
                 {/* Header */}
                 <div className="bg-gray-50 px-3 sm:px-6 py-4 border-b border-gray-200">

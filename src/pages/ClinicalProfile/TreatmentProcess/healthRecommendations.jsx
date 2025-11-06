@@ -11,18 +11,18 @@ import { useSelector } from "react-redux"
 import { apiGET, apiPOST } from "../../../utils/apiHelper"
 import backArrow from "../../../images/icon/backarrow.svg"
 
-const Stepper = ({ currentStep, totalSteps, steps }) => {
+const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
-        <div 
-          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0" 
+        <div
+          className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-gray-300 z-0"
           style={{
             left: `${100 / (2 * totalSteps)}%`,
             right: `${100 / (2 * totalSteps)}%`
           }}
         />
-        
+
         <div
           className="absolute top-[12px] xs:top-[14px] sm:top-[16px] md:top-[20px] h-0.5 bg-secondary2 z-0 transition-all duration-300"
           style={{
@@ -39,7 +39,8 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
           return (
             <div
               key={stepNumber}
-              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
+              className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none hover:opacity-80 transition-opacity"
+              onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               <div className={`
                 w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
@@ -85,6 +86,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   );
 };
 
+
 const HealthRecommendations = ({
   open,
   appointmentId,
@@ -92,6 +94,7 @@ const HealthRecommendations = ({
   setStep,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -101,7 +104,19 @@ const HealthRecommendations = ({
   totalSteps = 4,
 }) => {
   const steps = ["Medication Plan", "Regular Treatment Reminder", "Surgery", "Health Recommendations"]
-  console.log(appointmentId);
+
+  const handleStepClick = (stepNumber) => {
+    const stepMap = {
+      1: 'medicationPlan',
+      2: 'regularAppointment',
+      3: 'surgery',
+      4: 'healthRecommendations',
+    };
+
+    if (stepMap[stepNumber]) {
+      setStep(stepMap[stepNumber]);
+    }
+  };
 
   const { user } = useSelector((state) => state.auth)
 
@@ -453,14 +468,24 @@ const HealthRecommendations = ({
           : null,
         note: editableRecommendationText,
       },
+      ...(treatmentResponse?.isDataEmpty && {
+        appointmentId: appointmentId,
+        hospitalId: hospitalId,
+        petId: petId,
+        ownerId: ownerId,
+      }),
     }
 
     try {
-      const response = await apiPOST(`/treatment/update-treatment/${appointmentId}`, payload)
+      const apiEndpoint = treatmentResponse?.isDataEmpty
+        ? `/treatment/create-treatment`
+        : `/treatment/update-treatment/${appointmentId}`;
+
+      const response = await apiPOST(apiEndpoint, payload)
 
       console.log(response);
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success("Health recommendations saved successfully")
         onClose()
       } else {
@@ -529,7 +554,12 @@ const HealthRecommendations = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full md:max-w-6xl h-[98vh] transform rounded-lg bg-white text-left align-middle shadow-xl transition-all flex flex-col">
-                <Stepper currentStep={currentStep} totalSteps={totalSteps} steps={steps} />
+                <Stepper
+                  currentStep={currentStep}
+                  totalSteps={totalSteps}
+                  steps={steps}
+                  onStepClick={handleStepClick}
+                />
                 <div className="bg-gray-50 px-3 sm:px-6 py-4 border-b border-gray-200">
                   {/* Desktop Layout */}
                   <div className="hidden lg:flex items-center justify-between">

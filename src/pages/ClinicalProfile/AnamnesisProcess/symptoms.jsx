@@ -23,7 +23,7 @@ import { TbRulerMeasure } from 'react-icons/tb';
 import { useSelector } from 'react-redux';
 import { CheckIcon } from '@heroicons/react/24/outline';
 
-const Stepper = ({ currentStep, totalSteps, steps }) => {
+const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
@@ -52,6 +52,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
             <div
               key={stepNumber}
               className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
+              onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               <div className={`
                 w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
@@ -97,13 +98,16 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   );
 };
 
+
 const Symptoms = ({
   open,
   onClose,
   setStep,
-  appointmentId,
+  treatmentResponse,
   petId,
   ownerId,
+  appointmentId,
+  vetId,
   age,
   breed,
   sex,
@@ -120,6 +124,18 @@ const Symptoms = ({
     'Previous Diseases',
     'Other Pets'
   ];
+
+  const handleStepClick = (stepNumber) => {
+    const stepMap = {
+      1: 2, 
+      2: 3,
+      3: 4, 
+      4: 5,
+      5: 6, 
+    };
+    
+    setStep(stepMap[stepNumber]);
+  };
 
   const { user } = useSelector((state) => state.auth);
 
@@ -155,9 +171,9 @@ const Symptoms = ({
 
   const [selectedAreas, setSelectedAreas] = useState([]);
   const [selectedSymptoms, setSelectedSymptoms] = useState({});
-  const [symptomFrequencies, setSymptomFrequencies] = useState({}); // New state for per-symptom frequencies
+  const [symptomFrequencies, setSymptomFrequencies] = useState({}); 
   const [expandedArea, setExpandedArea] = useState(null);
-  const [areaSearchTerms, setAreaSearchTerms] = useState({}); // Search terms for each area
+  const [areaSearchTerms, setAreaSearchTerms] = useState({});
   const [frequency, setFrequency] = useState({
     value: '',
     unit: 'day',
@@ -315,6 +331,7 @@ const Symptoms = ({
       }))
     }));
 
+
     const payload = {
       symptoms: {
         areas: symptomsWithFrequencies,
@@ -325,15 +342,25 @@ const Symptoms = ({
         firstNoticed: symptomDateTime?.toISOString(),
         note: editorContent,
       },
+      ...(treatmentResponse?.isDataEmpty && {
+        appointmentId: appointmentId,
+        hospitalId: hospitalId,
+        petId: petId,
+        ownerId: ownerId,
+      }),
     };
 
     try {
+
+      const apiEndpoint = treatmentResponse?.isDataEmpty
+        ? `/treatment/create-treatment`
+        : `/treatment/update-treatment/${appointmentId}`;
+
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
+        apiEndpoint, payload
       );
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success('Symptoms information saved successfully');
         setStep(5);
       } else {
@@ -445,6 +472,7 @@ const Symptoms = ({
                   currentStep={currentStep}
                   totalSteps={totalSteps}
                   steps={steps}
+                  onStepClick={handleStepClick}
                 />
                 {/* Header with View Patient Info Button */}
                 <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">

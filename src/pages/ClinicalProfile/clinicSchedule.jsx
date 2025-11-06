@@ -134,6 +134,8 @@ const ClinicSchedule = () => {
   const hospitalId = user?.hospitalId || user?.hospitalDetails?._id;
   const [isFocused, setIsFocused] = useState(false);
   const [clinicDetails, setClinicDetails] = useState(null);
+  const [treatmentResponse, setTreatmentResponse] = useState(null);
+console.log(treatmentResponse, "treatmentResponsegfggg")
 
   const clinicInfo = {
     name: clinicDetails?.hospitalName,
@@ -528,6 +530,7 @@ const ClinicSchedule = () => {
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
               setStep={setStep}
+               setTreatmentResponse={setTreatmentResponse}
             />
           )}
 
@@ -541,6 +544,7 @@ const ClinicSchedule = () => {
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
               hospitalId={hospitalId}
+              treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -562,6 +566,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -571,6 +579,11 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+              hospitalId={hospitalId}
+              petId={selectedEvent?.petId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -583,6 +596,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -595,6 +609,7 @@ const ClinicSchedule = () => {
               petId={selectedEvent?.petId}
               ownerId={selectedEvent?.petOwnerId}
               vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -616,6 +631,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -625,6 +644,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -634,6 +657,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -643,6 +670,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -652,6 +683,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -661,6 +696,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
 
@@ -670,6 +709,10 @@ const ClinicSchedule = () => {
               onClose={() => setOpenPopup(false)}
               setStep={setStep}
               appointmentId={selectedEvent?.id}
+              petId={selectedEvent?.petId}
+              ownerId={selectedEvent?.petOwnerId}
+              vetId={selectedEvent?.resourceId}
+               treatmentResponse={treatmentResponse}
             />
           )}
         </div>

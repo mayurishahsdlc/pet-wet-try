@@ -22,7 +22,7 @@ import backArrow from "../../../images/icon/backarrow.svg"
 import { useSelector } from 'react-redux';
 import { CheckIcon } from '@heroicons/react/24/outline';
 
-const Stepper = ({ currentStep, totalSteps, steps }) => {
+const Stepper = ({ currentStep, totalSteps, steps, onStepClick }) => {
   return (
     <div className="w-full px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-white border-b border-gray-200">
       <div className="flex items-center justify-between relative px-1 sm:px-0">
@@ -51,6 +51,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
             <div
               key={stepNumber}
               className="flex flex-col items-center relative z-10 cursor-pointer flex-1 max-w-[60px] xs:max-w-[70px] sm:max-w-[80px] md:max-w-none"
+              onClick={() => onStepClick && onStepClick(stepNumber)}
             >
               <div className={`
                 w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 
@@ -96,6 +97,7 @@ const Stepper = ({ currentStep, totalSteps, steps }) => {
   );
 };
 
+
 const AnamnesisProcessTab = ({
   open,
   onClose,
@@ -103,6 +105,7 @@ const AnamnesisProcessTab = ({
   appointmentId,
   petId,
   ownerId,
+  treatmentResponse,
   age,
   breed,
   sex,
@@ -119,6 +122,18 @@ const AnamnesisProcessTab = ({
     'Previous Diseases',
     'Other Pets'
   ];
+
+  const handleStepClick = (stepNumber) => {
+    const stepMap = {
+      1: 2, 
+      2: 3, 
+      3: 4,
+      4: 5,
+      5: 6,
+    };
+    
+    setStep(stepMap[stepNumber]);
+  };
 
   const { user } = useSelector((state) => state.auth);
 
@@ -155,7 +170,7 @@ const AnamnesisProcessTab = ({
               'Dry Food': {
                 checked: dryFoodObj?.dryFood ?? false,
                 details: dryFoodObj?.with || '',
-                date: dryFoodObj?.notes ? new Date(dryFoodObj.notes) : null, // optional: if `notes` is date
+                date: dryFoodObj?.notes ? new Date(dryFoodObj.notes) : null, 
               },
               'Wet Food': {
                 checked: wetFoodObj?.wetFood ?? false,
@@ -330,17 +345,25 @@ const AnamnesisProcessTab = ({
           with: formData['Individual Food'].details,
         },
       ],
+      ...(treatmentResponse?.isDataEmpty && {
+        appointmentId: appointmentId,
+        hospitalId: hospitalId,
+        petId: petId,
+        ownerId: ownerId,
+      }),
     };
 
-    console.log('Payload:', payload);
-
     try {
+
+      const apiEndpoint = treatmentResponse?.isDataEmpty 
+      ? `/treatment/create-treatment`  
+      : `/treatment/update-treatment/${appointmentId}`; 
+
       const response = await apiPOST(
-        `/treatment/update-treatment/${appointmentId}`,
-        payload,
+         apiEndpoint, payload
       );
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         toast.success('Feeding information saved successfully');
         setStep(4);
       } else {
@@ -443,6 +466,7 @@ const AnamnesisProcessTab = ({
                   currentStep={currentStep}
                   totalSteps={totalSteps}
                   steps={steps}
+                  onStepClick={handleStepClick}
                 />
                 <div className="bg-gray-50 px-4 sm:px-6 py-4 border-b border-gray-200">
                   <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
