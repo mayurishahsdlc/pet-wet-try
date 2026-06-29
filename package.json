@@ -17,7 +17,6 @@
     "@mui/icons-material": "^7.1.0",
     "@mui/material": "^6.4.12",
     "@mui/styled-engine": "^6.4.8",
-    "@mui/x-date-pickers": "^7.29.4",
     "@react-google-maps/api": "^2.20.6",
     "@reduxjs/toolkit": "^2.3.0",
     "axios": "^1.7.7",
